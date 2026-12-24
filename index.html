@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>AZURE HORIZON</title>
+  <title>AZURE HORIZON V1</title>
 
-  <!-- Fonts: Cinzel (Display) + Noto Sans KR (UI) -->
+  <!-- Fonts: Cinzel + Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -17,22 +17,21 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://esm.sh/three@0.160.0"
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
       }
     }
   </script>
 
   <style>
     :root {
-      --bg-void: #070d12;
-      --slate-panel: rgba(18, 26, 32, 0.92);
-      --slate-solid: #121a20;
-      --slate-card: #18232c;
-      --slate-deep: #0c1217;
-      --brass-dark: #5c4b2e;
-      --brass-mid: #8f7548;
+      --bg-void: #080e13;
+      --slate-panel: rgba(17, 25, 32, 0.92);
+      --slate-card: #16212b;
+      --slate-deep: #0d141a;
+      --brass-dark: #5a482c;
+      --brass-mid: #8f7447;
       --brass-bright: #b59867;
-      --brass-glow: #e6cca0;
+      --brass-glow: #e8cf9b;
       --parchment: #f0e7d5;
       --muted: #93a3ad;
       --emerald: #2f9e73;
@@ -54,7 +53,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at center, #13212c 0%, #070d12 75%, #04070a 100%);
+      background: radial-gradient(circle at center, #13212d 0%, #080e13 75%, #04080b 100%);
       color: var(--parchment);
       display: flex;
       align-items: center;
@@ -64,7 +63,7 @@
 
     .font-cinzel { font-family: 'Cinzel', serif; }
 
-    /* Mobile Portrait (9:16) Primary Frame */
+    /* Mobile Portrait-First Viewport Shell (9:16 primary) */
     #app-shell {
       position: relative;
       width: 460px;
@@ -85,11 +84,7 @@
     }
 
     @media (max-width: 500px) {
-      #app-shell {
-        width: 100vw;
-        border: none;
-        box-shadow: none;
-      }
+      #app-shell { width: 100vw; border: none; box-shadow: none; }
     }
 
     #world-container {
@@ -100,7 +95,6 @@
       z-index: 1;
     }
 
-    /* Full-Screen Interactive Fishing Canvas */
     #fishing-canvas {
       position: absolute;
       inset: 0;
@@ -112,42 +106,39 @@
       cursor: ew-resize;
     }
 
-    .safe-top { padding-top: max(10px, env(safe-area-inset-top)); }
+    .safe-top { padding-top: max(12px, env(safe-area-inset-top)); }
 
-    /* Dredge-Inspired Matte Slate & Brass UI */
+    /* Dredge-Inspired Bright Cozy Nautical UI */
     .dredge-panel {
-      background: linear-gradient(180deg, rgba(24, 34, 42, 0.94) 0%, rgba(16, 23, 29, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(24, 34, 43, 0.94) 0%, rgba(15, 22, 29, 0.96) 100%);
       border: 1px solid var(--brass-bright);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(181, 152, 103, 0.14);
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(181, 152, 103, 0.14);
       border-radius: 6px;
     }
 
     .dredge-card {
-      background: linear-gradient(180deg, #1a2630 0%, #121a20 100%);
+      background: linear-gradient(180deg, #192530 0%, #111920 100%);
       border: 1px solid var(--brass-dark);
       border-radius: 6px;
     }
 
     .dredge-card-active {
-      background: linear-gradient(180deg, #21312d 0%, #131d1c 100%);
+      background: linear-gradient(180deg, #21302c 0%, #131d1c 100%);
       border: 1px solid var(--brass-bright);
       box-shadow: inset 0 0 14px rgba(181, 152, 103, 0.16);
       border-radius: 6px;
     }
 
     .dredge-btn {
-      background: linear-gradient(180deg, #21303b 0%, #141e26 100%);
+      background: linear-gradient(180deg, #22303c 0%, #141e27 100%);
       border: 1px solid var(--brass-mid);
       color: var(--parchment);
       border-radius: 6px;
       transition: all 0.14s ease;
     }
-    .dredge-btn:hover:not(:disabled) {
-      border-color: var(--brass-glow);
-      filter: brightness(1.1);
-    }
+    .dredge-btn:hover:not(:disabled) { border-color: var(--brass-glow); filter: brightness(1.1); }
     .dredge-btn:active:not(:disabled) { transform: scale(0.97); }
-    .dredge-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .dredge-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .dredge-btn-gold {
       background: linear-gradient(180deg, #d8b779 0%, #997b43 100%);
@@ -159,7 +150,7 @@
     }
     .dredge-btn-gold:hover:not(:disabled) { filter: brightness(1.08); }
     .dredge-btn-gold:active:not(:disabled) { transform: scale(0.97); }
-    .dredge-btn-gold:disabled { opacity: 0.42; cursor: not-allowed; }
+    .dredge-btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
 
     /* 360 Virtual Joystick */
     #joystick-base {
@@ -199,7 +190,7 @@
 
     @keyframes pulseBrass {
       0%, 100% { box-shadow: 0 0 10px rgba(181, 152, 103, 0.4); }
-      50% { box-shadow: 0 0 24px rgba(230, 204, 160, 0.9); }
+      50% { box-shadow: 0 0 24px rgba(232, 207, 155, 0.9); }
     }
     .animate-brass { animation: pulseBrass 1.7s infinite ease-in-out; }
 
@@ -211,171 +202,160 @@
     .shake-danger { animation: shakeFast 0.1s infinite; }
 
     @keyframes popIn {
-      0% { transform: scale(0.65); opacity: 0; }
-      55% { transform: scale(1.06); opacity: 1; }
+      0% { transform: scale(0.62); opacity: 0; }
+      55% { transform: scale(1.08); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
 
-    input[type="range"] {
-      accent-color: #b59867;
-    }
-
     ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: #0c1217; }
+    ::-webkit-scrollbar-track { background: #0c1318; }
     ::-webkit-scrollbar-thumb { background: var(--brass-dark); border-radius: 3px; }
   </style>
 </head>
 <body>
   <div id="app-shell">
-    <!-- 3D World Container (Dock / Sailing / Fishing) -->
+    <!-- Live 3D World (Dock Harbor Scene / Sailing Sea Scene) -->
     <div id="world-container"></div>
 
-    <!-- Full-Screen Interactive Fishing Canvas -->
+    <!-- Full-Screen Fishing Interactive Canvas -->
     <canvas id="fishing-canvas"></canvas>
 
-    <!-- Crimson Danger Vignette -->
+    <!-- Tension Danger Edge Vignette -->
     <div id="danger-vignette"></div>
 
     <!-- ===================================================================== -->
-    <!-- 1. DEDICATED HOME SCREEN — DOCK (부두) HUD (`mode === 'dock'`)        -->
+    <!-- HOME SCREEN: DOCK (부두) UI                                           -->
     <!-- ===================================================================== -->
     <div id="dock-hud" class="absolute inset-0 z-20 pointer-events-none flex flex-col justify-between">
-      <!-- Top Dock HUD Bar -->
-      <div class="safe-top px-3 flex flex-col gap-1.5 pointer-events-auto">
-        <div class="dredge-panel px-3 py-2 flex items-center justify-between gap-2">
+      <!-- Top Bar -->
+      <div class="safe-top px-3 flex items-start justify-between gap-2 pointer-events-auto">
+        <div class="dredge-panel px-2.5 py-2 flex items-center gap-2.5 flex-1 min-w-0">
+          <!-- Captain Mini-Portrait -->
+          <button id="btn-dock-cap-portrait" class="w-10 h-10 dredge-card flex items-center justify-center overflow-hidden shrink-0" title="선장 변경">
+            <span id="dock-cap-img" class="w-full h-full flex items-center justify-center text-2xl">👩‍✈️</span>
+          </button>
           <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-              <button class="brand-dev-trigger flex items-center gap-1.5 font-cinzel font-extrabold text-xs tracking-wider text-[#e6cca0] hover:text-white cursor-pointer">
+            <div class="flex items-center justify-between gap-1.5">
+              <button id="btn-dev-trigger-dock" class="flex items-center gap-1 font-cinzel font-extrabold text-xs tracking-wider text-[#e8cf9b] hover:text-white truncate">
                 <span>AZURE HORIZON</span>
-                <span class="px-1.5 py-0.2 bg-[#0c1217] border border-[#b59867] text-[9px] text-[#f0e7d5] rounded font-sans font-bold">V1</span>
+                <span class="px-1 py-0.2 bg-[#0d141a] border border-[#8f7447] text-[9px] text-[#b59867] rounded font-sans font-bold">V1</span>
               </button>
-              <span id="dock-lv-pill" class="px-1.5 py-0.2 bg-[#0c1217] border border-[#8f7548] text-[10px] font-extrabold text-[#e6cca0] rounded">Lv.1</span>
+              <span id="dock-lv-pill" class="px-1.5 py-0.2 bg-[#0d141a] border border-[#8f7447] text-[10px] font-extrabold text-[#b59867] rounded shrink-0">Lv.1</span>
             </div>
             <div class="flex items-center gap-2 mt-1">
-              <div class="flex-1 h-1.5 bg-[#080d12] border border-[#3d321f] rounded-full overflow-hidden">
+              <div class="flex-1 h-1.5 bg-[#091015] border border-[#3d321f] rounded-full overflow-hidden">
                 <div id="dock-xp-bar" class="h-full bg-[#b59867] transition-all duration-300" style="width: 0%;"></div>
               </div>
-              <span class="text-xs font-extrabold text-[#f0e7d5] shrink-0"><span class="text-[#e2a43b]">G</span> <span id="dock-gold">120</span></span>
-              <span id="dock-hold-pill" class="text-[10px] font-bold text-[#93a3ad] shrink-0">어창 0/8</span>
+              <div class="text-xs font-extrabold text-[#f0e7d5] shrink-0">
+                <span class="text-[#e2a43b]">G</span> <span id="dock-gold">120</span>
+              </div>
             </div>
           </div>
+        </div>
 
-          <!-- Time Toggle & Audio Popover Button -->
-          <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-dock-time" class="dredge-btn h-8 px-2 text-[11px] font-bold" title="시간대 전환">낮</button>
-            <button id="btn-dock-audio" class="dredge-btn w-8 h-8 flex items-center justify-center" title="사운드 설정">
-              <svg class="w-4 h-4 text-[#e6cca0]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
-                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
-                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
-              </svg>
-            </button>
-          </div>
+        <!-- Audio & Time Controls -->
+        <div class="flex flex-col gap-1.5 shrink-0">
+          <button id="btn-dock-audio" class="dredge-btn w-9 h-9 flex items-center justify-center" title="사운드 설정">
+            <svg class="w-4 h-4 text-[#e8cf9b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          </button>
+          <button id="btn-dock-time" class="dredge-btn w-9 h-9 flex items-center justify-center text-xs font-bold text-[#e8cf9b]" title="시간대 변경">
+            ☀️
+          </button>
         </div>
       </div>
 
-      <!-- Bottom Dock Controls: Status Banner + SAIL OUT + 2x3 Facility Grid -->
-      <div class="px-3 pb-4 flex flex-col gap-2 pointer-events-auto">
-        <!-- Compact Status Banner -->
-        <div class="dredge-panel px-3 py-2 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <div id="dock-cap-thumb" class="w-9 h-9 dredge-card flex items-center justify-center overflow-hidden shrink-0"></div>
-            <div class="min-w-0">
-              <div class="text-[11px] font-extrabold text-[#f0e7d5] truncate"><span id="dock-cap-name">세라</span> · <span id="dock-cap-perk" class="text-[#e6cca0]">골드+10%</span></div>
-              <div class="text-[10px] text-[#93a3ad] truncate">선박: <span id="dock-boat-name" class="text-[#f0e7d5]">낡은 목조 조각배</span></div>
-            </div>
-          </div>
-
-          <button id="btn-dock-quick-sea" class="dredge-btn px-2.5 py-1.5 text-right shrink-0">
-            <div class="text-[9px] text-[#93a3ad]">출항 해역</div>
-            <div id="dock-sea-name" class="text-[11px] font-extrabold text-[#6de0b3]">에메랄드 강</div>
-          </button>
-        </div>
-
-        <!-- Primary Sail Out Button -->
-        <button id="btn-sail-out" class="dredge-btn-gold w-full py-3.5 text-sm sm:text-base tracking-wider shadow-2xl animate-brass flex items-center justify-center gap-2">
-          <span>⚓ 출항하기 (SAIL OUT)</span>
+      <!-- Bottom Dock Facility Menu -->
+      <div class="px-3 pb-4 pt-2 pointer-events-auto flex flex-col gap-2">
+        <!-- Prominent Primary CTA: Set Sail -->
+        <button id="btn-set-sail" class="dredge-btn-gold w-full py-3.5 text-sm sm:text-base tracking-wide shadow-2xl animate-brass flex items-center justify-center gap-2">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg>
+          <span id="btn-set-sail-text">출항하기 (에메랄드 강)</span>
         </button>
 
-        <!-- Clean 2x3 Dock Facility Grid -->
+        <!-- 2x3 Clean Nautical Facility Grid -->
         <div class="grid grid-cols-3 gap-1.5">
-          <button data-modal="market" class="dock-fac-btn dredge-btn py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5 relative">
-            <span class="text-xs font-extrabold text-[#f0e7d5]">💰 어판장</span>
-            <span class="text-[10px] text-[#93a3ad]">어창 / 판매</span>
-            <span id="dock-market-badge" class="hidden absolute top-1 right-1 px-1.5 py-0.2 rounded-full bg-[#e2a43b] text-[#070d12] text-[9px] font-black">0</span>
+          <button data-tab="cargo" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
+            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">어시장</span>
+            <span id="dock-cargo-sub" class="text-[9px] text-[#e8cf9b] font-bold">0 / 8</span>
           </button>
 
-          <button data-modal="bistro" class="dock-fac-btn dredge-btn py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5 relative">
-            <span class="text-xs font-extrabold text-[#f0e7d5]">🍽️ 계약 식당</span>
-            <span class="text-[10px] text-[#93a3ad]">회 / 구이</span>
-            <span id="dock-bistro-badge" class="hidden absolute top-1 right-1 px-1.5 py-0.2 rounded-full bg-[#2f9e73] text-white text-[9px] font-black animate-bounce">!</span>
+          <button data-tab="bistro" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 relative hover:border-[#e8cf9b]">
+            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">계약 식당</span>
+            <span id="dock-bistro-sub" class="text-[9px] text-[#93a3ad] font-bold">0 / 2 조리</span>
+            <span id="dock-bistro-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#e2a43b] text-[#080e13] text-[9px] font-black flex items-center justify-center animate-bounce">!</span>
           </button>
 
-          <button data-modal="shop" class="dock-fac-btn dredge-btn py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5">
-            <span class="text-xs font-extrabold text-[#f0e7d5]">🛒 장비 상점</span>
-            <span class="text-[10px] text-[#93a3ad]">장비 / 미끼</span>
+          <button data-tab="shop" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
+            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">항구 상점</span>
+            <span class="text-[9px] text-[#93a3ad]">장비 · 미끼</span>
           </button>
 
-          <button data-modal="gear" class="dock-fac-btn dredge-btn py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5">
-            <span class="text-xs font-extrabold text-[#f0e7d5]">🎣 장비·선장</span>
-            <span class="text-[10px] text-[#93a3ad]">장착 / 캐릭터</span>
+          <button data-tab="map" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
+            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">해역 선택</span>
+            <span id="dock-map-sub" class="text-[9px] text-[#6de0b3] font-bold truncate max-w-[90%]">에메랄드 강</span>
           </button>
 
-          <button data-modal="map" class="dock-fac-btn dredge-btn py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5">
-            <span class="text-xs font-extrabold text-[#f0e7d5]">🗺️ 해역 선택</span>
-            <span class="text-[10px] text-[#93a3ad]">5대 해역</span>
+          <button data-tab="gear" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
+            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">장비 &amp; 선장</span>
+            <span id="dock-power-sub" class="text-[9px] text-[#e8cf9b] font-bold">장비력 12</span>
           </button>
 
-          <button data-modal="dex" class="dock-fac-btn dredge-btn py-2.5 px-1.5 flex flex-col items-center justify-center gap-0.5">
-            <span class="text-xs font-extrabold text-[#f0e7d5]">📖 어류 도감</span>
-            <span class="text-[10px] text-[#93a3ad]">60종 기록</span>
+          <button data-tab="dex" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
+            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">어류 도감</span>
+            <span id="dock-dex-sub" class="text-[9px] text-[#93a3ad] font-bold">0 / 60</span>
           </button>
         </div>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 2. SAILING HUD (`mode === 'sailing'`)                                 -->
+    <!-- SAILING HUD                                                           -->
     <!-- ===================================================================== -->
-    <div id="sailing-hud" class="absolute inset-0 z-20 pointer-events-none hidden">
-      <!-- Top Bar -->
+    <div id="sail-hud" class="absolute inset-0 z-20 pointer-events-none hidden">
       <div class="safe-top px-3 flex items-start justify-between gap-2">
-        <!-- Top-Left Compact Status -->
-        <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[64%]">
+        <!-- Top-Left: Status & Sea Info -->
+        <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[62%]">
           <div class="dredge-panel px-2.5 py-2 flex flex-col gap-1">
             <div class="flex items-center justify-between gap-2">
-              <button class="brand-dev-trigger flex items-center gap-1 font-cinzel font-extrabold text-[11px] tracking-wider text-[#e6cca0] cursor-pointer truncate">
+              <button id="btn-dev-trigger-sail" class="flex items-center gap-1 font-cinzel font-extrabold text-[11px] tracking-wider text-[#e8cf9b] truncate">
                 <span>AZURE HORIZON</span>
-                <span class="px-1 bg-[#0c1217] border border-[#8f7548] text-[8px] rounded font-sans">V1</span>
+                <span class="px-1 bg-[#0d141a] border border-[#8f7447] text-[9px] text-[#b59867] rounded font-sans font-bold">V1</span>
               </button>
-              <span id="sail-lv-pill" class="px-1.5 py-0.2 bg-[#0c1217] border border-[#8f7548] text-[10px] font-extrabold text-[#e6cca0] rounded shrink-0">Lv.1</span>
+              <span id="sail-lv-pill" class="px-1.5 bg-[#0d141a] border border-[#8f7447] text-[10px] font-extrabold text-[#b59867] rounded shrink-0">Lv.1</span>
             </div>
             <div class="flex items-center gap-2">
-              <div class="flex-1 h-1.5 bg-[#080d12] border border-[#3d321f] rounded-full overflow-hidden">
-                <div id="sail-xp-bar" class="h-full bg-[#b59867]" style="width: 0%;"></div>
+              <div class="flex-1 h-1.5 bg-[#091015] border border-[#3d321f] rounded-full overflow-hidden">
+                <div id="sail-xp-bar" class="h-full bg-[#b59867] transition-all duration-300" style="width: 0%;"></div>
               </div>
-              <span class="text-xs font-extrabold text-[#f0e7d5] shrink-0"><span class="text-[#e2a43b]">G</span> <span id="sail-gold">120</span></span>
+              <div class="text-xs font-extrabold text-[#f0e7d5] shrink-0">
+                <span class="text-[#e2a43b]">G</span> <span id="sail-gold">120</span>
+              </div>
             </div>
           </div>
 
           <div class="flex flex-wrap items-center gap-1">
             <div class="dredge-panel px-2 py-1 flex items-center gap-1.5 text-[10px] font-bold">
               <span id="sail-zone-dot" class="w-2 h-2 rounded-full bg-[#2f9e73]"></span>
-              <span id="sail-sea-name">에메랄드 강</span>
+              <span id="sail-sea-name" class="text-[#f0e7d5]">에메랄드 강</span>
               <span id="sail-depth-tag" class="text-[#6de0b3]">얕은 구역</span>
             </div>
-            <button id="btn-sail-bait" class="dredge-btn px-2 py-1 text-[10px] font-bold text-[#e6cca0]">
-              <span id="sail-bait-label">기본 미끼 ∞</span>
-            </button>
+            <div class="dredge-panel px-2 py-1 text-[10px] font-bold text-[#e8cf9b]" id="sail-bait-pill">기본 미끼 ∞</div>
           </div>
         </div>
 
-        <!-- Top-Right: Single Collapsible Folder Menu Button + Minimap -->
+        <!-- Top-Right: Folder Menu Button + Minimap -->
         <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
           <button id="btn-folder-menu" class="dredge-btn-gold h-9 px-3.5 flex items-center gap-1.5 text-xs relative shadow-lg">
-            <span>📁 메뉴</span>
-            <span id="folder-ready-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2f9e73] text-white border border-[#f0e7d5] text-[10px] font-black flex items-center justify-center animate-bounce">!</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path></svg>
+            <span>메뉴</span>
+            <span id="folder-ready-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#e2a43b] text-[#080e13] border border-[#fff4d4] text-[10px] font-black flex items-center justify-center animate-bounce">1</span>
           </button>
 
           <div class="dredge-panel p-1 flex flex-col items-center">
@@ -387,30 +367,33 @@
 
       <!-- Collapsible Folder Menu Drawer -->
       <div id="folder-backdrop" class="hidden absolute inset-0 z-30 bg-black/45 pointer-events-auto"></div>
-      <div id="folder-drawer" class="hidden absolute top-16 right-3 z-40 w-[244px] dredge-panel p-3 pointer-events-auto animate-pop">
-        <div class="flex items-center justify-between border-b border-[#5c4b2e] pb-2 mb-2">
-          <span class="font-cinzel font-bold text-xs tracking-wider text-[#e6cca0]">SAILING MENU</span>
+      <div id="folder-drawer" class="hidden absolute top-16 right-3 z-40 w-[238px] dredge-panel p-3 pointer-events-auto animate-pop">
+        <div class="flex items-center justify-between border-b border-[#5a482c] pb-2 mb-2">
+          <span class="font-cinzel font-bold text-xs text-[#e8cf9b]">SAILING MENU</span>
           <span id="folder-power-text" class="text-[10px] font-bold text-[#93a3ad]">장비력 12</span>
         </div>
 
-        <button id="btn-folder-dock" class="dredge-btn-gold w-full py-2 text-xs mb-2">⚓ 부두로 귀항</button>
-
         <div class="grid grid-cols-2 gap-1.5 mb-2">
-          <button data-modal="map" class="folder-item-btn dredge-btn py-2 text-xs font-bold">🗺️ 해역</button>
-          <button data-modal="market" class="folder-item-btn dredge-btn py-2 text-xs font-bold" id="folder-cargo-btn">🐟 어창 0/8</button>
-          <button data-modal="bistro" class="folder-item-btn dredge-btn py-2 text-xs font-bold relative">🍽️ 식당</button>
-          <button data-modal="gear" class="folder-item-btn dredge-btn py-2 text-xs font-bold">🎣 장비/미끼</button>
-          <button data-modal="dex" class="folder-item-btn dredge-btn py-2 text-xs font-bold">📖 도감</button>
-          <button id="btn-folder-time" class="dredge-btn py-2 text-xs font-bold">🌅 시간대</button>
+          <button data-tab="cargo" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">🐟 어창 <span id="folder-cargo-cnt" class="text-[#e8cf9b]">0/8</span></button>
+          <button data-tab="map" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">🗺️ 해역</button>
+          <button data-tab="gear" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">🎣 장비/선장</button>
+          <button data-tab="dex" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">📖 도감</button>
         </div>
 
-        <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#5c4b2e]">
-          <button id="btn-folder-audio" class="dredge-btn py-1.5 text-[11px] font-bold">🔊 사운드</button>
-          <button id="btn-folder-viewport" class="dredge-btn py-1.5 text-[11px] font-bold">📱 세로/와이드</button>
+        <button id="btn-folder-return-dock" class="dredge-btn-gold w-full py-2 text-xs mb-2">⚓ 부두로 귀항하기</button>
+
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-[#5a482c]">
+          <button id="btn-sail-time" class="dredge-btn py-1.5 px-2.5 text-[11px] font-bold flex items-center justify-between">
+            <span>시간대</span><span id="label-sail-time" class="text-[#e8cf9b]">낮</span>
+          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-viewport-toggle" class="dredge-btn py-1.5 text-[11px] font-bold">세로 모드</button>
+            <button id="btn-sail-audio" class="dredge-btn py-1.5 text-[11px] font-bold">사운드 설정</button>
+          </div>
         </div>
       </div>
 
-      <!-- Bottom-Left: 360° Virtual Joystick -->
+      <!-- Bottom-Left: 360° Joystick -->
       <div class="absolute bottom-5 left-4 pointer-events-auto">
         <div id="joystick-base">
           <div class="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel font-bold text-[#b59867] pointer-events-none">N</div>
@@ -421,53 +404,54 @@
         </div>
       </div>
 
-      <!-- Bottom-Right: Contextual Cast / Harbor Entry Button -->
-      <div class="absolute bottom-5 right-4 pointer-events-auto">
-        <button id="btn-sail-action" class="w-[86px] h-[86px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f5e1b5]">
-          <span id="sail-act-icon" class="text-xl leading-none mb-0.5">🎣</span>
-          <span id="sail-act-label" class="text-[12px] font-black leading-none">캐스팅</span>
-          <span id="sail-act-sub" class="text-[9px] font-bold opacity-80 mt-0.5">수면</span>
+      <!-- Bottom-Right: Return to Dock quick button + Cast Circle -->
+      <div class="absolute bottom-5 right-4 pointer-events-auto flex flex-col items-end gap-2">
+        <button id="btn-quick-dock" class="dredge-btn px-3 py-1.5 text-[11px] font-bold text-[#e8cf9b]">⚓ 부두 귀항</button>
+        <button id="btn-primary-action" class="w-[84px] h-[84px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f5e1b5]">
+          <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M18 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"></path><path d="M18 8v7a5 5 0 0 1-10 0v-2l3 2"></path></svg>
+          <span id="action-label" class="text-[12px] font-black leading-none">캐스팅</span>
+          <span id="action-sub" class="text-[9px] font-bold opacity-80 mt-0.5">수면</span>
         </button>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 3. FISHING PHASE 1: SEPARATE CASTING & BITE WAITING OVERLAY           -->
+    <!-- FISHING PHASE 1: SEPARATE CASTING & BITE WAIT HUD                     -->
     <!-- ===================================================================== -->
     <div id="casting-hud" class="absolute inset-0 z-30 pointer-events-none hidden flex flex-col justify-between">
       <div class="safe-top px-3 flex justify-end pointer-events-auto">
         <button id="btn-cancel-cast" class="dredge-btn px-3.5 py-1.5 text-xs font-bold text-[#f2a69f]">중단</button>
       </div>
 
-      <div class="flex-1 flex flex-col items-center justify-center px-5 pointer-events-none">
-        <div id="cast-wait-card" class="px-6 py-4 rounded-xl border-2 border-[#b59867] shadow-2xl text-center" style="background: rgba(14, 21, 28, 0.9);">
-          <div id="cast-wait-title" class="text-[22px] font-black text-[#f0e7d5] tracking-wide">입질 기다리는 중...</div>
-          <div id="cast-wait-sub" class="text-xs text-[#e6cca0] font-semibold mt-1">찌가 흔들리면 화면 어디든 터치하세요</div>
+      <div class="flex-1 flex flex-col items-center justify-start pt-16 px-5 pointer-events-none">
+        <div id="cast-wait-card" class="px-6 py-4 rounded-xl border-2 border-[#b59867] shadow-2xl text-center" style="background: rgba(12, 20, 28, 0.9);">
+          <div id="cast-wait-title" class="text-[20px] font-black text-[#f0e7d5] tracking-wide">찌를 주시하세요...</div>
+          <div id="cast-wait-sub" class="text-xs text-[#b59867] font-semibold mt-1">입질 기다리는 중</div>
         </div>
 
         <button id="btn-bite-banner" class="hidden pointer-events-auto px-8 py-4 rounded-2xl border-2 border-[#fff4d4] shadow-[0_0_32px_rgba(226,164,59,0.85)] animate-bounce cursor-pointer" style="background: linear-gradient(180deg, #b83b32 0%, #7a211b 100%);">
-          <div class="text-[26px] font-black text-[#facc15] tracking-wider drop-shadow">⚡ 입질! 지금 화면 터치!</div>
+          <div class="text-[26px] font-black text-[#facc15] tracking-wider drop-shadow">⚡ 입질! 지금 터치!</div>
         </button>
       </div>
-      <div class="h-20"></div>
+      <div class="h-16"></div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- 4. FISHING PHASE 2: ACTIVE BATTLE HUD (TOP HP+TENSION, CLEAN BOTTOM)  -->
+    <!-- FISHING PHASE 2: BATTLE HUD (HP + TENSION TOP, NO BOTTOM BOX!)        -->
     <!-- ===================================================================== -->
     <div id="battle-hud" class="absolute inset-0 z-30 pointer-events-none hidden">
       <div class="safe-top px-3 flex flex-col gap-1.5">
         <div id="battle-top-panel" class="dredge-panel p-2.5 pointer-events-auto">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <div class="flex items-center gap-1.5 min-w-0">
-              <span id="battle-rarity" class="px-1.5 py-0.5 text-[10px] font-extrabold bg-[#1a2630] border border-[#8f7548] text-[#e6cca0] rounded shrink-0">노말</span>
+              <span id="battle-rarity" class="px-1.5 py-0.5 text-[10px] font-extrabold bg-[#1c2831] border border-[#8f7447] text-[#e8cf9b] rounded shrink-0">노말</span>
               <span id="battle-fish-name" class="font-black text-sm text-[#f0e7d5] truncate">붕어</span>
             </div>
             <button id="btn-cancel-battle" class="dredge-btn px-2.5 py-0.5 text-[11px] font-bold text-[#f2a69f] shrink-0">중단</button>
           </div>
 
           <!-- ROW 1: Fish HP Bar -->
-          <div class="relative w-full h-4 bg-[#080d12] border border-[#8f7548] rounded-[3px] overflow-hidden mb-2">
+          <div class="relative w-full h-4 bg-[#091015] border border-[#8f7447] rounded-[3px] overflow-hidden mb-2">
             <div id="battle-hp-fill" class="h-full bg-gradient-to-r from-[#8f2d26] via-[#c9443a] to-[#e2a43b] transition-all duration-75" style="width: 100%;"></div>
             <div class="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-black text-white drop-shadow">
               <span>체력</span>
@@ -475,12 +459,12 @@
             </div>
           </div>
 
-          <!-- ROW 2: Panoramic 4-Zone Tension Bar directly underneath HP -->
+          <!-- ROW 2: High-Visibility 4-Zone Panorama Tension Bar -->
           <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
-            <span id="tension-status-badge" class="text-[#6de0b3]">안정</span>
+            <span id="tension-status-badge" class="text-[#6de0b3]">안전</span>
             <span id="tension-pct-text" class="font-mono font-black text-sm text-[#f0e7d5]">35%</span>
           </div>
-          <div class="relative w-full h-7 bg-[#080d12] border-2 border-[#b59867] rounded-[4px] overflow-hidden">
+          <div class="relative w-full h-7 bg-[#091015] border-2 border-[#b59867] rounded-[4px] overflow-hidden">
             <div class="absolute inset-y-0 left-0 bg-[#334155]/80" style="width: 25%;"></div>
             <div class="absolute inset-y-0 bg-[#2f9e73]/85 border-l border-white/20" style="left: 25%; width: 40%;"></div>
             <div class="absolute inset-y-0 bg-gradient-to-r from-[#d49a3a] via-[#f5c85b] to-[#d49a3a] border-x border-[#fff4d4]/80" style="left: 65%; width: 19%;"></div>
@@ -488,59 +472,38 @@
 
             <div class="absolute inset-0 flex items-center text-[9px] font-black text-white/95 pointer-events-none drop-shadow">
               <div class="w-[25%] text-center opacity-80">느슨</div>
-              <div class="w-[40%] text-center">안정</div>
-              <div class="w-[19%] text-center text-[#0e151a]">★1.7x</div>
+              <div class="w-[40%] text-center">안전</div>
+              <div class="w-[19%] text-center text-[#101519]">★1.7x</div>
               <div class="w-[16%] text-center">위험</div>
             </div>
 
-            <div id="tension-needle" class="absolute inset-y-0 w-[6px] -ml-[3px] bg-white border border-[#070d12] shadow-[0_0_10px_#fff]" style="left: 35%;"></div>
+            <div id="tension-needle" class="absolute inset-y-0 w-[6px] -ml-[3px] bg-white border border-[#080e13] shadow-[0_0_10px_#fff]" style="left: 35%;"></div>
           </div>
         </div>
 
         <div id="battle-alert-strip" class="hidden px-3 py-1.5 bg-[#4a1816]/95 border border-[#e2a43b] text-[#fff4d4] text-xs font-black text-center rounded shadow-lg"></div>
       </div>
 
-      <!-- Floating Reaction Bonus Callout -->
-      <div id="reaction-callout" class="hidden absolute top-[34%] left-1/2 -translate-x-1/2 text-center pointer-events-none">
+      <!-- Reaction Callout -->
+      <div id="reaction-callout" class="hidden absolute top-[32%] left-1/2 -translate-x-1/2 text-center pointer-events-none">
         <div id="reaction-title" class="font-cinzel font-extrabold text-4xl text-[#facc15] drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">PERFECT!</div>
         <div id="reaction-sub" class="text-sm font-black text-white drop-shadow mt-0.5">-10% HP</div>
       </div>
 
-      <!-- Bottom-Right 144x144 Translucent Rotating Reel (NO box, NO instruction text!) -->
-      <canvas id="reel-canvas" width="144" height="144" class="absolute pointer-events-none transition-opacity duration-150" style="right: 16px; bottom: 20px; width: 144px; height: 144px; opacity: 0.72;"></canvas>
+      <!-- Bottom-Right Semi-Transparent Rotating Reel (144x144, clean & unobstructed) -->
+      <canvas id="reel-canvas" width="144" height="144" class="absolute pointer-events-none transition-opacity duration-150" style="right: 16px; bottom: 18px; width: 144px; height: 144px; opacity: 0.72;"></canvas>
     </div>
 
-    <!-- Audio Volume & Mute Popover -->
-    <div id="audio-popover" class="hidden absolute top-16 right-3 z-50 w-[236px] dredge-panel p-3.5 flex-col gap-2.5 animate-pop">
-      <div class="flex items-center justify-between border-b border-[#5c4b2e] pb-1.5">
-        <span class="text-xs font-extrabold text-[#e6cca0]">🔊 사운드 설정</span>
-        <button id="btn-close-audio" class="text-xs text-[#93a3ad] hover:text-white font-bold">✕</button>
-      </div>
-      <div>
-        <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-          <span>배경음악 (BGM)</span>
-          <button id="btn-bgm-mute" class="dredge-btn px-2 py-0.5 text-[10px]">ON</button>
-        </div>
-        <input id="slider-bgm" type="range" min="0" max="1" step="0.05" value="0.45" class="w-full" />
-      </div>
-      <div>
-        <div class="flex items-center justify-between text-[11px] font-bold mb-1">
-          <span>효과음 / 바다 자연음</span>
-          <button id="btn-sfx-mute" class="dredge-btn px-2 py-0.5 text-[10px]">ON</button>
-        </div>
-        <input id="slider-sfx" type="range" min="0" max="1" step="0.05" value="0.7" class="w-full" />
-      </div>
-    </div>
-
-    <!-- Floating Developer Mode Dock -->
-    <div id="dev-dock" class="hidden absolute bottom-32 right-3 z-40 flex-col items-end gap-1.5">
+    <!-- Developer Mode Floating Dock -->
+    <div id="dev-dock" class="hidden absolute bottom-36 right-3 z-40 flex-col items-end gap-1.5">
       <button id="btn-dev-toggle" class="dredge-btn-gold px-2.5 py-1 text-[11px] shadow-xl">DEV</button>
-      <div id="dev-panel" class="hidden dredge-panel p-2.5 w-44 flex-col gap-1.5">
-        <div class="text-[10px] font-extrabold text-[#e6cca0] border-b border-[#5c4b2e] pb-1">개발자 전용 패널</div>
+      <div id="dev-panel" class="hidden dredge-panel p-2.5 w-48 flex-col gap-1.5">
+        <div class="text-[10px] font-extrabold text-[#e8cf9b] border-b border-[#5a482c] pb-1">개발자 전용 패널 (V1)</div>
         <button id="dev-gold" class="dredge-btn py-1 text-[11px] font-bold">+100,000 G</button>
         <button id="dev-lv" class="dredge-btn py-1 text-[11px] font-bold">+Lv 상승</button>
-        <button id="dev-fish" class="dredge-btn py-1 text-[11px] font-bold text-[#e6cca0]">테스트 전설 입질</button>
-        <button id="dev-mode" class="dredge-btn py-1 text-[11px] font-bold text-[#6de0b3]">부두 ↔ 항해 전환</button>
+        <button id="dev-legend" class="dredge-btn py-1 text-[11px] font-bold text-[#e8cf9b]">전설 어종 즉시 입질</button>
+        <button id="dev-cook" class="dredge-btn py-1 text-[11px] font-bold text-[#6de0b3]">식당 요리 즉시 완료</button>
+        <button id="dev-paths" class="dredge-btn py-1 text-[11px] font-bold text-[#7dd3fc]">GitHub 에셋 경로 보기</button>
         <button id="dev-reset" class="dredge-btn py-1 text-[11px] font-bold text-[#f2a69f]">세이브 초기화</button>
       </div>
     </div>
@@ -551,15 +514,18 @@
     <!-- Trophy Catch Result Modal -->
     <div id="catch-modal" class="hidden absolute inset-0 z-40 items-center justify-center bg-black/75 backdrop-blur-[2px] p-4">
       <div class="dredge-panel p-5 w-full max-w-[340px] text-center">
-        <div class="font-cinzel font-extrabold text-2xl tracking-widest text-[#e6cca0]">CATCH!</div>
+        <div class="font-cinzel font-extrabold text-2xl tracking-widest text-[#e8cf9b]">CATCH!</div>
         <div class="flex items-center justify-center gap-1.5 my-1.5">
-          <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#b59867] text-[#070d12] text-[10px] font-black rounded">NEW 도감</span>
+          <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#b59867] text-[#080e13] text-[10px] font-black rounded">NEW 도감</span>
           <span id="catch-rec-tag" class="hidden px-2 py-0.5 bg-[#2f9e73] text-white text-[10px] font-black rounded">NEW RECORD</span>
-          <span id="catch-grade-tag" class="px-2 py-0.5 bg-[#18232c] border border-[#8f7548] text-[10px] font-bold rounded">노말</span>
+          <span id="catch-grade-tag" class="px-2 py-0.5 bg-[#16212b] border border-[#8f7447] text-[10px] font-bold rounded">노말</span>
         </div>
 
         <h2 id="catch-name" class="text-xl font-black text-[#f0e7d5] mb-2">붕어</h2>
-        <div id="catch-art-box" class="dredge-card w-32 h-24 mx-auto my-2 flex items-center justify-center relative overflow-hidden p-2"></div>
+        <div class="dredge-card w-32 h-24 mx-auto my-2 flex items-center justify-center relative p-2">
+          <div id="catch-art" class="w-full h-full flex items-center justify-center"></div>
+          <span id="catch-rank" class="absolute top-1 right-2 font-cinzel font-extrabold text-lg text-[#e8cf9b]">S</span>
+        </div>
 
         <div class="grid grid-cols-3 gap-1.5 my-3 text-xs">
           <div class="dredge-card p-2">
@@ -567,14 +533,14 @@
             <div id="catch-cm" class="font-extrabold text-[#f0e7d5]">32.5cm</div>
           </div>
           <div class="dredge-card p-2">
-            <div class="text-[10px] text-[#93a3ad]">시세</div>
-            <div id="catch-gold" class="font-extrabold text-[#e6cca0]">45 G</div>
+            <div class="text-[10px] text-[#93a3ad]">예상 시세</div>
+            <div id="catch-gold" class="font-extrabold text-[#e8cf9b]">45 G</div>
             <div id="catch-sera-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">세라+10%</div>
           </div>
           <div class="dredge-card p-2">
             <div class="text-[10px] text-[#93a3ad]">경험치</div>
             <div id="catch-xp" class="font-extrabold text-[#6de0b3]">+25 XP</div>
-            <div id="catch-kai-tag" class="hidden text-[9px] text-[#e6cca0] font-bold">카이+10%</div>
+            <div id="catch-kai-tag" class="hidden text-[9px] text-[#e8cf9b] font-bold">카이+10%</div>
           </div>
         </div>
 
@@ -582,13 +548,13 @@
       </div>
     </div>
 
-    <!-- Unified Maritime Modal (market / bistro / shop / gear / map / dex) -->
+    <!-- Main Facility Modal -->
     <div id="menu-modal" class="hidden absolute inset-0 z-40 items-end sm:items-center justify-center bg-black/75 backdrop-blur-[2px] p-2">
       <div class="dredge-panel w-full h-[90%] flex flex-col overflow-hidden">
-        <div class="px-3.5 py-2.5 bg-[#0c1217] border-b border-[#5c4b2e] flex items-center justify-between gap-2">
-          <h2 id="modal-title" class="font-bold text-sm text-[#e6cca0] truncate">어판장</h2>
+        <div class="px-3.5 py-2.5 bg-[#0d141a] border-b border-[#5a482c] flex items-center justify-between gap-2">
+          <h2 id="modal-title" class="font-bold text-sm text-[#e8cf9b] truncate">항구 상점</h2>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="px-2.5 py-1 bg-[#18232c] border border-[#8f7548] text-[#e6cca0] text-xs font-extrabold rounded">
+            <span class="px-2.5 py-1 bg-[#16212b] border border-[#8f7447] text-[#e8cf9b] text-xs font-extrabold rounded">
               G <span id="modal-gold">0</span>
             </span>
             <button id="btn-close-modal" class="dredge-btn w-8 h-8 font-bold text-sm">✕</button>
@@ -598,7 +564,33 @@
       </div>
     </div>
 
-    <!-- Custom Reset Confirm Modal -->
+    <!-- Audio Settings Modal -->
+    <div id="audio-modal" class="hidden absolute inset-0 z-50 items-center justify-center bg-black/75 p-4">
+      <div class="dredge-panel p-5 w-full max-w-[300px]">
+        <div class="flex items-center justify-between border-b border-[#5a482c] pb-2 mb-3">
+          <h3 class="font-bold text-sm text-[#e8cf9b]">사운드 설정</h3>
+          <button id="btn-close-audio" class="dredge-btn w-7 h-7 text-xs font-bold">✕</button>
+        </div>
+        <div class="flex flex-col gap-2.5 text-xs">
+          <div class="dredge-card p-2.5 flex items-center justify-between">
+            <div>
+              <div class="font-bold">배경음악 (BGM)</div>
+              <div class="text-[10px] text-[#93a3ad]">부두·항해·낚시 테마</div>
+            </div>
+            <button id="btn-toggle-bgm" class="dredge-btn-gold px-3 py-1 text-xs">ON</button>
+          </div>
+          <div class="dredge-card p-2.5 flex items-center justify-between">
+            <div>
+              <div class="font-bold">효과음 &amp; 자연음 (SFX)</div>
+              <div class="text-[10px] text-[#93a3ad]">파도·모터·캐스팅·포획</div>
+            </div>
+            <button id="btn-toggle-sfx" class="dredge-btn-gold px-3 py-1 text-xs">ON</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Reset Confirm Modal -->
     <div id="reset-modal" class="hidden absolute inset-0 z-50 items-center justify-center bg-black/80 p-4">
       <div class="dredge-panel p-5 w-full max-w-[300px] text-center">
         <h3 class="text-base font-extrabold text-[#f2a69f] mb-2">세이브 초기화</h3>
@@ -615,321 +607,91 @@
     import * as THREE from 'three';
 
     // =========================================================================
-    // 1. AUTOMATIC GITHUB PAGES STATIC PNG RESOLVER (ZERO BLOB: ERRORS)
+    // 1. GITHUB PAGES STATIC PNG AUTO-DETECTION ASSET MANAGER (ZERO MANUAL UPLOAD)
     // =========================================================================
-    const isHttpEnv = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-
-    const AssetResolver = {
-      cache: {}, // path -> { img, loaded: boolean }
-
-      probe(path, onReady) {
-        if (!isHttpEnv) return;
-        if (this.cache[path]) return;
-        const entry = { img: new Image(), loaded: false };
-        this.cache[path] = entry;
-        entry.img.onload = () => {
-          entry.loaded = true;
-          if (onReady) onReady(entry.img);
-        };
-        entry.img.onerror = () => {
-          entry.loaded = false;
-        };
-        entry.img.src = path;
-      },
-
-      getImage(path) {
-        const e = this.cache[path];
-        return (e && e.loaded) ? e.img : null;
-      },
-
-      renderTag(path, fallbackSvgOrEmoji, cls = 'w-10 h-10 object-contain') {
-        const loadedImg = this.getImage(path);
-        if (loadedImg) {
-          return `<img src="${path}" class="${cls}" alt="" />`;
-        }
-        return `<div class="flex items-center justify-center ${cls}">${fallbackSvgOrEmoji}</div>`;
-      },
-
-      preloadAll() {
-        if (!isHttpEnv) return;
-        for (let i = 1; i <= 8; i++) this.probe(`./assets/boats/boat_${i}.png`, () => { if (isModalOpen) renderModalBody(); updateDockUI(); });
-        this.probe('./assets/characters/char_sera.png', () => { updateDockUI(); if (isModalOpen) renderModalBody(); });
-        this.probe('./assets/characters/char_kai.png', () => { updateDockUI(); if (isModalOpen) renderModalBody(); });
-        for (let i = 1; i <= 10; i++) {
-          this.probe(`./assets/rods/rod_${i}.png`);
-          this.probe(`./assets/reels/reel_${i}.png`);
-          this.probe(`./assets/lines/line_${i}.png`);
-        }
-        for (let i = 1; i <= 4; i++) this.probe(`./assets/baits/bait_${i}.png`);
-        for (let i = 1; i <= 60; i++) this.probe(`./assets/fish/fish_${i}.png`);
-      }
-    };
-
-    // =========================================================================
-    // 2. COMPLETE AUDIO ENGINE (3 GITHUB PAGES BGM + PROCEDURAL SFX & AMBIENCE)
-    // =========================================================================
-    class AudioEngine {
+    class AssetManager {
       constructor() {
-        this.ctx = null;
-        this.ready = false;
-        this.bgmMuted = false;
-        this.sfxMuted = false;
-        this.bgmVol = 0.45;
-        this.sfxVol = 0.70;
-        this.bgmTracks = {};
-        this.currentBgmKey = null;
-        this.oceanGain = null;
-        this.motorGain = null;
-        this.motorOsc1 = null;
-        this.motorOsc2 = null;
-        this.lastReel = 0;
-        this.lastCreak = 0;
+        this.canFetch = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        this.cache = new Map(); // path -> { status: 'loading'|'ok'|'fail', img }
       }
 
-      unlock() {
-        if (this.ready) {
-          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-          return;
+      preload(path, onOk) {
+        if (!this.canFetch) return null;
+        const entry = this.cache.get(path);
+        if (entry) {
+          if (entry.status === 'ok' && onOk) onOk(entry.img);
+          return entry.status === 'ok' ? entry.img : null;
         }
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AC();
-          this.ready = true;
-          this.setupOceanAmbience();
-          this.setupBoatMotor();
-          this.initBgmTracks();
-          this.switchBgm(gameMode);
-        } catch (e) {}
+        const img = new Image();
+        const rec = { status: 'loading', img };
+        this.cache.set(path, rec);
+        img.onload = () => { rec.status = 'ok'; if (onOk) onOk(img); };
+        img.onerror = () => { rec.status = 'fail'; };
+        img.src = path;
+        return null;
       }
 
-      initBgmTracks() {
-        if (!isHttpEnv) return;
-        const map = {
-          dock: './assets/audio/bgm_dock.mp3',
-          sailing: './assets/audio/bgm_sail.mp3',
-          fishing: './assets/audio/bgm_fish.mp3'
-        };
-        Object.entries(map).forEach(([key, src]) => {
-          const el = new Audio();
-          el.loop = true;
-          el.volume = 0;
-          el.preload = 'auto';
-          let broken = false;
-          el.addEventListener('error', () => { broken = true; });
-          el.src = src;
-          this.bgmTracks[key] = { el, isBroken: () => broken };
-        });
+      getImageIfReady(path) {
+        if (!this.canFetch) return null;
+        const rec = this.cache.get(path);
+        if (rec?.status === 'ok') return rec.img;
+        if (!rec) this.preload(path);
+        return null;
       }
 
-      switchBgm(modeKey) {
-        this.currentBgmKey = modeKey;
-        if (!isHttpEnv || !this.ready) return;
-        Object.entries(this.bgmTracks).forEach(([key, track]) => {
-          if (track.isBroken()) return;
-          const targetVol = (key === modeKey && !this.bgmMuted) ? this.bgmVol : 0;
-          if (targetVol > 0 && track.el.paused) {
-            track.el.play().catch(() => {});
-          }
-          this.fadeAudioElement(track.el, targetVol);
-        });
-      }
-
-      fadeAudioElement(el, targetVol) {
-        if (el._fadeId) clearInterval(el._fadeId);
-        el._fadeId = setInterval(() => {
-          const diff = targetVol - el.volume;
-          if (Math.abs(diff) < 0.03) {
-            el.volume = targetVol;
-            if (targetVol === 0 && !el.paused) el.pause();
-            clearInterval(el._fadeId);
-            el._fadeId = null;
-          } else {
-            el.volume = Math.max(0, Math.min(1, el.volume + diff * 0.2));
-          }
-        }, 50);
-      }
-
-      refreshVolumes() {
-        if (this.oceanGain && this.ctx) {
-          this.oceanGain.gain.setTargetAtTime(this.sfxMuted ? 0 : 0.05 * this.sfxVol, this.ctx.currentTime, 0.1);
-        }
-        if (this.currentBgmKey) this.switchBgm(this.currentBgmKey);
-      }
-
-      // 1. Continuous Ocean Nature Ambience (Pink/Brown noise + slow LFO wave filter)
-      setupOceanAmbience() {
-        const sr = this.ctx.sampleRate;
-        const buf = this.ctx.createBuffer(1, sr * 3, sr);
-        const data = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < data.length; i++) {
-          const white = Math.random() * 2 - 1;
-          last = (last + 0.04 * white) / 1.04;
-          data[i] = last * 3.2;
-        }
-        const src = this.ctx.createBufferSource();
-        src.buffer = buf; src.loop = true;
-
-        const filter = this.ctx.createBiquadFilter();
-        filter.type = 'lowpass'; filter.frequency.value = 340;
-
-        // Slow wave LFO modulating filter frequency
-        const lfo = this.ctx.createOscillator();
-        lfo.frequency.value = 0.14;
-        const lfoGain = this.ctx.createGain();
-        lfoGain.gain.value = 140;
-        lfo.connect(lfoGain); lfoGain.connect(filter.frequency);
-        lfo.start();
-
-        this.oceanGain = this.ctx.createGain();
-        this.oceanGain.gain.value = this.sfxMuted ? 0 : 0.05 * this.sfxVol;
-
-        src.connect(filter); filter.connect(this.oceanGain); this.oceanGain.connect(this.ctx.destination);
-        src.start();
-      }
-
-      // 2. Boat Engine / Outboard Motor Sound (active during Sailing, pitch/vol follows speed)
-      setupBoatMotor() {
-        this.motorOsc1 = this.ctx.createOscillator();
-        this.motorOsc1.type = 'triangle'; this.motorOsc1.frequency.value = 46;
-
-        this.motorOsc2 = this.ctx.createOscillator();
-        this.motorOsc2.type = 'sawtooth'; this.motorOsc2.frequency.value = 92;
-
-        const lp = this.ctx.createBiquadFilter();
-        lp.type = 'lowpass'; lp.frequency.value = 170;
-
-        this.motorGain = this.ctx.createGain();
-        this.motorGain.gain.value = 0;
-
-        this.motorOsc1.connect(lp);
-        this.motorOsc2.connect(lp);
-        lp.connect(this.motorGain);
-        this.motorGain.connect(this.ctx.destination);
-        this.motorOsc1.start();
-        this.motorOsc2.start();
-      }
-
-      updateMotor(speedRatio, active) {
-        if (!this.ready || !this.motorGain) return;
-        const now = this.ctx.currentTime;
-        if (!active || this.sfxMuted) {
-          this.motorGain.gain.setTargetAtTime(0, now, 0.12);
-          return;
-        }
-        const r = Math.max(0, Math.min(1, speedRatio));
-        const vol = (0.012 + r * 0.045) * this.sfxVol;
-        this.motorGain.gain.setTargetAtTime(vol, now, 0.1);
-        this.motorOsc1.frequency.setTargetAtTime(42 + r * 48, now, 0.1);
-        this.motorOsc2.frequency.setTargetAtTime(84 + r * 96, now, 0.1);
-      }
-
-      tone(f, dur, type = 'sine', vol = 0.12, slide = null) {
-        if (!this.ready || this.sfxMuted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-        o.type = type; o.frequency.setValueAtTime(f, now);
-        if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
-        g.gain.setValueAtTime(vol * this.sfxVol, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(now); o.stop(now + dur);
-      }
-
-      noiseBurst(dur, freq, q = 2, vol = 0.12) {
-        if (!this.ready || this.sfxMuted || !this.ctx) return;
-        const sr = this.ctx.sampleRate;
-        const buf = this.ctx.createBuffer(1, Math.floor(sr * dur), sr);
-        const d = buf.getChannelData(0);
-        for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        const src = this.ctx.createBufferSource(); src.buffer = buf;
-        const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = q;
-        const g = this.ctx.createGain();
-        const now = this.ctx.currentTime;
-        g.gain.setValueAtTime(vol * this.sfxVol, now);
-        g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        src.connect(bp); bp.connect(g); g.connect(this.ctx.destination);
-        src.start(now);
-      }
-
-      // 3. Rod Cast Sound (Whoosh + Water Plop 260ms later)
-      playCast() {
-        this.noiseBurst(0.24, 950, 1.8, 0.13);
-        this.tone(480, 0.22, 'sine', 0.08, 160);
-        setTimeout(() => {
-          this.tone(240, 0.14, 'sine', 0.14, 90);
-          this.noiseBurst(0.16, 520, 1.2, 0.12);
-        }, 260);
-      }
-
-      // 4. Bite Alert & Hookset Sounds
-      playBite() {
-        this.noiseBurst(0.18, 640, 1.2, 0.14);
-        this.tone(740, 0.11, 'triangle', 0.16);
-        setTimeout(() => this.tone(1046, 0.18, 'triangle', 0.16), 80);
-      }
-      playHookset(grade) {
-        this.noiseBurst(0.14, 1200, 2.0, 0.12);
-        if (grade === 'PERFECT') {
-          [587, 880, 1174].forEach((f, i) => setTimeout(() => this.tone(f, 0.18, 'triangle', 0.16), i * 50));
-        } else if (grade === 'GREAT') {
-          [523, 784].forEach((f, i) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.14), i * 60));
-        } else {
-          this.tone(440, 0.14, 'triangle', 0.12);
-        }
-      }
-
-      // 5. Catch Victory Fanfare
-      playCatchVictory(isHighGrade) {
-        this.noiseBurst(0.2, 700, 1.0, 0.12);
-        const notes = isHighGrade ? [523, 659, 784, 1046, 1318] : [523, 659, 784, 1046];
-        notes.forEach((f, i) => setTimeout(() => this.tone(f, 0.24, 'triangle', 0.15), i * 80));
-      }
-
-      playDash() { this.tone(460, 0.08, 'sawtooth', 0.1); setTimeout(() => this.tone(620, 0.11, 'sawtooth', 0.1), 85); }
-      playCounter() { this.tone(587, 0.09, 'sine', 0.15); setTimeout(() => this.tone(880, 0.16, 'triangle', 0.15), 60); }
-      playDive() { this.tone(240, 0.18, 'sine', 0.12, 120); }
-      playSnap() { this.tone(185, 0.3, 'sawtooth', 0.15, 50); }
-      playCoin() { this.tone(980, 0.08, 'sine', 0.12); setTimeout(() => this.tone(1320, 0.14, 'sine', 0.12), 60); }
-      playReel(t) {
-        if (!this.ready || this.sfxMuted) return;
-        const now = performance.now();
-        if (now - this.lastReel > Math.max(44, 125 - t * 0.78)) { this.lastReel = now; this.tone(250 + t * 4.2, 0.026, 'square', 0.028); }
-        if (t > 84 && now - this.lastCreak > 220) { this.lastCreak = now; this.tone(155 + t * 2, 0.08, 'sawtooth', 0.045, 115); }
+      renderImgOrFallback(path, fallbackHTML, cls = 'w-10 h-10 object-contain') {
+        if (!this.canFetch) return fallbackHTML;
+        const rec = this.cache.get(path);
+        if (rec?.status === 'fail') return fallbackHTML;
+        const encoded = encodeURIComponent(fallbackHTML);
+        return `<img src="${path}" class="${cls}" alt="" onerror="this.outerHTML=decodeURIComponent('${encoded}')" />`;
       }
     }
-    const audio = new AudioEngine();
+    const assets = new AssetManager();
+
+    // High-detail procedural SVG fallback for Fish & Aquatic Creatures
+    function getFishSVG(fish) {
+      const gi = GRADE_INFO[fish.grade] || GRADE_INFO['노말'];
+      const c1 = gi.color;
+      return `<svg viewBox="0 0 120 76" class="w-full h-full">
+        <defs><linearGradient id="fg_${fish.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="#1e293b"/></linearGradient></defs>
+        <path d="M16 38 Q42 14 78 24 Q94 28 102 36 L116 20 L110 38 L116 56 L102 42 Q90 54 72 54 Q40 58 16 38 Z" fill="url(#fg_${fish.id})" stroke="#f0e7d5" stroke-width="1.5" opacity="0.92"/>
+        <circle cx="34" cy="34" r="3.5" fill="#080e13"/>
+        <circle cx="35" cy="33" r="1.2" fill="#fff"/>
+        <text x="64" y="43" text-anchor="middle" font-size="22">${fish.icon}</text>
+      </svg>`;
+    }
 
     // =========================================================================
-    // 3. CORE GAME DATA (5 SEAS, 60 SPECIES, 38 GEAR, 4 BAITS, 2 CAPTAINS)
+    // 2. CORE DATA: 5 SEAS, 60 SPECIES, 38 GEAR, 4 BAITS, 2 CAPTAINS, 5 BISTROS
     // =========================================================================
     const MAPS = [
-      { id: 'river', name: '에메랄드 강', unlockLv: 1, recPower: 16, width: 140, height: 240, waterColor: 0x1fb89a, waveAmp: 0.22, dot: '#2f9e73', theme: 'river', desc: '잔잔한 에메랄드빛 강물과 푸른 언덕.' },
-      { id: 'coral', name: '산호초 연안', unlockLv: 3, recPower: 52, width: 220, height: 380, waterColor: 0x0ea5c6, waveAmp: 0.38, dot: '#48a8c7', theme: 'coral', desc: '청량한 터키옥 바다와 산호 모래섬.' },
-      { id: 'cobalt', name: '코발트 외해', unlockLv: 6, recPower: 135, width: 320, height: 540, waterColor: 0x164e9e, waveAmp: 0.66, dot: '#5b8fd9', theme: 'cobalt', desc: '굵은 너울과 해식 기둥이 솟은 외해.' },
-      { id: 'volcano', name: '고대의 화산 해구', unlockLv: 10, recPower: 310, width: 440, height: 740, waterColor: 0x4c2838, waveAmp: 0.86, dot: '#e07a3f', theme: 'volcano', desc: '붉은 화산 봉우리와 고대 석조 유적.' },
-      { id: 'aurora', name: '오로라 신화 성역', unlockLv: 14, recPower: 640, width: 580, height: 980, waterColor: 0x26215c, waveAmp: 1.02, dot: '#e6cca0', theme: 'aurora', desc: '오로라 커튼과 수정 첨탑의 성역.' }
+      { id: 'river', name: '에메랄드 강', unlockLv: 1, recPower: 16, width: 150, height: 260, waterColor: 0x1fb89a, waveAmp: 0.22, dot: '#2f9e73', theme: 'river', desc: '잔잔한 에메랄드빛 강물과 푸른 산맥.' },
+      { id: 'coral', name: '산호초 연안', unlockLv: 3, recPower: 52, width: 230, height: 380, waterColor: 0x0ea5c6, waveAmp: 0.38, dot: '#48a8c7', theme: 'coral', desc: '청량한 터키옥 바다와 등대·야자수 섬.' },
+      { id: 'cobalt', name: '코발트 외해', unlockLv: 6, recPower: 135, width: 330, height: 560, waterColor: 0x164e9e, waveAmp: 0.68, dot: '#5b8fd9', theme: 'cobalt', desc: '굵은 너울과 해식 기둥이 솟은 외해.' },
+      { id: 'volcano', name: '고대 화산 해구', unlockLv: 10, recPower: 310, width: 440, height: 760, waterColor: 0x4c2838, waveAmp: 0.88, dot: '#e07a3f', theme: 'volcano', desc: '붉은 화산 봉우리와 고대 석조 유적.' },
+      { id: 'aurora', name: '오로라 신화 성역', unlockLv: 14, recPower: 640, width: 560, height: 960, waterColor: 0x26215c, waveAmp: 1.05, dot: '#e8cf9b', theme: 'aurora', desc: '오로라 커튼과 수정 첨탑이 빛나는 성역.' }
     ];
 
-    // Rebalanced Fair Escape Speeds (1.8 ~ 3.8 m/s base drift when not reeling!)
+    // BALANCED escapeBase (toned down for fair, engaging fights!)
     const GRADE_INFO = {
-      '노말': { color: '#cbd5e1', bg: 'rgba(148,163,184,0.18)', skillChance: 0.18, cookMult: 1.0, escapeBase: 1.85 },
-      '레어': { color: '#6cb4d4', bg: 'rgba(72,168,199,0.22)', skillChance: 0.32, cookMult: 1.2, escapeBase: 2.35 },
-      '에픽': { color: '#b48ce2', bg: 'rgba(156,110,209,0.24)', skillChance: 0.48, cookMult: 1.45, escapeBase: 2.85 },
-      '유니크': { color: '#e08b4f', bg: 'rgba(212,122,58,0.26)', skillChance: 0.64, cookMult: 1.75, escapeBase: 3.35 },
-      '전설': { color: '#facc15', bg: 'rgba(201,168,106,0.32)', skillChance: 0.80, cookMult: 2.1, escapeBase: 3.85 }
+      '노말': { color: '#cbd5e1', bg: 'rgba(148,163,184,0.18)', skillChance: 0.18, cookMult: 1.0, escapeBase: 2.6, fanfareLen: 3 },
+      '레어': { color: '#6cb4d4', bg: 'rgba(72,168,199,0.22)', skillChance: 0.34, cookMult: 1.2, escapeBase: 3.6, fanfareLen: 4 },
+      '에픽': { color: '#b48ce2', bg: 'rgba(156,110,209,0.24)', skillChance: 0.50, cookMult: 1.45, escapeBase: 4.8, fanfareLen: 5 },
+      '유니크': { color: '#e08b4f', bg: 'rgba(212,122,58,0.26)', skillChance: 0.66, cookMult: 1.75, escapeBase: 6.0, fanfareLen: 5 },
+      '전설': { color: '#facc15', bg: 'rgba(201,168,106,0.32)', skillChance: 0.80, cookMult: 2.1, escapeBase: 7.4, fanfareLen: 6 }
     };
 
     const CAPTAINS = [
-      { id: 'char_sera', path: './assets/characters/char_sera.png', name: '세라 (Sera)', gender: '여성 선장', emoji: '👩‍✈️', perk: '골드 +10%', goldMult: 1.10, xpMult: 1.00, coat: 0xb8443a, hair: 0x5c3a21, desc: '상인 조합 출신 항해사. 모든 판매 및 식당 정산 시 골드 +10%.' },
-      { id: 'char_kai', path: './assets/characters/char_kai.png', name: '카이 (Kai)', gender: '남성 선장', emoji: '👨‍✈️', perk: '경험치 +10%', goldMult: 1.00, xpMult: 1.10, coat: 0x2c5e7a, hair: 0x1e242b, desc: '심해 생태 연구가 선장. 모든 어종 포획 시 경험치 +10%.' }
+      { id: 'char_sera', name: '세라 (Sera)', gender: '여성 선장', emoji: '👩‍✈️', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, coat: 0xb8443a, hair: 0x5c3a21, img: './assets/characters/char_sera.png', desc: '노련한 상인 조합 항해사. 모든 어획물 판매 및 식당 정산 시 골드 +10%.' },
+      { id: 'char_kai', name: '카이 (Kai)', gender: '남성 선장', emoji: '👨‍✈️', perk: '경험치 획득량 +10%', goldMult: 1.00, xpMult: 1.10, coat: 0x2c5e7a, hair: 0x1e242b, img: './assets/characters/char_kai.png', desc: '심해 생태 연구가 선장. 모든 어종 포획 시 경험치 +10%.' }
     ];
 
     const BAITS = [
-      { id: 'basic', path: './assets/baits/bait_1.png', name: '기본 미끼', icon: '🪱', price: 0, qty: 1, infinite: true, boost: 0.0, desc: '효과 없음 (무제한 기본 미끼).' },
-      { id: 'rare', path: './assets/baits/bait_2.png', name: '레어 미끼', icon: '🦐', price: 120, qty: 5, infinite: false, boost: 0.35, desc: '높은 등급 어종 등장 확률 소폭 상승 (+35%).' },
-      { id: 'epic', path: './assets/baits/bait_3.png', name: '에픽 미끼', icon: '🦑', price: 650, qty: 5, infinite: false, boost: 0.85, desc: '높은 등급 어종 등장 확률 상승 (+85%).' },
-      { id: 'unique', path: './assets/baits/bait_4.png', name: '유니크 미끼', icon: '✨', price: 12000, qty: 3, infinite: false, boost: 1.90, desc: '최상위·전설 어종 등장 확률 대폭 상승 (+190%).' }
+      { id: 'basic', idx: 1, name: '기본 미끼', icon: '🪱', price: 0, qty: 1, infinite: true, boost: 0.0, img: './assets/baits/bait_1.png', desc: '효과 없음 (무제한 기본 미끼).' },
+      { id: 'rare', idx: 2, name: '레어 미끼', icon: '🦐', price: 120, qty: 5, infinite: false, boost: 0.35, img: './assets/baits/bait_2.png', desc: '높은 등급 어종 등장 확률 소폭 상승 (+35%).' },
+      { id: 'epic', idx: 3, name: '에픽 미끼', icon: '🦑', price: 650, qty: 5, infinite: false, boost: 0.85, img: './assets/baits/bait_3.png', desc: '높은 등급 어종 등장 확률 상승 (+85%).' },
+      { id: 'unique', idx: 4, name: '유니크 미끼', icon: '✨', price: 12000, qty: 3, infinite: false, boost: 1.90, img: './assets/baits/bait_4.png', desc: '최상위·전설 어종 등장 확률 대폭 상승 (+190%). 4가지 조건 달성 시 해금.' }
     ];
 
     function buildSpeciesDB() {
@@ -996,63 +758,62 @@
         ['aurora', '태초의 크라켄', '🦑', '신화', '전설', 'deep', 860, 4660, 26800, 7510, 3800, 6200]
       ];
       return raw.map((r, i) => ({
-        id: i + 1,
-        path: `./assets/fish/fish_${i + 1}.png`,
+        id: `fish_${i + 1}`, num: i + 1, img: `./assets/fish/fish_${i + 1}.png`,
         map: r[0], name: r[1], icon: r[2], category: r[3], grade: r[4],
         prefDepth: r[5], reqPower: r[6], stamina: r[7], price: r[8], xp: r[9],
         minCm: r[10], maxCm: r[11],
         speed: 0.65 + (i % 12) * 0.04 + MAPS.findIndex(m => m.id === r[0]) * 0.11,
-        startDist: 22 + MAPS.findIndex(m => m.id === r[0]) * 24 + (i % 12) * 2.0
+        startDist: 18 + MAPS.findIndex(m => m.id === r[0]) * 20 + (i % 12) * 1.8
       }));
     }
     const FISH_DB = buildSpeciesDB();
 
     const SHOP_ITEMS = {
       rods: [
-        { id: 'rod_1', path: './assets/rods/rod_1.png', name: '낡은 대나무대', price: 0, power: 12, color: '#a16207' },
-        { id: 'rod_2', path: './assets/rods/rod_2.png', name: '에메랄드 글래스로드', price: 180, power: 24, color: '#2f9e73' },
-        { id: 'rod_3', path: './assets/rods/rod_3.png', name: '산호초 카본대', price: 520, power: 42, color: '#48a8c7' },
-        { id: 'rod_4', path: './assets/rods/rod_4.png', name: '백사장 지깅로드', price: 1350, power: 68, color: '#d4c39c' },
-        { id: 'rod_5', path: './assets/rods/rod_5.png', name: '코발트 원양대', price: 3200, power: 108, color: '#5b8fd9' },
-        { id: 'rod_6', path: './assets/rods/rod_6.png', name: '철갑 심해 트롤링대', price: 7200, power: 168, color: '#c9443a' },
-        { id: 'rod_7', path: './assets/rods/rod_7.png', name: '화산 흑요석 로드', price: 15500, power: 260, color: '#e07a3f' },
-        { id: 'rod_8', path: './assets/rods/rod_8.png', name: '고대 유물 청동대', price: 32000, power: 400, color: '#8f7548' },
-        { id: 'rod_9', path: './assets/rods/rod_9.png', name: '성운 오로라 로드', price: 68000, power: 610, color: '#9c6ed1' },
-        { id: 'rod_10', path: './assets/rods/rod_10.png', name: '태초의 황금 신화대', price: 145000, power: 920, color: '#e6cca0' }
+        { id: 'rod_1', name: '낡은 대나무대', price: 0, power: 12, color: '#a16207', img: './assets/rods/rod_1.png' },
+        { id: 'rod_2', name: '에메랄드 글래스로드', price: 180, power: 24, color: '#2f9e73', img: './assets/rods/rod_2.png' },
+        { id: 'rod_3', name: '산호초 카본대', price: 520, power: 42, color: '#48a8c7', img: './assets/rods/rod_3.png' },
+        { id: 'rod_4', name: '백사장 지깅로드', price: 1350, power: 68, color: '#d4c39c', img: './assets/rods/rod_4.png' },
+        { id: 'rod_5', name: '코발트 원양대', price: 3200, power: 108, color: '#5b8fd9', img: './assets/rods/rod_5.png' },
+        { id: 'rod_6', name: '철갑 심해 트롤링대', price: 7200, power: 168, color: '#c9443a', img: './assets/rods/rod_6.png' },
+        { id: 'rod_7', name: '화산 흑요석 로드', price: 15500, power: 260, color: '#e07a3f', img: './assets/rods/rod_7.png' },
+        { id: 'rod_8', name: '고대 유물 청동대', price: 32000, power: 400, color: '#8f7447', img: './assets/rods/rod_8.png' },
+        { id: 'rod_9', name: '성운 오로라 로드', price: 68000, power: 610, color: '#9c6ed1', img: './assets/rods/rod_9.png' },
+        { id: 'rod_10', name: '태초의 황금 신화대', price: 145000, power: 920, color: '#e8cf9b', img: './assets/rods/rod_10.png' }
       ],
       reels: [
-        { id: 'reel_1', path: './assets/reels/reel_1.png', name: '나무 실패 릴', price: 0, stability: 10, speed: 1.0, color: '#8b6a43' },
-        { id: 'reel_2', path: './assets/reels/reel_2.png', name: '민트 스피닝 릴', price: 150, stability: 20, speed: 1.14, color: '#3c9e82' },
-        { id: 'reel_3', path: './assets/reels/reel_3.png', name: '산호 경량 릴', price: 460, stability: 36, speed: 1.28, color: '#48a8c7' },
-        { id: 'reel_4', path: './assets/reels/reel_4.png', name: '백사장 드랙 릴', price: 1200, stability: 60, speed: 1.44, color: '#c9b58b' },
-        { id: 'reel_5', path: './assets/reels/reel_5.png', name: '코발트 원양 릴', price: 2800, stability: 95, speed: 1.60, color: '#5b8fd9' },
-        { id: 'reel_6', path: './assets/reels/reel_6.png', name: '철갑 파워 릴', price: 6400, stability: 150, speed: 1.78, color: '#c9443a' },
-        { id: 'reel_7', path: './assets/reels/reel_7.png', name: '흑요석 기어 릴', price: 14000, stability: 235, speed: 1.98, color: '#e07a3f' },
-        { id: 'reel_8', path: './assets/reels/reel_8.png', name: '청동 유물 릴', price: 29000, stability: 365, speed: 2.20, color: '#a88a54' },
-        { id: 'reel_9', path: './assets/reels/reel_9.png', name: '성운 마그네틱 릴', price: 62000, stability: 560, speed: 2.45, color: '#9c6ed1' },
-        { id: 'reel_10', path: './assets/reels/reel_10.png', name: '황금 신화 릴', price: 130000, stability: 860, speed: 2.75, color: '#e6cca0' }
+        { id: 'reel_1', name: '나무 실패 릴', price: 0, stability: 10, speed: 1.0, color: '#8b6a43', img: './assets/reels/reel_1.png' },
+        { id: 'reel_2', name: '민트 스피닝 릴', price: 150, stability: 20, speed: 1.14, color: '#3c9e82', img: './assets/reels/reel_2.png' },
+        { id: 'reel_3', name: '산호 경량 릴', price: 460, stability: 36, speed: 1.28, color: '#48a8c7', img: './assets/reels/reel_3.png' },
+        { id: 'reel_4', name: '백사장 드랙 릴', price: 1200, stability: 60, speed: 1.44, color: '#c9b58b', img: './assets/reels/reel_4.png' },
+        { id: 'reel_5', name: '코발트 원양 릴', price: 2800, stability: 95, speed: 1.60, color: '#5b8fd9', img: './assets/reels/reel_5.png' },
+        { id: 'reel_6', name: '철갑 파워 릴', price: 6400, stability: 150, speed: 1.78, color: '#c9443a', img: './assets/reels/reel_6.png' },
+        { id: 'reel_7', name: '흑요석 기어 릴', price: 14000, stability: 235, speed: 1.98, color: '#e07a3f', img: './assets/reels/reel_7.png' },
+        { id: 'reel_8', name: '청동 유물 릴', price: 29000, stability: 365, speed: 2.20, color: '#a88a54', img: './assets/reels/reel_8.png' },
+        { id: 'reel_9', name: '성운 마그네틱 릴', price: 62000, stability: 560, speed: 2.45, color: '#9c6ed1', img: './assets/reels/reel_9.png' },
+        { id: 'reel_10', name: '황금 신화 릴', price: 130000, stability: 860, speed: 2.75, color: '#e8cf9b', img: './assets/reels/reel_10.png' }
       ],
       lines: [
-        { id: 'line_1', path: './assets/lines/line_1.png', name: '나일론 1호줄', price: 0, durability: 12, maxDist: 75 },
-        { id: 'line_2', path: './assets/lines/line_2.png', name: '모노필라멘트줄', price: 130, durability: 24, maxDist: 95 },
-        { id: 'line_3', path: './assets/lines/line_3.png', name: '플로로카본줄', price: 400, durability: 42, maxDist: 120 },
-        { id: 'line_4', path: './assets/lines/line_4.png', name: '연안 합사줄', price: 1050, durability: 68, maxDist: 145 },
-        { id: 'line_5', path: './assets/lines/line_5.png', name: '코발트 PE줄', price: 2500, durability: 108, maxDist: 175 },
-        { id: 'line_6', path: './assets/lines/line_6.png', name: '강철 와이어줄', price: 5800, durability: 170, maxDist: 215 },
-        { id: 'line_7', path: './assets/lines/line_7.png', name: '내열 흑요석줄', price: 12500, durability: 265, maxDist: 260 },
-        { id: 'line_8', path: './assets/lines/line_8.png', name: '룬 각인 로프', price: 26000, durability: 410, maxDist: 320 },
-        { id: 'line_9', path: './assets/lines/line_9.png', name: '성운 섬유줄', price: 55000, durability: 620, maxDist: 390 },
-        { id: 'line_10', path: './assets/lines/line_10.png', name: '신화의 황금줄', price: 118000, durability: 940, maxDist: 490 }
+        { id: 'line_1', name: '나일론 1호줄', price: 0, durability: 12, maxDist: 75 },
+        { id: 'line_2', name: '모노필라멘트줄', price: 130, durability: 24, maxDist: 95 },
+        { id: 'line_3', name: '플로로카본줄', price: 400, durability: 42, maxDist: 120 },
+        { id: 'line_4', name: '연안 합사줄', price: 1050, durability: 68, maxDist: 145 },
+        { id: 'line_5', name: '코발트 PE줄', price: 2500, durability: 108, maxDist: 175 },
+        { id: 'line_6', name: '강철 와이어줄', price: 5800, durability: 170, maxDist: 215 },
+        { id: 'line_7', name: '내열 흑요석줄', price: 12500, durability: 265, maxDist: 260 },
+        { id: 'line_8', name: '룬 각인 로프', price: 26000, durability: 410, maxDist: 320 },
+        { id: 'line_9', name: '성운 섬유줄', price: 55000, durability: 620, maxDist: 390 },
+        { id: 'line_10', name: '신화의 황금줄', price: 118000, durability: 940, maxDist: 490 }
       ],
       boats: [
-        { id: 'boat_1', path: './assets/boats/boat_1.png', name: '낡은 목조 조각배', price: 0, speed: 15, cargo: 8, tier: 1 },
-        { id: 'boat_2', path: './assets/boats/boat_2.png', name: '민트 강변 모터보트', price: 320, speed: 19, cargo: 12, tier: 2 },
-        { id: 'boat_3', path: './assets/boats/boat_3.png', name: '연안 목조 트롤선', price: 1100, speed: 24, cargo: 16, tier: 3 },
-        { id: 'boat_4', path: './assets/boats/boat_4.png', name: '산호초 스포츠 크루저', price: 3400, speed: 29, cargo: 22, tier: 4 },
-        { id: 'boat_5', path: './assets/boats/boat_5.png', name: '코발트 원양 트롤선', price: 9800, speed: 35, cargo: 30, tier: 5 },
-        { id: 'boat_6', path: './assets/boats/boat_6.png', name: '중장갑 심해 탐사선', price: 26000, speed: 42, cargo: 42, tier: 6 },
-        { id: 'boat_7', path: './assets/boats/boat_7.png', name: '고대 유물 탐사함', price: 65000, speed: 50, cargo: 56, tier: 7 },
-        { id: 'boat_8', path: './assets/boats/boat_8.png', name: '오로라 신화 함선', price: 160000, speed: 60, cargo: 80, tier: 8 }
+        { id: 'boat_1', name: '낡은 목조 조각배', price: 0, speed: 15, cargo: 8, tier: 1, img: './assets/boats/boat_1.png' },
+        { id: 'boat_2', name: '민트 강변 모터보트', price: 320, speed: 19, cargo: 12, tier: 2, img: './assets/boats/boat_2.png' },
+        { id: 'boat_3', name: '연안 목조 트롤선', price: 1100, speed: 24, cargo: 16, tier: 3, img: './assets/boats/boat_3.png' },
+        { id: 'boat_4', name: '산호초 스포츠 크루저', price: 3400, speed: 29, cargo: 22, tier: 4, img: './assets/boats/boat_4.png' },
+        { id: 'boat_5', name: '코발트 원양 트롤선', price: 9800, speed: 35, cargo: 30, tier: 5, img: './assets/boats/boat_5.png' },
+        { id: 'boat_6', name: '중장갑 심해 탐사선', price: 26000, speed: 42, cargo: 42, tier: 6, img: './assets/boats/boat_6.png' },
+        { id: 'boat_7', name: '고대 유물 탐사함', price: 65000, speed: 50, cargo: 56, tier: 7, img: './assets/boats/boat_7.png' },
+        { id: 'boat_8', name: '오로라 신화 함선', price: 160000, speed: 60, cargo: 80, tier: 8, img: './assets/boats/boat_8.png' }
       ]
     };
 
@@ -1065,7 +826,7 @@
     ];
 
     // =========================================================================
-    // 4. SAVE STATE (`azure_horizon_v1_save`) & MODE STATE
+    // 3. SAVE STATE (`azure_horizon_v1_save`) & GAME STATE MACHINE
     // =========================================================================
     const SAVE_KEY = 'azure_horizon_v1_save';
     const DEFAULT_STATE = {
@@ -1081,11 +842,13 @@
       cookingJobs: [],
       dex: {},
       legendCaught: 0,
+      bgmEnabled: true,
+      sfxEnabled: true,
       devMode: false
     };
 
     let state = loadState();
-    let gameMode = 'dock'; // 'dock' | 'sailing' | 'fishing'
+    let gameState = 'DOCK'; // 'DOCK' | 'SAILING' | 'FISHING'
 
     function loadState() {
       try {
@@ -1116,9 +879,11 @@
       const gained = Math.round(base * getCaptain().xpMult);
       state.xp += gained;
       let up = false;
-      while (state.xp >= getXpNeeded(state.level)) { state.xp -= getXpNeeded(state.level); state.level++; up = true; }
+      while (state.xp >= getXpNeeded(state.level)) {
+        state.xp -= getXpNeeded(state.level); state.level++; up = true;
+      }
       if (up) {
-        audio.playCatchVictory(false);
+        audio.playCatchFanfare(5);
         const unl = MAPS.find(m => m.unlockLv === state.level);
         showToast(unl ? `레벨 업! Lv.${state.level} — [${unl.name}] 해금!` : `레벨 업! Lv.${state.level} 달성!`, 'brass');
       }
@@ -1126,12 +891,198 @@
     }
 
     // =========================================================================
-    // 5. THREE.JS 3D WORLD: DOCK SCENE + 5 SAILING SEAS + SKY & HORIZON
+    // 4. AUDIO SYSTEM: 3 STATIC BGM CROSSFADE + 5 PROCEDURAL NATURE & GAME SFX
+    // =========================================================================
+    class AudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.unlocked = false;
+        this.oceanGain = null;
+        this.motorOsc = null;
+        this.motorGain = null;
+        this.wakeGain = null;
+        this.lastReel = 0;
+        this.lastCreak = 0;
+
+        // 3 External BGM Tracks (GitHub Pages auto-detect, silent fail if absent)
+        this.bgmTracks = {};
+        this.currentBgmKey = null;
+        this.canFetch = window.location.protocol === 'http:' || window.location.protocol === 'https:';
+        if (this.canFetch) {
+          const files = {
+            DOCK: './assets/audio/bgm_dock.mp3',
+            SAILING: './assets/audio/bgm_sail.mp3',
+            FISHING: './assets/audio/bgm_fish.mp3'
+          };
+          Object.entries(files).forEach(([k, src]) => {
+            const a = new Audio();
+            a.src = src; a.loop = true; a.volume = 0; a.preload = 'none';
+            a.onerror = () => { a._failed = true; };
+            this.bgmTracks[k] = a;
+          });
+        }
+      }
+
+      unlock() {
+        if (this.unlocked) {
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+          return;
+        }
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          this.ctx = new AC();
+          this.unlocked = true;
+          this.setupOceanAndMotor();
+          this.syncBGM(gameState);
+        } catch (e) {}
+      }
+
+      setupOceanAndMotor() {
+        if (!this.ctx) return;
+        // 1) Ocean Nature Ambient (pink/brown filtered noise + slow LFO wave swells)
+        const sr = this.ctx.sampleRate;
+        const buf = this.ctx.createBuffer(1, sr * 3, sr);
+        const data = buf.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < data.length; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.04 * white) / 1.04;
+          lastOut = data[i];
+          data[i] *= 2.4;
+        }
+        const oceanSrc = this.ctx.createBufferSource();
+        oceanSrc.buffer = buf; oceanSrc.loop = true;
+
+        const oceanFlt = this.ctx.createBiquadFilter();
+        oceanFlt.type = 'lowpass'; oceanFlt.frequency.value = 380;
+
+        this.oceanGain = this.ctx.createGain();
+        this.oceanGain.gain.value = state.sfxEnabled ? 0.065 : 0;
+
+        const lfo = this.ctx.createOscillator();
+        lfo.frequency.value = 0.14; // Gentle 7-second wave swell cycle
+        const lfoGain = this.ctx.createGain();
+        lfoGain.gain.value = 140;
+        lfo.connect(lfoGain); lfoGain.connect(oceanFlt.frequency);
+        lfo.start();
+
+        oceanSrc.connect(oceanFlt); oceanFlt.connect(this.oceanGain); this.oceanGain.connect(this.ctx.destination);
+        oceanSrc.start();
+
+        // 2) Boat Motor Sound (low rumble + wake hiss)
+        this.motorOsc = this.ctx.createOscillator();
+        this.motorOsc.type = 'sawtooth'; this.motorOsc.frequency.value = 46;
+        const motorFlt = this.ctx.createBiquadFilter();
+        motorFlt.type = 'lowpass'; motorFlt.frequency.value = 135;
+        this.motorGain = this.ctx.createGain(); this.motorGain.gain.value = 0;
+        this.motorOsc.connect(motorFlt); motorFlt.connect(this.motorGain); this.motorGain.connect(this.ctx.destination);
+        this.motorOsc.start();
+
+        const wakeSrc = this.ctx.createBufferSource();
+        wakeSrc.buffer = buf; wakeSrc.loop = true;
+        const wakeFlt = this.ctx.createBiquadFilter();
+        wakeFlt.type = 'bandpass'; wakeFlt.frequency.value = 900;
+        this.wakeGain = this.ctx.createGain(); this.wakeGain.gain.value = 0;
+        wakeSrc.connect(wakeFlt); wakeFlt.connect(this.wakeGain); this.wakeGain.connect(this.ctx.destination);
+        wakeSrc.start();
+      }
+
+      updateMotor(speedRatio) {
+        if (!this.unlocked || !this.ctx || !this.motorGain) return;
+        const now = this.ctx.currentTime;
+        const active = state.sfxEnabled && gameState === 'SAILING' && speedRatio > 0.04;
+        this.motorGain.gain.setTargetAtTime(active ? Math.min(0.055, speedRatio * 0.05) : 0, now, 0.1);
+        this.motorOsc.frequency.setTargetAtTime(42 + speedRatio * 56, now, 0.1);
+        this.wakeGain.gain.setTargetAtTime(active ? Math.min(0.04, speedRatio * 0.038) : 0, now, 0.12);
+        this.oceanGain.gain.setTargetAtTime(state.sfxEnabled ? (gameState === 'FISHING' ? 0.03 : 0.065) : 0, now, 0.25);
+      }
+
+      syncBGM(mode) {
+        this.currentBgmKey = mode;
+        if (!this.canFetch || !this.unlocked) return;
+        Object.entries(this.bgmTracks).forEach(([k, a]) => {
+          if (a._failed) return;
+          if (k === mode && state.bgmEnabled) {
+            a.play().catch(() => {});
+            this.fadeAudio(a, 0.32);
+          } else {
+            this.fadeAudio(a, 0, () => { if (a.volume <= 0.01) a.pause(); });
+          }
+        });
+      }
+
+      fadeAudio(audioEl, targetVol, onDone) {
+        clearInterval(audioEl._fadeId);
+        audioEl._fadeId = setInterval(() => {
+          const diff = targetVol - audioEl.volume;
+          if (Math.abs(diff) < 0.025) {
+            audioEl.volume = targetVol;
+            clearInterval(audioEl._fadeId);
+            if (onDone) onDone();
+          } else {
+            audioEl.volume = Math.max(0, Math.min(1, audioEl.volume + Math.sign(diff) * 0.03));
+          }
+        }, 45);
+      }
+
+      tone(f, dur, type = 'sine', vol = 0.12, slide = null) {
+        if (!this.unlocked || !state.sfxEnabled || !this.ctx) return;
+        const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f, now);
+        if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
+        g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + dur);
+      }
+
+      // 3) Rod Casting Sound (whoosh + 280ms water plop)
+      playCast() {
+        this.tone(620, 0.22, 'sine', 0.08, 160);
+        setTimeout(() => this.playSplash(0.14), 280);
+      }
+      playSplash(vol = 0.12) {
+        this.tone(190, 0.22, 'triangle', vol, 62);
+      }
+      // 4) Casting Bite / Hookset Sound
+      playBite() {
+        this.playSplash(0.15);
+        this.tone(760, 0.1, 'triangle', 0.16);
+        setTimeout(() => this.tone(1120, 0.18, 'triangle', 0.16), 85);
+      }
+      playHookset(grade) {
+        if (grade === 'PERFECT') [587, 880, 1174].forEach((f, i) => setTimeout(() => this.tone(f, 0.16, 'triangle', 0.16), i * 50));
+        else if (grade === 'GREAT') [523, 784].forEach((f, i) => setTimeout(() => this.tone(f, 0.15, 'triangle', 0.15), i * 60));
+        else this.tone(440, 0.14, 'triangle', 0.12);
+      }
+      // 5) Catch Fanfare (scales with rarity)
+      playCatchFanfare(notesCount = 4) {
+        const scale = [523, 659, 784, 1046, 1318, 1568];
+        for (let i = 0; i < Math.min(scale.length, notesCount); i++) {
+          setTimeout(() => this.tone(scale[i], 0.24, 'triangle', 0.14), i * 80);
+        }
+      }
+      playDash() { this.tone(460, 0.08, 'sawtooth', 0.1); setTimeout(() => this.tone(620, 0.11, 'sawtooth', 0.1), 85); }
+      playCounter() { this.tone(587, 0.09, 'sine', 0.15); setTimeout(() => this.tone(880, 0.16, 'triangle', 0.15), 60); }
+      playDive() { this.tone(240, 0.18, 'sine', 0.12, 120); }
+      playSnap() { this.tone(185, 0.3, 'sawtooth', 0.15, 50); }
+      playCoin() { this.tone(980, 0.08, 'sine', 0.11); setTimeout(() => this.tone(1320, 0.12, 'sine', 0.11), 60); }
+      playReel(t) {
+        if (!this.unlocked || !state.sfxEnabled) return;
+        const now = performance.now();
+        if (now - this.lastReel > Math.max(44, 125 - t * 0.78)) { this.lastReel = now; this.tone(250 + t * 4.4, 0.028, 'square', 0.026); }
+        if (t > 84 && now - this.lastCreak > 210) { this.lastCreak = now; this.tone(155 + t * 2, 0.08, 'sawtooth', 0.045, 115); }
+      }
+    }
+    const audio = new AudioEngine();
+    window.addEventListener('pointerdown', () => audio.unlock(), { once: true });
+    window.addEventListener('keydown', () => audio.unlock(), { once: true });
+
+    // =========================================================================
+    // 5. 3D WORLD: BRIGHT HEALING HARBOR DOCK + SCENIC HORIZON OCEAN
     // =========================================================================
     const appShell = document.getElementById('app-shell');
     const worldContainer = document.getElementById('world-container');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0x9be0ff, 95, 440);
+    scene.fog = new THREE.Fog(0x9be0ff, 95, 450);
 
     const camera = new THREE.PerspectiveCamera(56, appShell.clientWidth / appShell.clientHeight, 0.5, 1400);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -1145,14 +1096,16 @@
     sunLight.position.set(60, 95, -140);
     scene.add(sunLight);
 
-    // Sky Backdrop (Sun/Moon + Drifting Clouds + Aurora)
+    // Sky Backdrop (Sun/Moon, Clouds, Aurora)
     const skyGroup = new THREE.Group();
     scene.add(skyGroup);
     const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(24, 24), new THREE.MeshBasicMaterial({ color: 0xfff7cc, fog: false }));
-    sunDisc.position.set(42, 84, -360); skyGroup.add(sunDisc);
+    sunDisc.position.set(42, 82, -360); skyGroup.add(sunDisc);
+    const sunHalo = new THREE.Mesh(new THREE.CircleGeometry(42, 24), new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.25, fog: false }));
+    sunHalo.position.set(42, 82, -362); skyGroup.add(sunHalo);
 
     const clouds = [];
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, transparent: true, opacity: 0.88 });
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, transparent: true, opacity: 0.88, fog: true });
     for (let i = 0; i < 16; i++) {
       const cg = new THREE.Group();
       for (let p = 0; p < 3; p++) {
@@ -1160,21 +1113,30 @@
         m.position.set((p - 1) * 6.5, (p % 2) * 1.6, (p % 2) * 2.0);
         m.scale.set(1.4, 0.62, 1.0); cg.add(m);
       }
-      cg.position.set((Math.random() - 0.5) * 420, 48 + Math.random() * 26, -80 - Math.random() * 320);
-      skyGroup.add(cg);
-      clouds.push({ mesh: cg, speed: 1.4 + Math.random() * 1.2 });
+      cg.position.set((Math.random() - 0.5) * 420, 48 + Math.random() * 28, -80 - Math.random() * 320);
+      skyGroup.add(cg); clouds.push({ mesh: cg, speed: 1.4 + Math.random() * 1.2 });
+    }
+
+    const auroraRibbons = [];
+    for (let i = 0; i < 3; i++) {
+      const geo = new THREE.PlaneGeometry(340, 52, 20, 1);
+      const mat = new THREE.MeshBasicMaterial({ color: i === 0 ? 0x2dd4bf : i === 1 ? 0x818cf8 : 0x34d399, transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false });
+      const rib = new THREE.Mesh(geo, mat);
+      rib.position.set((i - 1) * 70, 74 + i * 10, -320 - i * 25);
+      skyGroup.add(rib);
+      auroraRibbons.push({ mesh: rib, base: geo.attributes.position.array.slice(), phase: i * 1.7 });
     }
 
     const TIME_PRESETS = [
-      { label: '낮', sky: new THREE.Color(0x7cccf2), fog: new THREE.Color(0x9be0ff), sunC: new THREE.Color(0xfffbeb), sunI: 1.2, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, disc: 0xfff7cc },
-      { label: '노을', sky: new THREE.Color(0xe87a48), fog: new THREE.Color(0xf49d6e), sunC: new THREE.Color(0xfde047), sunI: 1.08, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.76, lamp: 1.6, disc: 0xfde047 },
-      { label: '밤', sky: new THREE.Color(0x0b1630), fog: new THREE.Color(0x14264d), sunC: new THREE.Color(0x93c5fd), sunI: 0.50, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.60, lamp: 3.4, disc: 0xe2e8f0 }
+      { label: '낮', icon: '☀️', sky: new THREE.Color(0x7cccf2), fog: new THREE.Color(0x9be0ff), sunC: new THREE.Color(0xfffbeb), sunI: 1.2, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, disc: 0xfff7cc, aurora: 0 },
+      { label: '노을', icon: '🌅', sky: new THREE.Color(0xe87a48), fog: new THREE.Color(0xf49d6e), sunC: new THREE.Color(0xfde047), sunI: 1.08, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.76, lamp: 1.6, disc: 0xfde047, aurora: 0 },
+      { label: '밤·오로라', icon: '🌙', sky: new THREE.Color(0x0b1630), fog: new THREE.Color(0x14264d), sunC: new THREE.Color(0x93c5fd), sunI: 0.50, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.60, lamp: 3.4, disc: 0xe2e8f0, aurora: 0.34 }
     ];
     let currentTimeIdx = 0;
     const timeBlend = {
       sky: TIME_PRESETS[0].sky.clone(), fog: TIME_PRESETS[0].fog.clone(),
       sunC: TIME_PRESETS[0].sunC.clone(), hSky: TIME_PRESETS[0].hSky.clone(), hGnd: TIME_PRESETS[0].hGnd.clone(),
-      sunI: TIME_PRESETS[0].sunI, hI: TIME_PRESETS[0].hI, lamp: 0
+      sunI: TIME_PRESETS[0].sunI, hI: TIME_PRESETS[0].hI, lamp: 0, aurora: 0
     };
     scene.background = timeBlend.sky.clone();
 
@@ -1193,8 +1155,9 @@
 
     const mapGroup = new THREE.Group();
     scene.add(mapGroup);
-    let islands = [], fishingSpots = [];
-    let mapBounds = { halfW: 70, southZ: 108, northZ: -108, harborZ: 126 };
+    let islands = [];
+    let fishingSpots = [];
+    let mapBounds = { halfW: 75, southZ: 116, northZ: -116, harborZ: 134 };
 
     function getDepthPct(z) {
       const span = Math.max(1, mapBounds.southZ - mapBounds.northZ);
@@ -1203,19 +1166,7 @@
     function getDepthZone(pct) {
       if (pct < 35) return { id: 'shallow', label: '얕은 구역', color: '#6de0b3' };
       if (pct < 70) return { id: 'mid', label: '중간 구역', color: '#7dd3fc' };
-      return { id: 'deep', label: '깊은 구역', color: '#e6cca0' };
-    }
-
-    function createPine(s = 1) {
-      const g = new THREE.Group();
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.4 * s, 1.8 * s, 5), new THREE.MeshStandardMaterial({ color: 0x6b4423, flatShading: true }));
-      tr.position.y = 0.9 * s; g.add(tr);
-      const lm = new THREE.MeshStandardMaterial({ color: 0x15803d, flatShading: true });
-      for (let i = 0; i < 3; i++) {
-        const c = new THREE.Mesh(new THREE.ConeGeometry((1.6 - i * 0.38) * s, 2.0 * s, 6), lm);
-        c.position.y = (2.1 + i * 1.05) * s; g.add(c);
-      }
-      return g;
+      return { id: 'deep', label: '깊은 구역', color: '#e8cf9b' };
     }
 
     function buildMapEnvironment(mapId) {
@@ -1232,59 +1183,43 @@
       // Distant Horizon Silhouettes
       const zDist = mapBounds.northZ - 110;
       for (let i = -4; i <= 4; i++) {
-        const x = i * 75 + (i % 2) * 18, h = 34 + ((Math.abs(i * 37) % 5) * 11), r = 38 + ((Math.abs(i * 19) % 4) * 8);
+        const x = i * 78 + (i % 2) * 16, h = 34 + ((Math.abs(i * 37) % 5) * 11), r = 40;
         const col = cfg.theme === 'coral' ? 0x529685 : cfg.theme === 'cobalt' ? 0x334e68 : cfg.theme === 'volcano' ? 0x3b2626 : cfg.theme === 'aurora' ? 0x2a245e : 0x2d6a4f;
         const peak = new THREE.Mesh(new THREE.ConeGeometry(r, h, cfg.theme === 'aurora' ? 4 : 6), new THREE.MeshStandardMaterial({ color: col, flatShading: true }));
         peak.position.set(x, h * 0.42, zDist - Math.abs(i) * 14);
         mapGroup.add(peak);
       }
 
-      // Rich Southern Harbor & Wooden Dock Pier (also serves as Dock Home Scene!)
+      // Cozy Wooden Harbor Pier with Bollards, Lanterns & Lighthouse at South
       const hGroup = new THREE.Group();
       hGroup.position.set(0, 0, mapBounds.harborZ);
-      const hBase = new THREE.Mesh(new THREE.CylinderGeometry(18, 22, 3.4, 8), new THREE.MeshStandardMaterial({ color: 0xd6c79c, flatShading: true }));
+      const hBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 19, 3.4, 8), new THREE.MeshStandardMaterial({ color: 0xd6c79c, flatShading: true }));
       hBase.position.y = 0.4; hGroup.add(hBase);
-      const hTop = new THREE.Mesh(new THREE.CylinderGeometry(16.5, 17.5, 1.2, 8), new THREE.MeshStandardMaterial({ color: cfg.theme === 'volcano' ? 0x57534e : 0x4ade80, flatShading: true }));
+      const hTop = new THREE.Mesh(new THREE.CylinderGeometry(14.5, 15.5, 1.2, 8), new THREE.MeshStandardMaterial({ color: cfg.theme === 'volcano' ? 0x57534e : 0x4ade80, flatShading: true }));
       hTop.position.y = 2.1; hGroup.add(hTop);
 
-      // Wooden Pier extending North with pilings & lanterns
+      // Wooden Pier Planks + Bollards + Warm Lanterns
       const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, flatShading: true });
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.65, 16), woodMat);
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.7, 16), woodMat);
       pier.position.set(0, 1.2, -15); hGroup.add(pier);
-
-      // Pier Pilings & Crates
-      [[-3, -9], [3, -9], [-3, -15], [3, -15], [-3, -21], [3, -21]].forEach(([px, pz]) => {
-        const pile = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 3.2, 6), woodMat);
-        pile.position.set(px, 0.4, pz); hGroup.add(pile);
+      [-2.8, 2.8].forEach(bx => {
+        const bollard = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 1.1, 6), new THREE.MeshStandardMaterial({ color: 0x475569, flatShading: true }));
+        bollard.position.set(bx, 1.9, -21.5); hGroup.add(bollard);
+        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 3.2, 6), woodMat);
+        post.position.set(bx, 2.8, -12); hGroup.add(post);
+        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        bulb.position.set(bx, 4.4, -12); hGroup.add(bulb);
       });
-      const crate = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.3, 1.3), new THREE.MeshStandardMaterial({ color: 0xb45309, flatShading: true }));
-      crate.position.set(-2.1, 2.15, -18); hGroup.add(crate);
-
-      // Glowing Harbor Entry Ring
-      const entryRing = new THREE.Mesh(
-        new THREE.RingGeometry(4.2, 5.2, 24),
-        new THREE.MeshBasicMaterial({ color: 0xe6cca0, side: THREE.DoubleSide, transparent: true, opacity: 0.72 })
-      );
-      entryRing.rotation.x = -Math.PI / 2; entryRing.position.set(0, 0.35, -24); hGroup.add(entryRing);
 
       // Lighthouse
-      const lh = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.8, 10, 7), new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true }));
-      lh.position.set(-6.5, 7.0, -1); hGroup.add(lh);
-      const lhBand = new THREE.Mesh(new THREE.CylinderGeometry(2.25, 2.55, 2.4, 7), new THREE.MeshStandardMaterial({ color: 0xc9443a, flatShading: true }));
-      lhBand.position.set(-6.5, 7.0, -1); hGroup.add(lhBand);
-      const lhRoof = new THREE.Mesh(new THREE.ConeGeometry(2.5, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0xa1322a, flatShading: true }));
-      lhRoof.position.set(-6.5, 13.8, -1); hGroup.add(lhRoof);
-
-      // Harbor Fish Market & Tavern Roof
-      const market = new THREE.Mesh(new THREE.BoxGeometry(5.5, 3.2, 4.4), new THREE.MeshStandardMaterial({ color: 0xfef3c7, flatShading: true }));
-      market.position.set(5.5, 4.0, -1); hGroup.add(market);
-      const mRoof = new THREE.Mesh(new THREE.ConeGeometry(4.4, 2.4, 4), new THREE.MeshStandardMaterial({ color: 0x8b5a2b, flatShading: true }));
-      mRoof.position.set(5.5, 6.8, -1); mRoof.rotation.y = Math.PI / 4; hGroup.add(mRoof);
-
+      const lh = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.7, 9.5, 7), new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true }));
+      lh.position.set(-5.8, 6.8, -2); hGroup.add(lh);
+      const lhRoof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0xc9443a, flatShading: true }));
+      lhRoof.position.set(-5.8, 13.4, -2); hGroup.add(lhRoof);
       mapGroup.add(hGroup);
-      islands.push({ x: 0, z: mapBounds.harborZ, radius: 18 });
+      islands.push({ x: 0, z: mapBounds.harborZ, radius: 17 });
 
-      // Scaled Sea Islands
+      // Surrounding Islands
       const ratios = [
         { rx: -0.90, rz: 0.64, r: 14 }, { rx: 0.90, rz: 0.58, r: 15 },
         { rx: -0.94, rz: 0.04, r: 17 }, { rx: 0.94, rz: -0.06, r: 17 },
@@ -1292,14 +1227,10 @@
         { rx: -0.35, rz: 0.20, r: 8.5 }, { rx: 0.38, rz: -0.30, r: 9.5 }
       ];
       ratios.forEach(ir => {
-        const x = ir.rx * halfW, z = ir.rz * halfH, r = ir.r * (0.85 + (cfg.width / 580) * 0.55);
+        const x = ir.rx * halfW, z = ir.rz * halfH, r = ir.r * (0.85 + (cfg.width / 560) * 0.55);
         const g = new THREE.Group(); g.position.set(x, 0, z);
-        const rock = new THREE.Mesh(
-          new THREE.CylinderGeometry(r * 0.78, r, 3.2, 7),
-          new THREE.MeshStandardMaterial({ color: cfg.theme === 'coral' ? 0xfde68a : cfg.theme === 'aurora' ? 0x312e81 : 0x78716c, flatShading: true })
-        );
+        const rock = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.78, r, 3.2, 7), new THREE.MeshStandardMaterial({ color: cfg.theme === 'coral' ? 0xfde68a : cfg.theme === 'aurora' ? 0x312e81 : 0x78716c, flatShading: true }));
         rock.position.y = 0.6; g.add(rock);
-        if (cfg.theme === 'river') { const p = createPine(1.2); p.position.y = 2.2; g.add(p); }
         mapGroup.add(g);
         islands.push({ x, z, radius: r + 2.0 });
       });
@@ -1316,7 +1247,7 @@
         const g = new THREE.Group(); g.position.set(x, 0.35, z);
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(2.6, 3.4, 20),
-          new THREE.MeshBasicMaterial({ color: dz.id === 'deep' ? 0xe6cca0 : dz.id === 'mid' ? 0x7dd3fc : 0x2f9e73, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+          new THREE.MeshBasicMaterial({ color: dz.id === 'deep' ? 0xe8cf9b : dz.id === 'mid' ? 0x7dd3fc : 0x2f9e73, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
         );
         ring.rotation.x = -Math.PI / 2; g.add(ring);
         const sh = new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.8, 5), new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.5 }));
@@ -1325,8 +1256,15 @@
         fishingSpots.push({ x, z, depthPct, depthZone: dz.id, phase: idx * 0.85, group: g, ring, shadow: sh });
       });
 
-      // Moor boat next to the pier
-      boat.x = 5.4; boat.z = mapBounds.harborZ - 16; boat.angle = 0; boat.speed = 0; boat.turnVel = 0;
+      moorBoatAtDock();
+    }
+
+    function moorBoatAtDock() {
+      boat.x = 5.4;
+      boat.z = mapBounds.harborZ - 17;
+      boat.angle = 0;
+      boat.speed = 0;
+      boat.turnVel = 0;
     }
 
     // 3D Boat + Captain
@@ -1348,7 +1286,8 @@
 
     function rebuildBoatMesh() {
       while (boatModelHolder.children.length > 0) boatModelHolder.remove(boatModelHolder.children[0]);
-      const tier = getEquipped('boats').tier;
+      const eqBoat = getEquipped('boats');
+      const tier = eqBoat.tier;
       const hullC = [0x8b5a2b, 0x2dd4bf, 0xc9443a, 0x0ea5c6, 0x1d4ed8, 0x7f1d1d, 0x78350f, 0xf0e7d5];
       const accC = [0xfde68a, 0xf8fafc, 0xfef3c7, 0xffffff, 0xfbbf24, 0x94a3b8, 0x38bdf8, 0xb59867];
       const hMat = new THREE.MeshStandardMaterial({ color: hullC[tier - 1], flatShading: true });
@@ -1405,45 +1344,53 @@
       p.vx = Math.cos(angle) * side * 0.9; p.vz = Math.sin(angle) * side * 0.9;
     }
 
-    const boat = { x: 5.4, z: 110, angle: 0, speed: 0, turnVel: 0 };
+    const boat = { x: 5.4, z: 117, angle: 0, speed: 0, turnVel: 0 };
 
     // ResizeObserver
     const fishCanvas = document.getElementById('fishing-canvas');
     const fCtx = fishCanvas.getContext('2d');
-    const ro = new ResizeObserver(() => {
+    new ResizeObserver(() => {
       const w = appShell.clientWidth, h = appShell.clientHeight;
       camera.fov = appShell.classList.contains('wide-mode') ? 50 : 56;
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
+      camera.aspect = w / h; camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      fishCanvas.width = w;
-      fishCanvas.height = h;
-    });
-    ro.observe(appShell);
+      fishCanvas.width = w; fishCanvas.height = h;
+    }).observe(appShell);
 
     // =========================================================================
-    // 6. MODE TRANSITIONS: DOCK ↔ SAILING ↔ FISHING
+    // 6. STATE TRANSITIONS: DOCK <-> SAILING <-> FISHING
     // =========================================================================
-    function setGameMode(mode) {
-      gameMode = mode;
+    function enterDock() {
+      gameState = 'DOCK';
       setFolderOpen(false);
-      document.getElementById('dock-hud').classList.toggle('hidden', mode !== 'dock');
-      document.getElementById('sailing-hud').classList.toggle('hidden', mode !== 'sailing');
+      closeModal();
+      moorBoatAtDock();
+      document.getElementById('dock-hud').classList.remove('hidden');
+      document.getElementById('sail-hud').classList.add('hidden');
+      document.getElementById('casting-hud').classList.add('hidden');
+      document.getElementById('battle-hud').classList.add('hidden');
+      fishCanvas.style.display = 'none';
+      audio.syncBGM('DOCK');
+      updateHUD();
+    }
 
-      if (mode === 'dock') {
-        boat.x = 5.4; boat.z = mapBounds.harborZ - 16; boat.angle = 0; boat.speed = 0; boat.turnVel = 0;
-        updateDockUI();
-      } else if (mode === 'sailing') {
-        if (Math.hypot(boat.x - 5.4, boat.z - (mapBounds.harborZ - 16)) < 4) {
-          boat.x = 0; boat.z = mapBounds.southZ - 10; boat.angle = 0;
-        }
-        updateSailingUI();
-      }
-      audio.switchBgm(mode);
+    function enterSailing() {
+      audio.unlock();
+      gameState = 'SAILING';
+      closeModal();
+      boat.x = 0; boat.z = mapBounds.southZ - 8; boat.angle = 0; boat.speed = 0;
+      document.getElementById('dock-hud').classList.add('hidden');
+      document.getElementById('sail-hud').classList.remove('hidden');
+      document.getElementById('casting-hud').classList.add('hidden');
+      document.getElementById('battle-hud').classList.add('hidden');
+      fishCanvas.style.display = 'none';
+      audio.syncBGM('SAILING');
+      updateHUD();
+      showToast(`⛵ [${getCurMap().name}] 출항!`, 'brass');
     }
 
     // =========================================================================
-    // 7. INPUTS: 360° JOYSTICK, FOLDER MENU, AUDIO POPOVER, DEV MODE
+    // 7. 360° JOYSTICK, FOLDER MENU & DEVELOPER MODE
     // =========================================================================
     const joystick = { active: false, dx: 0, dy: 0, mag: 0 };
     const joyBase = document.getElementById('joystick-base');
@@ -1473,44 +1420,44 @@
       document.getElementById('folder-drawer').classList.toggle('hidden', !open);
       document.getElementById('folder-backdrop').classList.toggle('hidden', !open);
     }
+    document.getElementById('btn-folder-menu').addEventListener('click', () => setFolderOpen(!folderOpen));
+    document.getElementById('folder-backdrop').addEventListener('click', () => setFolderOpen(false));
 
-    // Dev Mode (5 taps on AZURE HORIZON in 3s OR Shift+D)
+    // Developer Mode (5 taps on AZURE HORIZON in 3s OR Shift+D)
     let devTaps = [];
-    document.querySelectorAll('.brand-dev-trigger').forEach(btn => {
-      btn.addEventListener('click', () => {
-        audio.unlock();
-        const now = Date.now();
-        devTaps = devTaps.filter(t => now - t < 3000);
-        devTaps.push(now);
-        if (devTaps.length >= 5) { devTaps = []; activateDevMode(); }
-      });
-    });
+    function handleDevTap() {
+      const now = Date.now();
+      devTaps = devTaps.filter(t => now - t < 3000);
+      devTaps.push(now);
+      if (devTaps.length >= 5) { devTaps = []; activateDevMode(); }
+    }
+    document.getElementById('btn-dev-trigger-dock').addEventListener('click', handleDevTap);
+    document.getElementById('btn-dev-trigger-sail').addEventListener('click', handleDevTap);
 
     function activateDevMode() {
-      audio.unlock(); audio.playCatchVictory(true);
+      audio.unlock(); audio.playCatchFanfare(6);
       state.devMode = true;
       state.level = Math.max(state.level, 20);
-      state.gold += 999999;
+      state.gold += 500000;
       state.restaurantTier = 5;
       state.legendCaught = Math.max(state.legendCaught, 5);
       ['rods', 'reels', 'lines', 'boats'].forEach(cat => state.owned[cat] = SHOP_ITEMS[cat].map(i => i.id));
       state.baits.rare += 99; state.baits.epic += 99; state.baits.unique += 99;
       FISH_DB.forEach(f => { if (!state.dex[f.id]) state.dex[f.id] = { count: 1, maxCm: f.maxCm }; });
-      saveState(); updateAllHUDs();
+      saveState(); updateHUD();
       document.getElementById('dev-dock').classList.remove('hidden');
       document.getElementById('dev-dock').classList.add('flex');
-      showToast('개발자 전용 모드 활성화! 모든 해금 완료!', 'brass');
+      showToast('개발자 전용 모드 활성화! 모든 콘텐츠 해금 완료!', 'brass');
     }
 
     const keys = {};
     let isModalOpen = false;
     let nearestSpot = null;
-    let nearDockZone = false;
 
     window.addEventListener('keydown', (e) => {
-      audio.unlock(); keys[e.code] = true;
+      keys[e.code] = true;
       if (e.shiftKey && e.code === 'KeyD') { e.preventDefault(); activateDevMode(); return; }
-      if (fishing.active) {
+      if (gameState === 'FISHING') {
         if (e.code === 'Space') { e.preventDefault(); handleFishingActionDown(); }
         if (fishing.dashDir) {
           if (e.code === 'KeyA' || e.code === 'ArrowLeft') handleDashCounter('left');
@@ -1518,19 +1465,17 @@
         }
         return;
       }
-      if (gameMode === 'sailing' && !isModalOpen && e.code === 'Space') {
-        e.preventDefault();
-        if (nearDockZone && !nearestSpot) setGameMode('dock');
-        else startFishing(nearestSpot);
+      if (gameState === 'SAILING' && !isModalOpen && e.code === 'Space') {
+        e.preventDefault(); startFishing(nearestSpot);
       }
     });
     window.addEventListener('keyup', (e) => {
       keys[e.code] = false;
-      if (e.code === 'Space' && fishing.active) fishing.reeling = false;
+      if (e.code === 'Space' && gameState === 'FISHING') fishing.reeling = false;
     });
 
     // =========================================================================
-    // 8. FISHING MODE (WATER-CLAMPED Y + REBALANCED FAIR ESCAPE SPEED)
+    // 8. FISHING MINIGAME (STRICTLY BELOW HORIZON + BALANCED FLEE SPEED)
     // =========================================================================
     const reelCanvas = document.getElementById('reel-canvas');
     const rCtx = reelCanvas.getContext('2d');
@@ -1539,21 +1484,19 @@
     let lastCatch = null;
 
     const fishing = {
-      active: false, phase: 'IDLE', // CASTING, WAITING, BITE, FIGHTING
+      phase: 'IDLE', // CASTING, WAITING, BITE, FIGHTING
       fish: null, cm: 0,
       stamina: 100, maxStamina: 100,
-      distance: 22, maxDistance: 75,
+      distance: 20, maxDistance: 75,
       tension: 32, durability: 100,
       reeling: false, phaseTimer: 0, biteTime: 0,
       shadowX: 0, shadowTargetX: 0, shadowDir: 1, shadowTimer: 0.9,
       rodX: 0, aimHalf: 0.25, aligned: true,
       powerRatio: 1.0, reelAngle: 0,
-      skillTimer: 3.2, dashDir: null, dashTimer: 0,
+      skillTimer: 3.0, dashDir: null, dashTimer: 0,
       overheatTimer: 0, stunTimer: 0,
       isDiving: false, diveTimer: 0,
-      surgeTimer: 0, nextSurgeIn: 5.5,
-      camShake: 0, dmgPopTimer: 0,
-      touchStartX: null
+      camShake: 0, dmgPopTimer: 0, touchStartX: null
     };
 
     function pointerToNormX(clientX) {
@@ -1561,7 +1504,7 @@
       return Math.max(-0.92, Math.min(0.92, (((clientX - rect.left) / rect.width) * 2 - 1) * 1.18));
     }
     fishCanvas.addEventListener('pointerdown', (e) => {
-      if (!fishing.active) return;
+      if (gameState !== 'FISHING') return;
       e.preventDefault(); audio.unlock();
       fishCanvas.setPointerCapture(e.pointerId);
       fishing.touchStartX = e.clientX;
@@ -1569,7 +1512,7 @@
       handleFishingActionDown();
     });
     fishCanvas.addEventListener('pointermove', (e) => {
-      if (!fishing.active) return;
+      if (gameState !== 'FISHING') return;
       fishing.rodX = pointerToNormX(e.clientX);
       if (fishing.dashDir && fishing.touchStartX !== null) {
         const dx = e.clientX - fishing.touchStartX;
@@ -1607,39 +1550,42 @@
         showToast('어창이 가득 찼습니다! 부두로 귀항해 판매하세요.', 'crimson');
         return;
       }
-      setGameMode('fishing');
+      setFolderOpen(false);
+      gameState = 'FISHING';
+      audio.syncBGM('FISHING');
+
       const dz = spot ? spot.depthZone : getDepthZone(getDepthPct(boat.z)).id;
       const fish = pickFish(dz, forceLegend);
       const eqLine = getEquipped('lines');
       const ratio = getGearPower() / fish.reqPower;
       const sizeR = 0.15 + Math.random() * 0.85;
 
-      fishing.active = true; fishing.phase = 'CASTING';
+      fishing.phase = 'CASTING';
       fishing.fish = fish;
       fishing.cm = Number((fish.minCm + (fish.maxCm - fish.minCm) * sizeR).toFixed(1));
       fishing.maxStamina = Math.round(fish.stamina * (0.9 + sizeR * 0.22));
       fishing.stamina = fishing.maxStamina;
-      fishing.distance = Math.min(eqLine.maxDist * 0.45, fish.startDist);
+      fishing.distance = fish.startDist;
       fishing.maxDistance = eqLine.maxDist;
-      fishing.tension = 30; fishing.durability = 100;
+      fishing.tension = 32; fishing.durability = 100;
       fishing.reeling = false; fishing.phaseTimer = 0.55;
       fishing.shadowX = 0; fishing.shadowTargetX = (Math.random() - 0.5) * 1.1; fishing.shadowTimer = 0.9;
       fishing.rodX = 0; fishing.powerRatio = ratio;
-      fishing.aimHalf = ratio < 0.85 ? 0.20 : 0.25;
-      fishing.skillTimer = 3.2; fishing.dashDir = null; fishing.dashTimer = 0;
+      fishing.aimHalf = ratio < 0.85 ? 0.20 : 0.26;
+      fishing.skillTimer = 3.0; fishing.dashDir = null; fishing.dashTimer = 0;
       fishing.overheatTimer = 0; fishing.stunTimer = 0;
       fishing.isDiving = false; fishing.diveTimer = 0;
-      fishing.surgeTimer = 0; fishing.nextSurgeIn = 5.5 + Math.random() * 2.5;
       fishing.camShake = 0; fishing.dmgPopTimer = 0;
       dmgTexts.length = 0;
 
       boat.speed = 0; resetJoy(); audio.playCast();
 
+      document.getElementById('sail-hud').classList.add('hidden');
       document.getElementById('battle-hud').classList.add('hidden');
       document.getElementById('casting-hud').classList.remove('hidden');
       document.getElementById('cast-wait-card').classList.remove('hidden');
-      document.getElementById('cast-wait-title').textContent = '찌를 던지는 중...';
-      document.getElementById('cast-wait-sub').textContent = '수면 위로 채비가 날아갑니다';
+      document.getElementById('cast-wait-title').textContent = '찌를 주시하세요...';
+      document.getElementById('cast-wait-sub').textContent = '입질 기다리는 중';
       document.getElementById('btn-bite-banner').classList.add('hidden');
       fishCanvas.style.display = 'block';
     }
@@ -1649,37 +1595,36 @@
       if (b && !b.infinite) {
         state.baits[b.id] = Math.max(0, (state.baits[b.id] || 0) - 1);
         if (state.baits[b.id] <= 0) state.equippedBait = 'basic';
-        saveState(); updateAllHUDs();
+        saveState(); updateHUD();
       }
     }
 
     function showReactionCallout(title, sub, col) {
       const c = document.getElementById('reaction-callout');
-      const t = document.getElementById('reaction-title');
-      const s = document.getElementById('reaction-sub');
-      t.textContent = title; t.style.color = col; s.textContent = sub;
+      document.getElementById('reaction-title').textContent = title;
+      document.getElementById('reaction-title').style.color = col;
+      document.getElementById('reaction-sub').textContent = sub;
       c.classList.remove('hidden', 'animate-pop');
-      void c.offsetWidth;
-      c.classList.add('animate-pop');
+      void c.offsetWidth; c.classList.add('animate-pop');
       setTimeout(() => c.classList.add('hidden'), 1100);
     }
 
     function handleFishingActionDown() {
       if (fishing.phase === 'BITE') {
         const dtSec = (performance.now() - fishing.biteTime) / 1000;
-        let pct = 0, ttl = 'GOOD!', sub = '파이팅 시작!', col = '#f0e7d5', g = 'GOOD';
-        if (dtSec <= 0.42) { pct = 0.10; ttl = 'PERFECT!'; sub = '-10% HP'; col = '#facc15'; g = 'PERFECT'; }
-        else if (dtSec <= 0.80) { pct = 0.05; ttl = 'GREAT!'; sub = '-5% HP'; col = '#67e8f9'; g = 'GREAT'; }
-        audio.playHookset(g);
+        let pct = 0, ttl = 'GOOD!', sub = '파이팅 시작!', col = '#f0e7d5', gKey = 'GOOD';
+        if (dtSec <= 0.38) { pct = 0.10; ttl = 'PERFECT!'; sub = '-10% HP'; col = '#facc15'; gKey = 'PERFECT'; }
+        else if (dtSec <= 0.72) { pct = 0.05; ttl = 'GREAT!'; sub = '-5% HP'; col = '#67e8f9'; gKey = 'GREAT'; }
+        audio.playHookset(gKey);
 
         consumeBait();
         fishing.phase = 'FIGHTING';
         const openDmg = Math.round(fishing.maxStamina * pct);
         if (openDmg > 0) {
           fishing.stamina = Math.max(1, fishing.stamina - openDmg);
-          spawnDmg(`-${openDmg}`, fishCanvas.width * 0.5, fishCanvas.height * 0.60, col, true);
+          spawnDmg(`-${openDmg}`, fishCanvas.width * 0.5, fishCanvas.height * 0.62, col, true);
         }
-        spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.64, 20);
+        spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.66, 22);
 
         document.getElementById('casting-hud').classList.add('hidden');
         document.getElementById('battle-hud').classList.remove('hidden');
@@ -1690,11 +1635,8 @@
         br.textContent = f.grade; br.style.color = gi.color; br.style.background = gi.bg;
         document.getElementById('battle-fish-name').textContent = `${f.icon} ${f.name}`;
 
-        if (fishing.powerRatio < 0.82) {
-          setBattleAlert(`⚠️ 장비 부족 (추천 ${f.reqPower} / 현재 ${getGearPower()}) — 텐션 주의`, true);
-        } else {
-          setBattleAlert('', false);
-        }
+        if (fishing.powerRatio < 0.85) setBattleAlert(`장비 부족 (추천 ${f.reqPower} / 현재 ${getGearPower()})`, true);
+        else setBattleAlert('', false);
         fishing.reeling = true;
       } else if (fishing.phase === 'FIGHTING') {
         fishing.reeling = true;
@@ -1702,28 +1644,25 @@
     }
 
     function handleDashCounter(dir) {
-      if (!fishing.active || fishing.phase !== 'FIGHTING' || !fishing.dashDir) return;
+      if (gameState !== 'FISHING' || fishing.phase !== 'FIGHTING' || !fishing.dashDir) return;
       if (dir === fishing.dashDir) {
         const dmg = Math.round(fishing.maxStamina * 0.13);
         fishing.stamina = Math.max(0, fishing.stamina - dmg);
-        fishing.distance = Math.max(2, fishing.distance - 4.5);
-        fishing.tension = Math.max(28, fishing.tension - 12);
-        fishing.stunTimer = 1.1;
+        fishing.distance = Math.max(2, fishing.distance - 4.0);
+        fishing.tension = Math.max(30, fishing.tension - 12);
+        fishing.stunTimer = 1.0;
         fishing.dashDir = null; fishing.dashTimer = 0;
         audio.playCounter();
-        spawnDmg(`카운터 -${dmg}!`, fishCanvas.width * 0.5, fishCanvas.height * 0.56, '#facc15', true);
+        spawnDmg(`카운터 -${dmg}!`, fishCanvas.width * 0.5, fishCanvas.height * 0.60, '#facc15', true);
         setBattleAlert('', false);
-      } else {
-        failDash();
-      }
+      } else failDash();
     }
 
     function failDash() {
       fishing.dashDir = null; fishing.dashTimer = 0;
       fishing.overheatTimer = 3.5;
-      fishing.distance += 4.2;
       audio.playSnap();
-      setBattleAlert('🔥 대쉬 실패! 텐션 상승 가속', true);
+      setBattleAlert('대쉬 실패! 3.5초간 텐션 민감도 상승', true);
     }
 
     function setBattleAlert(msg, show) {
@@ -1733,17 +1672,14 @@
     }
 
     function spawnSplash(x, y, c = 10) {
-      for (let i = 0; i < c; i++) {
-        splashes.push({ x, y, vx: (Math.random() - 0.5) * 180, vy: -55 - Math.random() * 130, r: 2 + Math.random() * 3.5, life: 0.6 + Math.random() * 0.35 });
-      }
+      for (let i = 0; i < c; i++) splashes.push({ x, y, vx: (Math.random() - 0.5) * 180, vy: -50 - Math.random() * 130, r: 2 + Math.random() * 3.5, life: 0.6 + Math.random() * 0.35 });
     }
     function spawnDmg(text, x, y, color = '#f0e7d5', big = false) {
       dmgTexts.push({ text, x: x + (Math.random() - 0.5) * 24, y, vy: -45, color, big, life: 0.85 });
     }
 
     function updateFishing(dt) {
-      if (!fishing.active) return;
-
+      if (gameState !== 'FISHING') return;
       const eqReel = getEquipped('reels');
       if (!fishing.dashDir) {
         const ks = 1.45 * eqReel.speed;
@@ -1755,10 +1691,8 @@
       if (fishing.phase === 'CASTING') {
         fishing.phaseTimer -= dt;
         if (fishing.phaseTimer <= 0) {
-          fishing.phase = 'WAITING'; fishing.phaseTimer = 1.1 + Math.random() * 1.3;
-          spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.64, 14);
-          document.getElementById('cast-wait-title').textContent = '입질 기다리는 중...';
-          document.getElementById('cast-wait-sub').textContent = '찌 주변에 물고기 그림자가 다가옵니다';
+          fishing.phase = 'WAITING'; fishing.phaseTimer = 1.1 + Math.random() * 1.4;
+          spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.64, 12);
         }
       } else if (fishing.phase === 'WAITING') {
         fishing.phaseTimer -= dt;
@@ -1774,13 +1708,12 @@
         fishing.phaseTimer -= dt;
         if (fishing.phaseTimer <= 0) endFishing(false, '반응이 늦어 물고기가 도망쳤습니다.');
       } else if (fishing.phase === 'FIGHTING') {
-        const eqRod = getEquipped('rods');
-        const f = fishing.fish, gi = GRADE_INFO[f.grade];
+        const eqRod = getEquipped('rods'), f = fishing.fish, gi = GRADE_INFO[f.grade];
 
         if (fishing.stunTimer > 0) fishing.stunTimer -= dt;
         if (fishing.overheatTimer > 0) {
           fishing.overheatTimer -= dt;
-          if (fishing.overheatTimer <= 0 && !fishing.isDiving && !fishing.dashDir && fishing.surgeTimer <= 0) setBattleAlert('', false);
+          if (fishing.overheatTimer <= 0 && !fishing.isDiving && !fishing.dashDir) setBattleAlert('', false);
         }
 
         if (fishing.dashDir) {
@@ -1793,24 +1726,10 @@
           if (fishing.diveTimer <= 0) { fishing.isDiving = false; setBattleAlert('', false); }
         }
 
-        // Brief Telegraphed Surge (fair +3.2 ~ +5.8 m/s burst)
-        if (fishing.surgeTimer > 0) {
-          fishing.surgeTimer -= dt;
-          if (fishing.surgeTimer <= 0 && !fishing.isDiving && !fishing.dashDir) setBattleAlert('', false);
-        } else if (!fishing.isDiving && !fishing.dashDir && fishing.stunTimer <= 0) {
-          fishing.nextSurgeIn -= dt;
-          if (fishing.nextSurgeIn <= 0) {
-            fishing.surgeTimer = 1.3;
-            fishing.nextSurgeIn = 6.0 + Math.random() * 2.5;
-            setBattleAlert('🌊 물고기가 강하게 저항합니다!', true);
-          }
-        }
-
-        // Dash / Dive Spawner
         if (!fishing.dashDir && !fishing.isDiving && fishing.stunTimer <= 0) {
           fishing.skillTimer -= dt;
           if (fishing.skillTimer <= 0) {
-            fishing.skillTimer = 3.4 + Math.random() * 1.8;
+            fishing.skillTimer = 3.2 + Math.random() * 1.8;
             if (Math.random() < gi.skillChance) {
               if (Math.random() < 0.62) {
                 fishing.dashDir = Math.random() < 0.5 ? 'left' : 'right';
@@ -1820,7 +1739,7 @@
                 setBattleAlert(fishing.dashDir === 'left' ? '⬅️ 왼쪽 대쉬! 왼쪽 슬라이드' : '➡️ 오른쪽 대쉬! 오른쪽 슬라이드', true);
               } else {
                 fishing.isDiving = true;
-                fishing.diveTimer = 2.2 + Math.random() * 0.6;
+                fishing.diveTimer = 2.0 + Math.random() * 0.8;
                 audio.playDive();
               }
             }
@@ -1835,7 +1754,7 @@
             fishing.shadowTimer = Math.max(0.55, 1.35 - f.speed * 0.28);
           }
           const diffX = fishing.shadowTargetX - fishing.shadowX;
-          const spd = f.speed * (fishing.dashDir ? 2.0 : fishing.surgeTimer > 0 ? 1.45 : 1.05);
+          const spd = f.speed * (fishing.dashDir ? 2.0 : 1.05);
           if (Math.abs(diffX) > 0.02) {
             fishing.shadowDir = Math.sign(diffX);
             fishing.shadowX += Math.sign(diffX) * Math.min(Math.abs(diffX), spd * dt);
@@ -1844,26 +1763,24 @@
 
         fishing.aligned = Math.abs(fishing.rodX - fishing.shadowX) <= fishing.aimHalf;
 
-        // REBALANCED FAIR ESCAPE SPEED & REELING PULL
-        const gearMult = fishing.powerRatio < 1 ? Math.max(0.32, Math.pow(fishing.powerRatio, 1.45)) : Math.min(1.85, Math.pow(fishing.powerRatio, 0.7));
-        const underGearEsc = fishing.powerRatio < 1 ? (1 + (1 - fishing.powerRatio) * 0.45) : 1.0;
-        const surgeAdd = fishing.surgeTimer > 0 ? 2.2 : 0;
+        // BALANCED RETREAT SPEED & TENSION
+        const gearMult = fishing.powerRatio < 1 ? Math.max(0.28, Math.pow(fishing.powerRatio, 1.5)) : Math.min(1.9, Math.pow(fishing.powerRatio, 0.7));
+        const underGearEsc = fishing.powerRatio < 1 ? (1 + (1 - fishing.powerRatio) * 0.55) : 1.0;
         const overheatMult = fishing.overheatTimer > 0 ? 1.55 : 1.0;
-        const driftSpeed = (gi.escapeBase * underGearEsc) + surgeAdd; // ~1.85 to 3.85 m/s normally
+        const escapeSpeed = gi.escapeBase * underGearEsc; // 2.6 ~ 7.4 m/s (fair & controllable!)
 
         if (fishing.reeling) {
-          fishing.reelAngle += (8.0 + eqReel.speed * 2.4) * dt;
+          fishing.reelAngle += (8.0 + eqReel.speed * 2.5) * dt;
           if (fishing.isDiving) {
-            fishing.tension += 54 * overheatMult * dt;
-            fishing.camShake = 0.12;
+            fishing.tension += 52 * overheatMult * dt;
+            fishing.camShake = 0.14;
           } else {
-            fishing.tension += (19 + (12 / Math.max(0.5, fishing.powerRatio))) * overheatMult * dt;
+            fishing.tension += (20 + (12 / Math.max(0.5, fishing.powerRatio))) * overheatMult * dt;
             const inCrit = fishing.tension >= 65 && fishing.tension <= 84;
-            const inSafe = fishing.tension >= 25 && fishing.tension < 65;
             const alignM = fishing.aligned ? 1.0 : 0.40;
             const critM = (fishing.aligned && inCrit) ? 1.7 : 1.0;
 
-            const dps = (eqRod.power * 2.6) * gearMult * alignM * critM;
+            const dps = (eqRod.power * 2.65) * gearMult * alignM * critM;
             fishing.stamina -= dps * dt;
 
             fishing.dmgPopTimer -= dt;
@@ -1871,56 +1788,48 @@
               fishing.dmgPopTimer = 0.34;
               const sx = fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.4);
               const val = Math.max(1, Math.round(dps * 0.34));
-              spawnDmg(inCrit && fishing.aligned ? `-${val}!` : `-${val}`, sx, getFishScreenY() - 18, inCrit && fishing.aligned ? '#facc15' : '#f0e7d5', inCrit && fishing.aligned);
+              spawnDmg(inCrit && fishing.aligned ? `-${val}!` : `-${val}`, sx, fishCanvas.height * 0.60, inCrit && fishing.aligned ? '#facc15' : '#f0e7d5', inCrit && fishing.aligned);
             }
 
             if (fishing.aligned) {
-              const pullIn = (5.2 * eqReel.speed * (inCrit ? 1.4 : inSafe ? 1.0 : 0.75)) * Math.min(1.2, fishing.powerRatio);
-              fishing.distance -= Math.max(1.2, pullIn - surgeAdd * 0.6) * dt;
+              const pullIn = (5.6 * eqReel.speed * (inCrit ? 1.4 : 1.0)) * Math.min(1.25, fishing.powerRatio);
+              fishing.distance -= pullIn * dt;
             } else {
-              fishing.distance += (driftSpeed * 0.35) * dt;
+              fishing.distance += (escapeSpeed * 0.32) * dt;
             }
           }
           audio.playReel(fishing.tension);
         } else {
           fishing.reelAngle -= 1.8 * dt;
           fishing.tension -= (36 * Math.min(1.45, eqReel.speed)) * dt;
-          if (!fishing.isDiving) {
-            fishing.distance += driftSpeed * dt;
-          }
+          if (!fishing.isDiving) fishing.distance += escapeSpeed * dt;
         }
 
         fishing.tension = Math.max(4, Math.min(100, fishing.tension));
         fishing.distance = Math.max(0, fishing.distance);
 
-        // Danger Effects
         const panel = document.getElementById('battle-top-panel');
         const vig = document.getElementById('danger-vignette');
         if (fishing.tension >= 84) {
-          panel.classList.add('shake-danger');
-          reelCanvas.classList.add('shake-danger');
+          panel.classList.add('shake-danger'); reelCanvas.classList.add('shake-danger');
           vig.style.opacity = Math.min(1, (fishing.tension - 84) / 14).toFixed(2);
           fishing.durability -= (fishing.powerRatio < 0.85 ? 34 : 22) * dt;
         } else {
-          panel.classList.remove('shake-danger');
-          reelCanvas.classList.remove('shake-danger');
+          panel.classList.remove('shake-danger'); reelCanvas.classList.remove('shake-danger');
           vig.style.opacity = '0';
         }
 
-        // Update Top Battle Panel
         const hpPct = Math.max(0, Math.round((fishing.stamina / fishing.maxStamina) * 100));
         document.getElementById('battle-hp-fill').style.width = `${hpPct}%`;
         document.getElementById('battle-hp-text').textContent = `${hpPct}%`;
-
         document.getElementById('tension-needle').style.left = `${fishing.tension}%`;
         document.getElementById('tension-pct-text').textContent = `${Math.round(fishing.tension)}%`;
         const sb = document.getElementById('tension-status-badge');
         if (fishing.tension < 25) { sb.textContent = '느슨함'; sb.style.color = '#93a3ad'; }
-        else if (fishing.tension < 65) { sb.textContent = '안정'; sb.style.color = '#6de0b3'; }
+        else if (fishing.tension < 65) { sb.textContent = '안전'; sb.style.color = '#6de0b3'; }
         else if (fishing.tension < 84) { sb.textContent = '★ 1.7x 치명타'; sb.style.color = '#facc15'; }
         else { sb.textContent = '줄 끊어짐 위험!'; sb.style.color = '#ff7b72'; }
-
-        reelCanvas.style.opacity = fishing.reeling ? '0.92' : '0.72';
+        reelCanvas.style.opacity = fishing.reeling ? '0.9' : '0.72';
 
         if (fishing.tension >= 100 || fishing.durability <= 0) {
           audio.playSnap(); endFishing(false, '텐션이 한계를 넘어 낚싯줄이 끊어졌습니다!');
@@ -1935,59 +1844,49 @@
       if (fishing.phase === 'FIGHTING') drawBottomRightReel();
     }
 
-    // STRICTLY WATER-CLAMPED FISH Y COORDINATE (H * 0.48 at 100% dist -> H * 0.78 at 0% dist)
-    function getFishScreenY() {
-      const h = fishCanvas.height;
-      const distRatio = Math.max(0, Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance)));
-      const minY = h * 0.48; // Strictly below top HUD and far below the ~26% horizon!
-      const maxY = h * 0.78; // Near boat in lower water
-      return maxY - distRatio * (maxY - minY);
-    }
-
     function endFishing(win, msg = '') {
-      fishing.active = false; fishing.reeling = false; fishing.dashDir = null; fishing.isDiving = false;
+      gameState = 'SAILING';
+      fishing.reeling = false; fishing.dashDir = null; fishing.isDiving = false;
       document.getElementById('casting-hud').classList.add('hidden');
       document.getElementById('battle-hud').classList.add('hidden');
+      document.getElementById('sail-hud').classList.remove('hidden');
       document.getElementById('danger-vignette').style.opacity = '0';
       fishCanvas.style.display = 'none';
-      setGameMode('sailing');
+      audio.syncBGM('SAILING');
 
       if (!win) { if (msg) showToast(msg, 'crimson'); return; }
 
-      const f = fishing.fish, cm = fishing.cm;
-      const isHigh = (f.grade === '에픽' || f.grade === '유니크' || f.grade === '전설');
-      audio.playCatchVictory(isHigh);
-
+      const f = fishing.fish, gi = GRADE_INFO[f.grade];
+      audio.playCatchFanfare(gi.fanfareLen);
+      const cm = fishing.cm;
       const ratio = (cm - f.minCm) / Math.max(1, f.maxCm - f.minCm);
       const rank = ratio >= 0.85 ? 'S' : ratio >= 0.58 ? 'A' : ratio >= 0.30 ? 'B' : 'C';
       const basePrice = Math.round(f.price * (0.85 + ratio * 0.45));
 
-      const isNew = !state.dex[f.id];
-      const isRec = !isNew && cm > state.dex[f.id].maxCm;
+      const isNew = !state.dex[f.id], isRec = !isNew && cm > state.dex[f.id].maxCm;
       if (isNew) state.dex[f.id] = { count: 1, maxCm: cm };
       else { state.dex[f.id].count++; if (cm > state.dex[f.id].maxCm) state.dex[f.id].maxCm = cm; }
       if (f.grade === '전설') state.legendCaught++;
 
       const xp = gainXp(f.xp);
-      lastCatch = { uid: `${Date.now()}_${Math.random()}`, id: f.id, path: f.path, name: f.name, icon: f.icon, grade: f.grade, rank, cm, price: basePrice };
-      saveState(); updateAllHUDs();
+      lastCatch = { uid: `${Date.now()}_${Math.random()}`, id: f.id, name: f.name, icon: f.icon, img: f.img, grade: f.grade, rank, cm, price: basePrice };
+      saveState(); updateHUD();
 
       const cap = getCaptain();
       document.getElementById('catch-new-tag').classList.toggle('hidden', !isNew);
       document.getElementById('catch-rec-tag').classList.toggle('hidden', !isRec);
-      const gi = GRADE_INFO[f.grade];
       const gt = document.getElementById('catch-grade-tag');
       gt.textContent = `${f.grade} · ${f.category}`; gt.style.color = gi.color;
       document.getElementById('catch-name').textContent = f.name;
-      document.getElementById('catch-art-box').innerHTML = AssetResolver.renderTag(f.path, `<span class="text-5xl">${f.icon}</span>`, 'w-full h-full object-contain') + `<span class="absolute top-1 right-2 font-cinzel font-extrabold text-lg text-[#e6cca0]">${rank}</span>`;
+      document.getElementById('catch-art').innerHTML = assets.renderImgOrFallback(f.img, getFishSVG(f), 'w-full h-full object-contain');
+      document.getElementById('catch-rank').textContent = rank;
       document.getElementById('catch-cm').textContent = `${cm} cm`;
       document.getElementById('catch-gold').textContent = `${Math.round(basePrice * cap.goldMult).toLocaleString()} G`;
       document.getElementById('catch-sera-tag').classList.toggle('hidden', cap.goldMult <= 1);
       document.getElementById('catch-xp').textContent = `+${xp} XP`;
       document.getElementById('catch-kai-tag').classList.toggle('hidden', cap.xpMult <= 1);
 
-      const m = document.getElementById('catch-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      const m = document.getElementById('catch-modal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
 
     function drawFishingCanvas(dt) {
@@ -1997,16 +1896,21 @@
       const trackW = w * 0.82;
       const toX = (nx) => w * 0.5 + nx * (trackW * 0.5);
 
+      // STRICT HORIZON CLAMP: Water starts at 46% height; fish stays strictly within 54%..80% height!
+      const WATER_HORIZON_Y = h * 0.46;
+      const MIN_FISH_Y = h * 0.54;
+      const MAX_FISH_Y = h * 0.80;
+
       if (fishing.phase === 'CASTING' || fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
-        const bx = w * 0.5, by = h * 0.64; // Lower-mid water!
+        const bx = w * 0.5, by = Math.max(MIN_FISH_Y, h * 0.64);
         if (fishing.phase === 'WAITING') {
           const r = ((t * 22) % 44) + 10;
-          fCtx.beginPath(); fCtx.ellipse(bx, by, r, r * 0.4, 0, 0, Math.PI * 2);
-          fCtx.strokeStyle = `rgba(230, 204, 160, ${Math.max(0, 1 - r / 54)})`; fCtx.lineWidth = 2; fCtx.stroke();
+          fCtx.beginPath(); fCtx.ellipse(bx, by, r, r * 0.38, 0, 0, Math.PI * 2);
+          fCtx.strokeStyle = `rgba(232, 207, 155, ${Math.max(0, 1 - r / 54)})`; fCtx.lineWidth = 2; fCtx.stroke();
         }
         if (fishing.phase === 'BITE') {
           const p = Math.max(0, fishing.phaseTimer / 1.45);
-          fCtx.beginPath(); fCtx.arc(bx, by, 24 + p * 74, 0, Math.PI * 2);
+          fCtx.beginPath(); fCtx.arc(bx, by, 24 + p * 72, 0, Math.PI * 2);
           fCtx.strokeStyle = '#facc15'; fCtx.lineWidth = 5; fCtx.stroke();
         }
         fCtx.beginPath(); fCtx.arc(bx, by + Math.sin(t * 4) * 3, 9, 0, Math.PI * 2);
@@ -2015,12 +1919,12 @@
       }
 
       if (fishing.phase === 'FIGHTING') {
-        const distRatio = Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance));
-        const fishY = getFishScreenY();
+        const distRatio = Math.max(0, Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance)));
+        // Close = 80% height, Far = 54% height (NEVER flies above WATER_HORIZON_Y!)
+        const fishY = Math.max(WATER_HORIZON_Y + 24, Math.min(MAX_FISH_Y, MAX_FISH_Y - distRatio * (MAX_FISH_Y - MIN_FISH_Y)));
         const sX = toX(fishing.shadowX), rX = toX(fishing.rodX);
         const aimW = fishing.aimHalf * trackW;
 
-        // Aim Zone on Water
         fCtx.save();
         fCtx.beginPath(); fCtx.ellipse(rX, fishY, aimW, 20, 0, 0, Math.PI * 2);
         fCtx.fillStyle = fishing.aligned ? 'rgba(47, 158, 115, 0.24)' : 'rgba(201, 68, 58, 0.18)';
@@ -2028,41 +1932,40 @@
         fCtx.lineWidth = 2; fCtx.strokeStyle = fishing.aligned ? '#6de0b3' : '#f2a69f'; fCtx.stroke();
         fCtx.restore();
 
-        // Dash Curved Directional Arrow
         if (fishing.dashDir) {
           const dir = fishing.dashDir === 'left' ? -1 : 1;
           fCtx.save();
           fCtx.strokeStyle = 'rgba(255, 250, 230, 0.92)'; fCtx.lineWidth = 9; fCtx.lineCap = 'round';
-          fCtx.beginPath(); fCtx.moveTo(sX - dir * 48, fishY - 36); fCtx.quadraticCurveTo(sX, fishY - 56, sX + dir * 72, fishY - 36); fCtx.stroke();
+          fCtx.beginPath(); fCtx.moveTo(sX - dir * 46, fishY - 34); fCtx.quadraticCurveTo(sX, fishY - 52, sX + dir * 70, fishY - 34); fCtx.stroke();
           fCtx.fillStyle = 'rgba(255, 250, 230, 0.95)';
-          fCtx.beginPath(); fCtx.moveTo(sX + dir * 88, fishY - 34); fCtx.lineTo(sX + dir * 60, fishY - 48); fCtx.lineTo(sX + dir * 60, fishY - 20); fCtx.closePath(); fCtx.fill();
+          fCtx.beginPath(); fCtx.moveTo(sX + dir * 86, fishY - 32); fCtx.lineTo(sX + dir * 58, fishY - 46); fCtx.lineTo(sX + dir * 58, fishY - 18); fCtx.closePath(); fCtx.fill();
           fCtx.restore();
         }
 
-        // Fish Shadow in Water
+        // Fish Shadow
         const wag = Math.sin(t * 4.2) * 6;
         fCtx.save();
-        fCtx.translate(sX, fishY + (fishing.isDiving ? 12 : 0));
+        fCtx.translate(sX, fishY + (fishing.isDiving ? 10 : 0));
         fCtx.scale(fishing.shadowDir >= 0 ? 1 : -1, 1);
-        fCtx.globalAlpha = fishing.isDiving ? 0.35 : 0.84;
+        fCtx.globalAlpha = fishing.isDiving ? 0.35 : 0.85;
         fCtx.fillStyle = '#07111b';
         fCtx.beginPath(); fCtx.ellipse(0, 0, 25, 9.5, 0, 0, Math.PI * 2); fCtx.fill();
         fCtx.beginPath(); fCtx.moveTo(-20, 0); fCtx.lineTo(-37, -10 + wag); fCtx.lineTo(-37, 10 + wag); fCtx.closePath(); fCtx.fill();
         fCtx.restore();
 
-        // Floating Distance Pill right beside fish shadow (`42 / 120m`)
+        // Floating Line Distance Pill beside Fish Shadow
         const distStr = `${Math.round(fishing.distance)} / ${fishing.maxDistance}m`;
-        const pillX = Math.max(52, Math.min(w - 52, sX + 48));
-        const pillY = fishY - 22;
-        const isCrit = distRatio >= 0.85, isWarn = distRatio >= 0.70;
-
+        const pillX = Math.max(50, Math.min(w - 50, sX + 46));
+        const pillY = Math.max(WATER_HORIZON_Y + 14, fishY - 22);
+        const isCrit = distRatio >= 0.84, isWarn = distRatio >= 0.68;
         fCtx.save();
         fCtx.font = '800 12px "Noto Sans KR", sans-serif';
         const tw = fCtx.measureText(distStr).width + 16;
-        fCtx.fillStyle = 'rgba(12, 18, 23, 0.88)';
+        fCtx.fillStyle = 'rgba(12, 20, 28, 0.88)';
         fCtx.strokeStyle = isCrit ? '#ff6b63' : isWarn ? '#facc15' : '#b59867';
         fCtx.lineWidth = isCrit ? 2.2 : 1.5;
-        fCtx.beginPath(); fCtx.roundRect(pillX - tw / 2, pillY - 12, tw, 24, 12); fCtx.fill(); fCtx.stroke();
+        fCtx.beginPath(); fCtx.roundRect(pillX - tw / 2, pillY - 12, tw, 24, 12);
+        fCtx.fill(); fCtx.stroke();
         fCtx.fillStyle = isCrit ? '#ff8b85' : isWarn ? '#fde047' : '#f0e7d5';
         fCtx.textAlign = 'center'; fCtx.textBaseline = 'middle';
         fCtx.fillText(distStr, pillX, pillY);
@@ -2072,24 +1975,24 @@
         const eqRod = getEquipped('rods');
         const bend = (fishing.tension / 100) * 115;
         const sx = fishing.tension > 84 ? (Math.random() - 0.5) * 6 : 0;
-        const baseX = w * 0.5, baseY = h * 1.0;
+        const baseX = w * 0.5, baseY = h * 0.99;
         const tipX = w * 0.5 + fishing.rodX * (trackW * 0.36) + sx;
-        const tipY = h * 0.50 + bend * 0.38;
-        const ctrlX = (baseX + tipX) * 0.5, ctrlY = h * 0.64;
+        const tipY = h * 0.48 + bend * 0.42;
+        const ctrlX = (baseX + tipX) * 0.5, ctrlY = h * 0.62;
 
         fCtx.beginPath(); fCtx.moveTo(tipX, tipY); fCtx.lineTo(sX, fishY);
         fCtx.strokeStyle = fishing.tension > 84 ? '#ff7b72' : 'rgba(240,231,213,0.88)';
         fCtx.lineWidth = fishing.tension > 84 ? 2.4 : 1.5; fCtx.stroke();
 
         fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
-        fCtx.strokeStyle = '#070d12'; fCtx.lineWidth = 10; fCtx.lineCap = 'round'; fCtx.stroke();
+        fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 10; fCtx.lineCap = 'round'; fCtx.stroke();
         fCtx.strokeStyle = eqRod.color; fCtx.lineWidth = 6.5; fCtx.stroke();
       }
 
       for (let i = splashes.length - 1; i >= 0; i--) {
         const p = splashes[i]; p.life -= dt;
         if (p.life <= 0) { splashes.splice(i, 1); continue; }
-        p.vy += 400 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+        p.vy += 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt;
         fCtx.beginPath(); fCtx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
         fCtx.fillStyle = `rgba(224,242,254,${p.life})`; fCtx.fill();
       }
@@ -2099,7 +2002,7 @@
         d.y += d.vy * dt;
         fCtx.save(); fCtx.globalAlpha = Math.min(1, d.life * 1.4);
         fCtx.font = d.big ? '900 20px "Cinzel", sans-serif' : '700 14px "Noto Sans KR", sans-serif';
-        fCtx.strokeStyle = '#070d12'; fCtx.lineWidth = 3.5; fCtx.strokeText(d.text, d.x, d.y);
+        fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 3.5; fCtx.strokeText(d.text, d.x, d.y);
         fCtx.fillStyle = d.color; fCtx.fillText(d.text, d.x, d.y); fCtx.restore();
       }
     }
@@ -2108,9 +2011,8 @@
       const w = reelCanvas.width, h = reelCanvas.height, cx = w / 2, cy = h / 2;
       rCtx.clearRect(0, 0, w, h);
       const eqReel = getEquipped('reels');
-      const img = AssetResolver.getImage(eqReel.path);
-      const inCrit = fishing.tension >= 65 && fishing.tension <= 84;
-      const inDanger = fishing.tension > 84;
+      const img = assets.getImageIfReady(eqReel.img);
+      const inCrit = fishing.tension >= 65 && fishing.tension <= 84, inDanger = fishing.tension > 84;
 
       rCtx.save();
       rCtx.translate(cx, cy);
@@ -2119,18 +2021,18 @@
       rCtx.rotate(fishing.reelAngle);
 
       if (img) {
-        rCtx.drawImage(img, -58, -58, 116, 116);
+        rCtx.drawImage(img, -56, -56, 112, 112);
       } else {
-        rCtx.beginPath(); rCtx.arc(0, 0, 58, 0, Math.PI * 2);
-        rCtx.fillStyle = 'rgba(18, 26, 32, 0.86)'; rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(0, 0, 56, 0, Math.PI * 2);
+        rCtx.fillStyle = 'rgba(17, 25, 32, 0.85)'; rCtx.fill();
         rCtx.lineWidth = 5; rCtx.strokeStyle = inDanger ? '#ef4444' : inCrit ? '#facc15' : eqReel.color; rCtx.stroke();
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
-          rCtx.beginPath(); rCtx.moveTo(0, 0); rCtx.lineTo(Math.cos(a) * 50, Math.sin(a) * 50);
-          rCtx.strokeStyle = '#8f7548'; rCtx.lineWidth = 3.5; rCtx.stroke();
+          rCtx.beginPath(); rCtx.moveTo(0, 0); rCtx.lineTo(Math.cos(a) * 48, Math.sin(a) * 48);
+          rCtx.strokeStyle = '#8f7447'; rCtx.lineWidth = 3.5; rCtx.stroke();
         }
-        rCtx.beginPath(); rCtx.arc(0, 0, 18, 0, Math.PI * 2); rCtx.fillStyle = '#b59867'; rCtx.fill();
-        rCtx.beginPath(); rCtx.arc(42, 0, 9.5, 0, Math.PI * 2); rCtx.fillStyle = '#f0e7d5'; rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(0, 0, 17, 0, Math.PI * 2); rCtx.fillStyle = '#b59867'; rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(41, 0, 9.5, 0, Math.PI * 2); rCtx.fillStyle = '#f0e7d5'; rCtx.fill();
       }
       rCtx.restore();
     }
@@ -2153,11 +2055,11 @@
 
       islands.forEach((isl, i) => {
         mmCtx.beginPath(); mmCtx.arc(mx(isl.x), mz(isl.z), Math.max(2, (isl.radius / cfg.width) * w * 0.9), 0, Math.PI * 2);
-        mmCtx.fillStyle = i === 0 ? '#e6cca0' : 'rgba(147,163,173,0.55)'; mmCtx.fill();
+        mmCtx.fillStyle = i === 0 ? '#b59867' : 'rgba(147,163,173,0.55)'; mmCtx.fill();
       });
       fishingSpots.forEach(sp => {
         mmCtx.beginPath(); mmCtx.arc(mx(sp.x), mz(sp.z), sp.depthZone === 'deep' ? 2.8 : 2.0, 0, Math.PI * 2);
-        mmCtx.fillStyle = sp.depthZone === 'deep' ? '#e6cca0' : sp.depthZone === 'mid' ? '#7dd3fc' : '#2f9e73'; mmCtx.fill();
+        mmCtx.fillStyle = sp.depthZone === 'deep' ? '#e8cf9b' : sp.depthZone === 'mid' ? '#7dd3fc' : '#2f9e73'; mmCtx.fill();
       });
       mmCtx.save(); mmCtx.translate(mx(boat.x), mz(boat.z)); mmCtx.rotate(boat.angle);
       mmCtx.beginPath(); mmCtx.moveTo(0, -4.5); mmCtx.lineTo(3, 3.8); mmCtx.lineTo(-3, 3.8); mmCtx.closePath();
@@ -2165,12 +2067,12 @@
     }
 
     // =========================================================================
-    // 10. MODALS (STRICT DOCK-ONLY SELLING & COOKING!)
+    // 10. FACILITY MODAL (DOCK-ONLY SELLING & COOKING ENFORCED!)
     // =========================================================================
-    let activeModal = 'market', activeShopCat = 'rods', activeDexMap = 'river';
+    let activeTab = 'shop', activeShopCat = 'rods', activeDexMap = 'river';
 
     function openModal(tab) {
-      setFolderOpen(false); isModalOpen = true; activeModal = tab;
+      setFolderOpen(false); isModalOpen = true; activeTab = tab;
       const m = document.getElementById('menu-modal'); m.classList.remove('hidden'); m.classList.add('flex');
       renderModalBody();
     }
@@ -2179,89 +2081,34 @@
       const m = document.getElementById('menu-modal'); m.classList.add('hidden'); m.classList.remove('flex');
     }
 
-    const MODAL_TITLES = {
-      market: '💰 어판장 (어창 / 판매)', bistro: '🍽️ 계약 식당', shop: '🛒 장비 상점',
-      gear: '🎣 장비 · 선장', map: '🗺️ 해역 선택', dex: '📖 어류 도감 (60종)'
+    const TAB_TITLES = {
+      map: '🗺️ 해역 선택', shop: '🛒 항구 상점', gear: '🎣 장비 & 선장',
+      cargo: '🐟 어시장 (선박 어창)', bistro: '🍽️ 계약 식당', dex: '📖 어류 도감 (60종)'
     };
 
     function renderModalBody() {
-      document.getElementById('modal-title').textContent = MODAL_TITLES[activeModal] || '';
+      document.getElementById('modal-title').textContent = TAB_TITLES[activeTab] || '';
       document.getElementById('modal-gold').textContent = state.gold.toLocaleString();
       const el = document.getElementById('modal-body');
-      const atDock = gameMode === 'dock';
 
-      if (activeModal === 'market') {
-        const cap = getCaptain(), maxC = getEquipped('boats').cargo, free = getRestaurant().slots - state.cookingJobs.length;
-        const sum = Math.round(state.cargo.reduce((s, c) => s + c.price, 0) * cap.goldMult);
-
-        const seaLockBanner = !atDock ? `
-          <div class="p-3 mb-3 rounded bg-[#3b1c1a] border border-[#c9443a] text-center">
-            <div class="text-xs font-bold text-[#ffd4d0] mb-2">⚓ 어획물 판매 및 식당 의뢰는 부두로 귀항해야 가능합니다.</div>
-            <button onclick="window._returnDock()" class="dredge-btn-gold px-4 py-1.5 text-xs">⚓ 부두로 귀항하기</button>
-          </div>` : '';
-
-        el.innerHTML = `
-          ${seaLockBanner}
-          <div class="dredge-card p-3 mb-3 flex items-center justify-between gap-2">
+      if (activeTab === 'map') {
+        el.innerHTML = `<div class="flex flex-col gap-2">` + MAPS.map(m => {
+          const unl = state.devMode || state.level >= m.unlockLv, cur = state.currentMapId === m.id;
+          return `<div class="p-3 ${cur ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] text-[#93a3ad]">어창 ${state.cargo.length}/${maxC} · 식당 빈 슬롯 ${free}</div>
-              <div class="text-sm font-black text-[#e6cca0]">즉시 판매 총액 ${sum.toLocaleString()} G</div>
+              <div class="flex items-center gap-1.5 font-bold text-sm text-[#f0e7d5]">
+                <span class="w-2.5 h-2.5 rounded-full" style="background:${m.dot}"></span>${m.name}
+                <span class="text-[10px] text-[#93a3ad] font-normal">${m.width}×${m.height}</span>
+              </div>
+              <div class="text-[11px] text-[#93a3ad] mt-0.5">${m.desc}</div>
+              <div class="text-[10px] text-[#e8cf9b] mt-0.5">추천 장비력 ${m.recPower}</div>
             </div>
-            <button onclick="window._sellAll()" ${(!atDock || state.cargo.length === 0) ? 'disabled' : ''} class="dredge-btn-gold px-3 py-2 text-xs">전체 즉시 판매</button>
-          </div>
-          ${state.cargo.length === 0 ? `<div class="text-center py-10 text-xs text-[#93a3ad]">어창이 비어 있습니다.</div>`
-            : `<div class="flex flex-col gap-2">` + state.cargo.map((c, idx) => {
-              const p = Math.round(c.price * cap.goldMult);
-              return `<div class="dredge-card p-2.5 flex flex-col gap-2">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-2 min-w-0">
-                    <div class="w-10 h-10 bg-[#0c1217] rounded flex items-center justify-center shrink-0">${AssetResolver.renderTag(c.path, `<span class="text-2xl">${c.icon}</span>`, 'w-9 h-9 object-contain')}</div>
-                    <div class="min-w-0">
-                      <div class="text-xs font-bold truncate">${c.name} <span class="text-[10px] text-[#e6cca0]">${c.grade}</span></div>
-                      <div class="text-[10px] text-[#93a3ad]">${c.cm}cm · ${p.toLocaleString()}G</div>
-                    </div>
-                  </div>
-                  <button onclick="window._sellOne(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn px-2.5 py-1 text-[11px] font-bold text-[#e6cca0] shrink-0">즉시 판매</button>
-                </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button onclick="window._cook(${idx},'sashimi')" ${(!atDock || free <= 0) ? 'disabled' : ''} class="dredge-btn py-1 text-[11px] font-bold text-[#7dd3fc]">🍣 회 의뢰 (1.35×)</button>
-                  <button onclick="window._cook(${idx},'grilled')" ${(!atDock || free <= 0) ? 'disabled' : ''} class="dredge-btn py-1 text-[11px] font-bold text-[#e08b4f]">🔥 구이 의뢰 (1.85×)</button>
-                </div>
-              </div>`;
-            }).join('') + `</div>`}
-        `;
-      } else if (activeModal === 'bistro') {
-        const rest = getRestaurant(), next = RESTAURANTS[state.restaurantTier], now = Date.now();
-        const ready = state.cookingJobs.filter(j => now >= j.startTime + j.durationMs).length;
-        const seaLockBanner = !atDock ? `
-          <div class="p-3 mb-3 rounded bg-[#3b1c1a] border border-[#c9443a] text-center">
-            <div class="text-xs font-bold text-[#ffd4d0] mb-2">⚓ 식당 정산 및 계약 업그레이드는 부두에서만 가능합니다.</div>
-            <button onclick="window._returnDock()" class="dredge-btn-gold px-4 py-1.5 text-xs">⚓ 부두로 귀항하기</button>
-          </div>` : '';
-
-        el.innerHTML = `
-          ${seaLockBanner}
-          <div class="dredge-card p-3 mb-3 flex flex-col gap-2">
-            <div class="flex items-center justify-between">
-              <div><div class="text-[10px] text-[#b59867] font-bold">Tier ${rest.tier}/5</div><div class="font-bold text-sm">${rest.name}</div><div class="text-[11px] text-[#93a3ad]">동시 조리 ${rest.slots}슬롯 · 시간 ${Math.round(rest.timeMult * 100)}%</div></div>
-              ${ready > 0 ? `<button onclick="window._collectAll()" ${!atDock ? 'disabled' : ''} class="dredge-btn-gold px-3 py-1.5 text-xs">모두 수령 (${ready})</button>` : ''}
-            </div>
-            ${next ? `<button onclick="window._upBistro()" ${(!atDock || state.gold < next.cost) ? 'disabled' : ''} class="${(atDock && state.gold >= next.cost) ? 'dredge-btn-gold' : 'dredge-btn'} w-full py-1.5 text-xs">계약 업그레이드 (${next.cost.toLocaleString()}G)</button>` : ''}
-          </div>
-          ${state.cookingJobs.length === 0 ? `<div class="text-center py-10 text-xs text-[#93a3ad]">조리 중인 요리가 없습니다. 부두 어판장에서 생선을 의뢰하세요.</div>`
-            : `<div class="flex flex-col gap-2">` + state.cookingJobs.map((j, idx) => {
-              const rem = Math.max(0, j.startTime + j.durationMs - now);
-              const pct = Math.min(100, Math.round(((j.durationMs - rem) / j.durationMs) * 100));
-              return `<div class="dredge-card p-2.5">
-                <div class="flex items-center justify-between mb-1.5">
-                  <div class="text-xs font-bold">${j.icon} ${j.fishName} (${j.dishType === 'sashimi' ? '🍣회' : '🔥구이'}) · <span class="text-[#e6cca0]">+${j.reward.toLocaleString()}G</span></div>
-                  ${rem <= 0 ? `<button onclick="window._collect(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn-gold px-2.5 py-1 text-[11px]">수령</button>` : `<span class="font-mono text-xs text-[#7dd3fc]">${Math.ceil(rem / 1000)}s</span>`}
-                </div>
-                <div class="w-full h-1.5 bg-[#080d12] rounded-full overflow-hidden"><div class="h-full ${rem <= 0 ? 'bg-[#2f9e73]' : 'bg-[#b59867]'}" style="width:${pct}%"></div></div>
-              </div>`;
-            }).join('') + `</div>`}
-        `;
-      } else if (activeModal === 'shop') {
+            ${cur ? `<span class="px-2.5 py-1 bg-[#1b2e26] border border-[#2f9e73] text-[#6de0b3] text-[11px] font-bold rounded shrink-0">현재 해역</span>`
+              : unl ? `<button onclick="window._travel('${m.id}')" class="dredge-btn-gold px-3 py-1.5 text-xs shrink-0">선택</button>`
+              : `<span class="px-2.5 py-1 bg-[#0d141a] text-[#93a3ad] text-[11px] rounded shrink-0">Lv.${m.unlockLv}</span>`}
+          </div>`;
+        }).join('') + `</div>`;
+      } else if (activeTab === 'shop') {
         const cats = [{ id: 'rods', l: '낚싯대' }, { id: 'reels', l: '릴' }, { id: 'lines', l: '줄' }, { id: 'boats', l: '선박' }, { id: 'baits', l: '미끼' }];
         const tabs = cats.map(c => `<button onclick="window._shopCat('${c.id}')" class="py-1.5 text-[11px] font-bold ${activeShopCat === c.id ? 'dredge-btn-gold' : 'dredge-btn'}">${c.l}</button>`).join('');
         if (activeShopCat === 'baits') {
@@ -2273,7 +2120,7 @@
               const c1 = state.level >= 12, c2 = dexCnt >= 30, c3 = state.legendCaught >= 1, c4 = state.level >= 10;
               unl = state.devMode || (c1 && c2 && c3 && c4);
               chk = `<div class="grid grid-cols-2 gap-1 text-[10px] mt-1.5">
-                <span class="${c1 || state.devMode ? 'text-[#6de0b3]' : 'text-[#f2a69f]'}">${c1 || state.devMode ? '✓' : '✕'} Lv.12 달성</span>
+                <span class="${c1 || state.devMode ? 'text-[#6de0b3]' : 'text-[#f2a69f]'}">${c1 || state.devMode ? '✓' : '✕'} Lv.12 이상</span>
                 <span class="${c2 || state.devMode ? 'text-[#6de0b3]' : 'text-[#f2a69f]'}">${c2 || state.devMode ? '✓' : '✕'} 도감 ${dexCnt}/30</span>
                 <span class="${c3 || state.devMode ? 'text-[#6de0b3]' : 'text-[#f2a69f]'}">${c3 || state.devMode ? '✓' : '✕'} 전설 포획 ${state.legendCaught}/1</span>
                 <span class="${c4 || state.devMode ? 'text-[#6de0b3]' : 'text-[#f2a69f]'}">${c4 || state.devMode ? '✓' : '✕'} 4해역 해금</span>
@@ -2282,9 +2129,9 @@
             const can = !b.infinite && unl && state.gold >= b.price;
             return `<div class="p-3 ${eq ? 'dredge-card-active' : 'dredge-card'} flex flex-col gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 bg-[#0c1217] border border-[#5c4b2e] rounded flex items-center justify-center shrink-0">${AssetResolver.renderTag(b.path, `<span class="text-xl">${b.icon}</span>`)}</div>
+                <div class="w-10 h-10 bg-[#0d141a] border border-[#5a482c] rounded flex items-center justify-center shrink-0">${assets.renderImgOrFallback(b.img, `<span class="text-xl">${b.icon}</span>`)}</div>
                 <div class="flex-1 min-w-0">
-                  <div class="flex justify-between text-xs font-bold"><span>${b.name}</span><span class="text-[#e6cca0]">${b.infinite ? '∞' : qty + '개'}</span></div>
+                  <div class="flex justify-between text-xs font-bold"><span>${b.name}</span><span class="text-[#e8cf9b]">${b.infinite ? '∞' : qty + '개'}</span></div>
                   <div class="text-[11px] text-[#93a3ad]">${b.desc}</div>${chk}
                 </div>
               </div>
@@ -2301,9 +2148,10 @@
             const own = state.owned[activeShopCat].includes(it.id), eq = state.equipped[activeShopCat] === it.id;
             const can = !own && state.gold >= it.price;
             const st = activeShopCat === 'rods' ? `제압력 ${it.power}` : activeShopCat === 'reels' ? `안정 ${it.stability} · 속도 ${it.speed}x` : activeShopCat === 'lines' ? `내구 ${it.durability} · ${it.maxDist}m` : `속도 ${it.speed} · 어창 ${it.cargo}칸`;
+            const iconHtml = it.img ? assets.renderImgOrFallback(it.img, `<span class="text-xl">${fb}</span>`) : `<span class="text-xl">${fb}</span>`;
             return `<div class="p-2.5 ${eq ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 bg-[#0c1217] border border-[#5c4b2e] rounded flex items-center justify-center shrink-0">${AssetResolver.renderTag(it.path, `<span class="text-xl">${fb}</span>`)}</div>
+                <div class="w-10 h-10 bg-[#0d141a] border border-[#5a482c] rounded flex items-center justify-center shrink-0">${iconHtml}</div>
                 <div class="min-w-0"><div class="text-xs font-bold text-[#f0e7d5] truncate">${it.name}</div><div class="text-[11px] text-[#93a3ad]">${st}</div></div>
               </div>
               ${own ? `<button onclick="window._eqItem('${activeShopCat}','${it.id}')" ${eq ? 'disabled' : ''} class="${eq ? 'bg-[#1b2e26] text-[#6de0b3] border border-[#2f9e73] rounded' : 'dredge-btn'} px-3 py-1.5 text-xs font-bold shrink-0">${eq ? '장착됨' : '장착'}</button>`
@@ -2312,27 +2160,24 @@
           }).join('');
           el.innerHTML = `<div class="grid grid-cols-5 gap-1 mb-3">${tabs}</div><div class="flex flex-col gap-2">${cards}</div>`;
         }
-      } else if (activeModal === 'gear') {
-        const capHtml = CAPTAINS.map(c => {
+      } else if (activeTab === 'gear') {
+        const b = getEquipped('boats');
+        const capCards = CAPTAINS.map(c => {
           const on = state.captainId === c.id;
-          return `<div class="p-3 ${on ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-11 h-11 bg-[#0c1217] border border-[#8f7548] rounded flex items-center justify-center shrink-0">${AssetResolver.renderTag(c.path, `<span class="text-2xl">${c.emoji}</span>`, 'w-10 h-10 object-contain')}</div>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-[#f0e7d5]">${c.name} <span class="text-[#e6cca0]">${c.perk}</span></div>
-                <div class="text-[10px] text-[#93a3ad] truncate">${c.desc}</div>
-              </div>
+          return `<div class="p-2.5 ${on ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 bg-[#0d141a] border border-[#8f7447] rounded flex items-center justify-center shrink-0">${assets.renderImgOrFallback(c.img, `<span class="text-xl">${c.emoji}</span>`)}</div>
+              <div><div class="text-xs font-bold">${c.name}</div><div class="text-[10px] text-[#e8cf9b] font-bold">${c.perk}</div></div>
             </div>
-            <button onclick="window._setCap('${c.id}')" ${on ? 'disabled' : ''} class="${on ? 'bg-[#1b2e26] text-[#6de0b3] border border-[#2f9e73] rounded' : 'dredge-btn-gold'} px-2.5 py-1.5 text-[11px] font-bold shrink-0">${on ? '승선 중' : '선택'}</button>
+            <button onclick="window._setCap('${c.id}')" ${on ? 'disabled' : ''} class="${on ? 'bg-[#1b2e26] text-[#6de0b3] border border-[#2f9e73] rounded' : 'dredge-btn-gold'} px-2.5 py-1 text-[11px] font-bold">${on ? '승선 중' : '선택'}</button>
           </div>`;
         }).join('');
-
         el.innerHTML = `
-          <div class="text-xs font-bold text-[#e6cca0] mb-1.5">선장 선택</div>
-          <div class="flex flex-col gap-1.5 mb-3">${capHtml}</div>
+          <div class="text-xs font-bold text-[#b59867] mb-1.5">선장 선택</div>
+          <div class="flex flex-col gap-1.5 mb-3">${capCards}</div>
           <div class="grid grid-cols-2 gap-2 mb-3 text-center text-xs">
-            <div class="dredge-card p-2"><div class="text-[#93a3ad] text-[10px]">종합 장비력</div><div class="font-black text-base text-[#e6cca0]">${getGearPower()}</div></div>
-            <div class="dredge-card p-2"><div class="text-[#93a3ad] text-[10px]">선박 속도 / 어창</div><div class="font-black text-base text-[#6de0b3]">${getEquipped('boats').speed} / ${getEquipped('boats').cargo}칸</div></div>
+            <div class="dredge-card p-2"><div class="text-[#93a3ad] text-[10px]">종합 장비력</div><div class="font-black text-base text-[#e8cf9b]">${getGearPower()}</div></div>
+            <div class="dredge-card p-2"><div class="text-[#93a3ad] text-[10px]">선박 속도 / 어창</div><div class="font-black text-base text-[#6de0b3]">${b.speed} / ${b.cargo}칸</div></div>
           </div>
           ${[{ cat: 'rods', t: '낚싯대' }, { cat: 'reels', t: '릴' }, { cat: 'lines', t: '낚싯줄' }, { cat: 'boats', t: '선박' }].map(s => `
             <div class="mb-2.5"><div class="text-xs font-bold text-[#b59867] mb-1">${s.t}</div>
@@ -2341,113 +2186,159 @@
             `).join('')}</div></div>
           `).join('')}
         `;
-      } else if (activeModal === 'map') {
-        el.innerHTML = `<div class="flex flex-col gap-2">` + MAPS.map(m => {
-          const unl = state.devMode || state.level >= m.unlockLv, cur = state.currentMapId === m.id;
-          return `<div class="p-3 ${cur ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
+      } else if (activeTab === 'cargo') {
+        const atDock = gameState === 'DOCK';
+        const cap = getCaptain(), maxC = getEquipped('boats').cargo, free = getRestaurant().slots - state.cookingJobs.length;
+        const sum = Math.round(state.cargo.reduce((s, c) => s + c.price, 0) * cap.goldMult);
+
+        const dockNotice = !atDock
+          ? `<div class="p-2.5 mb-3 bg-[#3a1a18] border border-[#c9443a] rounded text-xs flex items-center justify-between gap-2">
+              <span class="text-[#ffd4d0] font-bold">⚓ 부두에서만 판매/요리할 수 있습니다</span>
+              <button onclick="window._returnDock()" class="dredge-btn-gold px-2.5 py-1 text-[11px] shrink-0">부두로 귀항</button>
+            </div>` : '';
+
+        el.innerHTML = dockNotice + `
+          <div class="dredge-card p-3 mb-3 flex items-center justify-between gap-2">
             <div>
-              <div class="flex items-center gap-1.5 font-bold text-sm text-[#f0e7d5]">
-                <span class="w-2.5 h-2.5 rounded-full" style="background:${m.dot}"></span>${m.name}
-                <span class="text-[10px] text-[#93a3ad] font-normal">${m.width}×${m.height}</span>
-              </div>
-              <div class="text-[11px] text-[#93a3ad] mt-0.5">${m.desc}</div>
-              <div class="text-[10px] text-[#e6cca0] mt-0.5">추천 장비력 ${m.recPower}</div>
+              <div class="text-[11px] text-[#93a3ad]">어창 ${state.cargo.length}/${maxC} · 식당 빈 슬롯 ${free}</div>
+              <div class="text-sm font-black text-[#e8cf9b]">예상 판매가 ${sum.toLocaleString()} G</div>
             </div>
-            ${cur ? `<span class="px-2.5 py-1 bg-[#1b2e26] border border-[#2f9e73] text-[#6de0b3] text-[11px] font-bold rounded shrink-0">선택됨</span>`
-              : unl ? `<button onclick="window._travel('${m.id}')" class="dredge-btn-gold px-3 py-1.5 text-xs shrink-0">선택</button>`
-              : `<span class="px-2.5 py-1 bg-[#0c1217] text-[#93a3ad] text-[11px] rounded shrink-0">Lv.${m.unlockLv}</span>`}
-          </div>`;
-        }).join('') + `</div>`;
-      } else if (activeModal === 'dex') {
+            <button onclick="window._sellAll()" ${(!atDock || state.cargo.length === 0) ? 'disabled' : ''} class="dredge-btn-gold px-3 py-2 text-xs">전체 판매</button>
+          </div>
+          ${state.cargo.length === 0 ? `<div class="text-center py-10 text-xs text-[#93a3ad]">어창이 비어 있습니다.</div>`
+            : `<div class="flex flex-col gap-2">` + state.cargo.map((c, idx) => {
+              const p = Math.round(c.price * cap.goldMult);
+              const fObj = FISH_DB.find(x => x.id === c.id) || c;
+              return `<div class="dredge-card p-2.5 flex flex-col gap-2">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-10 h-8 shrink-0 flex items-center justify-center">${assets.renderImgOrFallback(fObj.img, `<span class="text-2xl">${c.icon}</span>`, 'w-10 h-8 object-contain')}</div>
+                    <div class="min-w-0"><div class="text-xs font-bold truncate">${c.name} <span class="text-[10px] text-[#e8cf9b]">${c.grade}</span></div><div class="text-[10px] text-[#93a3ad]">${c.cm}cm · ${p.toLocaleString()}G</div></div>
+                  </div>
+                  <button onclick="window._sellOne(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn px-2.5 py-1 text-[11px] font-bold text-[#e8cf9b] shrink-0">판매</button>
+                </div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button onclick="window._cook(${idx},'sashimi')" ${(!atDock || free <= 0) ? 'disabled' : ''} class="dredge-btn py-1 text-[11px] font-bold text-[#7dd3fc]">🍣 회 (1.35×)</button>
+                  <button onclick="window._cook(${idx},'grilled')" ${(!atDock || free <= 0) ? 'disabled' : ''} class="dredge-btn py-1 text-[11px] font-bold text-[#e08b4f]">🔥 구이 (1.85×)</button>
+                </div>
+              </div>`;
+            }).join('') + `</div>`}
+        `;
+      } else if (activeTab === 'bistro') {
+        const rest = getRestaurant(), next = RESTAURANTS[state.restaurantTier], now = Date.now();
+        const ready = state.cookingJobs.filter(j => now >= j.startTime + j.durationMs).length;
+        el.innerHTML = `
+          <div class="dredge-card p-3 mb-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div><div class="text-[10px] text-[#b59867] font-bold">Tier ${rest.tier}/5</div><div class="font-bold text-sm">${rest.name}</div><div class="text-[11px] text-[#93a3ad]">슬롯 ${rest.slots}칸 · 소요시간 ${Math.round(rest.timeMult * 100)}%</div></div>
+              ${ready > 0 ? `<button onclick="window._collectAll()" class="dredge-btn-gold px-3 py-1.5 text-xs">모두 수령 (${ready})</button>` : ''}
+            </div>
+            ${next ? `<button onclick="window._upBistro()" ${state.gold >= next.cost ? '' : 'disabled'} class="${state.gold >= next.cost ? 'dredge-btn-gold' : 'dredge-btn'} w-full py-1.5 text-xs">식당 확장 (${next.cost.toLocaleString()}G)</button>` : ''}
+          </div>
+          ${state.cookingJobs.length === 0 ? `<div class="text-center py-10 text-xs text-[#93a3ad]">조리 중인 요리가 없습니다. 부두 어시장에서 생선을 보내보세요.</div>`
+            : `<div class="flex flex-col gap-2">` + state.cookingJobs.map((j, idx) => {
+              const rem = Math.max(0, j.startTime + j.durationMs - now);
+              const pct = Math.min(100, Math.round(((j.durationMs - rem) / j.durationMs) * 100));
+              return `<div class="dredge-card p-2.5">
+                <div class="flex items-center justify-between mb-1.5">
+                  <div class="text-xs font-bold">${j.icon} ${j.fishName} (${j.dishType === 'sashimi' ? '🍣회' : '🔥구이'}) · <span class="text-[#e8cf9b]">+${j.reward.toLocaleString()}G</span></div>
+                  ${rem <= 0 ? `<button onclick="window._collect(${idx})" class="dredge-btn-gold px-2.5 py-1 text-[11px]">수령</button>` : `<span class="font-mono text-xs text-[#7dd3fc]">${Math.ceil(rem / 1000)}s</span>`}
+                </div>
+                <div class="w-full h-1.5 bg-[#091015] rounded-full overflow-hidden"><div class="h-full ${rem <= 0 ? 'bg-[#2f9e73]' : 'bg-[#b59867]'}" style="width:${pct}%"></div></div>
+              </div>`;
+            }).join('') + `</div>`}
+        `;
+      } else if (activeTab === 'dex') {
         const cnt = Object.keys(state.dex).length;
         const mBtns = MAPS.map(m => `<button onclick="window._dexMap('${m.id}')" class="px-2 py-1 text-[10px] font-bold ${activeDexMap === m.id ? 'dredge-btn-gold' : 'dredge-btn'}">${m.name.split(' ')[0]}</button>`).join('');
         const cards = FISH_DB.filter(f => f.map === activeDexMap).map(f => {
           const rec = state.dex[f.id], gi = GRADE_INFO[f.grade];
-          return `<div class="dredge-card p-2 text-center">
+          const art = rec ? assets.renderImgOrFallback(f.img, `<span class="text-2xl">${f.icon}</span>`, 'w-12 h-9 object-contain') : `<span class="text-2xl grayscale opacity-20">${f.icon}</span>`;
+          return `<div class="dredge-card p-2 flex flex-col items-center text-center">
             <div class="text-[9px] font-bold" style="color:${gi.color}">${f.grade}</div>
-            <div class="w-12 h-10 mx-auto my-1 flex items-center justify-center ${rec ? '' : 'grayscale opacity-20'}">${AssetResolver.renderTag(f.path, `<span class="text-2xl">${f.icon}</span>`, 'w-11 h-9 object-contain')}</div>
-            <div class="text-[11px] font-bold truncate">${rec ? f.name : '???'}</div>
-            <div class="text-[9px] text-[#93a3ad]">${rec ? `${rec.maxCm}cm` : `힘 ${f.reqPower}`}</div>
+            <div class="h-10 flex items-center justify-center my-0.5">${art}</div>
+            <div class="text-[11px] font-bold truncate w-full">${rec ? f.name : '???'}</div>
+            <div class="text-[9px] text-[#93a3ad]">${rec ? `${rec.maxCm}cm · ${rec.count}` : `힘 ${f.reqPower}`}</div>
           </div>`;
         }).join('');
-        el.innerHTML = `<div class="text-xs font-bold text-[#e6cca0] mb-2">어류 도감: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div><div class="grid grid-cols-3 gap-1.5">${cards}</div>`;
+        el.innerHTML = `<div class="text-xs font-bold text-[#e8cf9b] mb-2">도감 진행도: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div><div class="grid grid-cols-3 gap-1.5">${cards}</div>`;
       }
     }
 
     // Window callbacks
-    window._returnDock = () => { closeModal(); setGameMode('dock'); showToast('⚓ 부두로 귀항했습니다.', 'brass'); };
-    window._travel = (id) => { state.currentMapId = id; saveState(); buildMapEnvironment(id); updateAllHUDs(); closeModal(); showToast(`[${getCurMap().name}] 해역 선택 완료!`, 'brass'); };
+    window._travel = (id) => { state.currentMapId = id; saveState(); buildMapEnvironment(id); updateHUD(); closeModal(); showToast(`[${getCurMap().name}] 해역 선택 완료!`, 'brass'); };
     window._shopCat = (c) => { activeShopCat = c; renderModalBody(); };
     window._dexMap = (m) => { activeDexMap = m; renderModalBody(); };
+    window._returnDock = () => enterDock();
     window._buyItem = (cat, id) => {
       const it = SHOP_ITEMS[cat].find(i => i.id === id); if (!it || state.gold < it.price) return;
       state.gold -= it.price; state.owned[cat].push(id); state.equipped[cat] = id;
       if (cat === 'boats') rebuildBoatMesh();
-      audio.playCatchVictory(false); saveState(); updateAllHUDs(); renderModalBody();
+      audio.playCatchFanfare(4); saveState(); updateHUD(); renderModalBody();
     };
-    window._eqItem = (cat, id) => { state.equipped[cat] = id; if (cat === 'boats') rebuildBoatMesh(); audio.playCoin(); saveState(); updateAllHUDs(); renderModalBody(); };
-    window._buyBait = (id) => { const b = BAITS.find(x => x.id === id); if (!b || state.gold < b.price) return; state.gold -= b.price; state.baits[id] = (state.baits[id] || 0) + b.qty; state.equippedBait = id; audio.playCoin(); saveState(); updateAllHUDs(); renderModalBody(); };
-    window._eqBait = (id) => { state.equippedBait = id; saveState(); updateAllHUDs(); renderModalBody(); };
-    window._setCap = (id) => { state.captainId = id; rebuildCaptainOnBoat(); saveState(); updateAllHUDs(); renderModalBody(); };
+    window._eqItem = (cat, id) => { state.equipped[cat] = id; if (cat === 'boats') rebuildBoatMesh(); audio.playCoin(); saveState(); updateHUD(); renderModalBody(); };
+    window._buyBait = (id) => { const b = BAITS.find(x => x.id === id); if (!b || state.gold < b.price) return; state.gold -= b.price; state.baits[id] = (state.baits[id] || 0) + b.qty; state.equippedBait = id; audio.playCoin(); saveState(); updateHUD(); renderModalBody(); };
+    window._eqBait = (id) => { state.equippedBait = id; saveState(); updateHUD(); renderModalBody(); };
+    window._setCap = (id) => { state.captainId = id; rebuildCaptainOnBoat(); saveState(); updateHUD(); renderModalBody(); };
     window._sellOne = (i) => {
-      if (gameMode !== 'dock') return;
+      if (gameState !== 'DOCK') return;
       const c = state.cargo.splice(i, 1)[0]; if (!c) return;
-      state.gold += Math.round(c.price * getCaptain().goldMult); audio.playCoin(); saveState(); updateAllHUDs(); renderModalBody();
+      state.gold += Math.round(c.price * getCaptain().goldMult); audio.playCoin(); saveState(); updateHUD(); renderModalBody();
     };
     window._sellAll = () => {
-      if (gameMode !== 'dock') return;
+      if (gameState !== 'DOCK') return;
       const s = Math.round(state.cargo.reduce((a, c) => a + c.price, 0) * getCaptain().goldMult); if (s <= 0) return;
-      state.gold += s; state.cargo = []; audio.playCatchVictory(false); saveState(); updateAllHUDs(); renderModalBody();
+      state.gold += s; state.cargo = []; audio.playCatchFanfare(4); saveState(); updateHUD(); renderModalBody();
     };
     window._cook = (i, type) => {
-      if (gameMode !== 'dock') return;
+      if (gameState !== 'DOCK') return;
       const rest = getRestaurant(); if (state.cookingJobs.length >= rest.slots) return;
       const c = state.cargo.splice(i, 1)[0]; if (!c) return;
       const gi = GRADE_INFO[c.grade];
       const dur = Math.round((type === 'sashimi' ? 18 : 48) * gi.cookMult * rest.timeMult * 1000);
       const reward = Math.round(c.price * (type === 'sashimi' ? 1.35 : 1.85) * getCaptain().goldMult);
       state.cookingJobs.push({ uid: c.uid, fishName: c.name, icon: c.icon, dishType: type, reward, startTime: Date.now(), durationMs: dur });
-      audio.playBite(); saveState(); updateAllHUDs(); renderModalBody();
+      audio.playBite(); saveState(); updateHUD(); renderModalBody();
     };
-    window._upBistro = () => { if (gameMode !== 'dock') return; const n = RESTAURANTS[state.restaurantTier]; if (!n || state.gold < n.cost) return; state.gold -= n.cost; state.restaurantTier++; audio.playCatchVictory(false); saveState(); updateAllHUDs(); renderModalBody(); };
-    window._collect = (i) => { if (gameMode !== 'dock') return; const j = state.cookingJobs[i]; if (!j || Date.now() < j.startTime + j.durationMs) return; state.cookingJobs.splice(i, 1); state.gold += j.reward; audio.playCoin(); saveState(); updateAllHUDs(); renderModalBody(); };
+    window._upBistro = () => { const n = RESTAURANTS[state.restaurantTier]; if (!n || state.gold < n.cost) return; state.gold -= n.cost; state.restaurantTier++; audio.playCatchFanfare(5); saveState(); updateHUD(); renderModalBody(); };
+    window._collect = (i) => { const j = state.cookingJobs[i]; if (!j || Date.now() < j.startTime + j.durationMs) return; state.cookingJobs.splice(i, 1); state.gold += j.reward; audio.playCoin(); saveState(); updateHUD(); renderModalBody(); };
     window._collectAll = () => {
-      if (gameMode !== 'dock') return;
       const now = Date.now(); let sum = 0;
       state.cookingJobs = state.cookingJobs.filter(j => { if (now >= j.startTime + j.durationMs) { sum += j.reward; return false; } return true; });
-      if (sum > 0) { state.gold += sum; audio.playCatchVictory(false); showToast(`식당 정산 +${sum.toLocaleString()} G`, 'brass'); saveState(); updateAllHUDs(); renderModalBody(); }
+      if (sum > 0) { state.gold += sum; audio.playCatchFanfare(4); showToast(`식당 정산 +${sum.toLocaleString()} G`, 'brass'); saveState(); updateHUD(); renderModalBody(); }
     };
 
     // =========================================================================
     // 11. HUD UPDATES & EVENT BINDINGS
     // =========================================================================
-    function updateDockUI() {
-      const m = getCurMap(), cap = getCaptain(), b = getEquipped('boats'), need = getXpNeeded(state.level);
+    function updateHUD() {
+      const m = getCurMap(), need = getXpNeeded(state.level), xpPct = Math.min(100, (state.xp / need) * 100);
+      const cap = getCaptain(), maxC = getEquipped('boats').cargo;
+      const b = BAITS.find(x => x.id === state.equippedBait) || BAITS[0];
+
+      // Dock HUD
       document.getElementById('dock-lv-pill').textContent = `Lv.${state.level}`;
-      document.getElementById('dock-xp-bar').style.width = `${Math.min(100, (state.xp / need) * 100)}%`;
+      document.getElementById('dock-xp-bar').style.width = `${xpPct}%`;
       document.getElementById('dock-gold').textContent = state.gold.toLocaleString();
-      document.getElementById('dock-hold-pill').textContent = `어창 ${state.cargo.length}/${b.cargo}`;
-      document.getElementById('dock-cap-thumb').innerHTML = AssetResolver.renderTag(cap.path, `<span class="text-xl">${cap.emoji}</span>`, 'w-full h-full object-cover');
-      document.getElementById('dock-cap-name').textContent = cap.name.split(' ')[0];
-      document.getElementById('dock-cap-perk').textContent = cap.perk;
-      document.getElementById('dock-boat-name').textContent = b.name;
-      document.getElementById('dock-sea-name').textContent = m.name;
+      document.getElementById('dock-cap-img').innerHTML = assets.renderImgOrFallback(cap.img, `<span class="text-2xl">${cap.emoji}</span>`, 'w-full h-full object-cover');
+      document.getElementById('btn-set-sail-text').textContent = `출항하기 (${m.name})`;
+      document.getElementById('dock-cargo-sub').textContent = `${state.cargo.length} / ${maxC}`;
+      document.getElementById('dock-bistro-sub').textContent = `${state.cookingJobs.length} / ${getRestaurant().slots} 조리`;
+      document.getElementById('dock-map-sub').textContent = m.name;
+      document.getElementById('dock-power-sub').textContent = `장비력 ${getGearPower()}`;
+      document.getElementById('dock-dex-sub').textContent = `${Object.keys(state.dex).length} / ${FISH_DB.length}`;
 
-      const mb = document.getElementById('dock-market-badge');
-      if (state.cargo.length > 0) { mb.textContent = state.cargo.length; mb.classList.remove('hidden'); } else mb.classList.add('hidden');
-    }
-
-    function updateSailingUI() {
-      const m = getCurMap(), need = getXpNeeded(state.level);
+      // Sailing HUD
       document.getElementById('sail-lv-pill').textContent = `Lv.${state.level}`;
-      document.getElementById('sail-xp-bar').style.width = `${Math.min(100, (state.xp / need) * 100)}%`;
+      document.getElementById('sail-xp-bar').style.width = `${xpPct}%`;
       document.getElementById('sail-gold').textContent = state.gold.toLocaleString();
       document.getElementById('sail-sea-name').textContent = m.name;
       document.getElementById('sail-zone-dot').style.background = m.dot;
-      const b = BAITS.find(x => x.id === state.equippedBait) || BAITS[0];
-      document.getElementById('sail-bait-label').textContent = `${b.name} ${b.infinite ? '∞' : (state.baits[b.id] || 0)}`;
+      document.getElementById('sail-bait-pill').textContent = `${b.name} ${b.infinite ? '∞' : (state.baits[b.id] || 0)}`;
       document.getElementById('folder-power-text').textContent = `장비력 ${getGearPower()}`;
-      document.getElementById('folder-cargo-btn').textContent = `🐟 어창 ${state.cargo.length}/${getEquipped('boats').cargo}`;
+      document.getElementById('folder-cargo-cnt').textContent = `${state.cargo.length}/${maxC}`;
+
+      updateReadyBadges();
     }
 
     function updateReadyBadges() {
@@ -2456,84 +2347,81 @@
       if (ready > 0) { db.textContent = ready; db.classList.remove('hidden'); fb.textContent = ready; fb.classList.remove('hidden'); }
       else { db.classList.add('hidden'); fb.classList.add('hidden'); }
     }
-
-    function updateAllHUDs() { updateDockUI(); updateSailingUI(); updateReadyBadges(); }
-    setInterval(() => { updateReadyBadges(); if (isModalOpen && activeModal === 'bistro') renderModalBody(); }, 1000);
+    setInterval(() => { updateReadyBadges(); if (isModalOpen && activeTab === 'bistro') renderModalBody(); }, 1000);
 
     function showToast(msg, tone = 'brass') {
       const c = document.getElementById('toast-container');
       const d = document.createElement('div');
       d.className = `px-3.5 py-2 border text-xs font-bold rounded shadow-2xl text-center transition-all duration-300 ${
-        tone === 'crimson' ? 'bg-[#421816]/95 border-[#c9443a] text-[#ffd4d0]' : 'bg-[#18232c]/95 border-[#b59867] text-[#f0e7d5]'
+        tone === 'crimson' ? 'bg-[#421816]/95 border-[#c9443a] text-[#ffd4d0]' : 'bg-[#16212b]/95 border-[#b59867] text-[#f0e7d5]'
       }`;
       d.textContent = msg; c.appendChild(d);
       setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 2300);
     }
 
     // Bindings
-    document.getElementById('btn-sail-out').addEventListener('click', () => { audio.unlock(); setGameMode('sailing'); });
-    document.getElementById('btn-dock-quick-sea').addEventListener('click', () => { audio.unlock(); openModal('map'); });
-    document.querySelectorAll('.dock-fac-btn').forEach(b => b.addEventListener('click', () => { audio.unlock(); openModal(b.dataset.modal); }));
-    document.querySelectorAll('.folder-item-btn').forEach(b => b.addEventListener('click', () => { audio.unlock(); openModal(b.dataset.modal); }));
-    document.getElementById('btn-folder-menu').addEventListener('click', () => { audio.unlock(); setFolderOpen(!folderOpen); });
-    document.getElementById('folder-backdrop').addEventListener('click', () => setFolderOpen(false));
-    document.getElementById('btn-folder-dock').addEventListener('click', () => { audio.unlock(); setGameMode('dock'); showToast('⚓ 부두로 귀항했습니다.', 'brass'); });
+    document.getElementById('btn-set-sail').addEventListener('click', enterSailing);
+    document.querySelectorAll('.dock-nav-btn, .folder-tab-btn').forEach(b => b.addEventListener('click', () => openModal(b.dataset.tab)));
+    document.getElementById('btn-dock-cap-portrait').addEventListener('click', () => openModal('gear'));
     document.getElementById('btn-close-modal').addEventListener('click', closeModal);
-    document.getElementById('btn-sail-bait').addEventListener('click', () => { activeShopCat = 'baits'; openModal('shop'); });
-
-    document.getElementById('btn-sail-action').addEventListener('click', () => {
-      audio.unlock();
-      if (nearDockZone && !nearestSpot) setGameMode('dock');
-      else startFishing(nearestSpot);
-    });
+    document.getElementById('btn-quick-dock').addEventListener('click', enterDock);
+    document.getElementById('btn-folder-return-dock').addEventListener('click', enterDock);
+    document.getElementById('btn-primary-action').addEventListener('click', () => { audio.unlock(); startFishing(nearestSpot); });
     document.getElementById('btn-bite-banner').addEventListener('click', () => { audio.unlock(); handleFishingActionDown(); });
     document.getElementById('btn-cancel-cast').addEventListener('click', () => endFishing(false, '낚시를 중단했습니다.'));
     document.getElementById('btn-cancel-battle').addEventListener('click', () => endFishing(false, '낚시를 중단했습니다.'));
-
     document.getElementById('btn-catch-store').addEventListener('click', () => {
-      if (lastCatch) { state.cargo.push(lastCatch); lastCatch = null; saveState(); updateAllHUDs(); }
+      if (lastCatch) { state.cargo.push(lastCatch); lastCatch = null; saveState(); updateHUD(); }
       const m = document.getElementById('catch-modal'); m.classList.add('hidden'); m.classList.remove('flex');
     });
 
     function cycleTime() {
-      audio.unlock();
       currentTimeIdx = (currentTimeIdx + 1) % TIME_PRESETS.length;
-      document.getElementById('btn-dock-time').textContent = TIME_PRESETS[currentTimeIdx].label;
+      document.getElementById('btn-dock-time').textContent = TIME_PRESETS[currentTimeIdx].icon;
+      document.getElementById('label-sail-time').textContent = TIME_PRESETS[currentTimeIdx].label;
       showToast(`${TIME_PRESETS[currentTimeIdx].label} 시간대로 전환됩니다.`, 'brass');
     }
     document.getElementById('btn-dock-time').addEventListener('click', cycleTime);
-    document.getElementById('btn-folder-time').addEventListener('click', cycleTime);
-    document.getElementById('btn-folder-viewport').addEventListener('click', () => appShell.classList.toggle('wide-mode'));
+    document.getElementById('btn-sail-time').addEventListener('click', cycleTime);
 
-    // Audio Popover
-    function toggleAudioPopover() {
-      audio.unlock();
-      const p = document.getElementById('audio-popover');
-      p.classList.toggle('hidden'); p.classList.toggle('flex');
+    document.getElementById('btn-viewport-toggle').addEventListener('click', (e) => {
+      const wide = appShell.classList.toggle('wide-mode');
+      e.target.textContent = wide ? '와이드 모드' : '세로 모드';
+    });
+
+    // Audio Settings Modal
+    function openAudioModal() {
+      setFolderOpen(false);
+      document.getElementById('btn-toggle-bgm').textContent = state.bgmEnabled ? 'ON' : 'OFF';
+      document.getElementById('btn-toggle-sfx').textContent = state.sfxEnabled ? 'ON' : 'OFF';
+      const m = document.getElementById('audio-modal'); m.classList.remove('hidden'); m.classList.add('flex');
     }
-    document.getElementById('btn-dock-audio').addEventListener('click', toggleAudioPopover);
-    document.getElementById('btn-folder-audio').addEventListener('click', () => { setFolderOpen(false); toggleAudioPopover(); });
-    document.getElementById('btn-close-audio').addEventListener('click', toggleAudioPopover);
-    document.getElementById('btn-bgm-mute').addEventListener('click', (e) => {
-      audio.bgmMuted = !audio.bgmMuted; e.target.textContent = audio.bgmMuted ? 'OFF' : 'ON'; audio.refreshVolumes();
+    document.getElementById('btn-dock-audio').addEventListener('click', openAudioModal);
+    document.getElementById('btn-sail-audio').addEventListener('click', openAudioModal);
+    document.getElementById('btn-close-audio').addEventListener('click', () => { const m = document.getElementById('audio-modal'); m.classList.add('hidden'); m.classList.remove('flex'); });
+    document.getElementById('btn-toggle-bgm').addEventListener('click', (e) => {
+      audio.unlock(); state.bgmEnabled = !state.bgmEnabled; e.target.textContent = state.bgmEnabled ? 'ON' : 'OFF';
+      audio.syncBGM(gameState); saveState();
     });
-    document.getElementById('btn-sfx-mute').addEventListener('click', (e) => {
-      audio.sfxMuted = !audio.sfxMuted; e.target.textContent = audio.sfxMuted ? 'OFF' : 'ON'; audio.refreshVolumes();
+    document.getElementById('btn-toggle-sfx').addEventListener('click', (e) => {
+      audio.unlock(); state.sfxEnabled = !state.sfxEnabled; e.target.textContent = state.sfxEnabled ? 'ON' : 'OFF';
+      saveState();
     });
-    document.getElementById('slider-bgm').addEventListener('input', (e) => { audio.bgmVol = Number(e.target.value); audio.refreshVolumes(); });
-    document.getElementById('slider-sfx').addEventListener('input', (e) => { audio.sfxVol = Number(e.target.value); audio.refreshVolumes(); });
 
     // Dev Dock
     document.getElementById('btn-dev-toggle').addEventListener('click', () => { const p = document.getElementById('dev-panel'); p.classList.toggle('hidden'); p.classList.toggle('flex'); });
-    document.getElementById('dev-gold').addEventListener('click', () => { state.gold += 100000; audio.playCoin(); saveState(); updateAllHUDs(); });
-    document.getElementById('dev-lv').addEventListener('click', () => { state.level++; saveState(); updateAllHUDs(); showToast(`Lv.${state.level} 상승!`, 'brass'); });
-    document.getElementById('dev-fish').addEventListener('click', () => { if (!fishing.active) startFishing(null, true); });
-    document.getElementById('dev-mode').addEventListener('click', () => { if (!fishing.active) setGameMode(gameMode === 'dock' ? 'sailing' : 'dock'); });
+    document.getElementById('dev-gold').addEventListener('click', () => { state.gold += 100000; audio.playCoin(); saveState(); updateHUD(); });
+    document.getElementById('dev-lv').addEventListener('click', () => { state.level++; saveState(); updateHUD(); showToast(`Lv.${state.level} 상승!`, 'brass'); });
+    document.getElementById('dev-legend').addEventListener('click', () => { if (gameState === 'DOCK') enterSailing(); if (gameState === 'SAILING') startFishing(null, true); });
+    document.getElementById('dev-cook').addEventListener('click', () => { state.cookingJobs.forEach(j => j.startTime = Date.now() - j.durationMs - 1000); saveState(); updateReadyBadges(); showToast('요리 즉시 완료!', 'brass'); });
+    document.getElementById('dev-paths').addEventListener('click', () => {
+      showToast('경로: ./assets/{boats,characters,rods,reels,baits,fish,audio}/', 'brass');
+    });
     document.getElementById('dev-reset').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); });
     document.getElementById('btn-reset-no').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); });
     document.getElementById('btn-reset-yes').addEventListener('click', () => {
       localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      rebuildBoatMesh(); rebuildCaptainOnBoat(); buildMapEnvironment('river'); setGameMode('dock'); updateAllHUDs();
+      rebuildBoatMesh(); rebuildCaptainOnBoat(); buildMapEnvironment('river'); enterDock();
       document.getElementById('dev-dock').classList.add('hidden');
       const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex');
       showToast('세이브가 초기화되었습니다.', 'brass');
@@ -2557,11 +2445,13 @@
 
       // Sky & Lighting
       const tp = TIME_PRESETS[currentTimeIdx];
+      const wantAurora = (currentTimeIdx === 2 || state.currentMapId === 'aurora') ? 0.34 : 0;
       timeBlend.sky.lerp(tp.sky, dt * 2); timeBlend.fog.lerp(tp.fog, dt * 2);
       timeBlend.sunC.lerp(tp.sunC, dt * 2); timeBlend.hSky.lerp(tp.hSky, dt * 2); timeBlend.hGnd.lerp(tp.hGnd, dt * 2);
       timeBlend.sunI += (tp.sunI - timeBlend.sunI) * dt * 2;
       timeBlend.hI += (tp.hI - timeBlend.hI) * dt * 2;
       timeBlend.lamp += (tp.lamp - timeBlend.lamp) * dt * 2.2;
+      timeBlend.aurora += (wantAurora - timeBlend.aurora) * dt * 1.5;
 
       scene.background.copy(timeBlend.sky); scene.fog.color.copy(timeBlend.fog);
       sunLight.color.copy(timeBlend.sunC); sunLight.intensity = timeBlend.sunI;
@@ -2570,13 +2460,18 @@
       sunDisc.material.color.setHex(tp.disc);
 
       skyGroup.position.set(boat.x, 0, boat.z);
-      for (const c of clouds) {
-        c.mesh.position.x += c.speed * dt;
-        if (c.mesh.position.x > 220) c.mesh.position.x = -220;
+      for (const c of clouds) { c.mesh.position.x += c.speed * dt; if (c.mesh.position.x > 220) c.mesh.position.x = -220; }
+      for (const ar of auroraRibbons) {
+        ar.mesh.material.opacity = timeBlend.aurora;
+        if (timeBlend.aurora > 0.01) {
+          const pa = ar.mesh.geometry.attributes.position, arr = pa.array;
+          for (let i = 0; i < arr.length; i += 3) arr[i + 2] = ar.base[i + 2] + Math.sin(ar.base[i] * 0.03 + elapsed * 1.2 + ar.phase) * 14;
+          pa.needsUpdate = true;
+        }
       }
 
-      // Boat Sailing Physics (only in Sailing Mode)
-      if (gameMode === 'sailing' && !isModalOpen && !folderOpen) {
+      // Boat Sailing Physics
+      if (gameState === 'SAILING' && !isModalOpen && !folderOpen) {
         let inX = joystick.active ? joystick.dx : 0, inY = joystick.active ? joystick.dy : 0, mag = joystick.active ? joystick.mag : 0;
         if (!joystick.active) {
           const kx = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
@@ -2595,14 +2490,14 @@
           boat.speed *= Math.pow(0.18, dt);
         }
         boat.x = Math.max(-mapBounds.halfW + 10, Math.min(mapBounds.halfW - 10, boat.x + Math.sin(boat.angle) * boat.speed * dt));
-        boat.z = Math.max(mapBounds.northZ, Math.min(mapBounds.southZ, boat.z - Math.cos(boat.angle) * boat.speed * dt));
+        boat.z = Math.max(mapBounds.northZ, Math.min(mapBounds.southZ + 2, boat.z - Math.cos(boat.angle) * boat.speed * dt));
 
         for (const isl of islands) {
           const dx = boat.x - isl.x, dz = boat.z - isl.z, d = Math.hypot(dx, dz), minD = isl.radius + 2.4;
           if (d < minD && d > 0.001) { boat.x += (dx / d) * (minD - d); boat.z += (dz / d) * (minD - d); boat.speed *= 0.65; }
         }
 
-        audio.updateMotor(boat.speed / maxSpd, true);
+        audio.updateMotor(boat.speed / maxSpd);
         if (boat.speed > 2.2) { wakeTimer -= dt; if (wakeTimer <= 0) { spawnWake(boat.x, boat.z, boat.angle, boat.speed); wakeTimer = 0.06; } }
 
         const dPct = getDepthPct(boat.z), dz = getDepthZone(dPct);
@@ -2611,28 +2506,20 @@
 
         nearestSpot = null; let minD = 16;
         for (const sp of fishingSpots) { const d = Math.hypot(boat.x - sp.x, boat.z - sp.z); if (d < minD) { minD = d; nearestSpot = sp; } }
-        nearDockZone = Math.hypot(boat.x, boat.z - (mapBounds.harborZ - 24)) < 16;
 
-        const icon = document.getElementById('sail-act-icon');
-        const lbl = document.getElementById('sail-act-label');
-        const sub = document.getElementById('sail-act-sub');
-        const btn = document.getElementById('btn-sail-action');
-        if (nearDockZone && !nearestSpot) {
-          icon.textContent = '⚓'; lbl.textContent = '부두 입항'; sub.textContent = '판매/식당';
-          btn.classList.add('animate-brass');
-        } else if (nearestSpot) {
-          icon.textContent = '🎣'; lbl.textContent = '캐스팅'; sub.textContent = getDepthZone(nearestSpot.depthPct).label;
-          btn.classList.add('animate-brass');
-        } else {
-          icon.textContent = '🎣'; lbl.textContent = '캐스팅'; sub.textContent = `${dPct}% 수심`;
-          btn.classList.remove('animate-brass');
+        document.getElementById('action-label').textContent = nearestSpot ? '포인트!' : '캐스팅';
+        document.getElementById('action-sub').textContent = nearestSpot ? getDepthZone(nearestSpot.depthPct).label : `${dPct}% 수심`;
+        document.getElementById('minimap-status').textContent = nearestSpot ? `포인트 (${nearestSpot.depthPct}%)` : `${dz.label} ${dPct}%`;
+
+        // Auto-return prompt if sailing directly into southern pier
+        if (Math.hypot(boat.x, boat.z - mapBounds.southZ) < 10 && boat.speed > 2) {
+          enterDock();
         }
-        document.getElementById('minimap-status').textContent = nearDockZone ? '⚓ 부두 입항 구역' : nearestSpot ? `포인트 (${nearestSpot.depthPct}%)` : `${dz.label} ${dPct}%`;
       } else {
-        audio.updateMotor(0, false);
+        audio.updateMotor(0);
       }
 
-      // Water Mesh
+      // Water Vertices
       const pa = waterGeo.attributes.position, arr = pa.array;
       for (let i = 0; i < arr.length; i += 3) arr[i + 1] = getWaveHeight(waterBasePos[i], waterBasePos[i + 2], elapsed, currentWaveAmp);
       pa.needsUpdate = true; waterGeo.computeVertexNormals();
@@ -2654,23 +2541,20 @@
 
       updateFishing(dt);
 
-      // Camera Framing per Mode
-      if (gameMode === 'dock') {
-        // Gentle cinematic Dock framing: pier + moored boat + sky/horizon
-        camTarget.set(16 + Math.sin(elapsed * 0.25) * 3, 9.5, mapBounds.harborZ - 2 + Math.cos(elapsed * 0.25) * 2.5);
-        camera.position.lerp(camTarget, dt * 3.2);
-        camLook.set(2, 3.2, mapBounds.harborZ - 26);
+      // Camera: DOCK Scenic Harbor Showcase / SAILING Horizon Follow / FISHING 1st-Person
+      if (gameState === 'DOCK') {
+        camTarget.set(boat.x + 12 + Math.sin(elapsed * 0.2) * 2.5, 8.5, boat.z + 15);
+        camera.position.lerp(camTarget, dt * 3.0);
+        camLook.set(0, 3.2, mapBounds.harborZ - 18);
         camera.lookAt(camLook);
-      } else if (gameMode === 'fishing') {
-        // Tilted downward so horizon sits high (~26%) and lower 74% is shimmering water!
+      } else if (gameState === 'FISHING') {
         const sx = fishing.camShake > 0 ? (Math.random() - 0.5) * 1.4 : 0;
         const sy = fishing.camShake > 0 ? (Math.random() - 0.5) * 1.4 : 0;
-        camTarget.set(boat.x + sx, 8.2 + sy, boat.z + 5.5);
+        camTarget.set(boat.x + sx, 4.4 + sy, boat.z + 2.5);
         camera.position.lerp(camTarget, dt * 5.0);
-        camLook.set(boat.x, -3.2, boat.z - 22);
+        camLook.set(boat.x, 1.6, boat.z - 34);
         camera.lookAt(camLook);
       } else {
-        // Cozy Horizon Sailing Chase Camera
         camTarget.set(boat.x, 11.8, boat.z + 25.5);
         camera.position.lerp(camTarget, dt * 4.8);
         camLook.set(boat.x, 4.5, boat.z - 32);
@@ -2678,20 +2562,15 @@
       }
 
       renderer.render(scene, camera);
-      if (gameMode === 'sailing') drawMinimap();
+      if (gameState === 'SAILING') drawMinimap();
     }
 
     window.onload = () => {
-      AssetResolver.preloadAll();
       rebuildBoatMesh();
       rebuildCaptainOnBoat();
       buildMapEnvironment(state.currentMapId);
-      setGameMode('dock');
-      if (state.devMode) {
-        document.getElementById('dev-dock').classList.remove('hidden');
-        document.getElementById('dev-dock').classList.add('flex');
-      }
-      updateAllHUDs();
+      if (state.devMode) { document.getElementById('dev-dock').classList.remove('hidden'); document.getElementById('dev-dock').classList.add('flex'); }
+      enterDock();
       animate();
     };
   </script>
