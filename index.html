@@ -2,10 +2,10 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>AZURE HORIZON</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>AZURE HORIZON v1</title>
 
-  <!-- Fonts: Cinzel (Display) + Pretendard / Noto Sans KR (UI) -->
+  <!-- Fonts: Cinzel (Display) + Pretendard / Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
@@ -25,15 +25,15 @@
 
   <style>
     :root {
-      --bg-void: #091015;
-      --slate-deep: rgba(16, 24, 30, 0.94);
-      --slate-card: #152028;
-      --slate-cell: #0d1419;
-      --brass-dark: #5b492b;
-      --brass-mid: #9a7e4a;
-      --brass-bright: #c4a265;
-      --brass-glow: #e6c98e;
-      --parchment: #f3ead8;
+      --bg-void: #080e13;
+      --slate-panel: rgba(17, 25, 33, 0.92);
+      --slate-card: #16212b;
+      --slate-deep: #0d141b;
+      --brass-dark: #574528;
+      --brass-mid: #8c7042;
+      --brass-bright: #c6a36b;
+      --brass-glow: #ebd19e;
+      --parchment: #f3ebd8;
       --muted: #93a3ad;
       --emerald: #2f9e73;
       --crimson: #c9443a;
@@ -54,7 +54,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: radial-gradient(circle at center, #13212c 0%, #091015 72%, #05090d 100%);
+      background: radial-gradient(circle at center, #13212d 0%, #080e13 75%, #04080b 100%);
       color: var(--parchment);
       display: flex;
       align-items: center;
@@ -64,37 +64,30 @@
 
     .font-cinzel { font-family: 'Cinzel', serif; }
 
-    /* Mobile Portrait-First Viewport Shell */
+    /* Mobile Vertical (9:16) Primary Frame */
     #app-shell {
       position: relative;
-      width: 430px;
+      width: 460px;
       max-width: 100vw;
       height: 100dvh;
-      max-height: 920px;
       overflow: hidden;
       background-color: #0b1620;
-      border: 2px solid var(--brass-dark);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(196, 162, 101, 0.25);
-      border-radius: 18px;
-      transition: width 0.25s ease, max-height 0.25s ease, border-radius 0.25s ease;
+      border-left: 1px solid var(--brass-dark);
+      border-right: 1px solid var(--brass-dark);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.85);
+      transition: width 0.25s ease, max-width 0.25s ease;
     }
 
     #app-shell.wide-mode {
       width: 100vw;
       max-width: 100vw;
-      height: 100dvh;
-      max-height: 100dvh;
       border: none;
-      border-radius: 0;
     }
 
     @media (max-width: 500px) {
       #app-shell {
         width: 100vw;
-        height: 100dvh;
-        max-height: 100dvh;
         border: none;
-        border-radius: 0;
         box-shadow: none;
       }
     }
@@ -107,6 +100,7 @@
       z-index: 1;
     }
 
+    /* Full-Screen Interactive Fishing Canvas */
     #fishing-canvas {
       position: absolute;
       inset: 0;
@@ -114,32 +108,37 @@
       height: 100%;
       z-index: 15;
       display: none;
-      pointer-events: none;
+      touch-action: none;
+      cursor: ew-resize;
+    }
+
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
     }
 
     /* Dredge-Style Weathered Maritime UI */
     .dredge-panel {
-      background: linear-gradient(180deg, rgba(24, 34, 42, 0.95) 0%, rgba(14, 21, 26, 0.96) 100%);
+      background: linear-gradient(180deg, rgba(24, 34, 44, 0.94) 0%, rgba(14, 21, 28, 0.96) 100%);
       border: 1px solid var(--brass-mid);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(196, 162, 101, 0.14);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.62), inset 0 0 0 1px rgba(198, 163, 107, 0.14);
       border-radius: 6px;
     }
 
     .dredge-card {
-      background: linear-gradient(180deg, #1a2630 0%, #121b22 100%);
+      background: linear-gradient(180deg, #192530 0%, #111921 100%);
       border: 1px solid var(--brass-dark);
       border-radius: 6px;
     }
 
     .dredge-card-active {
-      background: linear-gradient(180deg, #21302d 0%, #141e1d 100%);
+      background: linear-gradient(180deg, #21302c 0%, #131d1c 100%);
       border: 1px solid var(--brass-bright);
-      box-shadow: inset 0 0 14px rgba(196, 162, 101, 0.16);
+      box-shadow: inset 0 0 14px rgba(198, 163, 107, 0.16);
       border-radius: 6px;
     }
 
     .dredge-btn {
-      background: linear-gradient(180deg, #22303b 0%, #151f27 100%);
+      background: linear-gradient(180deg, #22303c 0%, #141e27 100%);
       border: 1px solid var(--brass-mid);
       color: var(--parchment);
       border-radius: 6px;
@@ -153,8 +152,8 @@
     .dredge-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 
     .dredge-btn-gold {
-      background: linear-gradient(180deg, #d7b778 0%, #9b7d45 100%);
-      border: 1px solid #f4dfb0;
+      background: linear-gradient(180deg, #d8b779 0%, #997b43 100%);
+      border: 1px solid #f5e1b5;
       color: #0e151a;
       font-weight: 800;
       border-radius: 6px;
@@ -171,7 +170,7 @@
       border-radius: 50%;
       background: radial-gradient(circle, rgba(20, 31, 40, 0.58) 0%, rgba(12, 19, 25, 0.9) 100%);
       border: 2px solid var(--brass-mid);
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(196, 162, 101, 0.16);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6), inset 0 0 14px rgba(198, 163, 107, 0.16);
       position: relative;
       touch-action: none;
       cursor: grab;
@@ -181,7 +180,7 @@
       height: 44px;
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #f3dfb3, #a6854b 65%, #4e3f24 100%);
-      border: 2px solid #f3ead8;
+      border: 2px solid #f3ebd8;
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
       position: absolute;
       left: 50%;
@@ -190,7 +189,7 @@
       pointer-events: none;
     }
 
-    /* High-Visibility Danger Vignette */
+    /* Danger Edge Vignette */
     #danger-vignette {
       position: absolute;
       inset: 0;
@@ -202,21 +201,21 @@
     }
 
     @keyframes pulseBrass {
-      0%, 100% { box-shadow: 0 0 8px rgba(196, 162, 101, 0.35); }
-      50% { box-shadow: 0 0 22px rgba(230, 201, 142, 0.85); }
+      0%, 100% { box-shadow: 0 0 10px rgba(198, 163, 107, 0.4); }
+      50% { box-shadow: 0 0 24px rgba(235, 209, 158, 0.9); }
     }
     .animate-brass { animation: pulseBrass 1.7s infinite ease-in-out; }
 
     @keyframes shakeFast {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-3px); }
-      75% { transform: translateX(3px); }
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 1px); }
+      75% { transform: translate(2px, -1px); }
     }
     .shake-danger { animation: shakeFast 0.1s infinite; }
 
     @keyframes popIn {
-      0% { transform: scale(0.6); opacity: 0; }
-      55% { transform: scale(1.1); opacity: 1; }
+      0% { transform: scale(0.62); opacity: 0; }
+      55% { transform: scale(1.08); opacity: 1; }
       100% { transform: scale(1); opacity: 1; }
     }
     .animate-pop { animation: popIn 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
@@ -227,40 +226,42 @@
   </style>
 </head>
 <body>
-  <!-- Mobile Portrait-First Application Shell -->
   <div id="app-shell">
-    <!-- 3D Ocean World -->
+    <!-- 3D Ocean & Scenic Sky World -->
     <div id="world-container"></div>
 
-    <!-- 2D Fishing Combat Stage Overlay -->
+    <!-- Full-Screen Fishing Interactive Canvas (Fish Shadow, Distance Pill, Rod, Splashes) -->
     <canvas id="fishing-canvas"></canvas>
 
-    <!-- Crimson Screen-Edge Vignette when Tension > 84% -->
+    <!-- Crimson Danger Vignette -->
     <div id="danger-vignette"></div>
 
-    <!-- Title Screen Overlay -->
-    <div id="title-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/50 backdrop-blur-[2px] transition-opacity duration-600 p-5">
+    <!-- Title Screen -->
+    <div id="title-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/45 backdrop-blur-[2px] transition-opacity duration-600 p-5">
       <div class="dredge-panel p-6 w-full max-w-[360px] text-center">
-        <div class="text-[10px] font-cinzel tracking-[0.26em] text-[#c4a265] mb-1.5">MARITIME FISHING EXPEDITION · V5</div>
-        <h1 class="text-3xl font-cinzel font-extrabold tracking-wider text-[#f3ead8] drop-shadow mb-1">
+        <div class="inline-flex items-center gap-1.5 text-[10px] font-cinzel tracking-[0.25em] text-[#c6a36b] mb-1.5">
+          <span>MARITIME FISHING RPG</span>
+          <span class="px-1.5 py-0.5 bg-[#0d141b] border border-[#8c7042] text-[#ebd19e] rounded text-[9px] font-bold">v1</span>
+        </div>
+        <h1 class="text-3xl font-cinzel font-extrabold tracking-wider text-[#f3ebd8] drop-shadow mb-1">
           AZURE HORIZON
         </h1>
-        <p class="text-xs text-[#c4a265] font-medium mb-5">
+        <p class="text-xs text-[#c6a36b] font-medium mb-5">
           에메랄드 강에서 오로라 신화 성역까지
         </p>
 
         <div class="grid grid-cols-3 gap-2 text-[11px] mb-5">
           <div class="dredge-card p-2">
-            <div class="font-bold text-[#e6c98e]">5대 확장 해역</div>
+            <div class="font-bold text-[#ebd19e]">5대 확장 해역</div>
             <div class="text-[10px] text-[#93a3ad] mt-0.5">60종 수중 생물</div>
           </div>
           <div class="dredge-card p-2">
-            <div class="font-bold text-[#e6c98e]">고난도 릴링</div>
-            <div class="text-[10px] text-[#93a3ad] mt-0.5">광폭 도주·대쉬</div>
+            <div class="font-bold text-[#ebd19e]">텐션 &amp; 릴링</div>
+            <div class="text-[10px] text-[#93a3ad] mt-0.5">대쉬·잠수·도주</div>
           </div>
           <div class="dredge-card p-2">
-            <div class="font-bold text-[#e6c98e]">세로 원핸드</div>
-            <div class="text-[10px] text-[#93a3ad] mt-0.5">식당·에셋·도감</div>
+            <div class="font-bold text-[#ebd19e]">항구 &amp; 식당</div>
+            <div class="text-[10px] text-[#93a3ad] mt-0.5">38종 장비·에셋</div>
           </div>
         </div>
 
@@ -268,134 +269,129 @@
           출항하기 · SET SAIL
         </button>
         <p class="text-[10px] text-[#93a3ad] mt-3.5">
-          360° 조이스틱 / WASD 항해 · 홀드 &amp; 좌우 드래그 낚시
+          360° 조이스틱 / WASD 항해 · 화면 홀드 &amp; 좌우 슬라이드 낚시
         </p>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- MINIMALIST SAILING HUD (PORTRAIT-FIRST)                               -->
+    <!-- CLEAN SAILING HUD (PORTRAIT-FIRST)                                    -->
     <!-- ===================================================================== -->
     <div id="hud-layer" class="absolute inset-0 z-20 pointer-events-none hidden">
       <!-- Top Bar -->
-      <div class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2">
-        <!-- Top-Left: Crest, Lv/XP, Gold & Live Zone/Bait -->
-        <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[62%]">
+      <div class="safe-top px-3 flex items-start justify-between gap-2">
+        <!-- Top-Left: Compact Nameplate -->
+        <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[64%]">
           <div class="dredge-panel px-2.5 py-2 flex flex-col gap-1">
             <div class="flex items-center justify-between gap-2">
-              <button id="btn-brand-crest" class="font-cinzel font-extrabold text-[11px] tracking-wider text-[#e6c98e] hover:text-white cursor-pointer truncate">
-                AZURE HORIZON
+              <button id="btn-brand-crest" class="flex items-center gap-1.5 font-cinzel font-extrabold text-[11px] tracking-wider text-[#ebd19e] hover:text-white cursor-pointer truncate">
+                <span>AZURE HORIZON</span>
+                <span class="px-1 py-0.2 bg-[#0d141b] border border-[#8c7042] text-[9px] text-[#c6a36b] rounded font-sans font-bold">v1</span>
               </button>
-              <span id="hud-lv-pill" class="px-1.5 py-0.2 bg-[#0c1318] border border-[#9a7e4a] text-[10px] font-extrabold text-[#c4a265] rounded shrink-0">Lv.1</span>
+              <span id="hud-lv-pill" class="px-1.5 py-0.2 bg-[#0d141b] border border-[#8c7042] text-[10px] font-extrabold text-[#c6a36b] rounded shrink-0">Lv.1</span>
             </div>
             <div class="flex items-center gap-2">
               <div class="flex-1 h-1.5 bg-[#091015] border border-[#3d321f] rounded-full overflow-hidden">
-                <div id="hud-xp-bar" class="h-full bg-[#c4a265] transition-all duration-300" style="width: 0%;"></div>
+                <div id="hud-xp-bar" class="h-full bg-[#c6a36b] transition-all duration-300" style="width: 0%;"></div>
               </div>
-              <div class="text-xs font-extrabold text-[#f3ead8] shrink-0 flex items-center gap-0.5">
+              <div class="text-xs font-extrabold text-[#f3ebd8] shrink-0 flex items-center gap-0.5">
                 <span class="text-[#e2a43b]">G</span>
                 <span id="hud-gold">120</span>
               </div>
             </div>
           </div>
 
-          <!-- Sea Name, Depth Zone & Bait Pill -->
           <div class="flex flex-wrap items-center gap-1">
             <div class="dredge-panel px-2 py-1 flex items-center gap-1.5 text-[10px] font-bold">
               <span id="hud-zone-dot" class="w-2 h-2 rounded-full bg-[#2f9e73]"></span>
-              <span id="hud-sea-name" class="text-[#f3ead8]">에메랄드 강</span>
+              <span id="hud-sea-name" class="text-[#f3ebd8]">에메랄드 강</span>
               <span id="hud-depth-tag" class="text-[#6de0b3]">얕은 구역</span>
             </div>
-            <button id="btn-bait-pill" class="dredge-btn px-2 py-1 text-[10px] font-bold text-[#e6c98e]">
+            <button id="btn-bait-pill" class="dredge-btn px-2 py-1 text-[10px] font-bold text-[#ebd19e]">
               <span id="hud-bait-label">기본 미끼 ∞</span>
             </button>
           </div>
         </div>
 
-        <!-- Top-Right: Time Toggle + ONE Collapsible Folder Menu Button + Minimap -->
+        <!-- Top-Right: Single Collapsible Folder Menu Button + Compact Minimap -->
         <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
-          <div class="flex items-center gap-1.5">
-            <!-- Time of Day SVG Button -->
-            <button id="btn-time-toggle" class="dredge-btn w-9 h-9 flex items-center justify-center" title="시간대 변경 (낮/노을/밤)">
-              <svg id="icon-time" class="w-4 h-4 text-[#e6c98e]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="4"></circle>
-                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-              </svg>
-            </button>
+          <button id="btn-folder-menu" class="dredge-btn-gold h-9 px-3.5 flex items-center gap-1.5 text-xs relative shadow-lg">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
+            </svg>
+            <span>메뉴</span>
+            <span id="folder-ready-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#e2a43b] text-[#080e13] border border-[#fff4d4] text-[10px] font-black flex items-center justify-center animate-bounce">1</span>
+          </button>
 
-            <!-- Collapsible Folder Menu Button -->
-            <button id="btn-folder-menu" class="dredge-btn-gold h-9 px-3 flex items-center gap-1.5 text-xs relative">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"></path>
-              </svg>
-              <span>메뉴</span>
-              <span id="folder-ready-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#e2a43b] text-[#091015] border border-[#fff4d4] text-[10px] font-black flex items-center justify-center animate-bounce">1</span>
-            </button>
-          </div>
-
-          <!-- Compact Real-Time Nautical Minimap (96x112) -->
+          <!-- Compact Real-Time Minimap -->
           <div class="dredge-panel p-1 flex flex-col items-center">
-            <canvas id="minimap-canvas" width="96" height="112" class="w-[96px] h-[112px] rounded-[4px] block"></canvas>
-            <div id="minimap-status" class="text-[9px] text-[#93a3ad] font-semibold mt-0.5 truncate max-w-[94px]">북쪽 ▲ 심해</div>
+            <canvas id="minimap-canvas" width="94" height="106" class="w-[94px] h-[106px] rounded-[4px] block"></canvas>
+            <div id="minimap-status" class="text-[9px] text-[#93a3ad] font-semibold mt-0.5 truncate max-w-[92px]">북쪽 ▲ 심해</div>
           </div>
         </div>
       </div>
 
-      <!-- Collapsible Folder Menu Drawer -->
+      <!-- Collapsible 2-Column Nautical Folder Menu Panel -->
       <div id="folder-backdrop" class="hidden absolute inset-0 z-30 bg-black/45 pointer-events-auto"></div>
-      <div id="folder-drawer" class="hidden absolute top-14 right-2.5 z-40 w-[264px] dredge-panel p-3 pointer-events-auto animate-pop">
-        <div class="flex items-center justify-between border-b border-[#5b492b] pb-2 mb-2.5">
-          <span class="font-cinzel font-bold text-xs tracking-wider text-[#e6c98e]">CAPTAIN'S FOLDER</span>
+      <div id="folder-drawer" class="hidden absolute top-16 right-3 z-40 w-[248px] dredge-panel p-3 pointer-events-auto animate-pop">
+        <div class="flex items-center justify-between border-b border-[#574528] pb-2 mb-2.5">
+          <span class="font-cinzel font-bold text-xs tracking-wider text-[#ebd19e]">CAPTAIN'S LOG</span>
           <span id="folder-power-text" class="text-[10px] font-bold text-[#93a3ad]">장비력 12</span>
         </div>
 
-        <div class="grid grid-cols-4 gap-1.5 mb-2.5">
-          <button data-tab="map" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
+        <div class="grid grid-cols-2 gap-1.5 mb-2.5">
+          <button data-tab="map" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
             <span>해역</span>
           </button>
-          <button data-tab="shop" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg>
+          <button data-tab="shop" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg>
             <span>상점</span>
           </button>
-          <button data-tab="gear" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
+          <button data-tab="gear" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
             <span>장비</span>
           </button>
-          <button data-tab="char" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+          <button data-tab="char" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
             <span>캐릭터</span>
           </button>
-          <button data-tab="cargo" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold relative">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg>
-            <span id="folder-cargo-label">어창 0/8</span>
+          <button data-tab="cargo" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg>
+            <span id="folder-cargo-label" class="truncate">어창 0/8</span>
           </button>
-          <button data-tab="bistro" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold relative">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
+          <button data-tab="bistro" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold relative">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
             <span>식당</span>
-            <span id="folder-bistro-dot" class="hidden absolute top-1 right-1 w-2.5 h-2.5 rounded-full bg-[#e2a43b]"></span>
+            <span id="folder-bistro-dot" class="hidden absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-[#e2a43b]"></span>
           </button>
-          <button data-tab="dex" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+          <button data-tab="dex" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
             <span>도감</span>
           </button>
-          <button data-tab="assets" class="folder-tab-btn dredge-btn py-2 flex flex-col items-center gap-1 text-[10px] font-bold">
-            <svg class="w-4 h-4 text-[#c4a265]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+          <button data-tab="assets" class="folder-tab-btn dredge-btn py-2 px-2.5 flex items-center gap-2 text-xs font-bold">
+            <svg class="w-4 h-4 text-[#c6a36b] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
             <span>에셋</span>
           </button>
         </div>
 
-        <!-- Bottom Utilities inside Folder Drawer -->
-        <div class="grid grid-cols-2 gap-1.5 pt-2 border-t border-[#5b492b]">
-          <button id="btn-mute-audio" class="dredge-btn py-1.5 text-[11px] font-bold">사운드: ON</button>
-          <button id="btn-viewport-toggle" class="dredge-btn py-1.5 text-[11px] font-bold">화면: 모바일 세로</button>
+        <!-- Bottom Control Toggles inside Folder Menu -->
+        <div class="flex flex-col gap-1.5 pt-2 border-t border-[#574528]">
+          <button id="btn-time-toggle" class="dredge-btn py-1.5 px-2.5 text-[11px] font-bold flex items-center justify-between">
+            <span>시간대</span>
+            <span id="label-time" class="text-[#ebd19e]">낮</span>
+          </button>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-viewport-toggle" class="dredge-btn py-1.5 text-[11px] font-bold">세로 모드</button>
+            <button id="btn-mute-audio" class="dredge-btn py-1.5 text-[11px] font-bold">사운드 ON</button>
+          </div>
         </div>
       </div>
 
       <!-- Bottom-Left: 360° Virtual Joystick -->
-      <div class="absolute bottom-5 left-4 pointer-events-auto flex flex-col items-center gap-1">
+      <div class="absolute bottom-5 left-4 pointer-events-auto">
         <div id="joystick-base">
-          <div class="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel font-bold text-[#c4a265] pointer-events-none">N</div>
+          <div class="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel font-bold text-[#c6a36b] pointer-events-none">N</div>
           <div class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">S</div>
           <div class="absolute left-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">W</div>
           <div class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">E</div>
@@ -403,182 +399,172 @@
         </div>
       </div>
 
-      <!-- Bottom-Right: Circular Brass Cast Button & Dock Shortcut -->
-      <div class="absolute bottom-5 right-4 pointer-events-auto flex flex-col items-end gap-2">
-        <button id="btn-dock-shortcut" class="hidden dredge-btn px-3 py-1.5 text-xs font-bold text-[#e6c98e]">
-          항구 정박 · 판매
-        </button>
-        <button id="btn-cast-circle" class="w-[82px] h-[82px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f4dfb0]">
-          <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Bottom-Right: Contextual Primary Action Button -->
+      <div class="absolute bottom-5 right-4 pointer-events-auto">
+        <button id="btn-primary-action" class="w-[86px] h-[86px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f5e1b5]">
+          <svg id="action-svg" class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
             <path d="M18 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z"></path>
             <path d="M18 8v7a5 5 0 0 1-10 0v-2l3 2"></path>
           </svg>
-          <span id="cast-btn-label" class="text-[11px] font-black leading-none">캐스팅</span>
-          <span id="cast-btn-sub" class="text-[9px] font-bold opacity-80 mt-0.5">수면</span>
+          <span id="action-label" class="text-[12px] font-black leading-none">캐스팅</span>
+          <span id="action-sub" class="text-[9px] font-bold opacity-80 mt-0.5">수면</span>
         </button>
       </div>
     </div>
 
     <!-- ===================================================================== -->
-    <!-- HIGH-VISIBILITY PORTRAIT FISHING COMBAT HUD                           -->
+    <!-- PHASE 1: SEPARATE HIGH-VISIBILITY CASTING & BITE WAITING OVERLAY      -->
     <!-- ===================================================================== -->
-    <div id="fishing-hud" class="absolute inset-0 z-30 pointer-events-none hidden flex flex-col justify-between p-2.5">
-      <!-- Top Combat Status -->
-      <div class="pointer-events-auto flex flex-col gap-1.5">
-        <div class="dredge-panel p-2.5">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
-              <span id="fish-rarity-pill" class="px-1.5 py-0.5 text-[10px] font-extrabold bg-[#1c2831] border border-[#9a7e4a] text-[#e6c98e] rounded shrink-0">캐스팅</span>
-              <span id="fish-combat-name" class="font-bold text-sm text-[#f3ead8] truncate">찌를 던지는 중...</span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span id="fish-align-pill" class="text-[10px] font-extrabold text-[#6de0b3]">조준 100%</span>
-              <button id="btn-give-up" class="dredge-btn px-2 py-0.5 text-[10px] font-bold text-[#f2a69f]">포기</button>
-            </div>
-          </div>
+    <div id="casting-hud" class="absolute inset-0 z-30 pointer-events-none hidden flex flex-col justify-between">
+      <div class="safe-top px-3 flex justify-end pointer-events-auto">
+        <button id="btn-cancel-cast" class="dredge-btn px-3.5 py-1.5 text-xs font-bold text-[#f2a69f]">중단</button>
+      </div>
 
-          <!-- Fish HP Bar -->
-          <div class="relative w-full h-4 bg-[#091015] border border-[#9a7e4a] rounded-[3px] overflow-hidden mb-1.5">
-            <div id="fish-hp-fill" class="h-full bg-gradient-to-r from-[#8f2d26] via-[#c9443a] to-[#e26356] transition-all duration-75" style="width: 100%;"></div>
-            <div id="fish-hp-text" class="absolute inset-0 flex items-center justify-center text-[10px] font-black text-white drop-shadow">100%</div>
+      <!-- Large High-Contrast Centered Nautical Banner Card -->
+      <div class="flex-1 flex flex-col items-center justify-center px-5 pointer-events-none">
+        <div id="cast-wait-card" class="px-6 py-4 rounded-xl border-2 border-[#c6a36b] shadow-2xl text-center" style="background: rgba(12, 20, 28, 0.88);">
+          <div id="cast-wait-title" class="text-[22px] font-black text-[#f3ebd8] tracking-wide drop-shadow">
+            입질 기다리는 중...
           </div>
-
-          <!-- Line Distance Gauge (Urgent Warning > 75%) -->
-          <div class="flex items-center gap-2">
-            <div id="dist-bar-wrap" class="flex-1 h-2.5 bg-[#091015] border border-[#5b492b] rounded-[2px] overflow-hidden relative">
-              <div id="dist-bar-fill" class="h-full bg-[#48a8c7] transition-all duration-75" style="width: 30%;"></div>
-            </div>
-            <span id="dist-bar-text" class="font-mono text-[11px] font-extrabold text-[#e6c98e] shrink-0">22.0m / 75m</span>
+          <div id="cast-wait-sub" class="text-xs text-[#c6a36b] font-semibold mt-1">
+            찌가 흔들리면 화면 어디든 터치하세요
           </div>
         </div>
 
-        <!-- Dynamic Alert Banners -->
-        <div id="gear-warn-banner" class="hidden px-2.5 py-1 bg-[#421816]/95 border border-[#c9443a] text-[#ffd4d0] text-[11px] font-bold text-center rounded"></div>
-        <div id="combat-alert-banner" class="hidden px-3 py-1.5 bg-[#b8443a]/95 border border-[#f3ead8] text-white text-xs font-black text-center rounded shadow-lg"></div>
-      </div>
-
-      <!-- Center Bite Cue & Reaction Judge Banner -->
-      <div id="bite-cue" class="hidden self-center pointer-events-auto">
-        <button id="btn-bite-strike" class="dredge-btn-gold px-7 py-3.5 text-lg font-black shadow-2xl border-2 border-white animate-bounce">
-          ⚡ 입질! 지금 탭!
+        <!-- Dramatic Bite Trigger Pill -->
+        <button id="btn-bite-banner" class="hidden pointer-events-auto px-8 py-4 rounded-2xl border-2 border-[#fff4d4] shadow-[0_0_32px_rgba(226,164,59,0.85)] animate-bounce cursor-pointer" style="background: linear-gradient(180deg, #b83b32 0%, #7a211b 100%);">
+          <div class="text-[28px] font-black text-[#facc15] tracking-wider drop-shadow-[0_2px_6px_rgba(0,0,0,0.9)]">
+            입질! 지금 터치!
+          </div>
         </button>
       </div>
+      <div class="h-20"></div>
+    </div>
 
-      <div id="reaction-popup" class="hidden self-center text-center pointer-events-none">
-        <div id="reaction-title" class="font-cinzel font-extrabold text-4xl text-[#facc15] drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">PERFECT!</div>
-        <div id="reaction-sub" class="text-xs font-black text-white drop-shadow mt-0.5">-10% 오프닝 추가 대미지!</div>
-      </div>
-
-      <!-- Bottom Stack: PROMINENT FULL-WIDTH TENSION METER + THUMB REEL DECK -->
-      <div class="pointer-events-auto flex flex-col items-center gap-2 w-full">
-        <!-- HIGH-VISIBILITY WIDE TENSION METER (92% width, 36px height) -->
-        <div id="tension-meter-box" class="w-[96%] dredge-panel p-2">
-          <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
-            <span id="tension-zone-label" class="text-[#6de0b3]">안정 구간</span>
-            <span id="tension-snap-text" class="text-[#93a3ad] font-mono">내구도 100%</span>
+    <!-- ===================================================================== -->
+    <!-- PHASE 2: ACTIVE FISHING BATTLE HUD (HP + TENSION AT TOP, CLEAN BOTTOM)-->
+    <!-- ===================================================================== -->
+    <div id="battle-hud" class="absolute inset-0 z-30 pointer-events-none hidden">
+      <!-- Top Battle Panel (Generous Safe-Area Padding, NO Line Distance Bar here!) -->
+      <div class="safe-top px-3 flex flex-col gap-1.5">
+        <div id="battle-top-panel" class="dredge-panel p-2.5 pointer-events-auto">
+          <!-- Header: Fish Name & Rarity + Cancel -->
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span id="battle-rarity" class="px-1.5 py-0.5 text-[10px] font-extrabold bg-[#1c2831] border border-[#8c7042] text-[#ebd19e] rounded shrink-0">노말</span>
+              <span id="battle-fish-name" class="font-black text-sm text-[#f3ebd8] truncate">붕어</span>
+            </div>
+            <button id="btn-cancel-battle" class="dredge-btn px-2.5 py-0.5 text-[11px] font-bold text-[#f2a69f] shrink-0">중단</button>
           </div>
 
-          <!-- 36px Tall Chamfered Tension Bar -->
-          <div id="tension-track" class="relative w-full h-[36px] bg-[#091015] border-2 border-[#c4a265] rounded-[4px] overflow-hidden">
-            <!-- Zone 1: Loose (0-24%) -->
-            <div class="absolute inset-y-0 left-0 bg-[#334155]/70" style="width: 24%;"></div>
-            <!-- Zone 2: Safe (24-62%) -->
-            <div class="absolute inset-y-0 bg-[#2f9e73]/75 border-l border-white/20" style="left: 24%; width: 38%;"></div>
-            <!-- Zone 3: Critical 1.7x (62-84%) -->
-            <div class="absolute inset-y-0 bg-gradient-to-r from-[#d49a3a] via-[#f5c85b] to-[#d49a3a] border-x border-[#fff4d4]/80" style="left: 62%; width: 22%;"></div>
-            <!-- Zone 4: Danger (84-100%) -->
-            <div class="absolute inset-y-0 right-0 bg-[#c9443a]/90 border-l border-white/40" style="width: 16%;"></div>
+          <!-- ROW 1: Fish HP Bar -->
+          <div class="relative w-full h-4 bg-[#091015] border border-[#8c7042] rounded-[3px] overflow-hidden mb-2">
+            <div id="battle-hp-fill" class="h-full bg-gradient-to-r from-[#8f2d26] via-[#c9443a] to-[#e2a43b] transition-all duration-75" style="width: 100%;"></div>
+            <div class="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-black text-white drop-shadow">
+              <span>체력</span>
+              <span id="battle-hp-text">100%</span>
+            </div>
+          </div>
 
-            <!-- Zone Labels inside bar -->
-            <div class="absolute inset-0 flex items-center text-[9px] font-black text-white/90 pointer-events-none drop-shadow">
-              <div class="w-[24%] text-center opacity-75">느슨함</div>
-              <div class="w-[38%] text-center">안정</div>
-              <div class="w-[22%] text-center text-[#101519]">1.7× 크리</div>
-              <div class="w-[16%] text-center">위험!</div>
+          <!-- ROW 2 (DIRECTLY UNDER HP BAR): High-Visibility Panoramic Tension Gauge -->
+          <div class="flex items-center justify-between text-[11px] font-extrabold mb-1">
+            <span id="tension-status-badge" class="text-[#6de0b3]">안정</span>
+            <span id="tension-pct-text" class="font-mono font-black text-sm text-[#f3ebd8]">35%</span>
+          </div>
+          <div class="relative w-full h-7 bg-[#091015] border-2 border-[#c6a36b] rounded-[4px] overflow-hidden">
+            <!-- 4 Color-Coded Zones: 0-25 Loose, 25-65 Safe, 65-84 Gold 1.7x, 84-100 Danger -->
+            <div class="absolute inset-y-0 left-0 bg-[#334155]/80" style="width: 25%;"></div>
+            <div class="absolute inset-y-0 bg-[#2f9e73]/85 border-l border-white/20" style="left: 25%; width: 40%;"></div>
+            <div class="absolute inset-y-0 bg-gradient-to-r from-[#d49a3a] via-[#f5c85b] to-[#d49a3a] border-x border-[#fff4d4]/80" style="left: 65%; width: 19%;"></div>
+            <div class="absolute inset-y-0 right-0 bg-[#c9443a]/95 border-l border-white/40" style="width: 16%;"></div>
+
+            <!-- Zone Labels -->
+            <div class="absolute inset-0 flex items-center text-[9px] font-black text-white/95 pointer-events-none drop-shadow">
+              <div class="w-[25%] text-center opacity-80">느슨</div>
+              <div class="w-[40%] text-center">안정</div>
+              <div class="w-[19%] text-center text-[#101519]">★1.7x</div>
+              <div class="w-[16%] text-center">위험</div>
             </div>
 
-            <!-- High-Contrast Vertical Needle -->
-            <div id="tension-needle" class="absolute inset-y-0 w-[6px] -ml-[3px] bg-white border border-[#091015] shadow-[0_0_12px_#ffffff]" style="left: 22%;"></div>
-          </div>
-
-          <!-- Snap Durability Micro-Bar -->
-          <div class="w-full h-1.5 bg-[#091015] mt-1.5 rounded-full overflow-hidden">
-            <div id="durability-bar" class="h-full bg-[#e6c98e] transition-all duration-75" style="width: 100%;"></div>
+            <!-- Thick Crisp White/Gold Vertical Needle -->
+            <div id="tension-needle" class="absolute inset-y-0 w-[6px] -ml-[3px] bg-white border border-[#080e13] shadow-[0_0_10px_#fff]" style="left: 35%;"></div>
           </div>
         </div>
 
-        <!-- Bottom Thumb Control Deck: Full-Width Touch/Drag Zone + 120x120 Semi-Transparent Rotating Reel -->
-        <div id="thumb-control-deck" class="w-full h-[132px] dredge-panel relative flex items-center justify-center overflow-hidden touch-none cursor-ew-resize">
-          <div class="absolute left-3 bottom-2 text-[10px] text-[#93a3ad] pointer-events-none">◀ 좌우 슬라이드: 조준 &amp; 대쉬 카운터 ▶</div>
-          <canvas id="reel-canvas" width="120" height="120" class="w-[120px] h-[120px] pointer-events-none"></canvas>
-        </div>
+        <!-- Compact Alert Strip (ONLY shown when triggered) -->
+        <div id="battle-alert-strip" class="hidden px-3 py-1.5 bg-[#4a1816]/95 border border-[#e2a43b] text-[#fff4d4] text-xs font-black text-center rounded shadow-lg"></div>
       </div>
+
+      <!-- Floating Reaction Bonus Callout (PERFECT / GREAT / GOOD) -->
+      <div id="reaction-callout" class="hidden absolute top-[34%] left-1/2 -translate-x-1/2 text-center pointer-events-none">
+        <div id="reaction-title" class="font-cinzel font-extrabold text-4xl text-[#facc15] drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">PERFECT!</div>
+        <div id="reaction-sub" class="text-sm font-black text-white drop-shadow mt-0.5">-10% HP</div>
+      </div>
+
+      <!-- Bottom-Right Semi-Transparent Rotating Reel (~142x142, NO rectangular box, NO helper text!) -->
+      <canvas id="reel-canvas" width="142" height="142" class="absolute pointer-events-none transition-opacity duration-150" style="right: 16px; bottom: 20px; width: 142px; height: 142px; opacity: 0.72;"></canvas>
     </div>
 
     <!-- Floating Developer Mode Dock -->
     <div id="dev-dock" class="hidden absolute bottom-32 right-3 z-40 flex-col items-end gap-1.5">
       <button id="btn-dev-toggle" class="dredge-btn-gold px-2.5 py-1 text-[11px] shadow-xl">DEV</button>
       <div id="dev-panel" class="hidden dredge-panel p-2.5 w-44 flex-col gap-1.5">
-        <div class="text-[10px] font-extrabold text-[#e6c98e] border-b border-[#5b492b] pb-1">개발자 전용 패널</div>
-        <button id="dev-gold" class="dredge-btn py-1 text-[11px] font-bold">골드 +100,000</button>
-        <button id="dev-bite" class="dredge-btn py-1 text-[11px] font-bold">즉시 입질</button>
-        <button id="dev-legend" class="dredge-btn py-1 text-[11px] font-bold text-[#e6c98e]">전설/최상위 강제 입질</button>
+        <div class="text-[10px] font-extrabold text-[#ebd19e] border-b border-[#574528] pb-1">개발자 전용 패널</div>
+        <button id="dev-gold" class="dredge-btn py-1 text-[11px] font-bold">+50,000 G</button>
+        <button id="dev-lv" class="dredge-btn py-1 text-[11px] font-bold">+Lv 상승</button>
+        <button id="dev-legend" class="dredge-btn py-1 text-[11px] font-bold text-[#ebd19e]">전설 어종 즉시 입질</button>
         <button id="dev-cook" class="dredge-btn py-1 text-[11px] font-bold text-[#6de0b3]">식당 요리 즉시 완료</button>
-        <button id="dev-wide" class="dredge-btn py-1 text-[11px] font-bold">세로 / 와이드 전환</button>
         <button id="dev-reset" class="dredge-btn py-1 text-[11px] font-bold text-[#f2a69f]">세이브 초기화</button>
       </div>
     </div>
 
-    <!-- Toast Notification Container -->
+    <!-- Toast Notifications -->
     <div id="toast-container" class="absolute top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-[90%]"></div>
 
     <!-- Trophy Catch Result Modal -->
     <div id="catch-modal" class="hidden absolute inset-0 z-40 items-center justify-center bg-black/75 backdrop-blur-[2px] p-4">
       <div class="dredge-panel p-5 w-full max-w-[340px] text-center">
-        <div class="font-cinzel font-extrabold text-2xl tracking-widest text-[#e6c98e]">CATCH!</div>
+        <div class="font-cinzel font-extrabold text-2xl tracking-widest text-[#ebd19e]">CATCH!</div>
         <div class="flex items-center justify-center gap-1.5 my-1.5">
-          <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#c4a265] text-[#091015] text-[10px] font-black rounded">NEW 도감</span>
+          <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#c6a36b] text-[#080e13] text-[10px] font-black rounded">NEW 도감</span>
           <span id="catch-rec-tag" class="hidden px-2 py-0.5 bg-[#2f9e73] text-white text-[10px] font-black rounded">NEW RECORD</span>
-          <span id="catch-grade-tag" class="px-2 py-0.5 bg-[#152028] border border-[#9a7e4a] text-[10px] font-bold rounded">노말</span>
+          <span id="catch-grade-tag" class="px-2 py-0.5 bg-[#16212b] border border-[#8c7042] text-[10px] font-bold rounded">노말</span>
         </div>
 
-        <h2 id="catch-name" class="text-xl font-black text-[#f3ead8] mb-2">붕어</h2>
+        <h2 id="catch-name" class="text-xl font-black text-[#f3ebd8] mb-2">붕어</h2>
         <div class="dredge-card w-28 h-24 mx-auto my-2 flex items-center justify-center relative">
           <span id="catch-icon" class="text-5xl">🐟</span>
-          <span id="catch-rank" class="absolute top-1 right-2 font-cinzel font-extrabold text-lg text-[#e6c98e]">S</span>
+          <span id="catch-rank" class="absolute top-1 right-2 font-cinzel font-extrabold text-lg text-[#ebd19e]">S</span>
         </div>
 
         <div class="grid grid-cols-3 gap-1.5 my-3 text-xs">
           <div class="dredge-card p-2">
             <div class="text-[10px] text-[#93a3ad]">크기</div>
-            <div id="catch-cm" class="font-extrabold text-[#f3ead8]">32.5cm</div>
+            <div id="catch-cm" class="font-extrabold text-[#f3ebd8]">32.5cm</div>
           </div>
           <div class="dredge-card p-2">
-            <div class="text-[10px] text-[#93a3ad]">예상 시세</div>
-            <div id="catch-gold" class="font-extrabold text-[#e6c98e]">45 G</div>
+            <div class="text-[10px] text-[#93a3ad]">시세</div>
+            <div id="catch-gold" class="font-extrabold text-[#ebd19e]">45 G</div>
             <div id="catch-sera-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">세라+10%</div>
           </div>
           <div class="dredge-card p-2">
             <div class="text-[10px] text-[#93a3ad]">경험치</div>
             <div id="catch-xp" class="font-extrabold text-[#6de0b3]">+25 XP</div>
-            <div id="catch-kai-tag" class="hidden text-[9px] text-[#e6c98e] font-bold">카이+10%</div>
+            <div id="catch-kai-tag" class="hidden text-[9px] text-[#ebd19e] font-bold">카이+10%</div>
           </div>
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
-          <button id="btn-catch-store" class="dredge-btn-gold py-2.5 text-xs">어창에 보관</button>
-          <button id="btn-catch-bistro" class="dredge-btn py-2.5 text-xs font-bold text-[#e6c98e]">바로 식당 보내기</button>
-        </div>
+        <button id="btn-catch-store" class="dredge-btn-gold w-full py-2.5 text-sm">어창에 담기</button>
       </div>
     </div>
 
     <!-- Full-Height Maritime Drawer Modal (8 Tabs) -->
     <div id="menu-modal" class="hidden absolute inset-0 z-40 items-end sm:items-center justify-center bg-black/75 backdrop-blur-[2px] p-2">
       <div class="dredge-panel w-full h-[90%] flex flex-col overflow-hidden">
-        <div class="px-3.5 py-2.5 bg-[#0d1419] border-b border-[#5b492b] flex items-center justify-between gap-2">
-          <h2 id="modal-title" class="font-bold text-sm text-[#e6c98e] truncate">상점</h2>
+        <div class="px-3.5 py-2.5 bg-[#0d141b] border-b border-[#574528] flex items-center justify-between gap-2">
+          <h2 id="modal-title" class="font-bold text-sm text-[#ebd19e] truncate">상점</h2>
           <div class="flex items-center gap-2 shrink-0">
-            <span class="px-2.5 py-1 bg-[#152028] border border-[#9a7e4a] text-[#e6c98e] text-xs font-extrabold rounded">
+            <span class="px-2.5 py-1 bg-[#16212b] border border-[#8c7042] text-[#ebd19e] text-xs font-extrabold rounded">
               G <span id="modal-gold">0</span>
             </span>
             <button id="btn-close-modal" class="dredge-btn w-8 h-8 font-bold text-sm">✕</button>
@@ -608,7 +594,7 @@
     // 1. SANDBOX-SAFE DUAL ASSET SYSTEM (SHOP + PLAY IMAGES)
     // =========================================================================
     const canFetchRel = window.location.protocol === 'http:' || window.location.protocol === 'https:';
-    const assetCache = {}; // key: `${cat}:${id}:${type}` -> { url, img, loaded }
+    const assetCache = {};
 
     function assetKey(cat, id, type) { return `${cat}:${id}:${type}`; }
 
@@ -636,29 +622,28 @@
       const ks = assetKey(cat, id, 'shop');
       if (assetCache[ks]?.loaded) return `<img src="${assetCache[ks].url}" class="${cls}" alt="" />`;
       if (canFetchRel) {
-        const rel = `./assets/${cat}/${id}.png`;
-        return `<img src="${rel}" class="${cls}" onerror="this.outerHTML='<span class=\\'text-xl\\'>${fallback}</span>'" alt="" />`;
+        return `<img src="./assets/${cat}/${id}.png" class="${cls}" onerror="this.outerHTML='<span class=\\'text-xl\\'>${fallback}</span>'" alt="" />`;
       }
       return `<span class="text-xl">${fallback}</span>`;
     }
 
     // =========================================================================
-    // 2. CORE DATA: 5 EXPANDING MAPS, 60 SPECIES, 38 GEAR, 4 BAITS, 2 CAPTAINS
+    // 2. CORE DATA: 5 ZONES, 60 SPECIES, 38 GEAR, 4 BAITS, 2 CAPTAINS
     // =========================================================================
     const MAPS = [
-      { id: 'river', name: '에메랄드 강', unlockLv: 1, recPower: 16, width: 140, height: 240, waterColor: 0x1fb89a, waveAmp: 0.22, dot: '#2f9e73', theme: 'river', desc: '잔잔한 에메랄드빛 강물과 소나무 언덕.' },
-      { id: 'coral', name: '산호초 연안', unlockLv: 3, recPower: 52, width: 220, height: 380, waterColor: 0x0ea5c6, waveAmp: 0.40, dot: '#48a8c7', theme: 'coral', desc: '청량한 터키옥 바다와 산호 모래톱.' },
-      { id: 'cobalt', name: '코발트 외해', unlockLv: 6, recPower: 135, width: 320, height: 540, waterColor: 0x164e9e, waveAmp: 0.70, dot: '#5b8fd9', theme: 'cobalt', desc: '굵은 너울이 치는 상어와 고래의 외해.' },
-      { id: 'volcano', name: '고대의 화산 해구', unlockLv: 10, recPower: 310, width: 440, height: 740, waterColor: 0x4c2838, waveAmp: 0.90, dot: '#e07a3f', theme: 'volcano', desc: '현무암 기둥과 붉은 룬이 잠든 심해 해구.' },
-      { id: 'aurora', name: '오로라 신화 성역', unlockLv: 14, recPower: 640, width: 580, height: 980, waterColor: 0x26215c, waveAmp: 1.08, dot: '#e6c98e', theme: 'aurora', desc: '수정 오벨리스크와 오로라가 빛나는 최광활 성역.' }
+      { id: 'river', name: '에메랄드 강', unlockLv: 1, recPower: 16, width: 140, height: 240, waterColor: 0x1fb89a, waveAmp: 0.22, dot: '#2f9e73', theme: 'river', desc: '잔잔한 에메랄드빛 강물과 푸른 산맥.' },
+      { id: 'coral', name: '산호초 연안', unlockLv: 3, recPower: 52, width: 220, height: 380, waterColor: 0x0ea5c6, waveAmp: 0.38, dot: '#48a8c7', theme: 'coral', desc: '청량한 터키옥 바다와 등대·야자수 섬.' },
+      { id: 'cobalt', name: '코발트 외해', unlockLv: 6, recPower: 135, width: 320, height: 540, waterColor: 0x164e9e, waveAmp: 0.68, dot: '#5b8fd9', theme: 'cobalt', desc: '굵은 너울과 해식 기둥이 솟은 외해.' },
+      { id: 'volcano', name: '고대의 화산 해구', unlockLv: 10, recPower: 310, width: 440, height: 740, waterColor: 0x4c2838, waveAmp: 0.88, dot: '#e07a3f', theme: 'volcano', desc: '붉은 화산 봉우리와 고대 석조 유적.' },
+      { id: 'aurora', name: '오로라 신화 성역', unlockLv: 14, recPower: 640, width: 580, height: 980, waterColor: 0x26215c, waveAmp: 1.05, dot: '#ebd19e', theme: 'aurora', desc: '오로라 커튼과 수정 첨탑이 빛나는 성역.' }
     ];
 
     const GRADE_INFO = {
-      '노말': { color: '#cbd5e1', bg: 'rgba(148,163,184,0.18)', skillChance: 0.20, cookMult: 1.0, escapeBase: 6.5 },
-      '레어': { color: '#6cb4d4', bg: 'rgba(72,168,199,0.22)', skillChance: 0.36, cookMult: 1.2, escapeBase: 8.5 },
-      '에픽': { color: '#b48ce2', bg: 'rgba(156,110,209,0.24)', skillChance: 0.54, cookMult: 1.45, escapeBase: 10.8 },
-      '유니크': { color: '#e08b4f', bg: 'rgba(212,122,58,0.26)', skillChance: 0.72, cookMult: 1.75, escapeBase: 13.2 },
-      '전설': { color: '#facc15', bg: 'rgba(201,168,106,0.32)', skillChance: 0.88, cookMult: 2.1, escapeBase: 16.0 }
+      '노말': { color: '#cbd5e1', bg: 'rgba(148,163,184,0.18)', skillChance: 0.20, cookMult: 1.0, escapeBase: 6.2 },
+      '레어': { color: '#6cb4d4', bg: 'rgba(72,168,199,0.22)', skillChance: 0.36, cookMult: 1.2, escapeBase: 8.4 },
+      '에픽': { color: '#b48ce2', bg: 'rgba(156,110,209,0.24)', skillChance: 0.54, cookMult: 1.45, escapeBase: 10.6 },
+      '유니크': { color: '#e08b4f', bg: 'rgba(212,122,58,0.26)', skillChance: 0.72, cookMult: 1.75, escapeBase: 13.0 },
+      '전설': { color: '#facc15', bg: 'rgba(201,168,106,0.32)', skillChance: 0.88, cookMult: 2.1, escapeBase: 15.8 }
     };
 
     const CAPTAINS = [
@@ -670,12 +655,11 @@
       { id: 'basic', name: '기본 미끼', icon: '🪱', price: 0, qty: 1, infinite: true, boost: 0.0, desc: '효과 없음 (무제한 기본 미끼).' },
       { id: 'rare', name: '레어 미끼', icon: '🦐', price: 120, qty: 5, infinite: false, boost: 0.35, desc: '높은 등급 어종 등장 확률 소폭 상승 (+35%).' },
       { id: 'epic', name: '에픽 미끼', icon: '🦑', price: 650, qty: 5, infinite: false, boost: 0.85, desc: '높은 등급 어종 등장 확률 상승 (+85%).' },
-      { id: 'unique', name: '유니크 미끼', icon: '✨', price: 12000, qty: 3, infinite: false, boost: 1.90, desc: '최상위·전설 어종 등장 확률 대폭 상승 (+190%). 4가지 까다로운 조건 달성 시 해금.' }
+      { id: 'unique', name: '유니크 미끼', icon: '✨', price: 12000, qty: 3, infinite: false, boost: 1.90, desc: '최상위·전설 어종 등장 확률 대폭 상승 (+190%). 4가지 조건 달성 시 해금.' }
     ];
 
     function buildSpeciesDB() {
       const raw = [
-        // 1. 에메랄드 강 (12)
         ['river', '피라미', '🐟', '민물', '노말', 'shallow', 10, 72, 26, 22, 10, 20],
         ['river', '붕어', '🐟', '민물', '노말', 'shallow', 11, 80, 34, 26, 16, 35],
         ['river', '민물가재', '🦞', '갑각류', '노말', 'shallow', 12, 84, 42, 30, 12, 24],
@@ -688,7 +672,6 @@
         ['river', '가물치', '🐊', '민물', '레어', 'deep', 25, 164, 155, 78, 65, 120],
         ['river', '황쏘가리', '✨', '민물', '레어', 'deep', 28, 180, 190, 92, 35, 68],
         ['river', '민물악어거북', '🐢', '파충류', '레어', 'deep', 30, 198, 230, 108, 50, 95],
-        // 2. 산호초 연안 (12)
         ['coral', '고등어', '🐟', '바다', '노말', 'shallow', 36, 215, 120, 68, 28, 48],
         ['coral', '우럭', '🐟', '바다', '노말', 'shallow', 38, 230, 135, 74, 30, 56],
         ['coral', '꽃게', '🦀', '갑각류', '노말', 'shallow', 40, 240, 150, 80, 15, 28],
@@ -701,7 +684,6 @@
         ['coral', '바다거북', '🐢', '파충류', '에픽', 'deep', 69, 400, 460, 198, 90, 145],
         ['coral', '붉은바닷가재', '🦞', '갑각류', '에픽', 'deep', 73, 425, 520, 218, 45, 85],
         ['coral', '바다악어', '🐊', '파충류', '에픽', 'deep', 78, 460, 610, 255, 240, 480],
-        // 3. 코발트 외해 (12)
         ['cobalt', '만새기', '🐠', '바다', '레어', 'shallow', 95, 515, 480, 215, 100, 185],
         ['cobalt', '대방어', '🐟', '바다', '레어', 'shallow', 102, 550, 540, 235, 85, 140],
         ['cobalt', '황다랑어', '🐟', '바다', '레어', 'shallow', 110, 590, 610, 260, 120, 210],
@@ -714,7 +696,6 @@
         ['cobalt', '백상아리', '🦈', '상어', '에픽', 'deep', 175, 925, 1480, 565, 380, 640],
         ['cobalt', '혹등고래', '🐳', '고래', '유니크', 'deep', 185, 985, 1720, 645, 1100, 1600],
         ['cobalt', '범고래', '🐋', '고래', '유니크', 'deep', 195, 1045, 1980, 725, 550, 880],
-        // 4. 고대의 화산 해구 (12)
         ['volcano', '앵무조개', '🐚', '고대', '에픽', 'shallow', 230, 1190, 1650, 625, 40, 85],
         ['volcano', '삼엽충', '🪲', '갑각류', '에픽', 'shallow', 245, 1260, 1850, 685, 65, 125],
         ['volcano', '실러캔스', '🐟', '고대', '에픽', 'shallow', 260, 1330, 2100, 755, 140, 220],
@@ -727,7 +708,6 @@
         ['volcano', '모사사우루스', '🐊', '파충류', '유니크', 'deep', 390, 2030, 5400, 1705, 950, 1600],
         ['volcano', '메갈로돈', '🦈', '고대', '전설', 'deep', 410, 2160, 6300, 1955, 1450, 2200],
         ['volcano', '리비아탄', '🐉', '고대', '전설', 'deep', 430, 2290, 7200, 2205, 1850, 2900],
-        // 5. 오로라 신화 성역 (12)
         ['aurora', '성광 해파리', '🪼', '신화', '유니크', 'shallow', 490, 2560, 6200, 1910, 180, 360],
         ['aurora', '수정 쥐가오리', '💎', '신화', '유니크', 'shallow', 520, 2710, 6900, 2110, 380, 720],
         ['aurora', '심연의 랍스터', '🦞', '갑각류', '유니크', 'shallow', 550, 2860, 7600, 2310, 160, 310],
@@ -760,9 +740,9 @@
         { id: 'rod_5', name: '코발트 원양대', price: 3200, power: 108, color: '#5b8fd9' },
         { id: 'rod_6', name: '철갑 심해 트롤링대', price: 7200, power: 168, color: '#c9443a' },
         { id: 'rod_7', name: '화산 흑요석 로드', price: 15500, power: 260, color: '#e07a3f' },
-        { id: 'rod_8', name: '고대 유물 청동대', price: 32000, power: 400, color: '#9a7e4a' },
+        { id: 'rod_8', name: '고대 유물 청동대', price: 32000, power: 400, color: '#8c7042' },
         { id: 'rod_9', name: '성운 오로라 로드', price: 68000, power: 610, color: '#9c6ed1' },
-        { id: 'rod_10', name: '태초의 황금 신화대', price: 145000, power: 920, color: '#e6c98e' }
+        { id: 'rod_10', name: '태초의 황금 신화대', price: 145000, power: 920, color: '#ebd19e' }
       ],
       reels: [
         { id: 'reel_1', name: '나무 실패 릴', price: 0, stability: 10, speed: 1.0, color: '#8b6a43' },
@@ -774,7 +754,7 @@
         { id: 'reel_7', name: '흑요석 기어 릴', price: 14000, stability: 235, speed: 1.98, color: '#e07a3f' },
         { id: 'reel_8', name: '청동 유물 릴', price: 29000, stability: 365, speed: 2.20, color: '#a88a54' },
         { id: 'reel_9', name: '성운 마그네틱 릴', price: 62000, stability: 560, speed: 2.45, color: '#9c6ed1' },
-        { id: 'reel_10', name: '황금 신화 릴', price: 130000, stability: 860, speed: 2.75, color: '#e6c98e' }
+        { id: 'reel_10', name: '황금 신화 릴', price: 130000, stability: 860, speed: 2.75, color: '#ebd19e' }
       ],
       lines: [
         { id: 'line_1', name: '나일론 1호줄', price: 0, durability: 12, maxDist: 75 },
@@ -809,9 +789,9 @@
     ];
 
     // =========================================================================
-    // 3. SAVE STATE & HELPERS
+    // 3. SAVE STATE (`azure_horizon_v1_save`)
     // =========================================================================
-    const SAVE_KEY = 'azure_horizon_v5_save';
+    const SAVE_KEY = 'azure_horizon_v1_save';
     const DEFAULT_STATE = {
       level: 1, xp: 0, gold: 120,
       currentMapId: 'river',
@@ -854,15 +834,12 @@
       const r = getEquipped('rods'), re = getEquipped('reels'), l = getEquipped('lines');
       return Math.round(r.power * 0.50 + re.stability * 0.28 + l.durability * 0.22);
     }
-
     function gainXp(base) {
       const gained = Math.round(base * getCaptain().xpMult);
       state.xp += gained;
       let up = false;
       while (state.xp >= getXpNeeded(state.level)) {
-        state.xp -= getXpNeeded(state.level);
-        state.level++;
-        up = true;
+        state.xp -= getXpNeeded(state.level); state.level++; up = true;
       }
       if (up) {
         audio.playFanfare();
@@ -876,27 +853,19 @@
     // 4. PROCEDURAL WEB AUDIO ENGINE
     // =========================================================================
     class SoundEngine {
-      constructor() {
-        this.ctx = null; this.muted = false; this.ready = false;
-        this.lastReel = 0; this.lastCreak = 0;
-      }
+      constructor() { this.ctx = null; this.muted = false; this.ready = false; this.lastReel = 0; this.lastCreak = 0; }
       init() {
         if (this.ready) return;
-        try {
-          const AC = window.AudioContext || window.webkitAudioContext;
-          this.ctx = new AC(); this.ready = true;
-        } catch (e) {}
+        try { const AC = window.AudioContext || window.webkitAudioContext; this.ctx = new AC(); this.ready = true; } catch (e) {}
       }
       toggleMute() { this.muted = !this.muted; return this.muted; }
       tone(f, dur, type = 'sine', vol = 0.12, slide = null) {
         if (!this.ready || this.muted || !this.ctx) return;
-        const now = this.ctx.currentTime;
-        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        const now = this.ctx.currentTime, o = this.ctx.createOscillator(), g = this.ctx.createGain();
         o.type = type; o.frequency.setValueAtTime(f, now);
         if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
         g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        o.connect(g); g.connect(this.ctx.destination);
-        o.start(now); o.stop(now + dur);
+        o.connect(g); g.connect(this.ctx.destination); o.start(now); o.stop(now + dur);
       }
       playCast() { this.tone(430, 0.2, 'sine', 0.09, 140); }
       playSplash() { this.tone(180, 0.22, 'triangle', 0.12, 65); }
@@ -911,55 +880,99 @@
       playReel(t) {
         if (!this.ready || this.muted) return;
         const now = performance.now();
-        if (now - this.lastReel > Math.max(42, 120 - t * 0.78)) {
-          this.lastReel = now;
-          this.tone(250 + t * 4.4, 0.028, 'square', 0.028);
-        }
-        if (t > 84 && now - this.lastCreak > 210) {
-          this.lastCreak = now;
-          this.tone(155 + t * 2, 0.08, 'sawtooth', 0.045, 115);
-        }
+        if (now - this.lastReel > Math.max(42, 120 - t * 0.78)) { this.lastReel = now; this.tone(250 + t * 4.4, 0.028, 'square', 0.028); }
+        if (t > 84 && now - this.lastCreak > 210) { this.lastCreak = now; this.tone(155 + t * 2, 0.08, 'sawtooth', 0.045, 115); }
       }
     }
     const audio = new SoundEngine();
 
     // =========================================================================
-    // 5. THREE.JS 3D WORLD & PORTRAIT-OPTIMIZED CAMERA (ResizeObserver)
+    // 5. SCENIC 3D WORLD (SKY DOME, SUN/MOON, CLOUDS, HORIZON SILHOUETTES, OCEAN)
     // =========================================================================
     const appShell = document.getElementById('app-shell');
     const worldContainer = document.getElementById('world-container');
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2(0x9be7ff, 0.0022);
+    scene.fog = new THREE.Fog(0x9be7ff, 95, 440);
 
-    const camera = new THREE.PerspectiveCamera(52, appShell.clientWidth / appShell.clientHeight, 0.5, 1200);
+    const camera = new THREE.PerspectiveCamera(56, appShell.clientWidth / appShell.clientHeight, 0.5, 1400);
     const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(appShell.clientWidth, appShell.clientHeight);
     worldContainer.appendChild(renderer.domElement);
 
-    const hemiLight = new THREE.HemisphereLight(0xdff9fb, 0x1e6091, 0.92);
+    const hemiLight = new THREE.HemisphereLight(0xdff9fb, 0x1e6091, 0.94);
     scene.add(hemiLight);
-    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.18);
-    sunLight.position.set(80, 140, 90);
+    const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.2);
+    sunLight.position.set(60, 95, -140);
     scene.add(sunLight);
 
+    // Scenic Sky Dome + Glowing Sun/Moon Disc + Drifting Low-Poly Clouds
+    const skyGroup = new THREE.Group();
+    scene.add(skyGroup);
+
+    const sunDisc = new THREE.Mesh(
+      new THREE.CircleGeometry(24, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfff7cc, fog: false })
+    );
+    sunDisc.position.set(40, 82, -360);
+    skyGroup.add(sunDisc);
+
+    const sunHalo = new THREE.Mesh(
+      new THREE.CircleGeometry(42, 24),
+      new THREE.MeshBasicMaterial({ color: 0xfde68a, transparent: true, opacity: 0.25, fog: false })
+    );
+    sunHalo.position.set(40, 82, -362);
+    skyGroup.add(sunHalo);
+
+    // Drifting Clouds
+    const clouds = [];
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, transparent: true, opacity: 0.88, fog: true });
+    for (let i = 0; i < 18; i++) {
+      const cg = new THREE.Group();
+      for (let p = 0; p < 3; p++) {
+        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(6 + (p === 1 ? 3 : 0), 0), cloudMat);
+        m.position.set((p - 1) * 6.5, (p % 2) * 1.6, (p % 2) * 2.0);
+        m.scale.set(1.4, 0.62, 1.0);
+        cg.add(m);
+      }
+      cg.position.set((Math.random() - 0.5) * 420, 48 + Math.random() * 28, -80 - Math.random() * 320);
+      skyGroup.add(cg);
+      clouds.push({ mesh: cg, speed: 1.5 + Math.random() * 1.4 });
+    }
+
+    // Animated Aurora Curtains (visible at Night or in Zone 5)
+    const auroraGroup = new THREE.Group();
+    const auroraRibbons = [];
+    for (let i = 0; i < 3; i++) {
+      const geo = new THREE.PlaneGeometry(340, 52, 20, 1);
+      const mat = new THREE.MeshBasicMaterial({
+        color: i === 0 ? 0x2dd4bf : i === 1 ? 0x818cf8 : 0x34d399,
+        transparent: true, opacity: 0, side: THREE.DoubleSide, fog: false
+      });
+      const rib = new THREE.Mesh(geo, mat);
+      rib.position.set((i - 1) * 70, 74 + i * 10, -320 - i * 25);
+      auroraGroup.add(rib);
+      auroraRibbons.push({ mesh: rib, base: geo.attributes.position.array.slice(), phase: i * 1.7 });
+    }
+    skyGroup.add(auroraGroup);
+
     const TIME_PRESETS = [
-      { sky: new THREE.Color(0x87dcfa), fog: new THREE.Color(0x9be7ff), fogD: 0.0020, sunC: new THREE.Color(0xfffbeb), sunI: 1.18, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.92, lamp: 0 },
-      { sky: new THREE.Color(0xf97316), fog: new THREE.Color(0xfb923c), fogD: 0.0026, sunC: new THREE.Color(0xfde047), sunI: 1.05, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.74, lamp: 1.6 },
-      { sky: new THREE.Color(0x0b1530), fog: new THREE.Color(0x132248), fogD: 0.0030, sunC: new THREE.Color(0x93c5fd), sunI: 0.48, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.58, lamp: 3.4 }
+      { label: '낮', sky: new THREE.Color(0x7cccf2), fog: new THREE.Color(0x9be0ff), sunC: new THREE.Color(0xfffbeb), sunI: 1.2, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, disc: 0xfff7cc, aurora: 0 },
+      { label: '노을', sky: new THREE.Color(0xe87a48), fog: new THREE.Color(0xf49d6e), sunC: new THREE.Color(0xfde047), sunI: 1.08, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.76, lamp: 1.6, disc: 0xfde047, aurora: 0 },
+      { label: '밤·오로라', sky: new THREE.Color(0x0b1630), fog: new THREE.Color(0x14264d), sunC: new THREE.Color(0x93c5fd), sunI: 0.50, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.60, lamp: 3.4, disc: 0xe2e8f0, aurora: 0.34 }
     ];
     let currentTimeIdx = 0;
     const timeBlend = {
       sky: TIME_PRESETS[0].sky.clone(), fog: TIME_PRESETS[0].fog.clone(),
       sunC: TIME_PRESETS[0].sunC.clone(), hSky: TIME_PRESETS[0].hSky.clone(), hGnd: TIME_PRESETS[0].hGnd.clone(),
-      fogD: TIME_PRESETS[0].fogD, sunI: TIME_PRESETS[0].sunI, hI: TIME_PRESETS[0].hI, lamp: 0
+      sunI: TIME_PRESETS[0].sunI, hI: TIME_PRESETS[0].hI, lamp: 0, aurora: 0
     };
     scene.background = timeBlend.sky.clone();
 
     // Animated Low-Poly Ocean
-    const waterGeo = new THREE.PlaneGeometry(1300, 1300, 64, 64);
+    const waterGeo = new THREE.PlaneGeometry(1400, 1400, 64, 64);
     waterGeo.rotateX(-Math.PI / 2);
-    const waterMat = new THREE.MeshPhongMaterial({ color: 0x1fb89a, shininess: 92, specular: 0x99f6e4, flatShading: true });
+    const waterMat = new THREE.MeshPhongMaterial({ color: 0x1fb89a, shininess: 96, specular: 0xb2f5ea, flatShading: true });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
     scene.add(waterMesh);
     const waterBasePos = waterGeo.attributes.position.array.slice();
@@ -982,7 +995,7 @@
     function getDepthZone(pct) {
       if (pct < 35) return { id: 'shallow', label: '얕은 구역', color: '#6de0b3' };
       if (pct < 70) return { id: 'mid', label: '중간 구역', color: '#7dd3fc' };
-      return { id: 'deep', label: '깊은 구역', color: '#e6c98e' };
+      return { id: 'deep', label: '깊은 구역', color: '#ebd19e' };
     }
 
     function createPine(s = 1) {
@@ -997,6 +1010,35 @@
       return g;
     }
 
+    function buildHorizonSilhouettes(theme, northEdgeZ) {
+      const hGroup = new THREE.Group();
+      const zDist = northEdgeZ - 110;
+      for (let i = -4; i <= 4; i++) {
+        const x = i * 75 + (i % 2) * 18;
+        const h = 34 + ((Math.abs(i * 37) % 5) * 11);
+        const r = 38 + ((Math.abs(i * 19) % 4) * 8);
+        let col = 0x2d6a4f;
+        if (theme === 'coral') col = 0x529685;
+        else if (theme === 'cobalt') col = 0x334e68;
+        else if (theme === 'volcano') col = 0x3b2626;
+        else if (theme === 'aurora') col = 0x2a245e;
+
+        const peak = new THREE.Mesh(
+          new THREE.ConeGeometry(r, h, theme === 'aurora' ? 4 : 6),
+          new THREE.MeshStandardMaterial({ color: col, flatShading: true })
+        );
+        peak.position.set(x, h * 0.42, zDist - Math.abs(i) * 14);
+        hGroup.add(peak);
+
+        if (theme === 'volcano' && i % 2 === 0) {
+          const glow = new THREE.Mesh(new THREE.CylinderGeometry(3, 6, 3, 6), new THREE.MeshBasicMaterial({ color: 0xf97316 }));
+          glow.position.set(x, h * 0.88, zDist - Math.abs(i) * 14);
+          hGroup.add(glow);
+        }
+      }
+      mapGroup.add(hGroup);
+    }
+
     function buildMapEnvironment(mapId) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
       islands = []; fishingSpots = [];
@@ -1007,6 +1049,8 @@
 
       const halfW = cfg.width * 0.5, halfH = cfg.height * 0.5;
       mapBounds = { halfW, southZ: halfH - 14, northZ: -halfH + 14, harborZ: halfH + 10 };
+
+      buildHorizonSilhouettes(cfg.theme, mapBounds.northZ);
 
       // Southern Harbor Dock
       const hGroup = new THREE.Group();
@@ -1026,10 +1070,10 @@
 
       // Scaled Islands
       const ratios = [
-        { rx: -0.92, rz: 0.65, r: 15 }, { rx: 0.92, rz: 0.60, r: 16 },
-        { rx: -0.95, rz: 0.05, r: 18 }, { rx: 0.95, rz: -0.05, r: 18 },
-        { rx: -0.90, rz: -0.58, r: 17 }, { rx: 0.90, rz: -0.62, r: 17 },
-        { rx: 0.00, rz: -1.03, r: 20 }, { rx: -0.36, rz: 0.22, r: 9 }, { rx: 0.40, rz: -0.30, r: 10 }
+        { rx: -0.90, rz: 0.64, r: 14 }, { rx: 0.90, rz: 0.58, r: 15 },
+        { rx: -0.94, rz: 0.04, r: 17 }, { rx: 0.94, rz: -0.06, r: 17 },
+        { rx: -0.88, rz: -0.58, r: 16 }, { rx: 0.88, rz: -0.62, r: 16 },
+        { rx: -0.35, rz: 0.20, r: 8.5 }, { rx: 0.38, rz: -0.30, r: 9.5 }
       ];
       ratios.forEach(ir => {
         const x = ir.rx * halfW, z = ir.rz * halfH, r = ir.r * (0.85 + (cfg.width / 580) * 0.55);
@@ -1039,17 +1083,21 @@
           new THREE.MeshStandardMaterial({ color: cfg.theme === 'coral' ? 0xfde68a : cfg.theme === 'aurora' ? 0x312e81 : 0x78716c, flatShading: true })
         );
         rock.position.y = 0.6; g.add(rock);
-        if (cfg.theme === 'river') {
-          const p = createPine(1.2); p.position.y = 2.2; g.add(p);
-        } else if (cfg.theme === 'aurora') {
-          const cr = new THREE.Mesh(new THREE.OctahedronGeometry(r * 0.35, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+        const foam = new THREE.Mesh(
+          new THREE.RingGeometry(r * 0.98, r * 1.15, 16),
+          new THREE.MeshBasicMaterial({ color: 0xffffff, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+        );
+        foam.rotation.x = -Math.PI / 2; foam.position.y = 0.28; g.add(foam);
+        if (cfg.theme === 'river') { const p = createPine(1.2); p.position.y = 2.2; g.add(p); }
+        else if (cfg.theme === 'aurora') {
+          const cr = new THREE.Mesh(new THREE.OctahedronGeometry(r * 0.36, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
           cr.scale.set(0.7, 2.2, 0.7); cr.position.y = r * 0.7; g.add(cr);
         }
         mapGroup.add(g);
         islands.push({ x, z, radius: r + 2.0 });
       });
 
-      // Fishing Spots across Shallow -> Mid -> Deep
+      // Fishing Spots
       const spots = [
         { rx: -0.32, rz: 0.64 }, { rx: 0.34, rz: 0.58 }, { rx: 0.0, rz: 0.40 },
         { rx: -0.52, rz: 0.08 }, { rx: 0.24, rz: -0.05 }, { rx: 0.56, rz: -0.16 }, { rx: -0.16, rz: -0.32 },
@@ -1061,7 +1109,7 @@
         const g = new THREE.Group(); g.position.set(x, 0.35, z);
         const ring = new THREE.Mesh(
           new THREE.RingGeometry(2.6, 3.4, 20),
-          new THREE.MeshBasicMaterial({ color: dz.id === 'deep' ? 0xe6c98e : dz.id === 'mid' ? 0x7dd3fc : 0x2f9e73, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+          new THREE.MeshBasicMaterial({ color: dz.id === 'deep' ? 0xebd19e : dz.id === 'mid' ? 0x7dd3fc : 0x2f9e73, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
         );
         ring.rotation.x = -Math.PI / 2; g.add(ring);
         const sh = new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.8, 5), new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.5 }));
@@ -1073,18 +1121,7 @@
       boat.x = 0; boat.z = mapBounds.southZ - 6; boat.angle = 0; boat.speed = 0; boat.turnVel = 0;
     }
 
-    // Seagulls
-    const seagulls = [];
-    const gullMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    for (let i = 0; i < 6; i++) {
-      const gg = new THREE.Group();
-      const wL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.35), gullMat); wL.position.x = -0.55;
-      const wR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.35), gullMat); wR.position.x = 0.55;
-      gg.add(wL, wR); scene.add(gg);
-      seagulls.push({ group: gg, wL, wR, cx: (Math.random() - 0.5) * 120, cz: (Math.random() - 0.5) * 180, r: 18 + Math.random() * 20, h: 16 + Math.random() * 8, a: Math.random() * 6.28, s: 0.5 + Math.random() * 0.3 });
-    }
-
-    // 3D Boat + Seated Captain
+    // 3D Boat + Captain
     const boatGroup = new THREE.Group();
     const boatVisual = new THREE.Group();
     boatGroup.add(boatVisual);
@@ -1092,7 +1129,7 @@
 
     const boatLantern = new THREE.PointLight(0xfde047, 0, 26);
     boatLantern.position.set(0, 3.6, -1.2); boatVisual.add(boatLantern);
-    const boatSpot = new THREE.SpotLight(0xfffbeb, 0, 90, Math.PI / 5, 0.5, 1.2);
+    const boatSpot = new THREE.SpotLight(0xfffbeb, 0, 95, Math.PI / 5, 0.5, 1.2);
     boatSpot.position.set(0, 2.8, -2.8);
     const spotTarget = new THREE.Object3D(); spotTarget.position.set(0, 0, -28);
     boatVisual.add(spotTarget); boatSpot.target = spotTarget; boatVisual.add(boatSpot);
@@ -1113,8 +1150,8 @@
         boatModelHolder.add(spr); return;
       }
       const tier = eqBoat.tier;
-      const hullC = [0x8b5a2b, 0x2dd4bf, 0xc9443a, 0x0ea5c6, 0x1d4ed8, 0x7f1d1d, 0x78350f, 0xf3ead8];
-      const accC = [0xfde68a, 0xf8fafc, 0xfef3c7, 0xffffff, 0xfbbf24, 0x94a3b8, 0x38bdf8, 0xc4a265];
+      const hullC = [0x8b5a2b, 0x2dd4bf, 0xc9443a, 0x0ea5c6, 0x1d4ed8, 0x7f1d1d, 0x78350f, 0xf3ebd8];
+      const accC = [0xfde68a, 0xf8fafc, 0xfef3c7, 0xffffff, 0xfbbf24, 0x94a3b8, 0x38bdf8, 0xc6a36b];
       const hMat = new THREE.MeshStandardMaterial({ color: hullC[tier - 1], flatShading: true });
       const aMat = new THREE.MeshStandardMaterial({ color: accC[tier - 1], flatShading: true });
       const sW = 1 + (tier - 1) * 0.08, sL = 1 + (tier - 1) * 0.09;
@@ -1183,6 +1220,8 @@
     const fCtx = fishCanvas.getContext('2d');
     const ro = new ResizeObserver(() => {
       const w = appShell.clientWidth, h = appShell.clientHeight;
+      const isWide = appShell.classList.contains('wide-mode');
+      camera.fov = isWide ? 50 : 56;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -1216,7 +1255,7 @@
     joyBase.addEventListener('pointerup', resetJoy);
     joyBase.addEventListener('pointercancel', resetJoy);
 
-    // Collapsible Folder Menu
+    // Folder Menu
     let folderOpen = false;
     function setFolderOpen(open) {
       folderOpen = open;
@@ -1239,7 +1278,7 @@
       audio.init(); audio.playFanfare();
       state.devMode = true;
       state.level = Math.max(state.level, 20);
-      state.gold += 999999;
+      state.gold += 500000;
       state.restaurantTier = 5;
       state.legendCaught = Math.max(state.legendCaught, 5);
       ['rods', 'reels', 'lines', 'boats'].forEach(cat => state.owned[cat] = SHOP_ITEMS[cat].map(i => i.id));
@@ -1248,13 +1287,14 @@
       saveState(); updateHUD();
       document.getElementById('dev-dock').classList.remove('hidden');
       document.getElementById('dev-dock').classList.add('flex');
-      showToast('개발자 전용 모드 활성화! 모든 해금 완료!', 'brass');
+      showToast('개발자 전용 모드 활성화! 모든 콘텐츠 해금 완료!', 'brass');
     }
 
     const keys = {};
     let isGameStarted = false;
     let isModalOpen = false;
     let nearestSpot = null;
+    let nearDock = false;
 
     window.addEventListener('keydown', (e) => {
       audio.init(); keys[e.code] = true;
@@ -1271,7 +1311,8 @@
       }
       if (!isModalOpen && e.code === 'Space') {
         e.preventDefault();
-        startFishing(nearestSpot);
+        if (nearDock && !nearestSpot) openModal('cargo');
+        else startFishing(nearestSpot);
       }
     });
     window.addEventListener('keyup', (e) => {
@@ -1280,7 +1321,7 @@
     });
 
     // =========================================================================
-    // 7. HIGH-VISIBILITY TENSION & HIGH-DIFFICULTY FISHING COMBAT ENGINE
+    // 7. REVAMPED FISHING ENGINE (SEPARATE CASTING UI, TOP TENSION, FLOATING DIST)
     // =========================================================================
     const reelCanvas = document.getElementById('reel-canvas');
     const rCtx = reelCanvas.getContext('2d');
@@ -1293,7 +1334,7 @@
       fish: null, cm: 0,
       stamina: 100, maxStamina: 100,
       distance: 22, maxDistance: 75,
-      tension: 25, durability: 100,
+      tension: 32, durability: 100,
       reeling: false, phaseTimer: 0, biteTime: 0,
       shadowX: 0, shadowTargetX: 0, shadowDir: 1, shadowTimer: 0.8,
       rodX: 0, aimHalf: 0.24, aligned: true,
@@ -1306,21 +1347,20 @@
       touchStartX: null
     };
 
-    // Unified Bottom Thumb Control Deck (Hold to Reel + Slide Left/Right to Steer & Counter)
-    const thumbDeck = document.getElementById('thumb-control-deck');
+    // Full-Screen Pointer Controls on #fishing-canvas (NO bottom box needed!)
     function pointerToNormX(clientX) {
       const rect = appShell.getBoundingClientRect();
       return Math.max(-0.92, Math.min(0.92, (((clientX - rect.left) / rect.width) * 2 - 1) * 1.18));
     }
-    thumbDeck.addEventListener('pointerdown', (e) => {
+    fishCanvas.addEventListener('pointerdown', (e) => {
       if (!fishing.active) return;
       e.preventDefault(); audio.init();
-      thumbDeck.setPointerCapture(e.pointerId);
+      fishCanvas.setPointerCapture(e.pointerId);
       fishing.touchStartX = e.clientX;
       fishing.rodX = pointerToNormX(e.clientX);
       handleFishingActionDown();
     });
-    thumbDeck.addEventListener('pointermove', (e) => {
+    fishCanvas.addEventListener('pointermove', (e) => {
       if (!fishing.active) return;
       fishing.rodX = pointerToNormX(e.clientX);
       if (fishing.dashDir && fishing.touchStartX !== null) {
@@ -1331,8 +1371,8 @@
         }
       }
     });
-    thumbDeck.addEventListener('pointerup', () => { fishing.reeling = false; fishing.touchStartX = null; });
-    thumbDeck.addEventListener('pointercancel', () => { fishing.reeling = false; fishing.touchStartX = null; });
+    fishCanvas.addEventListener('pointerup', () => { fishing.reeling = false; fishing.touchStartX = null; });
+    fishCanvas.addEventListener('pointercancel', () => { fishing.reeling = false; fishing.touchStartX = null; });
 
     function pickFish(depthZoneId, forceLegend = false) {
       const pool = FISH_DB.filter(f => f.map === state.currentMapId);
@@ -1376,31 +1416,29 @@
       fishing.stamina = fishing.maxStamina;
       fishing.distance = fish.startDist;
       fishing.maxDistance = eqLine.maxDist;
-      fishing.tension = 26; fishing.durability = 100;
-      fishing.reeling = false; fishing.phaseTimer = 0.5;
+      fishing.tension = 32; fishing.durability = 100;
+      fishing.reeling = false; fishing.phaseTimer = 0.55;
       fishing.shadowX = 0; fishing.shadowTargetX = (Math.random() - 0.5) * 1.1; fishing.shadowTimer = 0.8;
       fishing.rodX = 0; fishing.powerRatio = ratio;
       fishing.aimHalf = ratio < 0.85 ? 0.19 : 0.24;
-      fishing.skillTimer = 2.6; fishing.dashDir = null; fishing.dashTimer = 0;
+      fishing.skillTimer = 2.8; fishing.dashDir = null; fishing.dashTimer = 0;
       fishing.overheatTimer = 0; fishing.stunTimer = 0;
       fishing.isDiving = false; fishing.diveTimer = 0;
-      fishing.surgeTimer = 0; fishing.nextSurgeIn = 4.0 + Math.random() * 2.5;
+      fishing.surgeTimer = 0; fishing.nextSurgeIn = 4.2 + Math.random() * 2.5;
       fishing.camShake = 0; fishing.dmgPopTimer = 0;
       dmgTexts.length = 0;
 
       boat.speed = 0; resetJoy(); audio.playCast();
 
+      // Show ONLY Casting HUD (never Battle HUD yet!)
       document.getElementById('hud-layer').classList.add('hidden');
-      document.getElementById('fishing-hud').classList.remove('hidden');
+      document.getElementById('battle-hud').classList.add('hidden');
+      document.getElementById('casting-hud').classList.remove('hidden');
+      document.getElementById('cast-wait-card').classList.remove('hidden');
+      document.getElementById('cast-wait-title').textContent = '찌를 던지는 중...';
+      document.getElementById('cast-wait-sub').textContent = '수면 위로 채비가 날아갑니다';
+      document.getElementById('btn-bite-banner').classList.add('hidden');
       fishCanvas.style.display = 'block';
-      document.getElementById('bite-cue').classList.add('hidden');
-      document.getElementById('gear-warn-banner').classList.add('hidden');
-      document.getElementById('combat-alert-banner').classList.add('hidden');
-      document.getElementById('fish-rarity-pill').textContent = '캐스팅';
-      document.getElementById('fish-combat-name').textContent = '찌를 던지는 중...';
-      document.getElementById('fish-hp-fill').style.width = '100%';
-      document.getElementById('fish-hp-text').textContent = '100%';
-      document.getElementById('dist-bar-text').textContent = `${fishing.distance.toFixed(1)}m / ${fishing.maxDistance}m`;
     }
 
     function consumeBait() {
@@ -1412,23 +1450,23 @@
       }
     }
 
-    function showReaction(title, sub, col) {
-      const p = document.getElementById('reaction-popup');
+    function showReactionCallout(title, sub, col) {
+      const c = document.getElementById('reaction-callout');
       const t = document.getElementById('reaction-title');
       const s = document.getElementById('reaction-sub');
       t.textContent = title; t.style.color = col; s.textContent = sub;
-      p.classList.remove('hidden', 'animate-pop');
-      void p.offsetWidth;
-      p.classList.add('animate-pop');
-      setTimeout(() => p.classList.add('hidden'), 1000);
+      c.classList.remove('hidden', 'animate-pop');
+      void c.offsetWidth;
+      c.classList.add('animate-pop');
+      setTimeout(() => c.classList.add('hidden'), 1100);
     }
 
     function handleFishingActionDown() {
       if (fishing.phase === 'BITE') {
         const dtSec = (performance.now() - fishing.biteTime) / 1000;
-        let pct = 0, ttl = 'GOOD', sub = '0% 오프닝 보너스', col = '#f3ead8';
-        if (dtSec <= 0.35) { pct = 0.10; ttl = 'PERFECT!'; sub = '-10% 오프닝 추가 대미지!'; col = '#facc15'; audio.playPerfect(); }
-        else if (dtSec <= 0.68) { pct = 0.05; ttl = 'GREAT!'; sub = '-5% 오프닝 추가 대미지!'; col = '#6de0b3'; audio.playCounter(); }
+        let pct = 0, ttl = 'GOOD!', sub = '파이팅 시작!', col = '#f3ebd8';
+        if (dtSec <= 0.42) { pct = 0.10; ttl = 'PERFECT!'; sub = '-10% HP'; col = '#facc15'; audio.playPerfect(); }
+        else if (dtSec <= 0.85) { pct = 0.05; ttl = 'GREAT!'; sub = '-5% HP'; col = '#67e8f9'; audio.playCounter(); }
         else audio.playSplash();
 
         consumeBait();
@@ -1436,22 +1474,25 @@
         const openDmg = Math.round(fishing.maxStamina * pct);
         if (openDmg > 0) {
           fishing.stamina = Math.max(1, fishing.stamina - openDmg);
-          spawnDmg(`-${openDmg}`, fishCanvas.width * 0.5, fishCanvas.height * 0.42, col, true);
+          spawnDmg(`-${openDmg}`, fishCanvas.width * 0.5, fishCanvas.height * 0.44, col, true);
         }
-        showReaction(ttl, sub, col);
-        spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.45, 20);
+        spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.48, 22);
+
+        // Switch from Casting HUD -> Battle HUD
+        document.getElementById('casting-hud').classList.add('hidden');
+        document.getElementById('battle-hud').classList.remove('hidden');
+        showReactionCallout(ttl, sub, col);
 
         const f = fishing.fish, gi = GRADE_INFO[f.grade];
-        const rp = document.getElementById('fish-rarity-pill');
-        rp.textContent = f.grade; rp.style.color = gi.color; rp.style.background = gi.bg;
-        document.getElementById('fish-combat-name').textContent = `${f.icon} ${f.name}`;
-        document.getElementById('bite-cue').classList.add('hidden');
+        const br = document.getElementById('battle-rarity');
+        br.textContent = f.grade; br.style.color = gi.color; br.style.background = gi.bg;
+        document.getElementById('battle-fish-name').textContent = `${f.icon} ${f.name}`;
 
-        const gw = document.getElementById('gear-warn-banner');
         if (fishing.powerRatio < 0.85) {
-          gw.textContent = `장비력 부족 (추천 ${f.reqPower} / 현재 ${getGearPower()}) — 도주 가속 & 텐션 급등`;
-          gw.classList.remove('hidden');
-        } else gw.classList.add('hidden');
+          setBattleAlert(`⚠️ 장비 부족 (추천 ${f.reqPower} / 현재 ${getGearPower()}) — 도주 가속 & 텐션 주의`, true);
+        } else {
+          setBattleAlert('', false);
+        }
 
         fishing.reeling = true;
       } else if (fishing.phase === 'FIGHTING') {
@@ -1464,13 +1505,13 @@
       if (dir === fishing.dashDir) {
         const dmg = Math.round(fishing.maxStamina * 0.12);
         fishing.stamina = Math.max(0, fishing.stamina - dmg);
-        fishing.distance = Math.max(2, fishing.distance - 4.0);
+        fishing.distance = Math.max(2, fishing.distance - 4.2);
         fishing.tension = Math.max(30, fishing.tension - 12);
         fishing.stunTimer = 1.0;
         fishing.dashDir = null; fishing.dashTimer = 0;
         audio.playCounter();
-        spawnDmg(`카운터 -${dmg}!`, fishCanvas.width * 0.5, fishCanvas.height * 0.4, '#facc15', true);
-        setAlert('', false);
+        spawnDmg(`카운터 -${dmg}!`, fishCanvas.width * 0.5, fishCanvas.height * 0.42, '#facc15', true);
+        setBattleAlert('', false);
       } else {
         failDash();
       }
@@ -1478,18 +1519,17 @@
 
     function failDash() {
       fishing.dashDir = null; fishing.dashTimer = 0;
-      fishing.overheatTimer = 4.5;
+      fishing.overheatTimer = 4.0;
       const surge = 7 + Math.random() * 5;
       fishing.distance += surge;
       audio.playSnap();
-      setAlert(`대쉬 실패! +${surge.toFixed(0)}m 도주 & 텐션 과열 (4.5s)`, true);
+      setBattleAlert(`🔥 대쉬 실패! +${surge.toFixed(0)}m 도주 & 텐션 과열`, true);
     }
 
-    function setAlert(msg, show) {
-      const el = document.getElementById('combat-alert-banner');
+    function setBattleAlert(msg, show) {
+      const el = document.getElementById('battle-alert-strip');
       if (!show) { el.classList.add('hidden'); return; }
-      el.textContent = msg;
-      el.classList.remove('hidden');
+      el.textContent = msg; el.classList.remove('hidden');
     }
 
     function spawnSplash(x, y, c = 10) {
@@ -1497,7 +1537,7 @@
         splashes.push({ x, y, vx: (Math.random() - 0.5) * 200, vy: -60 - Math.random() * 150, r: 2 + Math.random() * 3.5, life: 0.6 + Math.random() * 0.35 });
       }
     }
-    function spawnDmg(text, x, y, color = '#f3ead8', big = false) {
+    function spawnDmg(text, x, y, color = '#f3ebd8', big = false) {
       dmgTexts.push({ text, x: x + (Math.random() - 0.5) * 24, y, vy: -48, color, big, life: 0.85 });
     }
 
@@ -1515,18 +1555,21 @@
       if (fishing.phase === 'CASTING') {
         fishing.phaseTimer -= dt;
         if (fishing.phaseTimer <= 0) {
-          fishing.phase = 'WAITING'; fishing.phaseTimer = 1.0 + Math.random() * 1.2;
+          fishing.phase = 'WAITING'; fishing.phaseTimer = 1.1 + Math.random() * 1.4;
           audio.playSplash();
-          document.getElementById('fish-combat-name').textContent = '입질 기다리는 중...';
+          spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.50, 14);
+          document.getElementById('cast-wait-title').textContent = '입질 기다리는 중...';
+          document.getElementById('cast-wait-sub').textContent = '찌 주변에 물고기 그림자가 다가옵니다';
         }
       } else if (fishing.phase === 'WAITING') {
         fishing.phaseTimer -= dt;
         if (fishing.phaseTimer <= 0) {
-          fishing.phase = 'BITE'; fishing.phaseTimer = 1.35;
+          fishing.phase = 'BITE'; fishing.phaseTimer = 1.45;
           fishing.biteTime = performance.now();
           audio.playBite();
-          spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.45, 16);
-          document.getElementById('bite-cue').classList.remove('hidden');
+          spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.50, 18);
+          document.getElementById('cast-wait-card').classList.add('hidden');
+          document.getElementById('btn-bite-banner').classList.remove('hidden');
         }
       } else if (fishing.phase === 'BITE') {
         fishing.phaseTimer -= dt;
@@ -1538,41 +1581,38 @@
         if (fishing.stunTimer > 0) fishing.stunTimer -= dt;
         if (fishing.overheatTimer > 0) {
           fishing.overheatTimer -= dt;
-          if (fishing.overheatTimer <= 0 && !fishing.isDiving && !fishing.dashDir && fishing.surgeTimer <= 0) setAlert('', false);
+          if (fishing.overheatTimer <= 0 && !fishing.isDiving && !fishing.dashDir && fishing.surgeTimer <= 0) setBattleAlert('', false);
         }
 
-        // Dash Timer
         if (fishing.dashDir) {
           fishing.dashTimer -= dt;
           if (fishing.dashTimer <= 0) failDash();
         }
-
-        // Dive Timer
         if (fishing.isDiving) {
           fishing.diveTimer -= dt;
-          setAlert(`⬇️ 잠수! 손을 떼세요! (${Math.max(0, fishing.diveTimer).toFixed(1)}s · 줄 거리 고정)`, true);
-          if (fishing.diveTimer <= 0) { fishing.isDiving = false; setAlert('', false); }
+          setBattleAlert(`🌊 잠수! 손을 떼세요! (${Math.max(0, fishing.diveTimer).toFixed(1)}s · 줄 거리 고정)`, true);
+          if (fishing.diveTimer <= 0) { fishing.isDiving = false; setBattleAlert('', false); }
         }
 
-        // Periodic Escape Surge (광폭 도주)
+        // Periodic Escape Surge
         if (fishing.surgeTimer > 0) {
           fishing.surgeTimer -= dt;
           if (Math.random() < 0.35) {
             const sx = fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.4);
-            spawnSplash(sx, fishCanvas.height * 0.45, 3);
+            spawnSplash(sx, fishCanvas.height * 0.48, 3);
           }
-          if (fishing.surgeTimer <= 0 && !fishing.isDiving && !fishing.dashDir) setAlert('', false);
+          if (fishing.surgeTimer <= 0 && !fishing.isDiving && !fishing.dashDir) setBattleAlert('', false);
         } else if (!fishing.isDiving && !fishing.dashDir && fishing.stunTimer <= 0) {
           fishing.nextSurgeIn -= dt;
           if (fishing.nextSurgeIn <= 0) {
             fishing.surgeTimer = 1.6 + Math.random() * 0.6;
             fishing.nextSurgeIn = 5.0 + Math.random() * 2.5;
             audio.playSplash();
-            setAlert('🌊 광폭 도주! 물고기가 강하게 치고 나갑니다!', true);
+            setBattleAlert('🌊 광폭 도주! 물고기가 강하게 치고 나갑니다!', true);
           }
         }
 
-        // Dash / Dive Skill Spawner
+        // Dash / Dive Spawner
         if (!fishing.dashDir && !fishing.isDiving && fishing.stunTimer <= 0) {
           fishing.skillTimer -= dt;
           if (fishing.skillTimer <= 0) {
@@ -1583,7 +1623,7 @@
                 fishing.dashTimer = 1.45;
                 fishing.shadowTargetX = fishing.dashDir === 'left' ? -0.84 : 0.84;
                 audio.playDash();
-                setAlert(fishing.dashDir === 'left' ? '◀ 왼쪽 대쉬! 왼쪽으로 슬라이드!' : '오른쪽 대쉬! 오른쪽으로 슬라이드! ▶', true);
+                setBattleAlert(fishing.dashDir === 'left' ? '⬅️ 왼쪽 대쉬! 왼쪽 슬라이드' : '➡️ 오른쪽 대쉬! 오른쪽 슬라이드', true);
               } else {
                 fishing.isDiving = true;
                 fishing.diveTimer = 2.2 + Math.random() * 0.8;
@@ -1593,7 +1633,7 @@
           }
         }
 
-        // Shadow Lateral Movement (faster during Escape Surge & Dash)
+        // Fish Shadow Lateral Movement
         if (fishing.stunTimer <= 0) {
           fishing.shadowTimer -= dt;
           if (fishing.shadowTimer <= 0 && !fishing.dashDir) {
@@ -1610,26 +1650,23 @@
 
         // Alignment Check
         fishing.aligned = Math.abs(fishing.rodX - fishing.shadowX) <= fishing.aimHalf;
-        const ap = document.getElementById('fish-align-pill');
-        ap.textContent = fishing.aligned ? '조준 100%' : '이탈 35%';
-        ap.style.color = fishing.aligned ? '#6de0b3' : '#f2a69f';
 
-        // HIGHER-DIFFICULTY ESCAPE SPEED & TENSION MATH
+        // Challenging Escape Speed & Tension Math
         const gearMult = fishing.powerRatio < 1 ? Math.max(0.25, Math.pow(fishing.powerRatio, 1.65)) : Math.min(1.9, Math.pow(fishing.powerRatio, 0.7));
         const underGearEsc = fishing.powerRatio < 1 ? (1 + (1 - fishing.powerRatio) * 0.75) : 1.0;
         const surgeMult = fishing.surgeTimer > 0 ? 1.55 : 1.0;
         const overheatMult = fishing.overheatTimer > 0 ? 1.65 : 1.0;
-        const escapeSpeed = gi.escapeBase * underGearEsc * surgeMult; // 6.5 to 16.0+ m/s
+        const escapeSpeed = gi.escapeBase * underGearEsc * surgeMult;
 
         if (fishing.reeling) {
-          fishing.reelAngle += (8.0 + eqReel.speed * 2.6) * dt;
+          fishing.reelAngle += (8.2 + eqReel.speed * 2.6) * dt;
           if (fishing.isDiving) {
             fishing.tension += 58 * overheatMult * dt;
             fishing.camShake = 0.14;
           } else {
             fishing.tension += (21 + (15 / Math.max(0.45, fishing.powerRatio))) * overheatMult * (fishing.surgeTimer > 0 ? 1.2 : 1.0) * dt;
-            const inCrit = fishing.tension >= 62 && fishing.tension <= 84;
-            const inSafe = fishing.tension >= 24 && fishing.tension < 62;
+            const inCrit = fishing.tension >= 65 && fishing.tension <= 84;
+            const inSafe = fishing.tension >= 25 && fishing.tension < 65;
             const alignM = fishing.aligned ? 1.0 : 0.35;
             const critM = (fishing.aligned && inCrit) ? 1.7 : 1.0;
 
@@ -1641,11 +1678,10 @@
               fishing.dmgPopTimer = 0.32;
               const sx = fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.4);
               const val = Math.max(1, Math.round(dps * 0.32));
-              spawnDmg(inCrit && fishing.aligned ? `-${val}!` : `-${val}`, sx, fishCanvas.height * 0.41, inCrit && fishing.aligned ? '#facc15' : '#f3ead8', inCrit && fishing.aligned);
+              spawnDmg(inCrit && fishing.aligned ? `-${val}!` : `-${val}`, sx, fishCanvas.height * 0.44, inCrit && fishing.aligned ? '#facc15' : '#f3ebd8', inCrit && fishing.aligned);
             }
 
-            // Distance logic: low tension (<32%) still loses line to strong fish!
-            if (fishing.tension < 32) {
+            if (fishing.tension < 25) {
               fishing.distance += (escapeSpeed * 0.45) * dt;
             } else if (fishing.aligned) {
               const pullIn = (6.8 * eqReel.speed * (inCrit ? 1.45 : inSafe ? 1.0 : 0.85)) * Math.min(1.25, fishing.powerRatio);
@@ -1658,48 +1694,40 @@
         } else {
           fishing.reelAngle -= 2.0 * dt;
           fishing.tension -= (35 * Math.min(1.45, eqReel.speed)) * dt;
-          if (!fishing.isDiving) {
-            fishing.distance += escapeSpeed * dt;
-          }
+          if (!fishing.isDiving) fishing.distance += escapeSpeed * dt;
         }
 
         fishing.tension = Math.max(4, Math.min(100, fishing.tension));
         fishing.distance = Math.max(0, fishing.distance);
 
-        // Danger Zone & Screen-Edge Vignette (> 84%)
-        const tBox = document.getElementById('tension-meter-box');
+        // Danger Effects
+        const panel = document.getElementById('battle-top-panel');
         const vig = document.getElementById('danger-vignette');
         if (fishing.tension >= 84) {
-          tBox.classList.add('shake-danger');
+          panel.classList.add('shake-danger');
+          reelCanvas.classList.add('shake-danger');
           vig.style.opacity = Math.min(1, (fishing.tension - 84) / 14).toFixed(2);
           fishing.durability -= (fishing.powerRatio < 0.85 ? 40 : 25) * dt;
         } else {
-          tBox.classList.remove('shake-danger');
+          panel.classList.remove('shake-danger');
+          reelCanvas.classList.remove('shake-danger');
           vig.style.opacity = '0';
         }
 
-        // Update High-Visibility Wide Tension UI
-        document.getElementById('tension-needle').style.left = `${fishing.tension}%`;
-        const zLbl = document.getElementById('tension-zone-label');
-        if (fishing.tension < 24) { zLbl.textContent = '느슨함 (줄 풀림 주의)'; zLbl.style.color = '#93a3ad'; }
-        else if (fishing.tension < 62) { zLbl.textContent = '안정 구간'; zLbl.style.color = '#6de0b3'; }
-        else if (fishing.tension < 84) { zLbl.textContent = '크리티컬 1.7× 구간!'; zLbl.style.color = '#facc15'; }
-        else { zLbl.textContent = '위험! 줄 끊어짐 임박!'; zLbl.style.color = '#ff7b72'; }
-
-        const durPct = Math.max(0, Math.round(fishing.durability));
-        document.getElementById('tension-snap-text').textContent = `내구도 ${durPct}%`;
-        document.getElementById('durability-bar').style.width = `${durPct}%`;
-
-        // Update Top HP & Distance Bars
+        // Update Top Battle Panel (HP + Tension directly underneath)
         const hpPct = Math.max(0, Math.round((fishing.stamina / fishing.maxStamina) * 100));
-        document.getElementById('fish-hp-fill').style.width = `${hpPct}%`;
-        document.getElementById('fish-hp-text').textContent = `${hpPct}%`;
+        document.getElementById('battle-hp-fill').style.width = `${hpPct}%`;
+        document.getElementById('battle-hp-text').textContent = `${hpPct}%`;
 
-        const dRatio = Math.min(100, (fishing.distance / fishing.maxDistance) * 100);
-        const dFill = document.getElementById('dist-bar-fill');
-        dFill.style.width = `${dRatio}%`;
-        dFill.style.background = dRatio >= 75 ? '#c9443a' : '#48a8c7';
-        document.getElementById('dist-bar-text').textContent = `${fishing.distance.toFixed(1)}m / ${fishing.maxDistance}m`;
+        document.getElementById('tension-needle').style.left = `${fishing.tension}%`;
+        document.getElementById('tension-pct-text').textContent = `${Math.round(fishing.tension)}%`;
+        const sb = document.getElementById('tension-status-badge');
+        if (fishing.tension < 25) { sb.textContent = '느슨함'; sb.style.color = '#93a3ad'; }
+        else if (fishing.tension < 65) { sb.textContent = '안정'; sb.style.color = '#6de0b3'; }
+        else if (fishing.tension < 84) { sb.textContent = '★ 1.7x 치명타'; sb.style.color = '#facc15'; }
+        else { sb.textContent = '줄 끊어짐 위험!'; sb.style.color = '#ff7b72'; }
+
+        reelCanvas.style.opacity = fishing.reeling ? '0.9' : '0.72';
 
         if (fishing.tension >= 100 || fishing.durability <= 0) {
           audio.playSnap(); endFishing(false, '텐션이 한계를 넘어 낚싯줄이 끊어졌습니다!');
@@ -1710,13 +1738,14 @@
         }
       }
 
-      drawFishingStage(dt);
-      drawReelControl();
+      drawFishingCanvas(dt);
+      if (fishing.phase === 'FIGHTING') drawBottomRightReel();
     }
 
     function endFishing(win, msg = '') {
       fishing.active = false; fishing.reeling = false; fishing.dashDir = null; fishing.isDiving = false;
-      document.getElementById('fishing-hud').classList.add('hidden');
+      document.getElementById('casting-hud').classList.add('hidden');
+      document.getElementById('battle-hud').classList.add('hidden');
       document.getElementById('hud-layer').classList.remove('hidden');
       document.getElementById('danger-vignette').style.opacity = '0';
       fishCanvas.style.display = 'none';
@@ -1758,70 +1787,110 @@
       m.classList.remove('hidden'); m.classList.add('flex');
     }
 
-    function drawFishingStage(dt) {
+    function drawFishingCanvas(dt) {
       const w = fishCanvas.width, h = fishCanvas.height;
       fCtx.clearRect(0, 0, w, h);
       const t = performance.now() * 0.005;
-      const waterY = h * 0.44;
       const trackW = w * 0.82;
       const toX = (nx) => w * 0.5 + nx * (trackW * 0.5);
-      const sX = toX(fishing.shadowX), rX = toX(fishing.rodX);
-      const aimW = fishing.aimHalf * trackW;
 
-      if (fishing.phase === 'BITE') {
-        const p = Math.max(0, fishing.phaseTimer / 1.35);
-        fCtx.beginPath(); fCtx.arc(w * 0.5, waterY, 22 + p * 70, 0, Math.PI * 2);
-        fCtx.strokeStyle = '#facc15'; fCtx.lineWidth = 4; fCtx.stroke();
+      // Casting / Waiting / Bite Bobber & Sonar Ring
+      if (fishing.phase === 'CASTING' || fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
+        const bx = w * 0.5, by = h * 0.50;
+        if (fishing.phase === 'WAITING') {
+          const r = ((t * 22) % 44) + 10;
+          fCtx.beginPath(); fCtx.ellipse(bx, by, r, r * 0.4, 0, 0, Math.PI * 2);
+          fCtx.strokeStyle = `rgba(235, 209, 158, ${Math.max(0, 1 - r / 54)})`; fCtx.lineWidth = 2; fCtx.stroke();
+        }
+        if (fishing.phase === 'BITE') {
+          const p = Math.max(0, fishing.phaseTimer / 1.45);
+          fCtx.beginPath(); fCtx.arc(bx, by, 24 + p * 76, 0, Math.PI * 2);
+          fCtx.strokeStyle = '#facc15'; fCtx.lineWidth = 5; fCtx.stroke();
+        }
+        // Bobber
+        fCtx.beginPath(); fCtx.arc(bx, by + Math.sin(t * 4) * 3, 9, 0, Math.PI * 2);
+        fCtx.fillStyle = '#c9443a'; fCtx.fill();
+        fCtx.lineWidth = 2.5; fCtx.strokeStyle = '#f3ebd8'; fCtx.stroke();
       }
 
+      // Active Fighting Stage
       if (fishing.phase === 'FIGHTING') {
-        // Alignment Target Arc
+        const distRatio = Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance));
+        const fishY = h * (0.62 - distRatio * 0.24); // Closer = lower, farther = higher toward horizon
+        const sX = toX(fishing.shadowX), rX = toX(fishing.rodX);
+        const aimW = fishing.aimHalf * trackW;
+
+        // Subtle Aim-Zone Water Highlight
         fCtx.save();
-        fCtx.beginPath(); fCtx.ellipse(rX, waterY, aimW, 20, 0, 0, Math.PI * 2);
-        fCtx.fillStyle = fishing.aligned ? 'rgba(47, 158, 115, 0.25)' : 'rgba(201, 68, 58, 0.22)';
+        fCtx.beginPath(); fCtx.ellipse(rX, fishY, aimW, 20, 0, 0, Math.PI * 2);
+        fCtx.fillStyle = fishing.aligned ? 'rgba(47, 158, 115, 0.24)' : 'rgba(201, 68, 58, 0.18)';
         fCtx.fill();
         fCtx.lineWidth = 2; fCtx.strokeStyle = fishing.aligned ? '#6de0b3' : '#f2a69f'; fCtx.stroke();
         fCtx.restore();
 
-        // Dash Curved Arrow Cue
+        // Dash Curved Directional Arrow over Fish Shadow
         if (fishing.dashDir) {
           const dir = fishing.dashDir === 'left' ? -1 : 1;
           fCtx.save();
-          fCtx.strokeStyle = 'rgba(255, 250, 230, 0.9)'; fCtx.lineWidth = 9; fCtx.lineCap = 'round';
-          fCtx.beginPath(); fCtx.moveTo(w * 0.5 - dir * 55, waterY + 46); fCtx.quadraticCurveTo(w * 0.5, waterY + 26, w * 0.5 + dir * 85, waterY + 46); fCtx.stroke();
+          fCtx.strokeStyle = 'rgba(255, 250, 230, 0.92)'; fCtx.lineWidth = 9; fCtx.lineCap = 'round';
+          fCtx.beginPath(); fCtx.moveTo(sX - dir * 48, fishY - 36); fCtx.quadraticCurveTo(sX, fishY - 56, sX + dir * 72, fishY - 36); fCtx.stroke();
           fCtx.fillStyle = 'rgba(255, 250, 230, 0.95)';
-          fCtx.beginPath(); fCtx.moveTo(w * 0.5 + dir * 102, waterY + 48); fCtx.lineTo(w * 0.5 + dir * 74, waterY + 32); fCtx.lineTo(w * 0.5 + dir * 74, waterY + 64); fCtx.closePath(); fCtx.fill();
+          fCtx.beginPath(); fCtx.moveTo(sX + dir * 88, fishY - 34); fCtx.lineTo(sX + dir * 60, fishY - 48); fCtx.lineTo(sX + dir * 60, fishY - 20); fCtx.closePath(); fCtx.fill();
           fCtx.restore();
         }
 
-        // Fish Shadow
-        const wag = Math.sin(t * 4.0) * 6;
+        // Swimming Fish Shadow
+        const wag = Math.sin(t * 4.2) * 6;
         fCtx.save();
-        fCtx.translate(sX, waterY + (fishing.isDiving ? 12 : 0));
+        fCtx.translate(sX, fishY + (fishing.isDiving ? 12 : 0));
         fCtx.scale(fishing.shadowDir >= 0 ? 1 : -1, 1);
-        fCtx.globalAlpha = fishing.isDiving ? 0.35 : 0.82;
-        fCtx.fillStyle = '#08121c';
-        fCtx.beginPath(); fCtx.ellipse(0, 0, 24, 9, 0, 0, Math.PI * 2); fCtx.fill();
-        fCtx.beginPath(); fCtx.moveTo(-20, 0); fCtx.lineTo(-36, -9 + wag); fCtx.lineTo(-36, 9 + wag); fCtx.closePath(); fCtx.fill();
+        fCtx.globalAlpha = fishing.isDiving ? 0.35 : 0.84;
+        fCtx.fillStyle = '#07111b';
+        fCtx.beginPath(); fCtx.ellipse(0, 0, 25, 9.5, 0, 0, Math.PI * 2); fCtx.fill();
+        fCtx.beginPath(); fCtx.moveTo(-20, 0); fCtx.lineTo(-37, -10 + wag); fCtx.lineTo(-37, 10 + wag); fCtx.closePath(); fCtx.fill();
         fCtx.restore();
+
+        // FLOATING LINE DISTANCE PILL FOLLOWING FISH SHADOW (`42/120m`)
+        const distStr = `${Math.round(fishing.distance)}/${fishing.maxDistance}m`;
+        const pillX = Math.max(46, Math.min(w - 46, sX + 44));
+        const pillY = fishY - 22;
+        const isCritDist = distRatio >= 0.85;
+        const isWarnDist = distRatio >= 0.70;
+        const borderCol = isCritDist ? '#ff6b63' : isWarnDist ? '#facc15' : '#c6a36b';
+        const textCol = isCritDist ? '#ff8b85' : isWarnDist ? '#fde047' : '#f3ebd8';
+
+        fCtx.save();
+        fCtx.font = '800 12px "Pretendard", sans-serif';
+        const tw = fCtx.measureText(distStr).width + 16;
+        fCtx.fillStyle = 'rgba(12, 20, 28, 0.88)';
+        fCtx.strokeStyle = borderCol;
+        fCtx.lineWidth = isCritDist ? 2.2 : 1.5;
+        fCtx.beginPath();
+        fCtx.roundRect(pillX - tw / 2, pillY - 12, tw, 24, 12);
+        fCtx.fill(); fCtx.stroke();
+        fCtx.fillStyle = textCol;
+        fCtx.textAlign = 'center';
+        fCtx.textBaseline = 'middle';
+        fCtx.fillText(distStr, pillX, pillY);
+        fCtx.restore();
+
+        // Curved Bending Fishing Rod & Taut Line (Anchored Bottom-Center)
+        const eqRod = getEquipped('rods');
+        const bend = (fishing.tension / 100) * 120;
+        const sx = fishing.tension > 84 ? (Math.random() - 0.5) * 6 : 0;
+        const baseX = w * 0.5, baseY = h * 0.98;
+        const tipX = w * 0.5 + fishing.rodX * (trackW * 0.36) + sx;
+        const tipY = h * 0.44 + bend * 0.45;
+        const ctrlX = (baseX + tipX) * 0.5, ctrlY = h * 0.58;
+
+        fCtx.beginPath(); fCtx.moveTo(tipX, tipY); fCtx.lineTo(sX, fishY);
+        fCtx.strokeStyle = fishing.tension > 84 ? '#ff7b72' : 'rgba(243,235,216,0.88)';
+        fCtx.lineWidth = fishing.tension > 84 ? 2.4 : 1.5; fCtx.stroke();
+
+        fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+        fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 10; fCtx.lineCap = 'round'; fCtx.stroke();
+        fCtx.strokeStyle = eqRod.color; fCtx.lineWidth = 6.5; fCtx.stroke();
       }
-
-      // Dynamic Bending Rod & Line
-      const eqRod = getEquipped('rods');
-      const bend = fishing.phase === 'FIGHTING' ? (fishing.tension / 100) * 110 : 12;
-      const sx = fishing.phase === 'FIGHTING' && fishing.tension > 82 ? (Math.random() - 0.5) * 6 : 0;
-      const baseX = w * 0.5, baseY = h * 0.72;
-      const tipX = w * 0.5 + fishing.rodX * (trackW * 0.36) + sx;
-      const tipY = h * 0.32 + bend * 0.55;
-      const ctrlX = (baseX + tipX) * 0.5, ctrlY = h * 0.38;
-
-      fCtx.beginPath(); fCtx.moveTo(tipX, tipY); fCtx.lineTo(fishing.phase === 'FIGHTING' ? sX : tipX, waterY);
-      fCtx.strokeStyle = fishing.tension > 84 ? '#ff7b72' : 'rgba(243,234,216,0.85)';
-      fCtx.lineWidth = fishing.tension > 84 ? 2.4 : 1.5; fCtx.stroke();
-
-      fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
-      fCtx.strokeStyle = '#091015'; fCtx.lineWidth = 10; fCtx.lineCap = 'round'; fCtx.stroke();
-      fCtx.strokeStyle = eqRod.color; fCtx.lineWidth = 6.5; fCtx.stroke();
 
       // Splashes & Floating Damage
       for (let i = splashes.length - 1; i >= 0; i--) {
@@ -1837,44 +1906,48 @@
         d.y += d.vy * dt;
         fCtx.save(); fCtx.globalAlpha = Math.min(1, d.life * 1.4);
         fCtx.font = d.big ? '900 20px "Cinzel", sans-serif' : '700 14px "Pretendard", sans-serif';
-        fCtx.strokeStyle = '#091015'; fCtx.lineWidth = 3.5; fCtx.strokeText(d.text, d.x, d.y);
+        fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 3.5; fCtx.strokeText(d.text, d.x, d.y);
         fCtx.fillStyle = d.color; fCtx.fillText(d.text, d.x, d.y); fCtx.restore();
       }
     }
 
-    function drawReelControl() {
+    // Bottom-Right Semi-Transparent Rotating Reel (142x142)
+    function drawBottomRightReel() {
       const w = reelCanvas.width, h = reelCanvas.height, cx = w / 2, cy = h / 2;
       rCtx.clearRect(0, 0, w, h);
       const eqReel = getEquipped('reels');
       const img = getPlayImage('reels', eqReel.id);
+      const inCrit = fishing.tension >= 65 && fishing.tension <= 84;
+      const inDanger = fishing.tension > 84;
 
       rCtx.save();
       rCtx.translate(cx, cy);
-      rCtx.globalAlpha = fishing.reeling ? 0.92 : 0.68;
+      if (inCrit) { rCtx.shadowColor = '#facc15'; rCtx.shadowBlur = 18; }
+      else if (inDanger) { rCtx.shadowColor = '#ef4444'; rCtx.shadowBlur = 20; }
       rCtx.rotate(fishing.reelAngle);
+
       if (img) {
-        rCtx.drawImage(img, -48, -48, 96, 96);
+        rCtx.drawImage(img, -56, -56, 112, 112);
       } else {
-        rCtx.beginPath(); rCtx.arc(0, 0, 46, 0, Math.PI * 2);
-        rCtx.fillStyle = '#141e26'; rCtx.fill();
-        rCtx.lineWidth = 4; rCtx.strokeStyle = eqReel.color; rCtx.stroke();
+        rCtx.beginPath(); rCtx.arc(0, 0, 56, 0, Math.PI * 2);
+        rCtx.fillStyle = 'rgba(17, 25, 33, 0.85)'; rCtx.fill();
+        rCtx.lineWidth = 5; rCtx.strokeStyle = inDanger ? '#ef4444' : inCrit ? '#facc15' : eqReel.color; rCtx.stroke();
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
-          rCtx.beginPath(); rCtx.moveTo(0, 0); rCtx.lineTo(Math.cos(a) * 40, Math.sin(a) * 40);
-          rCtx.strokeStyle = '#9a7e4a'; rCtx.lineWidth = 3; rCtx.stroke();
+          rCtx.beginPath(); rCtx.moveTo(0, 0); rCtx.lineTo(Math.cos(a) * 48, Math.sin(a) * 48);
+          rCtx.strokeStyle = '#8c7042'; rCtx.lineWidth = 3.5; rCtx.stroke();
         }
-        rCtx.beginPath(); rCtx.arc(0, 0, 14, 0, Math.PI * 2); rCtx.fillStyle = '#c4a265'; rCtx.fill();
-        rCtx.beginPath(); rCtx.arc(34, 0, 8, 0, Math.PI * 2); rCtx.fillStyle = '#f3ead8'; rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(0, 0, 17, 0, Math.PI * 2); rCtx.fillStyle = '#c6a36b'; rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(41, 0, 9.5, 0, Math.PI * 2); rCtx.fillStyle = '#f3ebd8'; rCtx.fill();
       }
       rCtx.restore();
     }
 
     // =========================================================================
-    // 8. REAL-TIME MINIMAP (96x112)
+    // 8. REAL-TIME MINIMAP
     // =========================================================================
     const mmCanvas = document.getElementById('minimap-canvas');
     const mmCtx = mmCanvas.getContext('2d');
-
     function drawMinimap() {
       const w = mmCanvas.width, h = mmCanvas.height;
       mmCtx.clearRect(0, 0, w, h);
@@ -1888,34 +1961,30 @@
 
       islands.forEach((isl, i) => {
         mmCtx.beginPath(); mmCtx.arc(mx(isl.x), mz(isl.z), Math.max(2, (isl.radius / cfg.width) * w * 0.9), 0, Math.PI * 2);
-        mmCtx.fillStyle = i === 0 ? '#c4a265' : 'rgba(147,163,173,0.55)'; mmCtx.fill();
+        mmCtx.fillStyle = i === 0 ? '#c6a36b' : 'rgba(147,163,173,0.55)'; mmCtx.fill();
       });
       fishingSpots.forEach(sp => {
         mmCtx.beginPath(); mmCtx.arc(mx(sp.x), mz(sp.z), sp.depthZone === 'deep' ? 2.8 : 2.0, 0, Math.PI * 2);
-        mmCtx.fillStyle = sp.depthZone === 'deep' ? '#e6c98e' : sp.depthZone === 'mid' ? '#7dd3fc' : '#2f9e73'; mmCtx.fill();
+        mmCtx.fillStyle = sp.depthZone === 'deep' ? '#ebd19e' : sp.depthZone === 'mid' ? '#7dd3fc' : '#2f9e73'; mmCtx.fill();
       });
-
       mmCtx.save(); mmCtx.translate(mx(boat.x), mz(boat.z)); mmCtx.rotate(boat.angle);
       mmCtx.beginPath(); mmCtx.moveTo(0, -4.5); mmCtx.lineTo(3, 3.8); mmCtx.lineTo(-3, 3.8); mmCtx.closePath();
-      mmCtx.fillStyle = '#f3ead8'; mmCtx.fill(); mmCtx.restore();
+      mmCtx.fillStyle = '#f3ebd8'; mmCtx.fill(); mmCtx.restore();
     }
 
     // =========================================================================
-    // 9. MODAL SYSTEM (8 TABS: 해역/상점/장비/캐릭터/어창/식당/도감/에셋)
+    // 9. MODAL SYSTEM (8 TABS)
     // =========================================================================
     let activeTab = 'shop', activeShopCat = 'rods', activeDexMap = 'river', activeAssetCat = 'boats';
 
     function openModal(tab) {
-      setFolderOpen(false);
-      isModalOpen = true; activeTab = tab;
-      const m = document.getElementById('menu-modal');
-      m.classList.remove('hidden'); m.classList.add('flex');
+      setFolderOpen(false); isModalOpen = true; activeTab = tab;
+      const m = document.getElementById('menu-modal'); m.classList.remove('hidden'); m.classList.add('flex');
       renderModalBody();
     }
     function closeModal() {
       isModalOpen = false;
-      const m = document.getElementById('menu-modal');
-      m.classList.add('hidden'); m.classList.remove('flex');
+      const m = document.getElementById('menu-modal'); m.classList.add('hidden'); m.classList.remove('flex');
     }
 
     const TAB_TITLES = {
@@ -1930,20 +1999,19 @@
 
       if (activeTab === 'map') {
         el.innerHTML = `<div class="flex flex-col gap-2">` + MAPS.map(m => {
-          const unl = state.devMode || state.level >= m.unlockLv;
-          const cur = state.currentMapId === m.id;
+          const unl = state.devMode || state.level >= m.unlockLv, cur = state.currentMapId === m.id;
           return `<div class="p-3 ${cur ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
             <div>
-              <div class="flex items-center gap-1.5 font-bold text-sm text-[#f3ead8]">
+              <div class="flex items-center gap-1.5 font-bold text-sm text-[#f3ebd8]">
                 <span class="w-2.5 h-2.5 rounded-full" style="background:${m.dot}"></span>${m.name}
                 <span class="text-[10px] text-[#93a3ad] font-normal">${m.width}×${m.height}</span>
               </div>
               <div class="text-[11px] text-[#93a3ad] mt-0.5">${m.desc}</div>
-              <div class="text-[10px] text-[#e6c98e] mt-0.5">추천 장비력 ${m.recPower}</div>
+              <div class="text-[10px] text-[#ebd19e] mt-0.5">추천 장비력 ${m.recPower}</div>
             </div>
             ${cur ? `<span class="px-2.5 py-1 bg-[#1b2e26] border border-[#2f9e73] text-[#6de0b3] text-[11px] font-bold rounded shrink-0">현재 해역</span>`
               : unl ? `<button onclick="window._travel('${m.id}')" class="dredge-btn-gold px-3 py-1.5 text-xs shrink-0">출항</button>`
-              : `<span class="px-2.5 py-1 bg-[#0d1419] text-[#93a3ad] text-[11px] rounded shrink-0">Lv.${m.unlockLv}</span>`}
+              : `<span class="px-2.5 py-1 bg-[#0d141b] text-[#93a3ad] text-[11px] rounded shrink-0">Lv.${m.unlockLv}</span>`}
           </div>`;
         }).join('') + `</div>`;
       } else if (activeTab === 'shop') {
@@ -1967,11 +2035,10 @@
             const can = !b.infinite && unl && state.gold >= b.price;
             return `<div class="p-3 ${eq ? 'dredge-card-active' : 'dredge-card'} flex flex-col gap-2">
               <div class="flex items-center gap-2.5">
-                <div class="w-10 h-10 bg-[#0d1419] border border-[#5b492b] rounded flex items-center justify-center shrink-0">${getShopImgTag('baits', b.id, b.icon)}</div>
+                <div class="w-10 h-10 bg-[#0d141b] border border-[#574528] rounded flex items-center justify-center shrink-0">${getShopImgTag('baits', b.id, b.icon)}</div>
                 <div class="flex-1 min-w-0">
-                  <div class="flex justify-between text-xs font-bold"><span>${b.name}</span><span class="text-[#e6c98e]">${b.infinite ? '∞' : qty + '개'}</span></div>
-                  <div class="text-[11px] text-[#93a3ad]">${b.desc}</div>
-                  ${chk}
+                  <div class="flex justify-between text-xs font-bold"><span>${b.name}</span><span class="text-[#ebd19e]">${b.infinite ? '∞' : qty + '개'}</span></div>
+                  <div class="text-[11px] text-[#93a3ad]">${b.desc}</div>${chk}
                 </div>
               </div>
               <div class="flex gap-1.5">
@@ -1989,28 +2056,24 @@
             const st = activeShopCat === 'rods' ? `제압력 ${it.power}` : activeShopCat === 'reels' ? `안정 ${it.stability} · 속도 ${it.speed}x` : activeShopCat === 'lines' ? `내구 ${it.durability} · ${it.maxDist}m` : `속도 ${it.speed} · 어창 ${it.cargo}칸`;
             return `<div class="p-2.5 ${eq ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
               <div class="flex items-center gap-2.5 min-w-0">
-                <div class="w-10 h-10 bg-[#0d1419] border border-[#5b492b] rounded flex items-center justify-center shrink-0">${getShopImgTag(activeShopCat, it.id, fb)}</div>
-                <div class="min-w-0">
-                  <div class="text-xs font-bold text-[#f3ead8] truncate">${it.name}</div>
-                  <div class="text-[11px] text-[#93a3ad]">${st}</div>
-                </div>
+                <div class="w-10 h-10 bg-[#0d141b] border border-[#574528] rounded flex items-center justify-center shrink-0">${getShopImgTag(activeShopCat, it.id, fb)}</div>
+                <div class="min-w-0"><div class="text-xs font-bold text-[#f3ebd8] truncate">${it.name}</div><div class="text-[11px] text-[#93a3ad]">${st}</div></div>
               </div>
-              ${own
-                ? `<button onclick="window._eqItem('${activeShopCat}','${it.id}')" ${eq ? 'disabled' : ''} class="${eq ? 'bg-[#1b2e26] text-[#6de0b3] border border-[#2f9e73] rounded' : 'dredge-btn'} px-3 py-1.5 text-xs font-bold shrink-0">${eq ? '장착됨' : '장착'}</button>`
+              ${own ? `<button onclick="window._eqItem('${activeShopCat}','${it.id}')" ${eq ? 'disabled' : ''} class="${eq ? 'bg-[#1b2e26] text-[#6de0b3] border border-[#2f9e73] rounded' : 'dredge-btn'} px-3 py-1.5 text-xs font-bold shrink-0">${eq ? '장착됨' : '장착'}</button>`
                 : `<button onclick="window._buyItem('${activeShopCat}','${it.id}')" ${can ? '' : 'disabled'} class="${can ? 'dredge-btn-gold' : 'dredge-btn'} px-3 py-1.5 text-xs shrink-0">${it.price.toLocaleString()}G</button>`}
             </div>`;
           }).join('');
           el.innerHTML = `<div class="grid grid-cols-5 gap-1 mb-3">${tabs}</div><div class="flex flex-col gap-2">${cards}</div>`;
         }
       } else if (activeTab === 'gear') {
-        const r = getEquipped('rods'), re = getEquipped('reels'), l = getEquipped('lines'), b = getEquipped('boats');
+        const b = getEquipped('boats');
         el.innerHTML = `
           <div class="grid grid-cols-2 gap-2 mb-3 text-center text-xs">
-            <div class="dredge-card p-2.5"><div class="text-[#93a3ad] text-[10px]">종합 장비력</div><div class="font-black text-base text-[#e6c98e]">${getGearPower()}</div></div>
+            <div class="dredge-card p-2.5"><div class="text-[#93a3ad] text-[10px]">종합 장비력</div><div class="font-black text-base text-[#ebd19e]">${getGearPower()}</div></div>
             <div class="dredge-card p-2.5"><div class="text-[#93a3ad] text-[10px]">선박 속도 / 어창</div><div class="font-black text-base text-[#6de0b3]">${b.speed} / ${b.cargo}칸</div></div>
           </div>
           ${[{ cat: 'rods', t: '낚싯대' }, { cat: 'reels', t: '릴' }, { cat: 'lines', t: '낚싯줄' }, { cat: 'boats', t: '선박' }].map(s => `
-            <div class="mb-3"><div class="text-xs font-bold text-[#c4a265] mb-1.5">${s.t}</div>
+            <div class="mb-3"><div class="text-xs font-bold text-[#c6a36b] mb-1.5">${s.t}</div>
             <div class="flex flex-wrap gap-1.5">${SHOP_ITEMS[s.cat].filter(i => state.owned[s.cat].includes(i.id)).map(i => `
               <button onclick="window._eqItem('${s.cat}','${i.id}')" class="px-2.5 py-1.5 text-xs font-bold ${state.equipped[s.cat] === i.id ? 'dredge-btn-gold' : 'dredge-btn'}">${i.name}</button>
             `).join('')}</div></div>
@@ -2021,10 +2084,10 @@
           const on = state.captainId === c.id;
           return `<div class="p-3.5 ${on ? 'dredge-card-active' : 'dredge-card'} flex flex-col gap-2">
             <div class="flex items-center gap-3">
-              <div class="w-12 h-12 bg-[#0d1419] border border-[#9a7e4a] rounded flex items-center justify-center shrink-0">${getShopImgTag('chars', c.id, c.emoji)}</div>
+              <div class="w-12 h-12 bg-[#0d141b] border border-[#8c7042] rounded flex items-center justify-center shrink-0">${getShopImgTag('chars', c.id, c.emoji)}</div>
               <div>
-                <div class="font-bold text-sm text-[#f3ead8]">${c.name} <span class="text-[10px] text-[#93a3ad]">${c.gender}</span></div>
-                <div class="text-xs font-extrabold text-[#e6c98e]">${c.perk}</div>
+                <div class="font-bold text-sm text-[#f3ebd8]">${c.name} <span class="text-[10px] text-[#93a3ad]">${c.gender}</span></div>
+                <div class="text-xs font-extrabold text-[#ebd19e]">${c.perk}</div>
                 <div class="text-[11px] text-[#93a3ad] mt-0.5">${c.desc}</div>
               </div>
             </div>
@@ -2032,15 +2095,11 @@
           </div>`;
         }).join('') + `</div>`;
       } else if (activeTab === 'cargo') {
-        const cap = getCaptain(), maxC = getEquipped('boats').cargo;
-        const free = getRestaurant().slots - state.cookingJobs.length;
+        const cap = getCaptain(), maxC = getEquipped('boats').cargo, free = getRestaurant().slots - state.cookingJobs.length;
         const sum = Math.round(state.cargo.reduce((s, c) => s + c.price, 0) * cap.goldMult);
         el.innerHTML = `
           <div class="dredge-card p-3 mb-3 flex items-center justify-between gap-2">
-            <div>
-              <div class="text-[11px] text-[#93a3ad]">어창 ${state.cargo.length}/${maxC} · 식당 빈 슬롯 ${free}</div>
-              <div class="text-sm font-black text-[#e6c98e]">즉시 판매 ${sum.toLocaleString()} G</div>
-            </div>
+            <div><div class="text-[11px] text-[#93a3ad]">어창 ${state.cargo.length}/${maxC} · 식당 빈 슬롯 ${free}</div><div class="text-sm font-black text-[#ebd19e]">즉시 판매 ${sum.toLocaleString()} G</div></div>
             <button onclick="window._sellAll()" ${state.cargo.length === 0 ? 'disabled' : ''} class="dredge-btn-gold px-3 py-2 text-xs">전체 판매</button>
           </div>
           ${state.cargo.length === 0 ? `<div class="text-center py-10 text-xs text-[#93a3ad]">어창이 비어 있습니다.</div>`
@@ -2048,8 +2107,8 @@
               const p = Math.round(c.price * cap.goldMult);
               return `<div class="dredge-card p-2.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
-                  <div class="flex items-center gap-2"><span class="text-2xl">${c.icon}</span><div><div class="text-xs font-bold">${c.name} <span class="text-[10px] text-[#e6c98e]">${c.grade}</span></div><div class="text-[10px] text-[#93a3ad]">${c.cm}cm · ${p.toLocaleString()}G</div></div></div>
-                  <button onclick="window._sellOne(${idx})" class="dredge-btn px-2.5 py-1 text-[11px] font-bold text-[#e6c98e]">판매</button>
+                  <div class="flex items-center gap-2"><span class="text-2xl">${c.icon}</span><div><div class="text-xs font-bold">${c.name} <span class="text-[10px] text-[#ebd19e]">${c.grade}</span></div><div class="text-[10px] text-[#93a3ad]">${c.cm}cm · ${p.toLocaleString()}G</div></div></div>
+                  <button onclick="window._sellOne(${idx})" class="dredge-btn px-2.5 py-1 text-[11px] font-bold text-[#ebd19e]">판매</button>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
                   <button onclick="window._cook(${idx},'sashimi')" ${free <= 0 ? 'disabled' : ''} class="dredge-btn py-1 text-[11px] font-bold text-[#7dd3fc]">회 (1.35×)</button>
@@ -2064,7 +2123,7 @@
         el.innerHTML = `
           <div class="dredge-card p-3 mb-3 flex flex-col gap-2">
             <div class="flex items-center justify-between">
-              <div><div class="text-[10px] text-[#c4a265] font-bold">Tier ${rest.tier}/5</div><div class="font-bold text-sm">${rest.name}</div><div class="text-[11px] text-[#93a3ad]">슬롯 ${rest.slots}칸 · 시간 ${Math.round(rest.timeMult * 100)}%</div></div>
+              <div><div class="text-[10px] text-[#c6a36b] font-bold">Tier ${rest.tier}/5</div><div class="font-bold text-sm">${rest.name}</div><div class="text-[11px] text-[#93a3ad]">슬롯 ${rest.slots}칸 · 시간 ${Math.round(rest.timeMult * 100)}%</div></div>
               ${ready > 0 ? `<button onclick="window._collectAll()" class="dredge-btn-gold px-3 py-1.5 text-xs">모두 수령 (${ready})</button>` : ''}
             </div>
             ${next ? `<button onclick="window._upBistro()" ${state.gold >= next.cost ? '' : 'disabled'} class="${state.gold >= next.cost ? 'dredge-btn-gold' : 'dredge-btn'} w-full py-1.5 text-xs">식당 확장 (${next.cost.toLocaleString()}G)</button>` : ''}
@@ -2075,10 +2134,10 @@
               const pct = Math.min(100, Math.round(((j.durationMs - rem) / j.durationMs) * 100));
               return `<div class="dredge-card p-2.5">
                 <div class="flex items-center justify-between mb-1.5">
-                  <div class="text-xs font-bold">${j.icon} ${j.fishName} (${j.dishType === 'sashimi' ? '회' : '구이'}) · <span class="text-[#e6c98e]">+${j.reward.toLocaleString()}G</span></div>
+                  <div class="text-xs font-bold">${j.icon} ${j.fishName} (${j.dishType === 'sashimi' ? '회' : '구이'}) · <span class="text-[#ebd19e]">+${j.reward.toLocaleString()}G</span></div>
                   ${rem <= 0 ? `<button onclick="window._collect(${idx})" class="dredge-btn-gold px-2.5 py-1 text-[11px]">수령</button>` : `<span class="font-mono text-xs text-[#7dd3fc]">${Math.ceil(rem / 1000)}s</span>`}
                 </div>
-                <div class="w-full h-1.5 bg-[#091015] rounded-full overflow-hidden"><div class="h-full ${rem <= 0 ? 'bg-[#2f9e73]' : 'bg-[#c4a265]'}" style="width:${pct}%"></div></div>
+                <div class="w-full h-1.5 bg-[#091015] rounded-full overflow-hidden"><div class="h-full ${rem <= 0 ? 'bg-[#2f9e73]' : 'bg-[#c6a36b]'}" style="width:${pct}%"></div></div>
               </div>`;
             }).join('') + `</div>`}
         `;
@@ -2094,7 +2153,7 @@
             <div class="text-[9px] text-[#93a3ad]">${rec ? `${rec.maxCm}cm` : `힘 ${f.reqPower}`}</div>
           </div>`;
         }).join('');
-        el.innerHTML = `<div class="text-xs font-bold text-[#e6c98e] mb-2">도감 진행도: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div><div class="grid grid-cols-3 gap-1.5">${cards}</div>`;
+        el.innerHTML = `<div class="text-xs font-bold text-[#ebd19e] mb-2">도감 진행도: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div><div class="grid grid-cols-3 gap-1.5">${cards}</div>`;
       } else if (activeTab === 'assets') {
         const cats = [{ id: 'boats', l: '선박' }, { id: 'rods', l: '낚싯대' }, { id: 'reels', l: '릴' }, { id: 'baits', l: '미끼' }, { id: 'chars', l: '캐릭터' }];
         const tabs = cats.map(c => `<button onclick="window._assetCat('${c.id}')" class="py-1.5 text-[11px] font-bold ${activeAssetCat === c.id ? 'dredge-btn-gold' : 'dredge-btn'}">${c.l}</button>`).join('');
@@ -2102,14 +2161,14 @@
           : activeAssetCat === 'chars' ? CAPTAINS.map(c => ({ id: c.id, name: c.name, fb: c.emoji }))
           : SHOP_ITEMS[activeAssetCat].map(i => ({ id: i.id, name: i.name, fb: activeAssetCat === 'boats' ? '⛵' : activeAssetCat === 'rods' ? '🎣' : '⚙️' }));
         el.innerHTML = `
-          <div id="asset-dropzone" class="dredge-card p-3 mb-3 text-center border-dashed border-[#c4a265] text-xs text-[#93a3ad]">
-            여러 PNG 파일을 여기에 드래그 앤 드롭하면 파일명(예: <b>boat_1.png</b>, <b>rod_2.png</b>)으로 자동 매핑됩니다.
+          <div id="asset-dropzone" class="dredge-card p-3 mb-3 text-center border-dashed border-[#c6a36b] text-xs text-[#93a3ad]">
+            PNG 파일을 드래그 앤 드롭하면 파일명(<b>boat_1.png</b>, <b>reel_1_play.png</b> 등)으로 자동 매핑됩니다.
           </div>
           <div class="grid grid-cols-5 gap-1 mb-3">${tabs}</div>
           <div class="flex flex-col gap-1.5">${list.map(it => `
             <div class="dredge-card p-2 flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
-                <div class="w-9 h-9 bg-[#0d1419] rounded flex items-center justify-center shrink-0">${getShopImgTag(activeAssetCat, it.id, it.fb, 'w-8 h-8 object-contain')}</div>
+                <div class="w-9 h-9 bg-[#0d141b] rounded flex items-center justify-center shrink-0">${getShopImgTag(activeAssetCat, it.id, it.fb, 'w-8 h-8 object-contain')}</div>
                 <div class="text-xs font-bold truncate">${it.name}</div>
               </div>
               <div class="flex gap-1 shrink-0">
@@ -2118,20 +2177,17 @@
               </div>
             </div>`).join('')}
           </div>`;
-
         const dz = document.getElementById('asset-dropzone');
         dz.addEventListener('dragover', e => e.preventDefault());
         dz.addEventListener('drop', e => {
           e.preventDefault();
           Array.from(e.dataTransfer.files).forEach(file => {
-            const n = file.name.toLowerCase();
-            const isPlay = n.includes('_play');
-            const reader = new FileReader();
+            const n = file.name.toLowerCase(), isPlay = n.includes('_play'), reader = new FileReader();
             reader.onload = ev => {
-              const mBoat = n.match(/boat_(\d+)/), mRod = n.match(/rod_(\d+)/), mReel = n.match(/reel_(\d+)/);
-              if (mBoat) setCustomAsset('boats', `boat_${mBoat[1]}`, isPlay ? 'play' : 'shop', ev.target.result);
-              else if (mRod) setCustomAsset('rods', `rod_${mRod[1]}`, isPlay ? 'play' : 'shop', ev.target.result);
-              else if (mReel) setCustomAsset('reels', `reel_${mReel[1]}`, isPlay ? 'play' : 'shop', ev.target.result);
+              const mb = n.match(/boat_(\d+)/), mr = n.match(/rod_(\d+)/), mre = n.match(/reel_(\d+)/);
+              if (mb) setCustomAsset('boats', `boat_${mb[1]}`, isPlay ? 'play' : 'shop', ev.target.result);
+              else if (mr) setCustomAsset('rods', `rod_${mr[1]}`, isPlay ? 'play' : 'shop', ev.target.result);
+              else if (mre) setCustomAsset('reels', `reel_${mre[1]}`, isPlay ? 'play' : 'shop', ev.target.result);
               else if (n.includes('sera')) setCustomAsset('chars', 'char_sera', isPlay ? 'play' : 'shop', ev.target.result);
               else if (n.includes('kai')) setCustomAsset('chars', 'char_kai', isPlay ? 'play' : 'shop', ev.target.result);
             };
@@ -2142,7 +2198,7 @@
       }
     }
 
-    // Window callbacks for modal buttons
+    // Global Window Callbacks
     window._travel = (id) => { state.currentMapId = id; saveState(); buildMapEnvironment(id); updateHUD(); closeModal(); showToast(`[${getCurMap().name}] 출항!`, 'brass'); };
     window._shopCat = (c) => { activeShopCat = c; renderModalBody(); };
     window._dexMap = (m) => { activeDexMap = m; renderModalBody(); };
@@ -2153,15 +2209,8 @@
       if (cat === 'boats') rebuildBoatMesh();
       audio.playFanfare(); saveState(); updateHUD(); renderModalBody();
     };
-    window._eqItem = (cat, id) => {
-      state.equipped[cat] = id; if (cat === 'boats') rebuildBoatMesh();
-      audio.playCoin(); saveState(); updateHUD(); renderModalBody();
-    };
-    window._buyBait = (id) => {
-      const b = BAITS.find(x => x.id === id); if (!b || state.gold < b.price) return;
-      state.gold -= b.price; state.baits[id] = (state.baits[id] || 0) + b.qty; state.equippedBait = id;
-      audio.playCoin(); saveState(); updateHUD(); renderModalBody();
-    };
+    window._eqItem = (cat, id) => { state.equipped[cat] = id; if (cat === 'boats') rebuildBoatMesh(); audio.playCoin(); saveState(); updateHUD(); renderModalBody(); };
+    window._buyBait = (id) => { const b = BAITS.find(x => x.id === id); if (!b || state.gold < b.price) return; state.gold -= b.price; state.baits[id] = (state.baits[id] || 0) + b.qty; state.equippedBait = id; audio.playCoin(); saveState(); updateHUD(); renderModalBody(); };
     window._eqBait = (id) => { state.equippedBait = id; saveState(); updateHUD(); renderModalBody(); };
     window._setCap = (id) => { state.captainId = id; rebuildCaptainOnBoat(); saveState(); updateHUD(); renderModalBody(); };
     window._sellOne = (i) => { const c = state.cargo.splice(i, 1)[0]; if (!c) return; state.gold += Math.round(c.price * getCaptain().goldMult); audio.playCoin(); saveState(); updateHUD(); renderModalBody(); };
@@ -2188,7 +2237,7 @@
     };
 
     // =========================================================================
-    // 10. HUD UPDATES, TOASTS & EVENT BINDINGS
+    // 10. HUD UPDATES & EVENT BINDINGS
     // =========================================================================
     function updateHUD() {
       const m = getCurMap(), need = getXpNeeded(state.level);
@@ -2205,10 +2254,8 @@
     }
 
     function updateReadyBadges() {
-      const now = Date.now();
-      const ready = state.cookingJobs.filter(j => now >= j.startTime + j.durationMs).length;
-      const fb = document.getElementById('folder-ready-badge');
-      const bd = document.getElementById('folder-bistro-dot');
+      const now = Date.now(), ready = state.cookingJobs.filter(j => now >= j.startTime + j.durationMs).length;
+      const fb = document.getElementById('folder-ready-badge'), bd = document.getElementById('folder-bistro-dot');
       if (ready > 0) { fb.textContent = ready; fb.classList.remove('hidden'); bd.classList.remove('hidden'); }
       else { fb.classList.add('hidden'); bd.classList.add('hidden'); }
     }
@@ -2218,13 +2265,12 @@
       const c = document.getElementById('toast-container');
       const d = document.createElement('div');
       d.className = `px-3.5 py-2 border text-xs font-bold rounded shadow-2xl text-center transition-all duration-300 ${
-        tone === 'crimson' ? 'bg-[#421816]/95 border-[#c9443a] text-[#ffd4d0]' : 'bg-[#152028]/95 border-[#c4a265] text-[#f3ead8]'
+        tone === 'crimson' ? 'bg-[#421816]/95 border-[#c9443a] text-[#ffd4d0]' : 'bg-[#16212b]/95 border-[#c6a36b] text-[#f3ebd8]'
       }`;
       d.textContent = msg; c.appendChild(d);
       setTimeout(() => { d.style.opacity = '0'; setTimeout(() => d.remove(), 300); }, 2300);
     }
 
-    // Bindings
     document.getElementById('btn-start-game').addEventListener('click', () => {
       audio.init(); audio.playBite(); isGameStarted = true;
       const ts = document.getElementById('title-screen'); ts.style.opacity = '0';
@@ -2236,53 +2282,39 @@
     document.querySelectorAll('.folder-tab-btn').forEach(b => b.addEventListener('click', () => openModal(b.dataset.tab)));
     document.getElementById('btn-close-modal').addEventListener('click', closeModal);
     document.getElementById('btn-bait-pill').addEventListener('click', () => { activeShopCat = 'baits'; openModal('shop'); });
-    document.getElementById('btn-dock-shortcut').addEventListener('click', () => openModal('cargo'));
-    document.getElementById('btn-cast-circle').addEventListener('click', () => { audio.init(); startFishing(nearestSpot); });
-    document.getElementById('btn-bite-strike').addEventListener('click', () => { audio.init(); handleFishingActionDown(); });
-    document.getElementById('btn-give-up').addEventListener('click', () => endFishing(false, '낚시를 포기했습니다.'));
+    document.getElementById('btn-primary-action').addEventListener('click', () => {
+      audio.init();
+      if (nearDock && !nearestSpot) openModal('cargo');
+      else startFishing(nearestSpot);
+    });
+    document.getElementById('btn-bite-banner').addEventListener('click', () => { audio.init(); handleFishingActionDown(); });
+    document.getElementById('btn-cancel-cast').addEventListener('click', () => endFishing(false, '낚시를 중단했습니다.'));
+    document.getElementById('btn-cancel-battle').addEventListener('click', () => endFishing(false, '낚시를 중단했습니다.'));
 
     document.getElementById('btn-catch-store').addEventListener('click', () => {
       if (lastCatch) { state.cargo.push(lastCatch); lastCatch = null; saveState(); updateHUD(); }
       const m = document.getElementById('catch-modal'); m.classList.add('hidden'); m.classList.remove('flex');
     });
-    document.getElementById('btn-catch-bistro').addEventListener('click', () => {
-      if (lastCatch) {
-        const rest = getRestaurant();
-        if (state.cookingJobs.length < rest.slots) {
-          const gi = GRADE_INFO[lastCatch.grade];
-          const dur = Math.round(18 * gi.cookMult * rest.timeMult * 1000);
-          const reward = Math.round(lastCatch.price * 1.35 * getCaptain().goldMult);
-          state.cookingJobs.push({ uid: lastCatch.uid, fishName: lastCatch.name, icon: lastCatch.icon, dishType: 'sashimi', reward, startTime: Date.now(), durationMs: dur });
-          showToast(`[${lastCatch.name}] 식당(회) 조리 시작!`, 'brass');
-        } else {
-          state.cargo.push(lastCatch);
-          showToast('식당 슬롯이 가득 차 어창에 보관했습니다.', 'crimson');
-        }
-        lastCatch = null; saveState(); updateHUD();
-      }
-      const m = document.getElementById('catch-modal'); m.classList.add('hidden'); m.classList.remove('flex');
-    });
 
     document.getElementById('btn-time-toggle').addEventListener('click', () => {
       audio.init(); currentTimeIdx = (currentTimeIdx + 1) % TIME_PRESETS.length;
-      showToast(['낮', '노을', '밤·오로라'][currentTimeIdx] + ' 시간대로 전환됩니다.', 'brass');
+      document.getElementById('label-time').textContent = TIME_PRESETS[currentTimeIdx].label;
+      showToast(`${TIME_PRESETS[currentTimeIdx].label} 시간대로 전환됩니다.`, 'brass');
     });
     document.getElementById('btn-mute-audio').addEventListener('click', (e) => {
-      audio.init(); e.target.textContent = audio.toggleMute() ? '사운드: OFF' : '사운드: ON';
+      audio.init(); e.target.textContent = audio.toggleMute() ? '사운드 OFF' : '사운드 ON';
     });
-    function toggleViewport() {
+    document.getElementById('btn-viewport-toggle').addEventListener('click', (e) => {
       const wide = appShell.classList.toggle('wide-mode');
-      document.getElementById('btn-viewport-toggle').textContent = wide ? '화면: 와이드' : '화면: 모바일 세로';
-    }
-    document.getElementById('btn-viewport-toggle').addEventListener('click', toggleViewport);
+      e.target.textContent = wide ? '와이드 모드' : '세로 모드';
+    });
 
-    // Dev Panel Buttons
+    // Dev Panel
     document.getElementById('btn-dev-toggle').addEventListener('click', () => { const p = document.getElementById('dev-panel'); p.classList.toggle('hidden'); p.classList.toggle('flex'); });
-    document.getElementById('dev-gold').addEventListener('click', () => { state.gold += 100000; audio.playCoin(); saveState(); updateHUD(); });
-    document.getElementById('dev-bite').addEventListener('click', () => { if (!fishing.active && isGameStarted) startFishing(nearestSpot, false); });
+    document.getElementById('dev-gold').addEventListener('click', () => { state.gold += 50000; audio.playCoin(); saveState(); updateHUD(); });
+    document.getElementById('dev-lv').addEventListener('click', () => { state.level++; saveState(); updateHUD(); showToast(`Lv.${state.level} 상승!`, 'brass'); });
     document.getElementById('dev-legend').addEventListener('click', () => { if (!fishing.active && isGameStarted) startFishing(null, true); });
     document.getElementById('dev-cook').addEventListener('click', () => { state.cookingJobs.forEach(j => j.startTime = Date.now() - j.durationMs - 1000); saveState(); updateReadyBadges(); showToast('요리 즉시 완료!', 'brass'); });
-    document.getElementById('dev-wide').addEventListener('click', toggleViewport);
     document.getElementById('dev-reset').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); });
     document.getElementById('btn-reset-no').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); });
     document.getElementById('btn-reset-yes').addEventListener('click', () => {
@@ -2294,7 +2326,7 @@
     });
 
     // =========================================================================
-    // 11. MAIN 60FPS ANIMATION LOOP
+    // 11. MAIN 60FPS LOOP (SCENIC LOW-ANGLE HORIZON CAMERA)
     // =========================================================================
     const clock = new THREE.Clock();
     const camTarget = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -2309,18 +2341,38 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Lighting
+      // Lighting & Sky
       const tp = TIME_PRESETS[currentTimeIdx];
+      const wantAurora = (currentTimeIdx === 2 || state.currentMapId === 'aurora') ? 0.34 : 0;
       timeBlend.sky.lerp(tp.sky, dt * 2); timeBlend.fog.lerp(tp.fog, dt * 2);
       timeBlend.sunC.lerp(tp.sunC, dt * 2); timeBlend.hSky.lerp(tp.hSky, dt * 2); timeBlend.hGnd.lerp(tp.hGnd, dt * 2);
-      timeBlend.fogD += (tp.fogD - timeBlend.fogD) * dt * 2;
       timeBlend.sunI += (tp.sunI - timeBlend.sunI) * dt * 2;
       timeBlend.hI += (tp.hI - timeBlend.hI) * dt * 2;
       timeBlend.lamp += (tp.lamp - timeBlend.lamp) * dt * 2.2;
-      scene.background.copy(timeBlend.sky); scene.fog.color.copy(timeBlend.fog); scene.fog.density = timeBlend.fogD;
+      timeBlend.aurora += (wantAurora - timeBlend.aurora) * dt * 1.5;
+
+      scene.background.copy(timeBlend.sky); scene.fog.color.copy(timeBlend.fog);
       sunLight.color.copy(timeBlend.sunC); sunLight.intensity = timeBlend.sunI;
       hemiLight.color.copy(timeBlend.hSky); hemiLight.groundColor.copy(timeBlend.hGnd); hemiLight.intensity = timeBlend.hI;
       boatLantern.intensity = timeBlend.lamp; boatSpot.intensity = timeBlend.lamp * 1.4;
+      sunDisc.material.color.setHex(tp.disc);
+
+      // Keep sky backdrop centered horizontally on boat
+      skyGroup.position.set(boat.x, 0, boat.z);
+      for (const c of clouds) {
+        c.mesh.position.x += c.speed * dt;
+        if (c.mesh.position.x > 220) c.mesh.position.x = -220;
+      }
+      for (const ar of auroraRibbons) {
+        ar.mesh.material.opacity = timeBlend.aurora;
+        if (timeBlend.aurora > 0.01) {
+          const pa = ar.mesh.geometry.attributes.position, arr = pa.array;
+          for (let i = 0; i < arr.length; i += 3) {
+            arr[i + 2] = ar.base[i + 2] + Math.sin(ar.base[i] * 0.03 + elapsed * 1.2 + ar.phase) * 14;
+          }
+          pa.needsUpdate = true;
+        }
+      }
 
       // Boat Sailing Physics
       if (isGameStarted && !fishing.active && !isModalOpen && !folderOpen) {
@@ -2356,10 +2408,21 @@
 
         nearestSpot = null; let minD = 16;
         for (const sp of fishingSpots) { const d = Math.hypot(boat.x - sp.x, boat.z - sp.z); if (d < minD) { minD = d; nearestSpot = sp; } }
+        nearDock = Math.hypot(boat.x, boat.z - mapBounds.southZ) < 20;
 
-        document.getElementById('btn-dock-shortcut').classList.toggle('hidden', Math.hypot(boat.x, boat.z - mapBounds.southZ) >= 20);
-        document.getElementById('cast-btn-label').textContent = nearestSpot ? '포인트!' : '캐스팅';
-        document.getElementById('cast-btn-sub').textContent = nearestSpot ? `${getDepthZone(nearestSpot.depthPct).label}` : `${dPct}% 수심`;
+        const actLbl = document.getElementById('action-label');
+        const actSub = document.getElementById('action-sub');
+        const actBtn = document.getElementById('btn-primary-action');
+        if (nearDock && !nearestSpot) {
+          actLbl.textContent = '항구 정박'; actSub.textContent = '어창/판매';
+          actBtn.classList.remove('animate-brass');
+        } else if (nearestSpot) {
+          actLbl.textContent = '캐스팅'; actSub.textContent = `${getDepthZone(nearestSpot.depthPct).label}`;
+          actBtn.classList.add('animate-brass');
+        } else {
+          actLbl.textContent = '캐스팅'; actSub.textContent = `${dPct}% 수심`;
+          actBtn.classList.remove('animate-brass');
+        }
         document.getElementById('minimap-status').textContent = nearestSpot ? `포인트 (${nearestSpot.depthPct}%)` : `${dz.label} ${dPct}%`;
       }
 
@@ -2382,30 +2445,24 @@
         const sa = elapsed * 1.6 + sp.phase;
         sp.shadow.position.set(Math.cos(sa) * 1.5, -0.3, Math.sin(sa) * 1.5); sp.shadow.rotation.z = -sa;
       }
-      for (const g of seagulls) {
-        g.a += g.s * dt;
-        g.group.position.set(g.cx + Math.cos(g.a) * g.r, g.h + Math.sin(elapsed * 2 + g.a) * 0.8, g.cz + Math.sin(g.a) * g.r);
-        g.group.rotation.y = -g.a;
-        const fl = Math.sin(elapsed * 8 + g.a) * 0.45; g.wL.rotation.z = fl; g.wR.rotation.z = -fl;
-      }
 
       updateFishing(dt);
 
-      // Portrait-Optimized Elevated Chase Camera
+      // SCENIC HORIZON SAILING CAMERA (Lower Elevation + Forward/Upward Look-At -> Top ~34% Sky & Horizon!)
       if (!isGameStarted) {
-        camera.position.set(Math.sin(elapsed * 0.15) * 32, 26, mapBounds.southZ + 22 + Math.cos(elapsed * 0.15) * 24);
-        camera.lookAt(0, 3, mapBounds.southZ - 14);
+        camera.position.set(Math.sin(elapsed * 0.14) * 28, 12, mapBounds.southZ + 22 + Math.cos(elapsed * 0.14) * 16);
+        camera.lookAt(0, 5, mapBounds.southZ - 42);
       } else if (fishing.active) {
         const sx = fishing.camShake > 0 ? (Math.random() - 0.5) * 1.5 : 0;
         const sy = fishing.camShake > 0 ? (Math.random() - 0.5) * 1.5 : 0;
         camTarget.set(boat.x + sx, 4.4 + sy, boat.z + 2.5);
         camera.position.lerp(camTarget, dt * 5.0);
-        camLook.set(boat.x, 1.0, boat.z - 32);
+        camLook.set(boat.x, 1.8, boat.z - 34);
         camera.lookAt(camLook);
       } else {
-        camTarget.set(boat.x, 30, boat.z + 30);
+        camTarget.set(boat.x, 11.8, boat.z + 25.5);
         camera.position.lerp(camTarget, dt * 4.8);
-        camLook.set(boat.x, 1.0, boat.z - 12);
+        camLook.set(boat.x, 4.5, boat.z - 32);
         camera.lookAt(camLook);
       }
 
