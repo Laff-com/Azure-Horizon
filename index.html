@@ -634,6 +634,140 @@
       height: 34px;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
     }
+
+    /* 11. Small Dark Navy Button Frame (ui_btn_small.png) */
+    body.ui-frame-btn-small .dredge-btn:not(.ui-circle-btn) {
+      background: transparent !important;
+      border-style: solid !important;
+      border-width: 7px 10px !important;
+      border-image-source: var(--ui-frame-btn-small) !important;
+      border-image-slice: 24% 16% fill !important;
+      border-image-repeat: stretch !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
+      color: var(--parchment);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+    body.ui-frame-btn-small #btn-top-dock {
+      height: auto;
+      min-height: 36px;
+      padding: 2px 8px;
+    }
+    body.ui-frame-btn-small #btn-sail-bait {
+      padding: 2px 6px;
+    }
+    body.ui-frame-btn-small #btn-cancel-cast,
+    body.ui-frame-btn-small #btn-cancel-battle {
+      padding: 2px 8px;
+    }
+
+    /* 12. Small Gold Brass Button Frame (ui_btn_gold.png) */
+    body.ui-frame-btn-gold .dredge-btn-gold:not(#btn-sail-action) {
+      background: transparent !important;
+      border-style: solid !important;
+      border-width: 7px 10px !important;
+      border-image-source: var(--ui-frame-btn-gold) !important;
+      border-image-slice: 24% 16% fill !important;
+      border-image-repeat: stretch !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      color: #1a1106 !important;
+      text-shadow: 0 1px 0 rgba(255, 245, 214, 0.45);
+      filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.65));
+    }
+    body.ui-frame-btn-gold #btn-folder-menu {
+      height: auto;
+      min-height: 36px;
+      padding: 2px 10px;
+    }
+    body.ui-frame-btn-gold #btn-set-sail,
+    body.ui-frame-btn-gold #btn-folder-return-dock,
+    body.ui-frame-btn-gold #btn-catch-store {
+      border-width: 9px 14px !important;
+      padding-top: 7px;
+      padding-bottom: 7px;
+    }
+
+    /* 13. Wide Sea/Depth Info Bar Frame (ui_info_bar.png) */
+    body.ui-frame-info-bar #sail-sea-pill {
+      background: transparent !important;
+      border-style: solid !important;
+      border-width: 7px 12px !important;
+      border-image-source: var(--ui-frame-info-bar) !important;
+      border-image-slice: 24% 10% fill !important;
+      border-image-repeat: stretch !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      padding: 2px 6px;
+      filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.62));
+    }
+
+    /* 14. Dramatic Bite Alert Banner (ui_bite_banner.png) */
+    body.ui-frame-bite-banner #btn-bite-banner {
+      background: transparent var(--ui-frame-bite-banner) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      width: min(336px, 92vw);
+      aspect-ratio: 21 / 9;
+      padding: 0 14% !important;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 8px 22px rgba(0, 0, 0, 0.82)) drop-shadow(0 0 18px rgba(250, 204, 21, 0.55));
+    }
+    body.ui-frame-bite-banner #btn-bite-banner.hidden {
+      display: none !important;
+    }
+    body.ui-frame-bite-banner #btn-bite-banner > div {
+      font-size: 22px;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    }
+
+    /* 15. Fish Basic Skill Alert Banners (ui_skill_dash_left / right / dive) */
+    #battle-alert-strip {
+      transition: transform 0.14s ease;
+    }
+    body.ui-frame-skill-dash-left #battle-alert-strip[data-alert-type="dash_left"],
+    body.ui-frame-skill-dash-right #battle-alert-strip[data-alert-type="dash_right"],
+    body.ui-frame-skill-dive #battle-alert-strip[data-alert-type="dive"] {
+      background-color: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      border-radius: 0 !important;
+      width: 100%;
+      max-width: 392px;
+      margin: 0 auto;
+      aspect-ratio: 4 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.96);
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.8));
+      font-size: 13px;
+      line-height: 1.25;
+    }
+    body.ui-frame-skill-dash-left #battle-alert-strip[data-alert-type="dash_left"].hidden,
+    body.ui-frame-skill-dash-right #battle-alert-strip[data-alert-type="dash_right"].hidden,
+    body.ui-frame-skill-dive #battle-alert-strip[data-alert-type="dive"].hidden {
+      display: none !important;
+    }
+    body.ui-frame-skill-dash-left #battle-alert-strip[data-alert-type="dash_left"] {
+      background: transparent var(--ui-frame-skill-dash-left) center / 100% 100% no-repeat !important;
+      padding: 0 7.5% 0 23% !important;
+      color: #fde68a;
+    }
+    body.ui-frame-skill-dash-right #battle-alert-strip[data-alert-type="dash_right"] {
+      background: transparent var(--ui-frame-skill-dash-right) center / 100% 100% no-repeat !important;
+      padding: 0 23% 0 7.5% !important;
+      color: #fde68a;
+    }
+    body.ui-frame-skill-dive #battle-alert-strip[data-alert-type="dive"] {
+      background: transparent var(--ui-frame-skill-dive) center / 100% 100% no-repeat !important;
+      padding: 0 7.5% 0 23% !important;
+      color: #a5f3fc;
+    }
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
@@ -767,7 +901,7 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-1">
-            <div class="dredge-panel px-2 py-1 flex items-center gap-1.5 text-[10px] font-bold">
+            <div id="sail-sea-pill" class="dredge-panel px-2 py-1 flex items-center gap-1.5 text-[10px] font-bold">
               <span id="sail-zone-dot" class="w-2 h-2 rounded-full bg-[#2f9e73]"></span>
               <span id="sail-sea-name" class="text-[#f0e7d5]">에메랄드 강</span>
               <span id="sail-depth-tag" class="text-[#6de0b3]">얕은 구역</span>
@@ -1069,7 +1203,8 @@
     const uiAssets = {
       icons: {},
       frames: {},
-      mapThumbs: {}
+      mapThumbs: {},
+      bobberImg: null
     };
 
     const UI_ICON_CANDIDATES = {
@@ -1095,6 +1230,13 @@
     const UI_FRAME_CANDIDATES = {
       'btn-cast': ['./assets/ui/ui_btn_cast.png', './assets/ui/btn_cast.png'],
       'btn-circle': ['./assets/ui/ui_btn_circle.png', './assets/ui/btn_circle.png'],
+      'btn-small': ['./assets/ui/ui_btn_small.png', './assets/ui/btn_small.png'],
+      'btn-gold': ['./assets/ui/ui_btn_gold.png', './assets/ui/btn_gold.png'],
+      'info-bar': ['./assets/ui/ui_info_bar.png', './assets/ui/info_bar.png'],
+      'bite-banner': ['./assets/ui/ui_bite_banner.png', './assets/ui/bite_banner.png'],
+      'skill-dash-left': ['./assets/ui/ui_skill_dash_left.png', './assets/ui/skill_dash_left.png'],
+      'skill-dash-right': ['./assets/ui/ui_skill_dash_right.png', './assets/ui/skill_dash_right.png'],
+      'skill-dive': ['./assets/ui/ui_skill_dive.png', './assets/ui/skill_dive.png'],
       slot: ['./assets/ui/ui_slot_frame.png', './assets/ui/ui_slot.png', './assets/ui/frame_card.png', './assets/ui/ui_card.png'],
       'gold-bar': ['./assets/ui/ui_gold_bar.png', './assets/ui/gold_bar.png'],
       hp: ['./assets/ui/ui_hp_bar.png', './assets/ui/ui_hp_frame.png', './assets/ui/frame_hp.png', './assets/ui/hp_bar_frame.png', './assets/ui/hp_bar.png'],
@@ -1104,7 +1246,7 @@
       joybase: ['./assets/ui/ui_joystick_base.png', './assets/ui/joystick_base.png', './assets/ui/ui_joystick.png'],
       joyknob: ['./assets/ui/ui_joystick_knob.png', './assets/ui/joystick_knob.png']
     };
-    const TRIM_FRAME_KEYS = new Set(['slot', 'modal', 'btn-rect']);
+    const TRIM_FRAME_KEYS = new Set(['slot', 'modal', 'btn-rect', 'btn-small', 'btn-gold', 'info-bar', 'bite-banner']);
 
     function expandCandidates(paths) {
       const out = [];
@@ -1147,37 +1289,47 @@
       return probeFirstImageMeta(paths).then(res => res ? res.url : null);
     }
 
-    // 9-slice / 프레임용 PNG 외곽의 빈 투명 여백을 자동 트림 (CORS/file:// 제한 시 원본 유지)
-    function trimTransparentPng(meta) {
-      if (!meta || !meta.img || !meta.w || !meta.h) return meta ? meta.url : null;
+    // 9-slice / 프레임용 PNG 외곽의 빈 투명 여백을 자동 트림 (모서리 미세 픽셀 무시, CORS/file:// 제한 시 원본 유지)
+    function trimTransparentToCanvas(meta) {
+      if (!meta || !meta.img || !meta.w || !meta.h) return null;
       try {
+        const w = meta.w, h = meta.h;
         const c = document.createElement('canvas');
-        c.width = meta.w; c.height = meta.h;
+        c.width = w; c.height = h;
         const ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(meta.img, 0, 0);
-        const data = ctx.getImageData(0, 0, meta.w, meta.h).data;
-        let x0 = meta.w, y0 = meta.h, x1 = 0, y1 = 0;
-        for (let y = 0; y < meta.h; y++) {
-          const row = y * meta.w * 4;
-          for (let x = 0; x < meta.w; x++) {
-            if (data[row + x * 4 + 3] > 24) {
-              if (x < x0) x0 = x;
-              if (x > x1) x1 = x;
-              if (y < y0) y0 = y;
-              if (y > y1) y1 = y;
-            }
+        const data = ctx.getImageData(0, 0, w, h).data;
+        const colCnt = new Int32Array(w);
+        const rowCnt = new Int32Array(h);
+        for (let y = 0; y < h; y++) {
+          const row = y * w * 4;
+          for (let x = 0; x < w; x++) {
+            if (data[row + x * 4 + 3] > 80) { colCnt[x]++; rowCnt[y]++; }
           }
         }
-        if (x1 <= x0 || y1 <= y0) return meta.url;
+        const minCol = Math.max(6, Math.round(h * 0.025));
+        const minRow = Math.max(6, Math.round(w * 0.025));
+        let x0 = 0, x1 = w - 1, y0 = 0, y1 = h - 1;
+        while (x0 < w && colCnt[x0] < minCol) x0++;
+        while (x1 > x0 && colCnt[x1] < minCol) x1--;
+        while (y0 < h && rowCnt[y0] < minRow) y0++;
+        while (y1 > y0 && rowCnt[y1] < minRow) y1--;
+        if (x1 <= x0 + 8 || y1 <= y0 + 8) return null;
         const tw = x1 - x0 + 1, th = y1 - y0 + 1;
-        if (tw >= meta.w - 4 && th >= meta.h - 4) return meta.url;
+        if (tw >= w - 4 && th >= h - 4) return null;
         const out = document.createElement('canvas');
         out.width = tw; out.height = th;
         out.getContext('2d').drawImage(c, x0, y0, tw, th, 0, 0, tw, th);
-        return out.toDataURL('image/png');
+        return out;
       } catch (e) {
-        return meta.url;
+        return null;
       }
+    }
+
+    function trimTransparentPng(meta) {
+      const out = trimTransparentToCanvas(meta);
+      if (!out) return meta ? meta.url : null;
+      try { return out.toDataURL('image/png'); } catch (e) { return meta.url; }
     }
 
     function applyUiFrame(key, meta) {
@@ -1227,6 +1379,12 @@
         let landscape = loaded.find(m => m.w >= m.h);
         if (portrait) applyUiFrame('modal', portrait);
         if (landscape) applyUiFrame('btn-rect', landscape);
+      }));
+      // 낚시 찌 스프라이트(ui_bobber.png) 로드
+      tasks.push(probeFirstImageMeta(['./assets/ui/ui_bobber.png', './assets/ui/bobber.png', './assets/ui/icon_bobber.png']).then(meta => {
+        if (meta && meta.img) {
+          uiAssets.bobberImg = meta.img;
+        }
       }));
       MAPS.forEach((m, idx) => {
         const cands = [
@@ -2641,7 +2799,8 @@
       shadowX: 0, shadowTargetX: 0, shadowDir: 1, shadowTimer: 0.8,
       rodX: 0, aimHalf: 0.23, aligned: true,
       powerRatio: 1.0, reelAngle: 0,
-      skillTimer: 2.8, dashDir: null, dashTimer: 0,
+      skillTimer: 2.3, dashDir: null, dashTimer: 0, dashMaxTimer: 1.65,
+      dashGrace: 0, dashStartX: null, lastPointerX: null,
       overheatTimer: 0, stunTimer: 0,
       isDiving: false, diveTimer: 0,
       surgeTimer: 0, nextSurgeIn: 5.5,
@@ -2659,22 +2818,26 @@
       e.preventDefault(); audio.init();
       fishCanvas.setPointerCapture(e.pointerId);
       fishing.touchStartX = e.clientX;
+      fishing.lastPointerX = e.clientX;
+      if (fishing.dashDir) fishing.dashStartX = e.clientX;
       fishing.rodX = pointerToNormX(e.clientX);
       handleFishingActionDown();
     });
     fishCanvas.addEventListener('pointermove', (e) => {
       if (!fishing.active) return;
+      fishing.lastPointerX = e.clientX;
       fishing.rodX = pointerToNormX(e.clientX);
-      if (fishing.dashDir && fishing.touchStartX !== null) {
-        const dx = e.clientX - fishing.touchStartX;
-        if (Math.abs(dx) > 36) {
+      if (fishing.dashDir && fishing.dashGrace <= 0) {
+        if (fishing.dashStartX === null) fishing.dashStartX = e.clientX;
+        const dx = e.clientX - fishing.dashStartX;
+        if (Math.abs(dx) > 30) {
           handleDashCounter(dx < 0 ? 'left' : 'right');
-          fishing.touchStartX = null;
+          fishing.dashStartX = null;
         }
       }
     });
-    fishCanvas.addEventListener('pointerup', () => { fishing.reeling = false; fishing.touchStartX = null; });
-    fishCanvas.addEventListener('pointercancel', () => { fishing.reeling = false; fishing.touchStartX = null; });
+    fishCanvas.addEventListener('pointerup', () => { fishing.reeling = false; fishing.touchStartX = null; fishing.dashStartX = null; });
+    fishCanvas.addEventListener('pointercancel', () => { fishing.reeling = false; fishing.touchStartX = null; fishing.dashStartX = null; });
 
     function pickFish(depthZoneId, forceLegend = false, inSpot = false) {
       const pool = FISH_DB.filter(f => f.map === state.currentMapId);
@@ -2728,7 +2891,7 @@
       fishing.shadowX = 0; fishing.shadowTargetX = (Math.random() - 0.5) * 1.0; fishing.shadowTimer = 0.85;
       fishing.rodX = 0; fishing.powerRatio = ratio;
       fishing.aimHalf = ratio < 0.85 ? 0.18 : 0.23;
-      fishing.skillTimer = 2.8; fishing.dashDir = null; fishing.dashTimer = 0;
+      fishing.skillTimer = 2.1 + Math.random() * 0.9; fishing.dashDir = null; fishing.dashTimer = 0; fishing.dashGrace = 0; fishing.dashStartX = null;
       fishing.overheatTimer = 0; fishing.stunTimer = 0;
       fishing.isDiving = false; fishing.diveTimer = 0;
       fishing.surgeTimer = 0; fishing.nextSurgeIn = 4.8 + Math.random() * 2.4;
@@ -2771,11 +2934,23 @@
       setTimeout(() => box.classList.add('hidden'), 950);
     }
 
-    function setBattleAlert(msg, show) {
+    function setBattleAlert(msg, show, type = 'warn') {
       const el = document.getElementById('battle-alert-strip');
-      if (!show) { el.classList.add('hidden'); return; }
+      if (!show) {
+        el.classList.add('hidden');
+        delete el.dataset.alertType;
+        return;
+      }
+      const prevType = el.dataset.alertType;
+      const wasHidden = el.classList.contains('hidden');
+      el.dataset.alertType = type;
       el.textContent = msg;
       el.classList.remove('hidden');
+      if (wasHidden || prevType !== type) {
+        el.classList.remove('animate-pop');
+        void el.offsetWidth;
+        el.classList.add('animate-pop');
+      }
     }
 
     function handleFishingActionDown() {
@@ -2816,14 +2991,16 @@
     function handleDashCounter(dir) {
       if (!fishing.active || fishing.phase !== 'FIGHTING' || !fishing.dashDir) return;
       if (dir === fishing.dashDir) {
-        const dmg = Math.round(fishing.maxStamina * 0.07);
+        const dmg = Math.round(fishing.maxStamina * 0.08);
         fishing.stamina = Math.max(0, fishing.stamina - dmg);
-        fishing.distance = Math.max(2, fishing.distance - 3.5);
-        fishing.tension = Math.max(28, fishing.tension - 10);
-        fishing.stunTimer = 0.9;
-        fishing.dashDir = null; fishing.dashTimer = 0;
+        fishing.distance = Math.max(2, fishing.distance - 4.0);
+        fishing.tension = Math.max(26, fishing.tension - 12);
+        fishing.stunTimer = 1.05;
+        fishing.dashDir = null; fishing.dashTimer = 0; fishing.dashStartX = null;
         audio.playCounter();
+        showReaction('COUNTER!', `대쉬 반격 -${dmg} HP!`, '#facc15');
         spawnDmg(`카운터 -${dmg}!`, fishCanvas.width * 0.5, fishCanvas.height * 0.52, '#facc15', true);
+        spawnSplash(fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.36), fishCanvas.height * 0.62, 18);
         setBattleAlert('', false);
       } else {
         failDash();
@@ -2831,11 +3008,12 @@
     }
 
     function failDash() {
-      fishing.dashDir = null; fishing.dashTimer = 0;
-      fishing.overheatTimer = 4.0;
-      fishing.distance += 5.5;
+      fishing.dashDir = null; fishing.dashTimer = 0; fishing.dashStartX = null;
+      fishing.overheatTimer = 3.5;
+      fishing.distance += 5.0;
+      fishing.camShake = 0.25;
       audio.playSnap();
-      setBattleAlert('🔥 대쉬 실패! 4초간 텐션 과열 & 도주!', true);
+      setBattleAlert('🔥 대쉬 대응 실패! 3.5초간 텐션 과열 & 도주!', true, 'warn');
     }
 
     function spawnSplash(x, y, c = 10) {
@@ -2890,13 +3068,29 @@
         }
 
         if (fishing.dashDir) {
+          fishing.dashGrace = Math.max(0, fishing.dashGrace - dt);
           fishing.dashTimer -= dt;
+          const remDash = Math.max(0, fishing.dashTimer).toFixed(1);
+          if (fishing.dashDir === 'left') {
+            setBattleAlert(`왼쪽 대쉬! 좌로 슬라이드! (${remDash}s)`, true, 'dash_left');
+          } else {
+            setBattleAlert(`오른쪽 대쉬! 우로 슬라이드! (${remDash}s)`, true, 'dash_right');
+          }
           if (fishing.dashTimer <= 0) failDash();
         }
         if (fishing.isDiving) {
           fishing.diveTimer -= dt;
-          setBattleAlert(`⬇️ 잠수! 손을 떼세요! (${Math.max(0, fishing.diveTimer).toFixed(1)}s · 거리 고정)`, true);
-          if (fishing.diveTimer <= 0) { fishing.isDiving = false; setBattleAlert('', false); }
+          if (Math.random() < dt * 10) {
+            const sx = fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.38);
+            const dn = Math.max(0, Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance)));
+            spawnSplash(sx, fishCanvas.height * (0.76 - dn * 0.26), 2);
+          }
+          setBattleAlert(`잠수! 손을 떼세요! (${Math.max(0, fishing.diveTimer).toFixed(1)}s · 거리 고정)`, true, 'dive');
+          if (fishing.diveTimer <= 0) {
+            fishing.isDiving = false;
+            setBattleAlert('', false);
+            spawnSplash(fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.38), fishCanvas.height * 0.62, 12);
+          }
         }
 
         if (fishing.surgeTimer > 0) {
@@ -2905,28 +3099,41 @@
         } else if (!fishing.isDiving && !fishing.dashDir && fishing.stunTimer <= 0) {
           fishing.nextSurgeIn -= dt;
           if (fishing.nextSurgeIn <= 0) {
-            fishing.surgeTimer = 1.5 + Math.random() * 0.5;
-            fishing.nextSurgeIn = 5.5 + Math.random() * 2.5;
+            fishing.surgeTimer = 1.4 + Math.random() * 0.5;
+            fishing.nextSurgeIn = 6.2 + Math.random() * 2.8;
             audio.playSplash();
-            setBattleAlert('🌊 광폭 도주! 물고기가 강하게 당깁니다!', true);
+            setBattleAlert('🌊 광폭 도주! 물고기가 강하게 당깁니다!', true, 'warn');
           }
         }
 
+        // 물고기 기본 스킬(좌/우 대쉬, 잠수) — 특수 기믹 플래그와 무관하게 상시 활성화
         if (!fishing.dashDir && !fishing.isDiving && fishing.stunTimer <= 0) {
           fishing.skillTimer -= dt;
           if (fishing.skillTimer <= 0) {
-            fishing.skillTimer = 3.0 + Math.random() * 1.6;
-            if (ENABLE_SPECIAL_GIMMICKS && Math.random() < gi.skillChance) {
-              if (Math.random() < 0.62) {
+            const basicChance = Math.max(0.68, (gi && gi.skillChance) ? gi.skillChance : 0.72);
+            fishing.skillTimer = 2.6 + Math.random() * 1.5;
+            if (Math.random() < basicChance) {
+              fishing.surgeTimer = 0;
+              if (Math.random() < 0.64) {
                 fishing.dashDir = Math.random() < 0.5 ? 'left' : 'right';
-                fishing.dashTimer = 1.45;
-                fishing.shadowTargetX = fishing.dashDir === 'left' ? -0.82 : 0.82;
+                fishing.dashMaxTimer = 1.65;
+                fishing.dashTimer = fishing.dashMaxTimer;
+                fishing.dashGrace = 0.14;
+                fishing.dashStartX = fishing.lastPointerX;
+                fishing.shadowTargetX = fishing.dashDir === 'left' ? -0.84 : 0.84;
                 audio.playDash();
-                setBattleAlert(fishing.dashDir === 'left' ? '◀ 왼쪽 대쉬! 좌로 슬라이드!' : '오른쪽 대쉬! 우로 슬라이드! ▶', true);
+                spawnSplash(fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.38), fishCanvas.height * 0.62, 12);
+                setBattleAlert(
+                  fishing.dashDir === 'left' ? '왼쪽 대쉬! 좌로 슬라이드! (1.7s)' : '오른쪽 대쉬! 우로 슬라이드! (1.7s)',
+                  true,
+                  fishing.dashDir === 'left' ? 'dash_left' : 'dash_right'
+                );
               } else {
                 fishing.isDiving = true;
-                fishing.diveTimer = 2.1 + Math.random() * 0.8;
+                fishing.diveTimer = 2.2 + Math.random() * 0.7;
                 audio.playDive();
+                spawnSplash(fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.38), fishCanvas.height * 0.62, 16);
+                setBattleAlert(`잠수! 손을 떼세요! (${fishing.diveTimer.toFixed(1)}s · 거리 고정)`, true, 'dive');
               }
             }
           }
@@ -3126,20 +3333,92 @@
       const rX = toX(fishing.rodX);
       const aimW = fishing.aimHalf * trackW;
 
-      if (fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
-        const bobY = h * 0.62 + Math.sin(t * 2.5) * 4;
+      if (fishing.phase === 'CASTING' || fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
         const tip3d = getRodGlbTip2D(w, h);
-        if (tip3d) {
-          fCtx.beginPath(); fCtx.moveTo(tip3d.x, tip3d.y); fCtx.lineTo(w * 0.5, bobY);
-          fCtx.strokeStyle = 'rgba(240,231,213,0.75)'; fCtx.lineWidth = 1.4; fCtx.stroke();
+        const lineStartX = tip3d ? tip3d.x : w * 0.5;
+        const lineStartY = tip3d ? tip3d.y : h * 0.92;
+        const bobSize = Math.min(72, Math.max(54, w * 0.14));
+
+        let bobX = w * 0.5;
+        let bobY = h * 0.62;
+        let bobTilt = Math.sin(t * 1.9) * 0.08;
+        let bobScale = 1.0;
+
+        if (fishing.phase === 'CASTING') {
+          const prog = Math.max(0, Math.min(1, 1 - fishing.phaseTimer / 0.55));
+          bobX = w * 0.5;
+          bobY = h * (0.88 - prog * 0.26) - Math.sin(prog * Math.PI) * (h * 0.16);
+          bobScale = 1.15 - prog * 0.15;
+          bobTilt = (1 - prog) * 0.45;
+        } else if (fishing.phase === 'WAITING') {
+          bobY = h * 0.62 + Math.sin(t * 2.4) * 4.5;
+        } else if (fishing.phase === 'BITE') {
+          bobX = w * 0.5 + Math.sin(t * 26) * 5.5;
+          bobY = h * 0.62 + 12 + Math.abs(Math.sin(t * 18)) * 7;
+          bobTilt = Math.sin(t * 24) * 0.26;
         }
-        fCtx.beginPath(); fCtx.arc(w * 0.5, bobY, 10, 0, Math.PI * 2);
-        fCtx.fillStyle = '#c9443a'; fCtx.fill();
-        fCtx.strokeStyle = '#fff4d4'; fCtx.lineWidth = 2.5; fCtx.stroke();
+
+        // 수면 잔물결 (대기/입질)
+        if (fishing.phase !== 'CASTING') {
+          const rPhase = (t * 0.55) % 1;
+          fCtx.save();
+          fCtx.beginPath();
+          fCtx.ellipse(w * 0.5, h * 0.62 + 8, 16 + rPhase * 34, 6 + rPhase * 11, 0, 0, Math.PI * 2);
+          fCtx.strokeStyle = `rgba(224, 247, 250, ${(1 - rPhase) * 0.48})`;
+          fCtx.lineWidth = 2;
+          fCtx.stroke();
+          fCtx.restore();
+        }
+
+        // 낚싯줄 (3D 낚싯대 끝 -> 찌 상단 안테나)
+        fCtx.beginPath();
+        fCtx.moveTo(lineStartX, lineStartY);
+        fCtx.quadraticCurveTo((lineStartX + bobX) * 0.5, Math.max(lineStartY, bobY) - 18, bobX, bobY - bobSize * 0.40 * bobScale);
+        fCtx.strokeStyle = fishing.phase === 'BITE' ? 'rgba(250,204,21,0.92)' : 'rgba(240,231,213,0.75)';
+        fCtx.lineWidth = fishing.phase === 'BITE' ? 2.0 : 1.4;
+        fCtx.stroke();
+
+        // 찌 스프라이트 (ui_bobber.png 우선, 없으면 클래식 찌 벡터 폴백)
+        fCtx.save();
+        fCtx.translate(bobX, bobY);
+        fCtx.rotate(bobTilt);
+        fCtx.scale(bobScale, bobScale);
+        if (uiAssets.bobberImg) {
+          fCtx.shadowColor = fishing.phase === 'BITE' ? 'rgba(250, 204, 21, 0.85)' : 'rgba(0, 0, 0, 0.55)';
+          fCtx.shadowBlur = fishing.phase === 'BITE' ? 16 : 8;
+          fCtx.drawImage(uiAssets.bobberImg, -bobSize * 0.5, -bobSize * 0.54, bobSize, bobSize);
+        } else {
+          // 폴백 클래식 찌
+          fCtx.beginPath(); fCtx.moveTo(0, -24); fCtx.lineTo(0, -10);
+          fCtx.strokeStyle = '#d4b483'; fCtx.lineWidth = 3; fCtx.stroke();
+          fCtx.beginPath(); fCtx.arc(0, 0, 12, Math.PI, 0);
+          fCtx.fillStyle = '#c9443a'; fCtx.fill();
+          fCtx.beginPath(); fCtx.arc(0, 0, 12, 0, Math.PI);
+          fCtx.fillStyle = '#f5ebd6'; fCtx.fill();
+          fCtx.beginPath(); fCtx.moveTo(-12, 0); fCtx.lineTo(12, 0);
+          fCtx.strokeStyle = '#b59867'; fCtx.lineWidth = 3; fCtx.stroke();
+          fCtx.beginPath(); fCtx.arc(0, 0, 12, 0, Math.PI * 2);
+          fCtx.strokeStyle = '#1f160d'; fCtx.lineWidth = 2; fCtx.stroke();
+        }
+        fCtx.restore();
+
+        // 입질 시 찌 위로 모여드는 타이밍 링
         if (fishing.phase === 'BITE') {
           const p = Math.max(0, fishing.phaseTimer / 1.4);
-          fCtx.beginPath(); fCtx.arc(w * 0.5, bobY, 18 + p * 64, 0, Math.PI * 2);
-          fCtx.strokeStyle = '#facc15'; fCtx.lineWidth = 4; fCtx.stroke();
+          fCtx.save();
+          fCtx.beginPath();
+          fCtx.arc(bobX, bobY, 22 + p * 68, 0, Math.PI * 2);
+          fCtx.strokeStyle = p < 0.35 ? '#fde047' : '#facc15';
+          fCtx.lineWidth = 4.5;
+          fCtx.shadowColor = '#facc15';
+          fCtx.shadowBlur = 12;
+          fCtx.stroke();
+          fCtx.beginPath();
+          fCtx.arc(bobX, bobY, 24, 0, Math.PI * 2);
+          fCtx.strokeStyle = 'rgba(255, 255, 255, 0.55)';
+          fCtx.lineWidth = 2;
+          fCtx.stroke();
+          fCtx.restore();
         }
       }
 
@@ -3154,14 +3433,22 @@
         fCtx.lineWidth = 2; fCtx.strokeStyle = fishing.aligned ? '#6de0b3' : '#f2a69f'; fCtx.stroke();
         fCtx.restore();
 
-        // Dash Curved Arrow
+        // Dash Curved Arrow & Dive Ripple Ring on Water
         if (fishing.dashDir) {
           const dir = fishing.dashDir === 'left' ? -1 : 1;
+          const pulse = 0.85 + 0.15 * Math.sin(t * 14);
           fCtx.save();
-          fCtx.strokeStyle = 'rgba(255, 250, 230, 0.92)'; fCtx.lineWidth = 8; fCtx.lineCap = 'round';
-          fCtx.beginPath(); fCtx.moveTo(w * 0.5 - dir * 50, fishY - 40); fCtx.quadraticCurveTo(w * 0.5, fishY - 62, w * 0.5 + dir * 78, fishY - 40); fCtx.stroke();
-          fCtx.fillStyle = 'rgba(255, 250, 230, 0.95)';
-          fCtx.beginPath(); fCtx.moveTo(w * 0.5 + dir * 94, fishY - 38); fCtx.lineTo(w * 0.5 + dir * 68, fishY - 54); fCtx.lineTo(w * 0.5 + dir * 68, fishY - 22); fCtx.closePath(); fCtx.fill();
+          fCtx.shadowColor = '#facc15'; fCtx.shadowBlur = 14;
+          fCtx.strokeStyle = `rgba(254, 240, 138, ${pulse})`; fCtx.lineWidth = 9; fCtx.lineCap = 'round';
+          fCtx.beginPath(); fCtx.moveTo(w * 0.5 - dir * 54, fishY - 40); fCtx.quadraticCurveTo(w * 0.5, fishY - 66, w * 0.5 + dir * 82, fishY - 40); fCtx.stroke();
+          fCtx.fillStyle = `rgba(254, 240, 138, ${pulse})`;
+          fCtx.beginPath(); fCtx.moveTo(w * 0.5 + dir * 98, fishY - 38); fCtx.lineTo(w * 0.5 + dir * 70, fishY - 56); fCtx.lineTo(w * 0.5 + dir * 70, fishY - 20); fCtx.closePath(); fCtx.fill();
+          fCtx.restore();
+        } else if (fishing.isDiving) {
+          const dp = (t * 1.4) % 1;
+          fCtx.save();
+          fCtx.beginPath(); fCtx.ellipse(sX, fishY + 6, 18 + dp * 42, 7 + dp * 16, 0, 0, Math.PI * 2);
+          fCtx.strokeStyle = `rgba(103, 232, 249, ${(1 - dp) * 0.85})`; fCtx.lineWidth = 3; fCtx.stroke();
           fCtx.restore();
         }
 
