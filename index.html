@@ -17,7 +17,8 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "https://unpkg.com/three@0.160.0/build/three.module.js"
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
       }
     }
   </script>
@@ -619,6 +620,7 @@
 
   <script type="module">
     import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     // =========================================================================
     // 1. GITHUB PAGES / LOCAL STATIC PNG AUTO-DETECTION ASSET MANAGER
@@ -1141,11 +1143,11 @@
 
     // Floating Low-Poly Clouds for Horizon Atmosphere
     const clouds = [];
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, flatShading: true, transparent: true, opacity: 0.88, fog: false });
+    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x555050, transparent: true, opacity: 0.88, fog: false });
     for (let i = 0; i < 14; i++) {
       const cg = new THREE.Group();
       for (let p = 0; p < 3; p++) {
-        const m = new THREE.Mesh(new THREE.DodecahedronGeometry(6 + (p === 1 ? 3 : 0), 0), cloudMat);
+        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(6 + (p === 1 ? 3 : 0), 2), cloudMat);
         m.position.set((p - 1) * 6.5, (p % 2) * 1.5, (p % 2) * 2);
         m.scale.set(1.3, 0.58, 0.95);
         cg.add(m);
@@ -1156,9 +1158,9 @@
     }
 
     const TIME_PRESETS = [
-      { label: '낮', icon: '☀️', sky: new THREE.Color(0x7fd4fa), fog: new THREE.Color(0xa6e5ff), fogD: 0.0016, sunC: new THREE.Color(0xfffbeb), sunI: 1.2, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, orbColor: 0xfff7cc, orbY: 115 },
-      { label: '노을', icon: '🌅', sky: new THREE.Color(0xf27d3b), fog: new THREE.Color(0xfba665), fogD: 0.0020, sunC: new THREE.Color(0xfde047), sunI: 1.05, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.76, lamp: 1.6, orbColor: 0xffd166, orbY: 44 },
-      { label: '밤·오로라', icon: '🌌', sky: new THREE.Color(0x0c1733), fog: new THREE.Color(0x14264f), fogD: 0.0024, sunC: new THREE.Color(0x93c5fd), sunI: 0.52, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.60, lamp: 3.4, orbColor: 0xe2f1ff, orbY: 96 }
+      { label: '낮', icon: '☀️', sky: new THREE.Color(0x5f9fc4), fog: new THREE.Color(0xd6ebe2), fogD: 0.0016, sunC: new THREE.Color(0xfffbeb), sunI: 1.2, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, orbColor: 0xfff7cc, orbY: 115 },
+      { label: '노을', icon: '🌅', sky: new THREE.Color(0x5b5a8c), fog: new THREE.Color(0xf2b490), fogD: 0.0020, sunC: new THREE.Color(0xfde047), sunI: 1.05, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.76, lamp: 1.6, orbColor: 0xffd166, orbY: 44 },
+      { label: '밤·오로라', icon: '🌌', sky: new THREE.Color(0x070d24), fog: new THREE.Color(0x1c3353), fogD: 0.0024, sunC: new THREE.Color(0x93c5fd), sunI: 0.52, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.60, lamp: 3.4, orbColor: 0xe2f1ff, orbY: 96 }
     ];
     let currentTimeIdx = 0;
     const timeBlend = {
@@ -1168,10 +1170,62 @@
     };
     scene.background = timeBlend.sky.clone();
 
-    // Animated Low-Poly Ocean
+    // 그라데이션 하늘 + 겹겹의 먼 산 + 반딧불
+    const R = camera.far * 0.95;
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false,
+      uniforms: { hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 } },
+      vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: `uniform vec3 hor, top, sunC, sun; uniform float night; varying vec3 d;
+        void main(){
+          vec3 n = normalize(d);
+          vec3 c = mix(hor, top, pow(clamp(n.y*2.2,0.,1.), .7));
+          float s = max(dot(n,sun),0.);
+          c += sunC*(pow(s,8.)*.18 + pow(s,90.)*.35);
+          vec3 q = floor(n*260.);
+          c += night * step(.9975, fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5)) * smoothstep(.03,.2,n.y);
+          gl_FragColor = vec4(c,1.);
+          #include <colorspace_fragment>
+        }`
+    });
+    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 20), skyMat);
+    skyDome.renderOrder = -1; scene.add(skyDome);
+    const ranges = [0.88, 0.82, 0.76].map((k, i) => {
+      const geo = new THREE.CylinderGeometry(R * k, R * k, 1, 160, 1, true), p = geo.attributes.position;
+      for (let v = 0; v < p.count; v++) {
+        const a = Math.atan2(p.getZ(v), p.getX(v));
+        p.setY(v, p.getY(v) > 0 ? R * k * (0.075 - i * 0.02 + 0.022 * Math.sin(a * (5 + i * 2) + i) + 0.01 * Math.sin(a * 17 + i * 4)) : -8);
+      }
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide }));
+      scene.add(m); return m;
+    });
+    const flyGeo = new THREE.BufferGeometry();
+    flyGeo.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 360 }, (_, i) => (Math.random() - 0.5) * (i % 3 === 1 ? 14 : 90)), 3));
+    const flies = new THREE.Points(flyGeo, new THREE.PointsMaterial({ color: 0xffe6a8, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    scene.add(flies);
+
+    // Animated Ocean
     const waterGeo = new THREE.PlaneGeometry(1600, 1600, 68, 68);
     waterGeo.rotateX(-Math.PI / 2);
-    const waterMat = new THREE.MeshPhongMaterial({ color: 0x1fb89a, shininess: 95, specular: 0x99f6e4, flatShading: true });
+    const waterMat = new THREE.ShaderMaterial({
+      uniforms: { deep: { value: new THREE.Color(0x1fb89a) }, hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, dens: { value: 0.0016 } },
+      vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }',
+      fragmentShader: `uniform vec3 deep, hor, top, sunC, sun; uniform float t, dens; varying vec3 w;
+        void main(){
+          vec2 p = w.xz;
+          vec3 n = normalize(cross(dFdx(w), dFdy(w)));
+          n.xz += .07*vec2(sin(p.x*.53+t*1.3)+sin((p.x+p.y)*.91-t), cos(p.y*.47+t)+sin((p.x-p.y)*.77+t*1.6));
+          n = normalize(n);
+          vec3 v = normalize(cameraPosition - w);
+          float f = pow(1. - max(dot(n,v),0.), 3.);
+          vec3 c = mix(mix(deep*.3, top*.45, .35), mix(hor, top, .35), clamp(f,0.,.85));
+          c += sunC * (pow(max(dot(reflect(-v,n), sun),0.), 140.)*1.4);
+          float d = length(cameraPosition - w);
+          c = mix(c, hor, 1. - exp(-dens*dens*d*d));
+          gl_FragColor = vec4(c,1.);
+          #include <colorspace_fragment>
+        }`
+    });
     const waterMesh = new THREE.Mesh(waterGeo, waterMat);
     scene.add(waterMesh);
     const waterBasePos = waterGeo.attributes.position.array.slice();
@@ -1214,7 +1268,7 @@
       islands = []; fishingSpots = [];
 
       const cfg = MAPS.find(m => m.id === mapId) || MAPS[0];
-      waterMat.color.setHex(cfg.waterColor);
+      waterMat.uniforms.deep.value.setHex(cfg.waterColor);
       currentWaveAmp = cfg.waveAmp;
 
       const halfW = cfg.width * 0.5, halfH = cfg.height * 0.5;
@@ -1331,28 +1385,32 @@
     boatVisual.add(boatModelHolder, captainHolder);
     let boatSpriteRef = null;
 
-    function rebuildBoatMesh() {
-      while (boatModelHolder.children.length > 0) boatModelHolder.remove(boatModelHolder.children[0]);
-      boatSpriteRef = null;
-      const eqBoat = getEquipped('boats');
-      const tier = eqBoat.tier;
-      const playImg = assets.getPlayImage(eqBoat.img);
+    // GLB 모델 설정: 방향/크기/선장 위치가 어긋나면 여기만 수정
+    const GLB_CFG = { boatYaw: Math.PI, captainYaw: Math.PI, captainHeight: 1.8, captainPos: [0, 1.0, -1.05] };
+    const gltfLoader = new GLTFLoader(), glbCache = {};
+    function loadGLB(holder, url, size, byHeight, yaw, pos) {
+      holder.userData.want = url;
+      (glbCache[url] ||= gltfLoader.loadAsync(url).catch(() => null)).then(g => {
+        if (!g || holder.userData.want !== url || holder.userData.shown === url) return;
+        const m = g.scene;
+        m.removeFromParent(); m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
+        const box = new THREE.Box3().setFromObject(m), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
+        const k = size / (byHeight ? dim.y : Math.max(dim.x, dim.z));
+        m.scale.setScalar(k); m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+        const wrap = new THREE.Group(); wrap.add(m); wrap.rotation.y = yaw; wrap.position.set(...pos);
+        holder.clear(); holder.add(wrap); holder.userData.shown = url;
+        const clip = g.animations.find(a => /idle/i.test(a.name)) || g.animations[0];
+        holder.userData.mixer = clip ? new THREE.AnimationMixer(m) : null;
+        if (clip) holder.userData.mixer.clipAction(clip).play();
+      });
+    }
 
-      // If user provided boat_1.png ~ boat_8.png (or _play.png), render crisp Sprite on the 3D ocean!
-      if (playImg) {
-        const tex = new THREE.Texture(playImg);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.needsUpdate = true;
-        const sprMat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false });
-        const spr = new THREE.Sprite(sprMat);
-        const s = 5.6 + (tier - 1) * 0.55;
-        spr.scale.set(s, s, 1);
-        spr.position.set(0, s * 0.34, 0);
-        spr.userData.baseScale = s;
-        boatSpriteRef = spr;
-        boatModelHolder.add(spr);
-        return;
-      }
+    function rebuildBoatMesh() {
+      const eqBoat = getEquipped('boats'), tier = eqBoat.tier;
+      const url = eqBoat.img.replace(/\.png$/, '.glb');
+      if (boatModelHolder.userData.shown === url) return;
+      boatModelHolder.clear(); boatModelHolder.userData = {};
+      queueMicrotask(() => loadGLB(boatModelHolder, url, 6 + (tier - 1) * 0.55, false, GLB_CFG.boatYaw, [0, -0.25, 0]));
 
       const hullC = [0x8b5a2b, 0x2dd4bf, 0xc9443a, 0x0ea5c6, 0x1d4ed8, 0x7f1d1d, 0x78350f, 0xf0e7d5];
       const accC = [0xfde68a, 0xf8fafc, 0xfef3c7, 0xffffff, 0xfbbf24, 0x94a3b8, 0x38bdf8, 0xb59867];
@@ -1380,20 +1438,10 @@
     }
 
     function rebuildCaptainOnBoat() {
-      while (captainHolder.children.length > 0) captainHolder.remove(captainHolder.children[0]);
-      const cap = getCaptain();
-      const playImg = assets.getPlayImage(cap.img);
-
-      if (playImg) {
-        const tex = new THREE.Texture(playImg);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        tex.needsUpdate = true;
-        const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false }));
-        spr.scale.set(2.2, 2.6, 1);
-        spr.position.set(0, 2.55, -0.85);
-        captainHolder.add(spr);
-        return;
-      }
+      const cap = getCaptain(), url = cap.img.replace(/\.png$/, '.glb');
+      if (captainHolder.userData.shown === url) return;
+      captainHolder.clear(); captainHolder.userData = {};
+      queueMicrotask(() => loadGLB(captainHolder, url, GLB_CFG.captainHeight, true, GLB_CFG.captainYaw, GLB_CFG.captainPos));
 
       const g = new THREE.Group();
       const coat = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.44, 0.95, 6), new THREE.MeshStandardMaterial({ color: cap.coat, flatShading: true }));
@@ -2274,7 +2322,7 @@
 
     function openModal(tab) {
       setFolderOpen(false);
-      isModalOpen = true; activeTab = tab;
+      isModalOpen = true; activeTab = tab; gearPage = null;
       const m = document.getElementById('menu-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
       renderModalBody();
@@ -2289,6 +2337,43 @@
       map: '해역 선택', shop: '항구 상점', gear: '장비 & 선장',
       cargo: '어창 · 어시장', bistro: '계약 식당', dex: '어류 도감 (60종)'
     };
+
+    let gearPage = null;
+    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '보트', captain: '캐릭터', baits: '미끼' };
+    function gearIcon(cat, color) {
+      const d = {
+        rods: '<path d="M12 88L84 14Q96 40 80 70"/><circle cx="34" cy="70" r="9"/>',
+        reels: '<circle cx="46" cy="54" r="28"/><circle cx="46" cy="54" r="10"/><path d="M62 40L80 22h12"/>',
+        lines: '<ellipse cx="50" cy="26" rx="28" ry="10"/><path d="M22 26v48c0 13 56 13 56 0V26M22 44q28 13 56 0M22 60q28 13 56 0"/>',
+        boats: '<path d="M8 62h84L76 84H24zM30 62V42h32v20M46 42V14l24 12-24 7"/>'
+      }[cat];
+      return `<svg viewBox="0 0 100 100" class="w-4/5 h-4/5" fill="none" stroke="${color || '#c9b58b'}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+    }
+    function gearEntries(cat) {
+      const emo = e => `<span class="text-7xl">${e}</span>`;
+      if (cat === 'captain') return CAPTAINS.map(c => ({ img: c.img, fb: emo(c.emoji), name: c.name, sub: c.perk, on: getCaptain().id === c.id, act: `window._setCap('${c.id}')` }));
+      if (cat === 'baits') return BAITS.map(x => { const n = state.baits[x.id] || 0; return { img: x.img, fb: emo(x.icon), name: x.name, sub: x.infinite ? '무제한' : `${n}개 보유`, on: state.equippedBait === x.id, act: (x.infinite || n > 0) ? `window._gearBait('${x.id}')` : '' }; });
+      return SHOP_ITEMS[cat].map((it, i) => {
+        const own = state.owned[cat].includes(it.id);
+        const stat = { rods: `장비력 ${it.power}`, reels: `안정 ${it.stability}`, lines: `내구 ${it.durability}`, boats: `속도 ${it.speed} · ${it.cargo}칸` }[cat];
+        return { img: it.img, fb: gearIcon(cat, it.color || `hsl(${i * 43 + 20} 55% 62%)`), name: it.name, sub: own ? stat : `${stat} · 미보유`, on: state.equipped[cat] === it.id, act: own ? `window._eqItem('${cat}','${it.id}')` : '' };
+      });
+    }
+    function gearCard(e, act, label) {
+      return `<button ${act ? `onclick="${act}"` : 'disabled'} class="dredge-card p-2 flex flex-col items-center gap-1 text-center ${label === undefined && e.on ? 'ring-2 ring-[#e8cf9b]' : ''} ${act ? '' : 'opacity-40'}">
+        <div class="w-full aspect-square bg-[#0d141a] rounded flex items-center justify-center overflow-hidden">${assets.renderImgOrFallback(e.img, e.fb, 'w-full h-full object-contain p-1')}</div>
+        <div class="text-xs font-bold text-[#f0e7d5]">${label || e.name}</div>
+        <div class="text-[10px] text-[#e8cf9b]">${label ? e.name : (e.on ? '장착 중 · ' : '') + e.sub}</div></button>`;
+    }
+    function renderGear() {
+      if (!gearPage) return `<div class="text-xs text-center text-[#93a3ad] mb-2">종합 장비력 ${getGearPower()}</div><div class="grid grid-cols-2 gap-2">` +
+        Object.entries(GEAR_PAGES).map(([k, t]) => { const l = gearEntries(k); return gearCard(l.find(e => e.on) || l[0], `window._gearPage('${k}')`, `📁 ${t}`); }).join('') + `</div>`;
+      return `<button onclick="window._gearPage('')" class="dredge-btn px-3 py-1.5 text-xs font-bold mb-2">← 장비 폴더</button>
+        <span class="text-sm font-bold ml-2">${GEAR_PAGES[gearPage]}</span>
+        <div class="grid grid-cols-2 gap-2">${gearEntries(gearPage).map(e => gearCard(e, e.act)).join('')}</div>`;
+    }
+    window._gearPage = p => { gearPage = p || null; renderModalBody(); document.getElementById('modal-body').scrollTop = 0; };
+    window._gearBait = id => { state.equippedBait = id; saveState(); updateHUD(); renderModalBody(); };
 
     function renderModalBody() {
       document.getElementById('modal-title').textContent = TAB_TITLES[activeTab] || '';
@@ -2372,31 +2457,7 @@
           el.innerHTML = `<div class="grid grid-cols-5 gap-1 mb-3">${tabs}</div><div class="flex flex-col gap-2">${cards}</div>`;
         }
       } else if (activeTab === 'gear') {
-        const b = getEquipped('boats');
-        const caps = CAPTAINS.map(c => {
-          const on = state.captainId === c.id;
-          return `<div class="p-2.5 ${on ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="w-11 h-11 bg-[#0d141a] border border-[#8f7447] rounded flex items-center justify-center shrink-0 overflow-hidden">${assets.renderImgOrFallback(c.img, `<span class="text-2xl">${c.emoji}</span>`, 'w-full h-full object-cover')}</div>
-              <div class="min-w-0"><div class="text-xs font-bold text-[#f0e7d5]">${c.name}</div><div class="text-[11px] font-bold text-[#e8cf9b]">${c.perk}</div></div>
-            </div>
-            <button onclick="window._setCap('${c.id}')" ${on ? 'disabled' : ''} class="${on ? 'bg-[#1b2e26] text-[#6de0b3] border border-[#2f9e73] rounded' : 'dredge-btn-gold'} px-3 py-1.5 text-xs font-bold shrink-0">${on ? '승선 중' : '선택'}</button>
-          </div>`;
-        }).join('');
-        el.innerHTML = `
-          <div class="grid grid-cols-2 gap-2 mb-3 text-center text-xs">
-            <div class="dredge-card p-2"><div class="text-[#93a3ad] text-[10px]">종합 장비력</div><div class="font-black text-base text-[#e8cf9b]">${getGearPower()}</div></div>
-            <div class="dredge-card p-2"><div class="text-[#93a3ad] text-[10px]">선박 속도 / 어창</div><div class="font-black text-base text-[#6de0b3]">${b.speed} / ${b.cargo}칸</div></div>
-          </div>
-          <div class="text-xs font-bold text-[#b59867] mb-1.5">선장 선택</div>
-          <div class="flex flex-col gap-1.5 mb-3">${caps}</div>
-          ${[{ cat: 'rods', t: '보유 낚싯대' }, { cat: 'reels', t: '보유 릴' }, { cat: 'lines', t: '보유 낚싯줄' }, { cat: 'boats', t: '보유 선박' }].map(s => `
-            <div class="mb-2.5"><div class="text-xs font-bold text-[#b59867] mb-1">${s.t}</div>
-            <div class="flex flex-wrap gap-1.5">${SHOP_ITEMS[s.cat].filter(i => state.owned[s.cat].includes(i.id)).map(i => `
-              <button onclick="window._eqItem('${s.cat}','${i.id}')" class="px-2.5 py-1.5 text-xs font-bold ${state.equipped[s.cat] === i.id ? 'dredge-btn-gold' : 'dredge-btn'}">${i.name}</button>
-            `).join('')}</div></div>
-          `).join('')}
-        `;
+        el.innerHTML = renderGear();
       } else if (activeTab === 'cargo') {
         const cap = getCaptain(), maxC = getEquipped('boats').cargo;
         const free = getRestaurant().slots - state.cookingJobs.length;
@@ -2758,6 +2819,18 @@
       const pa = waterGeo.attributes.position, arr = pa.array;
       for (let i = 0; i < arr.length; i += 3) arr[i + 1] = getWaveHeight(waterBasePos[i], waterBasePos[i + 2], elapsed, currentWaveAmp);
       pa.needsUpdate = true; waterGeo.computeVertexNormals();
+
+      // 하늘·바다 색 동기화
+      for (const h of [boatModelHolder, captainHolder]) h.userData.mixer?.update(dt);
+      const su = skyMat.uniforms, wu = waterMat.uniforms;
+      skyDome.position.copy(camera.position);
+      su.sun.value.copy(celestialOrb.position).sub(camera.position).normalize();
+      su.night.value = Math.max(0, (timeBlend.lamp - 1.6) / 1.8);
+      for (const u of [su, wu]) { u.hor.value.copy(timeBlend.fog); u.top.value.copy(timeBlend.sky); u.sunC.value.copy(timeBlend.sunC); }
+      wu.sun.value.copy(su.sun.value); wu.t.value = elapsed; wu.dens.value = timeBlend.fogD;
+      ranges.forEach((m, i) => { m.position.set(camera.position.x, 0, camera.position.z); m.material.color.copy(timeBlend.fog).lerp(timeBlend.sky, 0.3 + i * 0.3).multiplyScalar(0.92 - i * 0.12); });
+      flies.position.set(boat.x + Math.sin(elapsed * 0.2) * 3, 8 + Math.sin(elapsed * 0.5), boat.z);
+      flies.material.opacity = 0.35 + Math.min(0.5, timeBlend.lamp * 0.2);
 
       // Boat Bobbing
       boatGroup.position.set(boat.x, getWaveHeight(boat.x, boat.z, elapsed, currentWaveAmp), boat.z);
