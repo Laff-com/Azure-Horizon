@@ -1205,16 +1205,16 @@
     scene.add(flies);
 
     // Animated Ocean
-    const waterGeo = new THREE.PlaneGeometry(1600, 1600, 68, 68);
+    const waterGeo = new THREE.PlaneGeometry(1600, 1600, 96, 96);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.ShaderMaterial({
-      uniforms: { deep: { value: new THREE.Color(0x1fb89a) }, hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, dens: { value: 0.0016 } },
+      uniforms: { amp: { value: 0.22 }, deep: { value: new THREE.Color(0x1fb89a) }, hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, dens: { value: 0.0016 } },
       vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }',
-      fragmentShader: `uniform vec3 deep, hor, top, sunC, sun; uniform float t, dens; varying vec3 w;
+      fragmentShader: `uniform vec3 deep, hor, top, sunC, sun; uniform float t, dens, amp; varying vec3 w;
         void main(){
           vec2 p = w.xz;
-          vec3 n = normalize(cross(dFdx(w), dFdy(w)));
-          n.xz += .07*vec2(sin(p.x*.53+t*1.3)+sin((p.x+p.y)*.91-t), cos(p.y*.47+t)+sin((p.x-p.y)*.77+t*1.6));
+          vec3 n = normalize(vec3(-.0385*cos(p.x*.07+t*1.7)*amp, 1., .027*sin(p.y*.06+t*1.4)*amp));
+          n.xz += .07*exp(-length(cameraPosition-w)*.008)*vec2(sin(p.x*.53+t*1.3)+sin((p.x+p.y)*.91-t), cos(p.y*.47+t)+sin((p.x-p.y)*.77+t*1.6));
           n = normalize(n);
           vec3 v = normalize(cameraPosition - w);
           float f = pow(1. - max(dot(n,v),0.), 3.);
@@ -1251,6 +1251,7 @@
       return { id: 'deep', label: '깊은 구역', color: '#e8cf9b' };
     }
 
+    const SPOT_R = 17; // 낚시 포인트 반경
     function createPine(s = 1) {
       const g = new THREE.Group();
       const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.4 * s, 1.8 * s, 5), new THREE.MeshStandardMaterial({ color: 0x6b4423, flatShading: true }));
@@ -1343,13 +1344,15 @@
         const depthPct = getDepthPct(z), dz = getDepthZone(depthPct);
         const g = new THREE.Group(); g.position.set(x, 0.35, z);
         const ring = new THREE.Mesh(
-          new THREE.RingGeometry(2.6, 3.4, 20),
+          new THREE.RingGeometry(SPOT_R - 1, SPOT_R, 64),
           new THREE.MeshBasicMaterial({ color: dz.id === 'deep' ? 0xe8cf9b : dz.id === 'mid' ? 0x7dd3fc : 0x2f9e73, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
         );
         ring.rotation.x = -Math.PI / 2; g.add(ring);
         const sh = new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.8, 5), new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.5 }));
         sh.rotation.x = Math.PI / 2; sh.position.y = -0.35; g.add(sh);
         mapGroup.add(g);
+        const disc = new THREE.Mesh(new THREE.CircleGeometry(SPOT_R, 48), new THREE.MeshBasicMaterial({ color: ring.material.color, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }));
+        disc.rotation.x = -Math.PI / 2; g.add(disc);
         fishingSpots.push({ x, z, depthPct, depthZone: dz.id, phase: idx * 0.85, group: g, ring, shadow: sh });
       });
 
@@ -1386,7 +1389,31 @@
     let boatSpriteRef = null;
 
     // GLB 모델 설정: 방향/크기/선장 위치가 어긋나면 여기만 수정
-    const GLB_CFG = { boatYaw: -Math.PI / 2, captainYaw: Math.PI, captainHeight: 1.8, captainPos: [0, 0.4, -0.6] };
+    const GLB_CFG = { boatYaw: -Math.PI / 2, captainYaw: Math.PI, captainHeight: 3.0, captainPos: [0, 0.4, -0.6] };
+    // 뼈대 없는 선장 모델을 정점 셰이더로 움직임 (숨쉬기·고개·팔·손 흔들기·기울임)
+    const rigU = { uT: { value: 0 }, uLean: { value: 0 }, uWave: { value: 0 } };
+    function rigCaptain(mesh) {
+      const mat = mesh.material;
+      if (mat.userData.rigged) return;
+      mat.userData.rigged = true; mesh.frustumCulled = false;
+      mesh.geometry.computeBoundingBox();
+      const bb = mesh.geometry.boundingBox, uMid = { value: bb.getCenter(new THREE.Vector3()) }, uHalf = { value: (bb.max.y - bb.min.y) / 2 };
+      mat.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, rigU, { uMid, uHalf });
+        sh.vertexShader = 'uniform float uT, uLean, uWave, uHalf; uniform vec3 uMid;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          { vec3 q = (transformed - uMid) / uHalf; float s = q.x < 0. ? -1. : 1.;
+            float arm = smoothstep(.17,.27,abs(q.x)) * smoothstep(-.22,-.05,q.y) * (1. - smoothstep(.55,.66,q.y));
+            float a = arm * (.33 + .07*sin(uT*1.7+s) - (s > 0. ? uWave*(1.7 + .3*sin(uT*10.)) : 0.));
+            vec2 o = vec2(s*.17,.52), r = q.xy - o;
+            q.xy = o + vec2(cos(a)*r.x + s*sin(a)*r.y, -s*sin(a)*r.x + cos(a)*r.y);
+            float head = smoothstep(.6,.7,q.y), h = head*sin(uT*.6)*.45;
+            q.xz = mat2(cos(h),-sin(h),sin(h),cos(h)) * q.xz;
+            q.z *= 1. + .05*sin(uT*2.3)*smoothstep(.05,.3,q.y)*(1.-head);
+            q.x += sin(uT*1.3)*.022*(q.y+1.); q.z += uLean*.08*(q.y+1.);
+            transformed = q*uHalf + uMid; }`);
+      };
+      mat.needsUpdate = true;
+    }
     const gltfLoader = new GLTFLoader(), glbCache = {};
     function loadGLB(holder, url, size, byHeight, yaw, pos) {
       holder.userData.want = url;
@@ -1405,6 +1432,7 @@
         const clip = g.animations.find(a => /idle/i.test(a.name)) || g.animations[0];
         holder.userData.mixer = clip ? new THREE.AnimationMixer(m) : null;
         if (clip) holder.userData.mixer.clipAction(clip).play();
+        else if (byHeight) m.traverse(o => o.isMesh && rigCaptain(o));
       });
     }
 
@@ -1693,7 +1721,7 @@
     fishCanvas.addEventListener('pointerup', () => { fishing.reeling = false; fishing.touchStartX = null; });
     fishCanvas.addEventListener('pointercancel', () => { fishing.reeling = false; fishing.touchStartX = null; });
 
-    function pickFish(depthZoneId, forceLegend = false) {
+    function pickFish(depthZoneId, forceLegend = false, inSpot = false) {
       const pool = FISH_DB.filter(f => f.map === state.currentMapId);
       if (forceLegend) {
         const top = pool.filter(f => f.prefDepth === 'deep');
@@ -1708,6 +1736,7 @@
         if (bait.boost > 0 && f.prefDepth !== 'shallow') {
           w *= (f.prefDepth === 'deep' ? (1 + bait.boost) : (1 + bait.boost * 0.45));
         }
+        if (inSpot) w *= 1 + 0.35 * pool.filter(o => o.price < f.price).length / Math.max(1, pool.length - 1); // 비싼 어종일수록 최대 +35% 가중
         return { fish: f, w };
       });
       const sum = weighted.reduce((s, x) => s + x.w, 0);
@@ -1726,10 +1755,10 @@
       boatGroup.visible = false; // Hide boat so it never blocks fishing view
 
       const dz = spot ? spot.depthZone : getDepthZone(getDepthPct(boat.z)).id;
-      const fish = pickFish(dz, forceLegend);
+      const fish = pickFish(dz, forceLegend, !!spot);
       const eqLine = getEquipped('lines');
       const ratio = getGearPower() / fish.reqPower;
-      const sizeR = 0.15 + Math.random() * 0.85;
+      const sizeR = spot ? 0.27 + Math.random() * 0.73 : 0.15 + Math.random() * 0.85;
 
       fishing.active = true; fishing.phase = 'CASTING';
       fishing.fish = fish;
@@ -2372,8 +2401,9 @@
     function renderGear() {
       if (!gearPage) return `<div class="text-xs text-center text-[#93a3ad] mb-2">종합 장비력 ${getGearPower()}</div><div class="grid grid-cols-2 gap-2">` +
         Object.entries(GEAR_PAGES).map(([k, t]) => { const l = gearEntries(k); return gearCard(l.find(e => e.on) || l[0], `window._gearPage('${k}')`, `📁 ${t}`); }).join('') + `</div>`;
-      return `<button onclick="window._gearPage('')" class="dredge-btn px-3 py-1.5 text-xs font-bold mb-2">← 장비 폴더</button>
-        <span class="text-sm font-bold ml-2">${GEAR_PAGES[gearPage]}</span>
+      const tab = (k, t, gold) => `<button onclick="window._gearPage('${k}')" class="${gold ? 'dredge-btn-gold' : 'dredge-btn'} px-2.5 py-1.5 text-xs font-bold">${t}</button>`;
+      return `<div class="sticky -top-3 z-10 -mx-3 -mt-3 mb-2 px-3 py-2 flex flex-wrap gap-1.5 bg-[#10181f] border-b border-[#8f7447]">
+        ${tab('', '← 뒤로')}${Object.entries(GEAR_PAGES).map(([k, t]) => tab(k, t, k === gearPage)).join('')}</div>
         <div class="grid grid-cols-2 gap-2">${gearEntries(gearPage).map(e => gearCard(e, e.act)).join('')}</div>`;
     }
     window._gearPage = p => { gearPage = p || null; renderModalBody(); document.getElementById('modal-body').scrollTop = 0; };
@@ -2793,7 +2823,7 @@
           boat.speed += (maxSpd * mag - boat.speed) * Math.min(1, dt * 4.5);
         } else {
           boat.turnVel *= Math.pow(0.05, dt);
-          boat.speed *= Math.pow(0.18, dt);
+          boat.speed *= Math.pow(nearestSpot ? 0.005 : 0.18, dt); // 포인트 안에서는 빨리 정지
         }
         boat.x = Math.max(-mapBounds.halfW + 10, Math.min(mapBounds.halfW - 10, boat.x + Math.sin(boat.angle) * boat.speed * dt));
         boat.z = Math.max(mapBounds.northZ, Math.min(mapBounds.southZ, boat.z - Math.cos(boat.angle) * boat.speed * dt));
@@ -2809,20 +2839,30 @@
         const dtTag = document.getElementById('sail-depth-tag');
         dtTag.textContent = `${dz.label} ${dPct}%`; dtTag.style.color = dz.color;
 
-        nearestSpot = null; let minD = 16;
+        nearestSpot = null; let minD = SPOT_R + 1;
         for (const sp of fishingSpots) { const d = Math.hypot(boat.x - sp.x, boat.z - sp.z); if (d < minD) { minD = d; nearestSpot = sp; } }
 
         document.getElementById('sail-act-label').textContent = nearestSpot ? '포인트!' : '낚시';
-        document.getElementById('sail-act-sub').textContent = nearestSpot ? getDepthZone(nearestSpot.depthPct).label : `${dPct}% 수심`;
+        document.getElementById('sail-act-sub').textContent = nearestSpot ? '희귀·대물 ↑' : `${dPct}% 수심`;
         document.getElementById('minimap-status').textContent = nearestSpot ? `포인트 (${nearestSpot.depthPct}%)` : `${dz.label} ${dPct}%`;
       } else {
         audio.updateMotor(0);
       }
 
+      // 바다가 배를 따라다님 (격자 간격 단위로 이동)
+      const step = 1600 / 96;
+      waterMesh.position.set(Math.round(boat.x / step) * step, 0, Math.round(boat.z / step) * step);
+      waterMat.uniforms.amp.value = currentWaveAmp;
+      waterGeo.boundingSphere = null;
+      rigU.uT.value = elapsed;
+      rigU.uLean.value = gameState === 'SAILING' ? boat.speed / getEquipped('boats').speed : 0;
+      const wv = elapsed % 9;
+      rigU.uWave.value = (gameState === 'DOCK' || Math.abs(boat.speed) < 2) && wv < 2.4 ? Math.sin(wv / 2.4 * Math.PI) : 0;
+
       // Water Vertices
       const pa = waterGeo.attributes.position, arr = pa.array;
-      for (let i = 0; i < arr.length; i += 3) arr[i + 1] = getWaveHeight(waterBasePos[i], waterBasePos[i + 2], elapsed, currentWaveAmp);
-      pa.needsUpdate = true; waterGeo.computeVertexNormals();
+      for (let i = 0; i < arr.length; i += 3) arr[i + 1] = getWaveHeight(waterBasePos[i] + waterMesh.position.x, waterBasePos[i + 2] + waterMesh.position.z, elapsed, currentWaveAmp);
+      pa.needsUpdate = true;
 
       // 하늘·바다 색 동기화
       for (const h of [boatModelHolder, captainHolder]) h.userData.mixer?.update(dt);
@@ -2852,7 +2892,8 @@
         if (p.life > 0) { p.life -= dt * 1.15; p.mesh.position.x += p.vx * dt; p.mesh.position.z += p.vz * dt; p.mesh.scale.addScalar(dt * 1.3); p.mesh.material.opacity = Math.max(0, p.life * 0.65); }
       }
       for (const sp of fishingSpots) {
-        sp.ring.scale.setScalar(1 + Math.sin(elapsed * 3.2 + sp.phase) * 0.18);
+        sp.ring.scale.setScalar(1 + Math.sin(elapsed * 2.4 + sp.phase) * 0.03);
+        sp.group.position.y = currentWaveAmp + 0.1;
         const sa = elapsed * 1.6 + sp.phase;
         sp.shadow.position.set(Math.cos(sa) * 1.5, -0.3, Math.sin(sa) * 1.5); sp.shadow.rotation.z = -sa;
       }
