@@ -223,6 +223,417 @@
     body, button { font-family: Pretendard, 'Noto Sans KR', sans-serif !important; }
     body { color: #f7f5ee; }
     button:active { transform: scale(0.94); filter: brightness(0.88); }
+
+    /* HUD Icon & Map Thumbnail Styling */
+    .hud-icon-slot {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .hud-icon-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      pointer-events: none;
+    }
+    .map-thumb-box {
+      position: relative;
+      width: 98px;
+      height: 68px;
+      border-radius: 6px;
+      overflow: hidden;
+      border: 1px solid var(--brass-mid);
+      background: #0b141c;
+      flex-shrink: 0;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.55);
+    }
+    .dredge-card-active .map-thumb-box {
+      border-color: var(--brass-glow);
+      box-shadow: 0 0 10px rgba(232, 207, 155, 0.28);
+    }
+
+    /* Optional PNG UI Frames (auto-enabled only when PNG files exist) */
+    .ui-frame-overlay {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background-repeat: no-repeat;
+      background-position: center;
+      background-size: 100% 100%;
+      z-index: 6;
+      display: none;
+    }
+
+    /* 1. Square Slot & Card Frame (ui_slot_frame.png) */
+    body.ui-frame-slot .dredge-card,
+    body.ui-frame-slot .dredge-card-active {
+      background: transparent;
+      border-style: solid;
+      border-width: 9px;
+      border-image-source: var(--ui-frame-slot);
+      border-image-slice: 16% fill;
+      border-image-repeat: stretch;
+      border-radius: 0;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
+    }
+    body.ui-frame-slot .dredge-card-active {
+      filter: brightness(1.09) drop-shadow(0 0 8px rgba(232, 207, 155, 0.42));
+    }
+    body.ui-frame-slot .dock-nav-btn {
+      background: transparent !important;
+      border-style: solid !important;
+      border-width: 10px !important;
+      border-image-source: var(--ui-frame-slot) !important;
+      border-image-slice: 16% fill !important;
+      border-image-repeat: stretch !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.6));
+      padding: 6px 4px;
+    }
+    body.ui-frame-slot #btn-dock-cap-portrait {
+      width: 46px;
+      height: 46px;
+      padding: 6px;
+      background: transparent var(--ui-frame-slot) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
+      box-shadow: none !important;
+    }
+    body.ui-frame-slot #catch-art-slot {
+      width: 124px;
+      height: 124px;
+      padding: 16px;
+      background: transparent var(--ui-frame-slot) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
+      box-shadow: none !important;
+    }
+
+    /* 2. Wide Rectangular Frame (landscape ui_modal_panel.png / ui_btn_rect.png) */
+    body.ui-frame-btn-rect #dock-status-panel,
+    body.ui-frame-btn-rect #sail-status-panel,
+    body.ui-frame-btn-rect #battle-top-panel,
+    body.ui-frame-btn-rect #cast-wait-card {
+      background: transparent !important;
+      border-style: solid !important;
+      border-width: 10px 14px !important;
+      border-image-source: var(--ui-frame-btn-rect) !important;
+      border-image-slice: 24% 12% fill !important;
+      border-image-repeat: stretch !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
+    }
+    body.ui-frame-btn-rect #btn-set-sail,
+    body.ui-frame-btn-rect #btn-folder-return-dock,
+    body.ui-frame-btn-rect #btn-catch-store {
+      background: transparent !important;
+      border-style: solid !important;
+      border-width: 9px 14px !important;
+      border-image-source: var(--ui-frame-btn-rect) !important;
+      border-image-slice: 24% 12% fill !important;
+      border-image-repeat: stretch !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      color: var(--brass-glow) !important;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
+      filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.72));
+    }
+    body.ui-frame-btn-rect #btn-set-sail {
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+
+    /* 3. Portrait Modal Window Frame (portrait ui_btn_rect.png / ui_modal_panel.png) */
+    body.ui-frame-modal #menu-modal-panel {
+      position: relative;
+      max-width: 440px;
+      background: transparent var(--ui-frame-modal) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 18px 40px rgba(0, 0, 0, 0.88));
+      padding: 0 8.5% 6.5% 8.5%;
+    }
+    body.ui-frame-modal #modal-header {
+      position: relative;
+      background: transparent !important;
+      border-bottom: none !important;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 2.2% 0 6px 0;
+      gap: 6px;
+    }
+    body.ui-frame-modal #modal-title {
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #fff3d6;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92);
+      padding-top: 2px;
+    }
+    body.ui-frame-modal #modal-header-actions {
+      width: 100%;
+      justify-content: flex-end;
+      padding: 2px 4px 0 4px;
+    }
+    body.ui-frame-modal #btn-close-modal {
+      position: absolute;
+      top: 10px;
+      right: -12px;
+      z-index: 12;
+    }
+    body.ui-frame-modal #modal-body {
+      padding: 6px 6px 10px 6px;
+    }
+    body.ui-frame-modal #catch-modal-panel,
+    body.ui-frame-modal #audio-modal-panel,
+    body.ui-frame-modal #reset-modal-panel {
+      background: transparent var(--ui-frame-modal) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.86));
+      padding: 50px 34px 32px 34px;
+    }
+
+    /* 4. Gold Bar (ui_gold_bar.png, 4:1 anchor medallion bar) */
+    body.ui-frame-gold-bar .gold-bar-pill {
+      position: relative;
+      width: 112px;
+      height: 28px;
+      padding: 0 11px 0 28px !important;
+      background: transparent var(--ui-frame-gold-bar) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-radius: 0 !important;
+      justify-content: flex-end;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+    }
+    body.ui-frame-gold-bar #modal-gold-wrap {
+      width: 128px;
+      height: 32px;
+      padding: 0 12px 0 32px !important;
+    }
+    body.ui-frame-gold-bar .gold-bar-pill .gold-bar-prefix {
+      display: none;
+    }
+
+    /* 5. Fish HP Bar (ui_hp_bar.png, 4:1 fish medallion bar) */
+    body.ui-frame-hp #battle-hp-wrap {
+      height: auto !important;
+      aspect-ratio: 4 / 1;
+      max-height: 58px;
+      background: transparent var(--ui-frame-hp) center / 100% 100% no-repeat;
+      filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
+    }
+    body.ui-frame-hp #battle-hp-track {
+      position: absolute !important;
+      left: 21.8%;
+      right: 8.1%;
+      top: 39.5%;
+      bottom: 39.5%;
+      width: auto !important;
+      height: auto !important;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 2px;
+    }
+    body.ui-frame-hp #battle-hp-text-row {
+      font-size: 9px;
+      padding-left: 6px;
+      padding-right: 6px;
+    }
+    body.ui-frame-hp #battle-hp-frame {
+      display: none !important;
+    }
+
+    /* 6. Vertical Tension Bar (ui_tension_bar.png 1:4) & Pointer (ui_tension_pointer.png) */
+    body.ui-frame-tension #vertical-tension-wrap {
+      right: 14px;
+      bottom: 164px !important;
+    }
+    body.ui-frame-tension #tension-bar-shell {
+      width: 66px;
+      height: 264px;
+      background: transparent var(--ui-frame-tension) center / 100% 100% no-repeat;
+      filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.78));
+    }
+    body.ui-frame-tension #tension-bar-shell.overheat-glow {
+      border-color: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.95));
+    }
+    body.ui-frame-tension #vertical-tension-casing {
+      position: absolute !important;
+      left: 39.6%;
+      right: 39.8%;
+      top: 7.6%;
+      bottom: 21.1%;
+      width: auto !important;
+      height: auto !important;
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      overflow: visible !important;
+      border-radius: 3px;
+    }
+    body.ui-frame-tension .tension-zones-clip {
+      opacity: 0.84;
+    }
+    body.ui-frame-tension #tension-bar-frame {
+      display: none !important;
+    }
+    body.ui-frame-tension-pointer #vertical-tension-casing {
+      overflow: visible !important;
+    }
+    body.ui-frame-tension-pointer #tension-needle {
+      left: -2px !important;
+      right: auto !important;
+      width: 42px !important;
+      height: 28px !important;
+      margin-bottom: -14px !important;
+      background: transparent var(--ui-frame-tension-pointer) center / contain no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.88));
+      z-index: 10;
+    }
+
+    /* 7. Circular Compass Minimap Frame (ui_minimap_frame.png with transparent center) */
+    body.ui-frame-minimap #minimap-frame-wrap {
+      background: transparent !important;
+      border: none !important;
+      border-image: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      gap: 3px;
+    }
+    body.ui-frame-minimap #minimap-ring-box {
+      width: 112px;
+      height: 112px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.ui-frame-minimap #minimap-canvas {
+      width: 74px !important;
+      height: 74px !important;
+      border-radius: 9999px !important;
+    }
+    body.ui-frame-minimap #minimap-frame-overlay {
+      display: block;
+      inset: 0;
+      background-image: var(--ui-frame-minimap);
+      background-size: contain;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
+    }
+    body.ui-frame-minimap #minimap-status {
+      background: rgba(11, 20, 28, 0.88);
+      border: 1px solid var(--brass-mid);
+      border-radius: 9999px;
+      padding: 1px 7px;
+      margin-top: 0;
+      color: var(--parchment);
+      max-width: 112px;
+    }
+
+    /* 8. Joystick Compass Base & Steering Wheel Knob (ui_joystick_base.png / ui_joystick_knob.png) */
+    body.ui-frame-joybase #joystick-base {
+      width: 120px;
+      height: 120px;
+      background: transparent var(--ui-frame-joybase) center / contain no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.74));
+    }
+    body.ui-frame-joybase .joy-dir-label {
+      display: none;
+    }
+    body.ui-frame-btn-circle:not(.ui-frame-joybase) #joystick-base {
+      background: transparent var(--ui-frame-btn-circle) center / contain no-repeat;
+      border-color: transparent;
+      box-shadow: none;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
+    }
+    body.ui-frame-joyknob #joystick-knob {
+      width: 60px;
+      height: 60px;
+      background: transparent var(--ui-frame-joyknob) center / contain no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.8));
+    }
+
+    /* 9. Circular brass porthole button (ui_btn_circle.png) */
+    body.ui-frame-btn-circle .ui-circle-btn {
+      border-radius: 9999px !important;
+      background: transparent var(--ui-frame-btn-circle) center / contain no-repeat !important;
+      border: none !important;
+      border-image: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+      padding: 8px;
+    }
+    body.ui-frame-btn-circle #btn-dock-audio,
+    body.ui-frame-btn-circle #btn-dock-time {
+      width: 44px;
+      height: 44px;
+    }
+    body.ui-frame-btn-circle #btn-close-modal,
+    body.ui-frame-btn-circle #btn-close-audio {
+      width: 36px;
+      height: 36px;
+      padding: 7px;
+    }
+
+    /* 10. Dedicated circular cast medallion button (ui_btn_cast.png) */
+    body.ui-frame-btn-cast #btn-sail-action {
+      width: 94px;
+      height: 94px;
+      background: transparent var(--ui-frame-btn-cast) center / contain no-repeat !important;
+      border: none !important;
+      border-image: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.78));
+      justify-content: flex-end;
+      padding-bottom: 5px;
+    }
+    body.ui-frame-btn-cast #sail-act-icon {
+      display: none;
+    }
+    body.ui-frame-btn-cast #sail-act-text-wrap {
+      background: rgba(11, 20, 28, 0.86);
+      border: 1px solid var(--brass-bright);
+      border-radius: 9999px;
+      padding: 2px 8px;
+      color: var(--parchment);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+    body.ui-frame-btn-cast #sail-act-label {
+      color: var(--brass-glow);
+      font-size: 11px;
+    }
+    body.ui-frame-btn-cast #sail-act-sub {
+      color: #c7d5de;
+      font-size: 8.5px;
+    }
+
+    /* Slightly larger Dock facility icons when custom PNG icons are loaded */
+    .dock-icon-slot[data-applied-url] {
+      width: 34px;
+      height: 34px;
+      filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
+    }
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
@@ -243,7 +654,7 @@
     <div id="dock-hud" class="absolute inset-0 z-20 pointer-events-none flex flex-col justify-between">
       <!-- Top Bar -->
       <div class="safe-top px-3 flex items-start justify-between gap-2 pointer-events-auto">
-        <div class="dredge-panel px-2.5 py-2 flex items-center gap-2.5 flex-1 min-w-0">
+        <div id="dock-status-panel" class="dredge-panel px-2.5 py-2 flex items-center gap-2.5 flex-1 min-w-0">
           <!-- Captain Mini-Portrait -->
           <button id="btn-dock-cap-portrait" class="w-10 h-10 dredge-card flex items-center justify-center overflow-hidden shrink-0" title="선장 변경">
             <span id="dock-cap-img" class="w-full h-full flex items-center justify-center text-2xl">👩‍✈️</span>
@@ -260,8 +671,9 @@
               <div class="flex-1 h-1.5 bg-[#091015] border border-[#3d321f] rounded-full overflow-hidden">
                 <div id="dock-xp-bar" class="h-full bg-[#b59867] transition-all duration-300" style="width: 0%;"></div>
               </div>
-              <div class="text-xs font-extrabold text-[#f0e7d5] shrink-0">
-                <span class="text-[#e2a43b]">G</span> <span id="dock-gold">120</span>
+              <div id="dock-gold-wrap" class="gold-bar-pill text-xs font-extrabold text-[#f0e7d5] shrink-0 flex items-center gap-1">
+                <span class="gold-bar-prefix hud-icon-slot w-3.5 h-3.5 text-[#e2a43b]" data-ui-icon="gold">G</span>
+                <span id="dock-gold">120</span>
               </div>
             </div>
           </div>
@@ -269,11 +681,11 @@
 
         <!-- Audio & Time Controls -->
         <div class="flex flex-col gap-1.5 shrink-0">
-          <button id="btn-dock-audio" class="dredge-btn w-9 h-9 flex items-center justify-center" title="사운드 설정">
-            <svg class="w-4 h-4 text-[#e8cf9b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg>
+          <button id="btn-dock-audio" class="dredge-btn ui-circle-btn w-9 h-9 flex items-center justify-center" title="사운드 설정">
+            <span class="hud-icon-slot w-5 h-5 text-[#e8cf9b]" data-ui-icon="audio"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon><path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path><path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path></svg></span>
           </button>
-          <button id="btn-dock-time" class="dredge-btn w-9 h-9 flex items-center justify-center text-xs font-bold text-[#e8cf9b]" title="시간대 변경">
-            ☀️
+          <button id="btn-dock-time" class="dredge-btn ui-circle-btn w-9 h-9 flex items-center justify-center text-xs font-bold text-[#e8cf9b]" title="시간대 변경">
+            <span id="dock-time-icon" class="hud-icon-slot w-5 h-5" data-ui-icon="time_day">☀️</span>
           </button>
         </div>
       </div>
@@ -282,47 +694,47 @@
       <div class="px-3 pb-4 pt-2 pointer-events-auto flex flex-col gap-2">
         <!-- Prominent Primary CTA: Set Sail -->
         <button id="btn-set-sail" class="dredge-btn-gold w-full py-3.5 text-sm sm:text-base tracking-wide shadow-2xl animate-brass flex items-center justify-center gap-2">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg>
+          <span class="hud-icon-slot w-5 h-5" data-ui-icon="sail"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg></span>
           <span id="btn-set-sail-text">출항하기 (에메랄드 강)</span>
         </button>
 
         <!-- 2x3 Clean Nautical Facility Grid -->
         <div class="grid grid-cols-3 gap-1.5">
           <button data-tab="cargo" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
-            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg>
+            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="cargo"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg></span>
             <span class="text-[11px] font-bold text-[#f0e7d5]">어시장</span>
             <span id="dock-cargo-sub" class="text-[9px] text-[#e8cf9b] font-bold">0 / 8</span>
           </button>
 
           <button data-tab="bistro" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 relative hover:border-[#e8cf9b]">
-            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>
+            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="bistro"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span>
             <span class="text-[11px] font-bold text-[#f0e7d5]">계약 식당</span>
             <span id="dock-bistro-sub" class="text-[9px] text-[#93a3ad] font-bold">0 / 2 조리</span>
             <span id="dock-bistro-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#e2a43b] text-[#080e13] text-[9px] font-black flex items-center justify-center animate-bounce">!</span>
           </button>
 
           <button data-tab="shop" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
-            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg>
+            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="shop"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg></span>
             <span class="text-[11px] font-bold text-[#f0e7d5]">항구 상점</span>
             <span class="text-[9px] text-[#93a3ad]">장비 · 미끼</span>
           </button>
 
           <button data-tab="map" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
-            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg>
+            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="map"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg></span>
             <span class="text-[11px] font-bold text-[#f0e7d5]">해역 선택</span>
             <span id="dock-map-sub" class="text-[9px] text-[#6de0b3] font-bold truncate max-w-[90%]">에메랄드 강</span>
           </button>
 
           <button data-tab="gear" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
-            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg>
+            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="gear"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg></span>
             <span class="text-[11px] font-bold text-[#f0e7d5]">장비 &amp; 선장</span>
             <span id="dock-power-sub" class="text-[9px] text-[#e8cf9b] font-bold">장비력 12</span>
           </button>
 
           <button data-tab="dex" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
-            <svg class="w-5 h-5 text-[#b59867]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="dex"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
             <span class="text-[11px] font-bold text-[#f0e7d5]">어류 도감</span>
-            <span id="dock-dex-sub" class="text-[9px] text-[#93a3ad] font-bold">0 / 60</span>
+            <span id="dock-dex-sub" class="text-[9px] text-[#93a3ad] font-bold">0 / 77</span>
           </button>
         </div>
       </div>
@@ -335,7 +747,7 @@
       <div class="safe-top px-3 flex items-start justify-between gap-2">
         <!-- Top-Left: Status & Sea Info -->
         <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[62%]">
-          <div class="dredge-panel px-2.5 py-2 flex flex-col gap-1">
+          <div id="sail-status-panel" class="dredge-panel px-2.5 py-2 flex flex-col gap-1">
             <div class="flex items-center justify-between gap-2">
               <button id="btn-dev-trigger-sail" class="flex items-center gap-1 font-cinzel font-extrabold text-[11px] tracking-wider text-[#e8cf9b] truncate">
                 <span>AZURE HORIZON</span>
@@ -347,8 +759,9 @@
               <div class="flex-1 h-1.5 bg-[#091015] border border-[#3d321f] rounded-full overflow-hidden">
                 <div id="sail-xp-bar" class="h-full bg-[#b59867] transition-all duration-300" style="width: 0%;"></div>
               </div>
-              <div class="text-xs font-extrabold text-[#f0e7d5] shrink-0">
-                <span class="text-[#e2a43b]">G</span> <span id="sail-gold">120</span>
+              <div id="sail-gold-wrap" class="gold-bar-pill text-xs font-extrabold text-[#f0e7d5] shrink-0 flex items-center gap-1">
+                <span class="gold-bar-prefix hud-icon-slot w-3.5 h-3.5 text-[#e2a43b]" data-ui-icon="gold">G</span>
+                <span id="sail-gold">120</span>
               </div>
             </div>
           </div>
@@ -359,7 +772,8 @@
               <span id="sail-sea-name" class="text-[#f0e7d5]">에메랄드 강</span>
               <span id="sail-depth-tag" class="text-[#6de0b3]">얕은 구역</span>
             </div>
-            <button id="btn-sail-bait" class="dredge-btn px-2 py-1 text-[10px] font-bold text-[#e8cf9b]">
+            <button id="btn-sail-bait" class="dredge-btn px-2 py-1 text-[10px] font-bold text-[#e8cf9b] inline-flex items-center gap-1">
+              <span class="hud-icon-slot w-4 h-4" data-ui-icon="bait">🪱</span>
               <span id="sail-bait-pill">기본 미끼 ∞</span>
             </button>
           </div>
@@ -369,17 +783,22 @@
         <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
           <div class="flex items-center gap-1.5">
             <button id="btn-top-dock" class="dredge-btn h-9 px-2.5 flex items-center gap-1 text-xs font-extrabold text-[#e6cca0] shadow-lg" title="부두로 귀항">
-              <span>⚓ 부두</span>
+              <span class="hud-icon-slot w-4 h-4" data-ui-icon="dock">⚓</span>
+              <span>부두</span>
             </button>
             <button id="btn-folder-menu" class="dredge-btn-gold h-9 px-3 flex items-center gap-1.5 text-xs relative shadow-lg">
-              <span>📁 메뉴</span>
+              <span class="hud-icon-slot w-4 h-4" data-ui-icon="menu">📁</span>
+              <span>메뉴</span>
               <span id="folder-ready-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2f9e73] text-white border border-[#f0e7d5] text-[10px] font-black flex items-center justify-center animate-bounce">!</span>
             </button>
           </div>
 
-          <div class="dredge-panel p-1 flex flex-col items-center">
-            <canvas id="minimap-canvas" width="94" height="106" class="w-[94px] h-[106px] rounded-[4px] block"></canvas>
-            <div id="minimap-status" class="text-[9px] text-[#93a3ad] font-semibold mt-0.5 truncate max-w-[92px]">북쪽 ▲ 심해</div>
+          <div id="minimap-frame-wrap" class="dredge-panel p-1 flex flex-col items-center relative">
+            <div id="minimap-ring-box" class="relative flex items-center justify-center">
+              <canvas id="minimap-canvas" width="100" height="100" class="w-[96px] h-[96px] rounded-[4px] block"></canvas>
+              <div id="minimap-frame-overlay" class="ui-frame-overlay rounded-[6px]"></div>
+            </div>
+            <div id="minimap-status" class="text-[9px] text-[#93a3ad] font-semibold mt-0.5 truncate max-w-[96px]">북쪽 ▲ 심해</div>
           </div>
         </div>
       </div>
@@ -393,13 +812,13 @@
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 mb-2">
-          <button data-tab="cargo" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">🐟 어창 <span id="folder-cargo-cnt" class="text-[#e8cf9b]">0/8</span></button>
-          <button data-tab="map" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">🗺️ 해역</button>
-          <button data-tab="gear" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">🎣 장비/선장</button>
-          <button data-tab="dex" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold text-left">📖 도감</button>
+          <button data-tab="cargo" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold flex items-center gap-1.5"><span class="hud-icon-slot w-4 h-4" data-ui-icon="cargo">🐟</span><span>어창 <span id="folder-cargo-cnt" class="text-[#e8cf9b]">0/8</span></span></button>
+          <button data-tab="map" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold flex items-center gap-1.5"><span class="hud-icon-slot w-4 h-4" data-ui-icon="map">🗺️</span><span>해역</span></button>
+          <button data-tab="gear" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold flex items-center gap-1.5"><span class="hud-icon-slot w-4 h-4" data-ui-icon="gear">🎣</span><span>장비/선장</span></button>
+          <button data-tab="dex" class="folder-tab-btn dredge-btn py-2 px-2 text-xs font-bold flex items-center gap-1.5"><span class="hud-icon-slot w-4 h-4" data-ui-icon="dex">📖</span><span>도감</span></button>
         </div>
 
-        <button id="btn-folder-return-dock" class="dredge-btn-gold w-full py-2 text-xs mb-2">⚓ 부두로 귀항하기</button>
+        <button id="btn-folder-return-dock" class="dredge-btn-gold w-full py-2 text-xs mb-2 flex items-center justify-center gap-1.5"><span class="hud-icon-slot w-4 h-4" data-ui-icon="dock">⚓</span><span>부두로 귀항하기</span></button>
 
         <div class="flex flex-col gap-1.5 pt-2 border-t border-[#5a482c]">
           <button id="btn-sail-time" class="dredge-btn py-1.5 px-2.5 text-[11px] font-bold flex items-center justify-between">
@@ -407,7 +826,7 @@
           </button>
           <div class="grid grid-cols-2 gap-1.5">
             <button id="btn-viewport-toggle" class="dredge-btn py-1.5 text-[11px] font-bold">세로 모드</button>
-            <button id="btn-sail-audio" class="dredge-btn py-1.5 text-[11px] font-bold">사운드 설정</button>
+            <button id="btn-sail-audio" class="dredge-btn py-1.5 text-[11px] font-bold flex items-center justify-center gap-1"><span class="hud-icon-slot w-3.5 h-3.5" data-ui-icon="audio">🔊</span><span>사운드</span></button>
           </div>
         </div>
       </div>
@@ -415,10 +834,10 @@
       <!-- Bottom-Left: Isolated 360° Virtual Joystick -->
       <div id="joystick-zone" class="absolute bottom-5 left-4 z-[45] pointer-events-auto" style="touch-action: none;">
         <div id="joystick-base">
-          <div class="absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel font-bold text-[#b59867] pointer-events-none">N</div>
-          <div class="absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">S</div>
-          <div class="absolute left-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">W</div>
-          <div class="absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">E</div>
+          <div class="joy-dir-label absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel font-bold text-[#b59867] pointer-events-none">N</div>
+          <div class="joy-dir-label absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">S</div>
+          <div class="joy-dir-label absolute left-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">W</div>
+          <div class="joy-dir-label absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">E</div>
           <div id="joystick-knob"></div>
         </div>
       </div>
@@ -426,9 +845,11 @@
       <!-- Bottom-Right: Dedicated Cast Button (Never triggers Dock Return) -->
       <div class="absolute bottom-5 right-4 z-[40] pointer-events-auto">
         <button id="btn-sail-action" class="w-[86px] h-[86px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f5e1b5]">
-          <span id="sail-act-icon" class="text-xl leading-none mb-0.5">🎣</span>
-          <span id="sail-act-label" class="text-[12px] font-black leading-none">낚시</span>
-          <span id="sail-act-sub" class="text-[9px] font-bold opacity-80 mt-0.5">수면</span>
+          <span id="sail-act-icon" class="hud-icon-slot w-7 h-7 text-xl leading-none mb-0.5" data-ui-icon="cast">🎣</span>
+          <span id="sail-act-text-wrap" class="flex flex-col items-center leading-none">
+            <span id="sail-act-label" class="text-[12px] font-black leading-none">낚시</span>
+            <span id="sail-act-sub" class="text-[9px] font-bold opacity-80 mt-0.5">수면</span>
+          </span>
         </button>
       </div>
     </div>
@@ -469,12 +890,15 @@
           </div>
 
           <!-- Compact Fish HP Bar Only -->
-          <div class="relative w-full h-4 bg-[#080d12] border border-[#8f7548] rounded-[3px] overflow-hidden">
-            <div id="battle-hp-fill" class="h-full bg-gradient-to-r from-[#8f2d26] via-[#c9443a] to-[#e2a43b] transition-all duration-75" style="width: 100%;"></div>
-            <div class="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-black text-white drop-shadow">
-              <span>체력</span>
-              <span id="battle-hp-text">100%</span>
+          <div id="battle-hp-wrap" class="relative w-full h-4">
+            <div id="battle-hp-track" class="relative w-full h-full bg-[#080d12] border border-[#8f7548] rounded-[3px] overflow-hidden">
+              <div id="battle-hp-fill" class="h-full bg-gradient-to-r from-[#8f2d26] via-[#c9443a] to-[#e2a43b] transition-all duration-75" style="width: 100%;"></div>
+              <div id="battle-hp-text-row" class="absolute inset-0 flex items-center justify-between px-2 text-[10px] font-black text-white drop-shadow">
+                <span>체력</span>
+                <span id="battle-hp-text">100%</span>
+              </div>
             </div>
+            <div id="battle-hp-frame" class="ui-frame-overlay rounded-[4px]"></div>
           </div>
         </div>
 
@@ -494,18 +918,23 @@
           <div id="tension-status-badge" class="text-[9px] font-extrabold text-[#6de0b3] leading-tight">안정</div>
         </div>
 
-        <div id="vertical-tension-casing" class="relative w-[24px] h-[220px] bg-[#080d12] border-2 border-[#b59867] rounded-[5px] overflow-hidden shadow-2xl">
-          <!-- 86-100% Danger (Top 14%) -->
-          <div class="absolute inset-x-0 top-0 bg-[#dc2626]/95 border-b border-white/30" style="height: 14%;"></div>
-          <!-- 68-86% Gold Crit x1.7 (18%) -->
-          <div class="absolute inset-x-0 bg-gradient-to-b from-[#eab308] via-[#fde047] to-[#eab308] border-b border-white/30" style="top: 14%; height: 18%;"></div>
-          <!-- 25-68% Safe (43%) -->
-          <div class="absolute inset-x-0 bg-[#2e8b7d]/90 border-b border-white/20" style="top: 32%; height: 43%;"></div>
-          <!-- 0-25% Loose (Bottom 25%) -->
-          <div class="absolute inset-x-0 bottom-0 bg-[#3b5978]/85" style="height: 25%;"></div>
+        <div id="tension-bar-shell" class="relative">
+          <div id="vertical-tension-casing" class="relative w-[24px] h-[220px] bg-[#080d12] border-2 border-[#b59867] rounded-[5px] overflow-hidden shadow-2xl">
+            <div class="tension-zones-clip absolute inset-0 overflow-hidden rounded-[3px]">
+              <!-- 86-100% Danger (Top 14%) -->
+              <div class="absolute inset-x-0 top-0 bg-[#dc2626]/95 border-b border-white/30" style="height: 14%;"></div>
+              <!-- 68-86% Gold Crit x1.7 (18%) -->
+              <div class="absolute inset-x-0 bg-gradient-to-b from-[#eab308] via-[#fde047] to-[#eab308] border-b border-white/30" style="top: 14%; height: 18%;"></div>
+              <!-- 25-68% Safe (43%) -->
+              <div class="absolute inset-x-0 bg-[#2e8b7d]/90 border-b border-white/20" style="top: 32%; height: 43%;"></div>
+              <!-- 0-25% Loose (Bottom 25%) -->
+              <div class="absolute inset-x-0 bottom-0 bg-[#3b5978]/85" style="height: 25%;"></div>
+            </div>
 
-          <!-- Horizontal Glowing Needle moving smoothly 0% (bottom) -> 100% (top) -->
-          <div id="tension-needle" class="absolute inset-x-0 h-[6px] -mb-[3px] bg-white border border-[#070d12] shadow-[0_0_10px_#ffffff]" style="bottom: 35%;"></div>
+            <!-- Horizontal Glowing Needle / Tension Pointer moving smoothly 0% (bottom) -> 100% (top) -->
+            <div id="tension-needle" class="absolute inset-x-0 h-[6px] -mb-[3px] bg-white border border-[#070d12] shadow-[0_0_10px_#ffffff]" style="bottom: 35%;"></div>
+          </div>
+          <div id="tension-bar-frame" class="ui-frame-overlay rounded-[6px]"></div>
         </div>
       </div>
 
@@ -532,7 +961,7 @@
 
     <!-- Trophy Catch Result Modal -->
     <div id="catch-modal" class="hidden absolute inset-0 z-40 items-center justify-center bg-black/75 backdrop-blur-[2px] p-4">
-      <div class="dredge-panel p-5 w-full max-w-[340px] text-center">
+      <div id="catch-modal-panel" class="dredge-panel p-5 w-full max-w-[340px] text-center">
         <div class="font-cinzel font-extrabold text-2xl tracking-widest text-[#e8cf9b]">CATCH!</div>
         <div class="flex items-center justify-center gap-1.5 my-1.5">
           <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#b59867] text-[#080e13] text-[10px] font-black rounded">NEW 도감</span>
@@ -541,7 +970,7 @@
         </div>
 
         <h2 id="catch-name" class="text-xl font-black text-[#f0e7d5] mb-2">붕어</h2>
-        <div class="dredge-card w-32 h-24 mx-auto my-2 flex items-center justify-center relative p-2">
+        <div id="catch-art-slot" class="dredge-card w-32 h-24 mx-auto my-2 flex items-center justify-center relative p-2">
           <div id="catch-art" class="w-full h-full flex items-center justify-center"></div>
           <span id="catch-rank" class="absolute top-1 right-2 font-cinzel font-extrabold text-lg text-[#e8cf9b]">S</span>
         </div>
@@ -569,14 +998,14 @@
 
     <!-- Main Facility Modal -->
     <div id="menu-modal" class="hidden absolute inset-0 z-40 items-end sm:items-center justify-center bg-black/75 backdrop-blur-[2px] p-2">
-      <div class="dredge-panel w-full h-[90%] flex flex-col overflow-hidden">
-        <div class="px-3.5 py-2.5 bg-[#0d141a] border-b border-[#5a482c] flex items-center justify-between gap-2">
+      <div id="menu-modal-panel" class="dredge-panel w-full h-[90%] flex flex-col overflow-hidden">
+        <div id="modal-header" class="px-3.5 py-2.5 bg-[#0d141a] border-b border-[#5a482c] flex items-center justify-between gap-2">
           <h2 id="modal-title" class="font-bold text-sm text-[#e8cf9b] truncate">항구 상점</h2>
-          <div class="flex items-center gap-2 shrink-0">
-            <span class="px-2.5 py-1 bg-[#16212b] border border-[#8f7447] text-[#e8cf9b] text-xs font-extrabold rounded">
-              G <span id="modal-gold">0</span>
+          <div id="modal-header-actions" class="flex items-center gap-2 shrink-0">
+            <span id="modal-gold-wrap" class="gold-bar-pill px-2.5 py-1 bg-[#16212b] border border-[#8f7447] text-[#e8cf9b] text-xs font-extrabold rounded flex items-center gap-1">
+              <span class="gold-bar-prefix">G</span> <span id="modal-gold">0</span>
             </span>
-            <button id="btn-close-modal" class="dredge-btn w-8 h-8 font-bold text-sm">✕</button>
+            <button id="btn-close-modal" class="dredge-btn ui-circle-btn w-8 h-8 flex items-center justify-center font-bold text-sm" title="닫기"><span class="hud-icon-slot w-4 h-4" data-ui-icon="close">✕</span></button>
           </div>
         </div>
         <div id="modal-body" class="p-3 overflow-y-auto flex-1"></div>
@@ -585,10 +1014,10 @@
 
     <!-- Audio Settings Modal -->
     <div id="audio-modal" class="hidden absolute inset-0 z-50 items-center justify-center bg-black/75 p-4">
-      <div class="dredge-panel p-5 w-full max-w-[300px]">
+      <div id="audio-modal-panel" class="dredge-panel p-5 w-full max-w-[300px]">
         <div class="flex items-center justify-between border-b border-[#5a482c] pb-2 mb-3">
           <h3 class="font-bold text-sm text-[#e8cf9b]">사운드 설정</h3>
-          <button id="btn-close-audio" class="dredge-btn w-7 h-7 text-xs font-bold">✕</button>
+          <button id="btn-close-audio" class="dredge-btn ui-circle-btn w-7 h-7 flex items-center justify-center text-xs font-bold" title="닫기"><span class="hud-icon-slot w-3.5 h-3.5" data-ui-icon="close">✕</span></button>
         </div>
         <div class="flex flex-col gap-2.5 text-xs">
           <div class="dredge-card p-2.5 flex items-center justify-between">
@@ -611,7 +1040,7 @@
 
     <!-- Reset Confirm Modal -->
     <div id="reset-modal" class="hidden absolute inset-0 z-50 items-center justify-center bg-black/80 p-4">
-      <div class="dredge-panel p-5 w-full max-w-[300px] text-center">
+      <div id="reset-modal-panel" class="dredge-panel p-5 w-full max-w-[300px] text-center">
         <h3 class="text-base font-extrabold text-[#f2a69f] mb-2">세이브 초기화</h3>
         <p class="text-xs text-[#93a3ad] mb-4">모든 진행도가 초기화됩니다. 계속할까요?</p>
         <div class="grid grid-cols-2 gap-2">
@@ -633,6 +1062,190 @@
     //    Checks ./assets/{folder}/{file}, ./assets/{file}, and ./{file} automatically
     // =========================================================================
     const assets = new AssetManager();
+
+    // =========================================================================
+    // 1B. UI FRAME / HUD ICON / MAP THUMBNAIL PNG AUTO-DETECTION LOADER
+    // =========================================================================
+    const uiAssets = {
+      icons: {},
+      frames: {},
+      mapThumbs: {}
+    };
+
+    const UI_ICON_CANDIDATES = {
+      bait: ['./assets/ui/icon_bait.png', './assets/icons/icon_bait.png'],
+      dex: ['./assets/ui/icon_book.png', './assets/ui/icon_dex.png', './assets/icons/icon_book.png'],
+      close: ['./assets/ui/icon_close.png', './assets/icons/icon_close.png'],
+      bistro: ['./assets/ui/icon_cook.png', './assets/ui/icon_bistro.png', './assets/ui/icon_restaurant.png', './assets/icons/icon_cook.png'],
+      map: ['./assets/ui/icon_map.png', './assets/ui/icon_sea.png', './assets/icons/icon_map.png'],
+      gear: ['./assets/ui/icon_settings.png', './assets/ui/icon_gear.png', './assets/ui/icon_equip.png', './assets/icons/icon_settings.png'],
+      shop: ['./assets/ui/icon_shop.png', './assets/ui/icon_store.png', './assets/icons/icon_shop.png'],
+      audio: ['./assets/ui/icon_sound.png', './assets/ui/icon_audio.png', './assets/icons/icon_sound.png'],
+      gold: ['./assets/ui/icon_gold.png', './assets/ui/icon_coin.png', './assets/icons/icon_gold.png'],
+      time_day: ['./assets/ui/icon_day.png', './assets/ui/icon_sun.png', './assets/ui/icon_time.png'],
+      time_sunset: ['./assets/ui/icon_sunset.png', './assets/ui/icon_time.png'],
+      time_night: ['./assets/ui/icon_night.png', './assets/ui/icon_moon.png', './assets/ui/icon_time.png'],
+      sail: ['./assets/ui/icon_sail.png', './assets/ui/icon_anchor.png', './assets/ui/icon_boat.png'],
+      dock: ['./assets/ui/icon_dock.png', './assets/ui/icon_anchor.png'],
+      menu: ['./assets/ui/icon_menu.png', './assets/ui/icon_folder.png'],
+      cargo: ['./assets/ui/icon_cargo.png', './assets/ui/icon_fish.png', './assets/ui/icon_market.png', './assets/ui/icon_box.png'],
+      cast: ['./assets/ui/icon_cast.png', './assets/ui/icon_hook.png', './assets/ui/icon_fishing.png']
+    };
+
+    const UI_FRAME_CANDIDATES = {
+      'btn-cast': ['./assets/ui/ui_btn_cast.png', './assets/ui/btn_cast.png'],
+      'btn-circle': ['./assets/ui/ui_btn_circle.png', './assets/ui/btn_circle.png'],
+      slot: ['./assets/ui/ui_slot_frame.png', './assets/ui/ui_slot.png', './assets/ui/frame_card.png', './assets/ui/ui_card.png'],
+      'gold-bar': ['./assets/ui/ui_gold_bar.png', './assets/ui/gold_bar.png'],
+      hp: ['./assets/ui/ui_hp_bar.png', './assets/ui/ui_hp_frame.png', './assets/ui/frame_hp.png', './assets/ui/hp_bar_frame.png', './assets/ui/hp_bar.png'],
+      tension: ['./assets/ui/ui_tension_bar.png', './assets/ui/ui_tension_frame.png', './assets/ui/frame_tension.png', './assets/ui/tension_bar_frame.png', './assets/ui/tension_bar.png'],
+      'tension-pointer': ['./assets/ui/ui_tension_pointer.png', './assets/ui/tension_pointer.png'],
+      minimap: ['./assets/ui/ui_minimap_frame.png', './assets/ui/ui_minimap.png', './assets/ui/frame_minimap.png', './assets/ui/minimap_frame.png'],
+      joybase: ['./assets/ui/ui_joystick_base.png', './assets/ui/joystick_base.png', './assets/ui/ui_joystick.png'],
+      joyknob: ['./assets/ui/ui_joystick_knob.png', './assets/ui/joystick_knob.png']
+    };
+    const TRIM_FRAME_KEYS = new Set(['slot', 'modal', 'btn-rect']);
+
+    function expandCandidates(paths) {
+      const out = [];
+      const seen = new Set();
+      const add = (u) => { if (u && !seen.has(u)) { seen.add(u); out.push(u); } };
+      for (const p of paths) {
+        if (!p) continue;
+        const list = (typeof assets.getCandidates === 'function') ? assets.getCandidates(p) : [p];
+        list.forEach(add);
+        const base = p.split('/').pop();
+        if (base) {
+          add(`./assets/ui/${base}`);
+          add(`./assets/icons/${base}`);
+          add(`./assets/${base}`);
+          add(`./ui/${base}`);
+          add(`./icons/${base}`);
+          add(`./${base}`);
+        }
+      }
+      return out;
+    }
+
+    function probeFirstImageMeta(paths) {
+      const list = expandCandidates(paths);
+      return new Promise(resolve => {
+        let i = 0;
+        const next = () => {
+          if (i >= list.length) { resolve(null); return; }
+          const url = list[i++];
+          const img = new Image();
+          img.onload = () => resolve({ url, img, w: img.naturalWidth || 0, h: img.naturalHeight || 0 });
+          img.onerror = next;
+          img.src = url;
+        };
+        next();
+      });
+    }
+
+    function probeFirstImage(paths) {
+      return probeFirstImageMeta(paths).then(res => res ? res.url : null);
+    }
+
+    // 9-slice / 프레임용 PNG 외곽의 빈 투명 여백을 자동 트림 (CORS/file:// 제한 시 원본 유지)
+    function trimTransparentPng(meta) {
+      if (!meta || !meta.img || !meta.w || !meta.h) return meta ? meta.url : null;
+      try {
+        const c = document.createElement('canvas');
+        c.width = meta.w; c.height = meta.h;
+        const ctx = c.getContext('2d', { willReadFrequently: true });
+        ctx.drawImage(meta.img, 0, 0);
+        const data = ctx.getImageData(0, 0, meta.w, meta.h).data;
+        let x0 = meta.w, y0 = meta.h, x1 = 0, y1 = 0;
+        for (let y = 0; y < meta.h; y++) {
+          const row = y * meta.w * 4;
+          for (let x = 0; x < meta.w; x++) {
+            if (data[row + x * 4 + 3] > 24) {
+              if (x < x0) x0 = x;
+              if (x > x1) x1 = x;
+              if (y < y0) y0 = y;
+              if (y > y1) y1 = y;
+            }
+          }
+        }
+        if (x1 <= x0 || y1 <= y0) return meta.url;
+        const tw = x1 - x0 + 1, th = y1 - y0 + 1;
+        if (tw >= meta.w - 4 && th >= meta.h - 4) return meta.url;
+        const out = document.createElement('canvas');
+        out.width = tw; out.height = th;
+        out.getContext('2d').drawImage(c, x0, y0, tw, th, 0, 0, tw, th);
+        return out.toDataURL('image/png');
+      } catch (e) {
+        return meta.url;
+      }
+    }
+
+    function applyUiFrame(key, meta) {
+      if (!meta || !meta.url) return;
+      const finalUrl = TRIM_FRAME_KEYS.has(key) ? trimTransparentPng(meta) : meta.url;
+      uiAssets.frames[key] = finalUrl;
+      document.documentElement.style.setProperty(`--ui-frame-${key}`, `url("${finalUrl}")`);
+      document.body.classList.add(`ui-frame-${key}`);
+    }
+
+    function applyUiIcons() {
+      document.querySelectorAll('[data-ui-icon]').forEach(el => {
+        if (!el.dataset.fallbackHtml) el.dataset.fallbackHtml = el.innerHTML;
+        const key = el.dataset.uiIcon;
+        const url = uiAssets.icons[key];
+        if (url) {
+          if (el.dataset.appliedUrl !== url) {
+            el.innerHTML = `<img src="${url}" alt="${key}" />`;
+            el.dataset.appliedUrl = url;
+          }
+        } else if (el.dataset.appliedUrl) {
+          el.innerHTML = el.dataset.fallbackHtml;
+          delete el.dataset.appliedUrl;
+        }
+      });
+    }
+
+    async function initUiAssets() {
+      const tasks = [];
+      Object.entries(UI_ICON_CANDIDATES).forEach(([key, paths]) => {
+        tasks.push(probeFirstImage(paths).then(url => {
+          if (url) { uiAssets.icons[key] = url; applyUiIcons(); }
+        }));
+      });
+      Object.entries(UI_FRAME_CANDIDATES).forEach(([key, paths]) => {
+        tasks.push(probeFirstImageMeta(paths).then(meta => {
+          if (meta) applyUiFrame(key, meta);
+        }));
+      });
+      // ui_modal_panel.png / ui_btn_rect.png는 파일명이 서로 바뀌어 있어도 가로·세로 비율로 자동 판별해 정확히 배치
+      tasks.push(Promise.all([
+        probeFirstImageMeta(['./assets/ui/ui_modal_panel.png', './assets/ui/ui_modal.png', './assets/ui/frame_modal.png']),
+        probeFirstImageMeta(['./assets/ui/ui_btn_rect.png', './assets/ui/ui_btn.png', './assets/ui/frame_btn.png'])
+      ]).then(([mA, mB]) => {
+        const loaded = [mA, mB].filter(Boolean);
+        let portrait = loaded.find(m => m.h > m.w);
+        let landscape = loaded.find(m => m.w >= m.h);
+        if (portrait) applyUiFrame('modal', portrait);
+        if (landscape) applyUiFrame('btn-rect', landscape);
+      }));
+      MAPS.forEach((m, idx) => {
+        const cands = [
+          m.thumb, m.img,
+          `./assets/maps/map_${m.id}.png`,
+          `./assets/maps/map_${idx + 1}.png`,
+          `./assets/maps/${m.id}.png`,
+          `./assets/thumbnails/map_${m.id}.png`,
+          `./assets/thumbnails/map_${idx + 1}.png`
+        ];
+        tasks.push(probeFirstImage(cands).then(url => {
+          if (url) {
+            uiAssets.mapThumbs[m.id] = url;
+            if (isModalOpen && activeTab === 'map') renderModalBody();
+          }
+        }));
+      });
+      await Promise.allSettled(tasks);
+    }
 
     // =========================================================================
     // 2. AUDIO SYSTEM: 3 STATIC BGM TRACKS + BUILT-IN PROCEDURAL SFX & AMBIENCE
@@ -998,38 +1611,161 @@
     }
 
     const TIME_PRESETS = [
-      { label: '낮', icon: '☀️', sky: new THREE.Color(0x5f9fc4), fog: new THREE.Color(0xd6ebe2), fogD: 0.0016, sunC: new THREE.Color(0xfffbeb), sunI: 1.2, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, orbColor: 0xfff7cc, orbY: 115 },
-      { label: '노을', icon: '🌅', sky: new THREE.Color(0x5b5a8c), fog: new THREE.Color(0xf2b490), fogD: 0.0020, sunC: new THREE.Color(0xfde047), sunI: 1.05, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.76, lamp: 1.6, orbColor: 0xffd166, orbY: 44 },
-      { label: '밤·오로라', icon: '🌌', sky: new THREE.Color(0x070d24), fog: new THREE.Color(0x1c3353), fogD: 0.0024, sunC: new THREE.Color(0x93c5fd), sunI: 0.52, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.60, lamp: 3.4, orbColor: 0xe2f1ff, orbY: 96 }
+      { label: '낮', icon: '☀️', iconKey: 'time_day', sky: new THREE.Color(0x5299cc), fog: new THREE.Color(0xcdece2), fogD: 0.0017, sunC: new THREE.Color(0xfffbeb), sunI: 1.22, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, orbColor: 0xfff7cc, orbY: 112 },
+      { label: '노을', icon: '🌅', iconKey: 'time_sunset', sky: new THREE.Color(0x4b467a), fog: new THREE.Color(0xf0a980), fogD: 0.0022, sunC: new THREE.Color(0xffca63), sunI: 1.02, hSky: new THREE.Color(0xfdba74), hGnd: new THREE.Color(0x4c1d95), hI: 0.74, lamp: 1.6, orbColor: 0xffb347, orbY: 38 },
+      { label: '밤·오로라', icon: '🌌', iconKey: 'time_night', sky: new THREE.Color(0x070d24), fog: new THREE.Color(0x1b3052), fogD: 0.0026, sunC: new THREE.Color(0x93c5fd), sunI: 0.50, hSky: new THREE.Color(0x2dd4bf), hGnd: new THREE.Color(0x0f172a), hI: 0.58, lamp: 3.2, orbColor: 0xe2f1ff, orbY: 94 }
     ];
-    let currentTimeIdx = 0;
-    const timeBlend = {
-      sky: TIME_PRESETS[0].sky.clone(), fog: TIME_PRESETS[0].fog.clone(),
-      sunC: TIME_PRESETS[0].sunC.clone(), hSky: TIME_PRESETS[0].hSky.clone(), hGnd: TIME_PRESETS[0].hGnd.clone(),
-      fogD: TIME_PRESETS[0].fogD, sunI: TIME_PRESETS[0].sunI, hI: TIME_PRESETS[0].hI, lamp: 0
+
+    // 7개 해역별 고유 하늘·안개·물·조명·구름·날씨 프리셋 (폭풍우/화산/오로라는 낮 시간대에도 고유 분위기 강력 유지)
+    const SEA_VISUALS = {
+      lake: {
+        skyTop: 0x4f9fd6, skyHor: 0xcff0e4, fog: 0xc8ede1, fogD: 0.0018,
+        waterDeep: 0x169885, waterSurf: 0x45d6bc,
+        sunC: 0xfff8dc, sunI: 1.22, hSky: 0xdff8f5, hGnd: 0x22705e, hI: 0.96,
+        cloudC: 0xffffff, cloudEm: 0x444c50, cloudOp: 0.88, mtnC: 0x468775,
+        dockBase: 0xd6c79c, dockTop: 0x52c46d, pier: 0x8b5a2b,
+        orbColor: 0xfff7cc, orbY: 112, timeWeight: 0.78,
+        nightFloor: 0.0, aurora: 0.0, volcano: 0.0, storm: 0.0, lampFloor: 0.0, waveBoost: 1.0
+      },
+      river: {
+        skyTop: 0x3b84c4, skyHor: 0xb6e6d8, fog: 0xafdfd2, fogD: 0.0023,
+        waterDeep: 0x117a74, waterSurf: 0x2ec0ae,
+        sunC: 0xfff6e0, sunI: 1.16, hSky: 0xd4f2ee, hGnd: 0x1b5e58, hI: 0.90,
+        cloudC: 0xf4faf8, cloudEm: 0x3c4a48, cloudOp: 0.86, mtnC: 0x3b6e64,
+        dockBase: 0xc7bea2, dockTop: 0x3ea868, pier: 0x7a4e26,
+        orbColor: 0xfff3c4, orbY: 108, timeWeight: 0.75,
+        nightFloor: 0.0, aurora: 0.0, volcano: 0.0, storm: 0.0, lampFloor: 0.0, waveBoost: 1.05
+      },
+      coral: {
+        skyTop: 0x2494e8, skyHor: 0xbaf4ff, fog: 0xb4eeff, fogD: 0.0015,
+        waterDeep: 0x0a9bc7, waterSurf: 0x39ecf0,
+        sunC: 0xfffbeb, sunI: 1.34, hSky: 0xe0fbff, hGnd: 0x168ea6, hI: 1.02,
+        cloudC: 0xffffff, cloudEm: 0x4f5a60, cloudOp: 0.90, mtnC: 0x439aa6,
+        dockBase: 0xf2dfb8, dockTop: 0xf7e7be, pier: 0x9c6a38,
+        orbColor: 0xfff8c9, orbY: 118, timeWeight: 0.76,
+        nightFloor: 0.0, aurora: 0.0, volcano: 0.0, storm: 0.0, lampFloor: 0.0, waveBoost: 1.0
+      },
+      cobalt: {
+        skyTop: 0x1d52a8, skyHor: 0x87bbf2, fog: 0x7fb4eb, fogD: 0.0020,
+        waterDeep: 0x0b327d, waterSurf: 0x1f6bc9,
+        sunC: 0xf5faff, sunI: 1.18, hSky: 0xc7e2ff, hGnd: 0x0e2c63, hI: 0.86,
+        cloudC: 0xf5f9ff, cloudEm: 0x3b485c, cloudOp: 0.85, mtnC: 0x284e87,
+        dockBase: 0xb8c0c9, dockTop: 0x748ea3, pier: 0x6b4c35,
+        orbColor: 0xf8fbff, orbY: 110, timeWeight: 0.72,
+        nightFloor: 0.0, aurora: 0.0, volcano: 0.0, storm: 0.0, lampFloor: 0.0, waveBoost: 1.18
+      },
+      tempest: {
+        skyTop: 0x0d1721, skyHor: 0x2c424d, fog: 0x273d47, fogD: 0.0040,
+        waterDeep: 0x0c1e26, waterSurf: 0x1c3f4a,
+        sunC: 0x9ab8c4, sunI: 0.42, hSky: 0x567280, hGnd: 0x091318, hI: 0.48,
+        cloudC: 0x26343d, cloudEm: 0x0f171c, cloudOp: 0.96, mtnC: 0x15232b,
+        dockBase: 0x454e54, dockTop: 0x303c42, pier: 0x473528,
+        orbColor: 0x9cb3bd, orbY: 88, timeWeight: 0.20,
+        nightFloor: 0.16, aurora: 0.0, volcano: 0.0, storm: 1.0, lampFloor: 2.6, waveBoost: 1.65
+      },
+      volcano: {
+        skyTop: 0x1a0c14, skyHor: 0x94381e, fog: 0x6e2b1b, fogD: 0.0038,
+        waterDeep: 0x240f0e, waterSurf: 0x5e2317,
+        sunC: 0xff8b3d, sunI: 0.92, hSky: 0xe06834, hGnd: 0x260f0b, hI: 0.56,
+        cloudC: 0x3a2220, cloudEm: 0x2b120c, cloudOp: 0.94, mtnC: 0x361816,
+        dockBase: 0x3d312e, dockTop: 0x2c2524, pier: 0x4a3123,
+        orbColor: 0xff7b29, orbY: 52, timeWeight: 0.18,
+        nightFloor: 0.22, aurora: 0.0, volcano: 1.0, storm: 0.0, lampFloor: 2.2, waveBoost: 1.35
+      },
+      aurora: {
+        skyTop: 0x04081c, skyHor: 0x1a3466, fog: 0x182c57, fogD: 0.0031,
+        waterDeep: 0x091338, waterSurf: 0x1b427a,
+        sunC: 0x99f6e4, sunI: 0.54, hSky: 0x3ee0c8, hGnd: 0x0c1330, hI: 0.62,
+        cloudC: 0x1e2952, cloudEm: 0x101c38, cloudOp: 0.65, mtnC: 0x15224a,
+        dockBase: 0x9fb8cc, dockTop: 0xd9f0fa, pier: 0x5b4a42,
+        orbColor: 0xdff6ff, orbY: 96, timeWeight: 0.14,
+        nightFloor: 0.96, aurora: 1.0, volcano: 0.0, storm: 0.0, lampFloor: 3.1, waveBoost: 1.1
+      }
     };
+
+    function getSeaVisual(id) {
+      return SEA_VISUALS[id] || SEA_VISUALS.lake;
+    }
+
+    let currentTimeIdx = 0;
+    let activeSeaVis = getSeaVisual('lake');
+    let stormFlash = 0;
+    let nextLightningIn = 4.5;
+
+    const timeBlend = {
+      sky: new THREE.Color(activeSeaVis.skyTop),
+      fog: new THREE.Color(activeSeaVis.fog),
+      hor: new THREE.Color(activeSeaVis.skyHor),
+      sunC: new THREE.Color(activeSeaVis.sunC),
+      hSky: new THREE.Color(activeSeaVis.hSky),
+      hGnd: new THREE.Color(activeSeaVis.hGnd),
+      waterDeep: new THREE.Color(activeSeaVis.waterDeep),
+      waterSurf: new THREE.Color(activeSeaVis.waterSurf),
+      cloudC: new THREE.Color(activeSeaVis.cloudC),
+      cloudEm: new THREE.Color(activeSeaVis.cloudEm),
+      mtnC: new THREE.Color(activeSeaVis.mtnC),
+      fogD: activeSeaVis.fogD, sunI: activeSeaVis.sunI, hI: activeSeaVis.hI, lamp: activeSeaVis.lampFloor,
+      orbY: activeSeaVis.orbY, aurora: activeSeaVis.aurora, volcano: activeSeaVis.volcano,
+      storm: activeSeaVis.storm, night: activeSeaVis.nightFloor, cloudOp: activeSeaVis.cloudOp
+    };
+    const _tmpSky = new THREE.Color(), _tmpHor = new THREE.Color(), _tmpFog = new THREE.Color();
+    const _tmpSun = new THREE.Color(), _tmpHSky = new THREE.Color(), _tmpHGnd = new THREE.Color();
+    const _tmpOrb = new THREE.Color(), _tmpWaterDeep = new THREE.Color(), _tmpWaterSurf = new THREE.Color();
+    const _tmpCloudC = new THREE.Color(), _tmpCloudEm = new THREE.Color(), _tmpMtnC = new THREE.Color();
     scene.background = timeBlend.sky.clone();
 
-    // 그라데이션 하늘 + 겹겹의 먼 산 + 반딧불
+    // 그라데이션 하늘 + 오로라 커튼 + 화산 노을 + 번개 섬광 + 겹겹의 먼 산 + 해역별 날씨 파티클
     const R = camera.far * 0.95;
     const skyMat = new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false,
-      uniforms: { hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, night: { value: 0 } },
+      uniforms: {
+        hor: { value: new THREE.Color() }, top: { value: new THREE.Color() },
+        sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) },
+        night: { value: 0 }, uTime: { value: 0 }, uAurora: { value: 0 },
+        uVolcano: { value: 0 }, uStorm: { value: 0 }, uFlash: { value: 0 }
+      },
       vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `uniform vec3 hor, top, sunC, sun; uniform float night; varying vec3 d;
+      fragmentShader: `uniform vec3 hor, top, sunC, sun; uniform float night, uTime, uAurora, uVolcano, uStorm, uFlash; varying vec3 d;
         void main(){
           vec3 n = normalize(d);
-          vec3 c = mix(hor, top, pow(clamp(n.y*2.2,0.,1.), .7));
-          float s = max(dot(n,sun),0.);
-          c += sunC*(pow(s,8.)*.18 + pow(s,90.)*.35);
-          vec3 q = floor(n*260.);
-          c += night * step(.9975, fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5)) * smoothstep(.03,.2,n.y);
-          gl_FragColor = vec4(c,1.);
+          float h = clamp(n.y, 0., 1.);
+          vec3 c = mix(hor, top, pow(clamp(h * 2.1, 0., 1.), 0.68));
+          // 태양/달 글로우
+          float s = max(dot(n, sun), 0.);
+          c += sunC * (pow(s, 7.) * 0.20 + pow(s, 75.) * 0.36) * (1.0 - uStorm * 0.65);
+          // 화산 지평선 용암빛
+          if (uVolcano > 0.01) {
+            float glowBand = exp(-abs(n.y - 0.03) * 6.5) * (0.75 + 0.25 * sin(n.x * 5.0 + uTime * 0.6));
+            c += vec3(0.92, 0.26, 0.07) * glowBand * uVolcano * 0.62;
+          }
+          // 폭풍우 먹구름 밴드 & 번개 섬광
+          if (uStorm > 0.01) {
+            float stormBand = smoothstep(0.05, 0.45, h) * (0.5 + 0.5 * sin(n.x * 9.0 + n.z * 6.0 + uTime * 0.35));
+            c = mix(c, c * 0.58, stormBand * uStorm * 0.55);
+            c += vec3(0.75, 0.88, 1.0) * uFlash * (0.35 + 0.65 * smoothstep(0.0, 0.45, h));
+          }
+          // 별빛
+          vec3 q = floor(n * 260.);
+          c += night * step(0.9970, fract(sin(dot(q, vec3(12.9, 78.2, 37.7))) * 43758.5)) * smoothstep(0.04, 0.22, h);
+          // 오로라 하늘 커튼
+          if (uAurora > 0.01 && h > 0.04) {
+            float ang = atan(n.x, -n.z);
+            float w1 = sin(ang * 3.8 + uTime * 0.42 + sin(ang * 2.0 - uTime * 0.25) * 1.4);
+            float w2 = sin(ang * 6.2 - uTime * 0.58 + cos(ang * 3.1 + uTime * 0.3));
+            float band1 = exp(-pow((h - (0.24 + 0.06 * w1)) * 7.5, 2.0));
+            float band2 = exp(-pow((h - (0.36 + 0.07 * w2)) * 6.5, 2.0));
+            float streaks = 0.6 + 0.4 * sin(ang * 28.0 + uTime * 1.1);
+            vec3 aCol1 = mix(vec3(0.12, 0.92, 0.65), vec3(0.25, 0.68, 1.0), 0.5 + 0.5 * w1);
+            vec3 aCol2 = mix(vec3(0.62, 0.30, 0.98), vec3(0.15, 0.90, 0.78), 0.5 + 0.5 * w2);
+            c += (aCol1 * band1 + aCol2 * band2 * 0.85) * streaks * uAurora * 0.82;
+          }
+          gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
         }`
     });
     const skyDome = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 20), skyMat);
     skyDome.renderOrder = -1; scene.add(skyDome);
+
     const ranges = [0.88, 0.82, 0.76].map((k, i) => {
       const geo = new THREE.CylinderGeometry(R * k, R * k, 1, 160, 1, true), p = geo.attributes.position;
       for (let v = 0; v < p.count; v++) {
@@ -1039,30 +1775,82 @@
       const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide }));
       scene.add(m); return m;
     });
+
+    // 일반 부유 파티클 (반딧불 / 화산 불티 / 오로라 별가루)
+    const FLY_COUNT = 220;
     const flyGeo = new THREE.BufferGeometry();
-    flyGeo.setAttribute('position', new THREE.Float32BufferAttribute(Array.from({ length: 360 }, (_, i) => (Math.random() - 0.5) * (i % 3 === 1 ? 14 : 90)), 3));
-    const flies = new THREE.Points(flyGeo, new THREE.PointsMaterial({ color: 0xffe6a8, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    const flyPos = new Float32Array(FLY_COUNT * 3);
+    for (let i = 0; i < FLY_COUNT; i++) {
+      flyPos[i * 3] = (Math.random() - 0.5) * 84;
+      flyPos[i * 3 + 1] = Math.random() * 24;
+      flyPos[i * 3 + 2] = (Math.random() - 0.5) * 90;
+    }
+    flyGeo.setAttribute('position', new THREE.BufferAttribute(flyPos, 3));
+    const flies = new THREE.Points(flyGeo, new THREE.PointsMaterial({ color: 0xffe6a8, size: 0.36, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(flies);
 
-    // Animated Ocean
+    // 폭풍우 전용 3D 빗줄기 파티클 (카메라/보트 주변을 따라다님)
+    const RAIN_COUNT = 280;
+    const rainGeo = new THREE.BufferGeometry();
+    const rainPos = new Float32Array(RAIN_COUNT * 6);
+    const rainDrops = Array.from({ length: RAIN_COUNT }, () => ({
+      x: (Math.random() - 0.5) * 76,
+      y: Math.random() * 34,
+      z: (Math.random() - 0.5) * 92 - 14,
+      spd: 28 + Math.random() * 14
+    }));
+    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
+    const rainLines = new THREE.LineSegments(
+      rainGeo,
+      new THREE.LineBasicMaterial({ color: 0xbfe0ec, transparent: true, opacity: 0.52, depthWrite: false })
+    );
+    rainLines.visible = false;
+    rainLines.frustumCulled = false;
+    scene.add(rainLines);
+
+    // Animated Ocean (고유 물 색이 선명하게 드러나고 해역 안개 색과 정확히 연결되는 셰이더)
     const waterGeo = new THREE.PlaneGeometry(1600, 1600, 96, 96);
     waterGeo.rotateX(-Math.PI / 2);
     const waterMat = new THREE.ShaderMaterial({
-      uniforms: { amp: { value: 0.22 }, deep: { value: new THREE.Color(0x1fb89a) }, hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) }, t: { value: 0 }, dens: { value: 0.0016 } },
+      uniforms: {
+        amp: { value: 0.22 },
+        deep: { value: new THREE.Color(0x169885) },
+        surf: { value: new THREE.Color(0x45d6bc) },
+        hor: { value: new THREE.Color() },
+        top: { value: new THREE.Color() },
+        sunC: { value: new THREE.Color() },
+        sun: { value: new THREE.Vector3(0, 1, 0) },
+        t: { value: 0 }, dens: { value: 0.0018 },
+        uVolcano: { value: 0 }, uAurora: { value: 0 }, uFlash: { value: 0 }
+      },
       vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }',
-      fragmentShader: `uniform vec3 deep, hor, top, sunC, sun; uniform float t, dens, amp; varying vec3 w;
+      fragmentShader: `uniform vec3 deep, surf, hor, top, sunC, sun; uniform float t, dens, amp, uVolcano, uAurora, uFlash; varying vec3 w;
         void main(){
           vec2 p = w.xz;
           vec3 n = normalize(vec3(-.0385*cos(p.x*.07+t*1.7)*amp, 1., .027*sin(p.y*.06+t*1.4)*amp));
-          n.xz += .07*exp(-length(cameraPosition-w)*.008)*vec2(sin(p.x*.53+t*1.3)+sin((p.x+p.y)*.91-t), cos(p.y*.47+t)+sin((p.x-p.y)*.77+t*1.6));
+          float ripple = sin(p.x*.53+t*1.3)+sin((p.x+p.y)*.91-t);
+          float ripple2 = cos(p.y*.47+t)+sin((p.x-p.y)*.77+t*1.6);
+          n.xz += .075*exp(-length(cameraPosition-w)*.008)*vec2(ripple, ripple2);
           n = normalize(n);
           vec3 v = normalize(cameraPosition - w);
-          float f = pow(1. - max(dot(n,v),0.), 3.);
-          vec3 c = mix(mix(deep*.3, top*.45, .35), mix(hor, top, .35), clamp(f,0.,.85));
-          c += sunC * (pow(max(dot(reflect(-v,n), sun),0.), 140.)*1.4);
+          float ndv = max(dot(n, v), 0.);
+          float f = pow(1. - ndv, 3.0);
+          // 물 고유의 색(deep/surf)이 정면 시선에서 뚜렷하게 드러나도록 보정
+          float crest = clamp(0.5 + 0.25 * ripple, 0., 1.);
+          vec3 waterBody = mix(deep, surf, clamp(0.22 + 0.52 * ndv * (0.7 + 0.3 * crest), 0., 1.));
+          vec3 skyRefl = mix(hor, top, 0.38);
+          vec3 c = mix(waterBody, skyRefl, clamp(f * 0.62, 0.04, 0.70));
+          // 해역별 특수 수면 반사 (화산 용암빛 / 오로라 반사 / 번개 반사)
+          if (uVolcano > 0.01) c += vec3(0.95, 0.32, 0.08) * pow(crest, 2.2) * (0.20 + 0.45 * f) * uVolcano;
+          if (uAurora > 0.01) {
+            float au = 0.5 + 0.5 * sin(p.x * 0.055 + t * 0.8 + p.y * 0.02);
+            c += mix(vec3(0.10, 0.85, 0.62), vec3(0.52, 0.28, 0.95), au) * (0.14 + 0.38 * f) * uAurora;
+          }
+          c += vec3(0.75, 0.88, 1.0) * uFlash * (0.18 + 0.45 * f);
+          c += sunC * (pow(max(dot(reflect(-v, n), sun), 0.), 110.) * 1.35);
           float d = length(cameraPosition - w);
-          c = mix(c, hor, 1. - exp(-dens*dens*d*d));
-          gl_FragColor = vec4(c,1.);
+          c = mix(c, hor, 1. - exp(-dens * dens * d * d));
+          gl_FragColor = vec4(c, 1.);
           #include <colorspace_fragment>
         }`
     });
@@ -1104,68 +1892,242 @@
       return g;
     }
 
-    const FOG = { lake:0xcdeede, river:0xb6e3d3, coral:0xbfeaff, cobalt:0x8ebcf0, tempest:0x34505c, volcano:0x4a2620, aurora:0x1b1c4a };
-    const fogTint = new THREE.Color();
+    // 세로(9:16) 카메라 시야 안쪽(부두/출항 직후 전방)과 중간·원거리까지 계층적으로 배치되는 해역 구조물
     function decorate(id, hw, hh) {
-      fogTint.setHex(FOG[id]);
-      const M = (g, c, x, y, z, o = {}) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, flatShading: true, ...o })); m.position.set(x, y, z); mapGroup.add(m); return m; };
-      const cyl = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n), rock = r => new THREE.DodecahedronGeometry(r), ball = r => new THREE.IcosahedronGeometry(r);
-      const glow = c => ({ emissive: c, emissiveIntensity: 0.9 });
+      const M = (g, c, x, y, z, o = {}) => {
+        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, flatShading: true, ...o }));
+        m.position.set(x, y, z);
+        mapGroup.add(m);
+        return m;
+      };
+      const cyl = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n);
+      const rock = r => new THREE.DodecahedronGeometry(r);
+      const ball = r => new THREE.IcosahedronGeometry(r);
+      const glow = (c, i = 1.15) => ({ emissive: c, emissiveIntensity: i });
       const now = () => performance.now() / 1000;
       const move = (m, fn) => { m.frustumCulled = false; m.onBeforeRender = () => fn(m, now()); return m; };
-      for (let i = 0; i < 28; i++) {
-        const side = i % 2 ? 1 : -1, x = side * (hw + 8 + (i % 3) * 5), z = -hh + (i >> 1) * (hh * 2 / 14);
-        const ix = side * hw * (0.35 + (i % 4) * 0.15);
-        if (id === 'lake') { M(cyl(1.6, 1.6, 0.15, 9), 0x3f9d4f, ix, 0.25, z); if (i % 3 === 0) M(ball(0.7), 0xf9a8d4, ix, 0.8, z);
-          M(cyl(0.5, 0.8, 4), 0x7c5a34, x, 2, z); M(ball(4), 0x74c365, x, 6, z).scale.y = 1.3; }
-        if (id === 'river') { M(cyl(4, 7, 22 + (i % 4) * 7, 5), 0x8a8172, x, 9, z); M(new THREE.ConeGeometry(2.4, 7, 6), 0x1f6b47, x - side * 7, 4, z); }
-        if (id === 'coral') { for (let k = 0; k < 3; k++) M(new THREE.ConeGeometry(0.6, 2.5 + k, 5), [0xef4444, 0xa855f7, 0xfacc15][k], ix + k, 1, z);
-          M(cyl(5, 6, 0.8, 9), 0xfff1c9, x, 0.2, z); M(cyl(0.3, 0.5, 7), 0x8b5a2b, x, 4, z); M(ball(2.6), 0x22a45a, x, 8, z).scale.y = 0.4; }
-        if (id === 'cobalt' && i % 4 < 2) move(M(cyl(0.3, 1.3, 3.5), i % 2 ? 0xdc2626 : 0xb8860b, ix, 1.2, z), (m, t) => { m.rotation.z = Math.sin(t * 1.6 + z) * 0.25; });
-        if (id === 'tempest') M(new THREE.ConeGeometry(4, 14 + (i % 5) * 4, 5), 0x10161c, x, 5, z).rotation.z = side * 0.15;
-        if (id === 'volcano') { const h = 16 + (i % 4) * 8; M(cyl(3.5, 5, h), 0x1c1917, x, h / 2 - 2, z); M(new THREE.BoxGeometry(0.5, h * 0.8, 0.5), 0xff5a1f, x - side * 4.4, h * 0.35, z, glow(0xff3d00)); }
-        if (id === 'aurora' && i % 2 === 0) M(new THREE.OctahedronGeometry(2.4), 0x7dd3fc, x, 5, z, glow(0x2563eb)).scale.y = 2.8;
+
+      const southZ = hh - 14;
+      const northZ = -hh + 14;
+      const nearX = Math.min(Math.max(22, hw * 0.36), 34); // 부두/출항 직후 화면 좌우에 바로 잡히는 거리
+      const midX = Math.min(Math.max(30, hw * 0.56), 54);
+      const zNear1 = southZ - 54;
+      const zNear2 = southZ - 84;
+      const zMid = southZ - Math.min(125, hh * 0.85);
+      const zFar = Math.max(northZ - 10, southZ - Math.min(195, hh * 1.55));
+
+      // 1) 항로 양쪽(카메라 시야 안쪽 + 외곽)을 따라 흐르는 해역별 지형·소품
+      for (let i = 0; i < 22; i++) {
+        const side = i % 2 ? 1 : -1;
+        const t = i / 21;
+        const z = southZ - 32 - t * (hh * 1.85);
+        const laneX = side * (nearX + (i % 3) * 9);
+        const outerX = side * Math.min(hw + 4, nearX + 16 + (i % 3) * 11);
+
+        if (id === 'lake') {
+          const lx = side * (11 + (i % 4) * 5.5);
+          M(cyl(1.8, 1.8, 0.14, 10), 0x3da854, lx, 0.24, z);
+          if (i % 2 === 0) M(ball(0.65), 0xf9a8d4, lx, 0.72, z);
+          if (i % 2 === 0) {
+            M(cyl(3.4, 4.4, 1.4, 7), 0x5ea658, outerX, 0.4, z);
+            M(cyl(0.55, 0.85, 4.2), 0x7c5a34, outerX, 2.8, z);
+            M(ball(3.6), 0x67c45e, outerX, 6.4, z).scale.y = 1.25;
+          }
+        }
+        if (id === 'river') {
+          const h = 15 + (i % 4) * 6;
+          M(cyl(4.2, 7.2, h, 5), 0x877e6f, laneX + side * 6, h * 0.44, z);
+          const p = createPine(1.35); p.position.set(laneX + side * 2, 1.5, z + 3); mapGroup.add(p);
+        }
+        if (id === 'coral') {
+          for (let k = 0; k < 3; k++) {
+            M(new THREE.ConeGeometry(0.65, 2.4 + k * 0.9, 5), [0xf43f5e, 0xa855f7, 0xfacc15][k], laneX - side * (4 - k * 1.4), 0.9, z + k * 1.2);
+          }
+          if (i % 3 === 0) {
+            M(cyl(5.2, 6.4, 0.9, 9), 0xfff0c2, outerX, 0.25, z);
+            const trunk = M(cyl(0.32, 0.55, 7.8), 0x8b5a2b, outerX, 4.2, z);
+            trunk.rotation.z = -side * 0.14;
+            M(ball(2.8), 0x22b562, outerX + side * 0.6, 8.2, z).scale.y = 0.42;
+          }
+        }
+        if (id === 'cobalt' && i % 2 === 0) {
+          const bx = side * (16 + (i % 3) * 6);
+          move(M(cyl(0.35, 1.35, 3.8, 7), i % 4 === 0 ? 0xdc2626 : 0xd99a20, bx, 1.2, z), (m, tt) => {
+            m.rotation.z = Math.sin(tt * 1.8 + z * 0.2) * 0.24;
+            m.position.y = 1.1 + Math.sin(tt * 2.1 + z) * 0.28;
+          });
+          M(ball(0.42), 0xfef08a, bx, 3.3, z, glow(0xfacc15, 1.2));
+        }
+        if (id === 'tempest') {
+          const sp = M(new THREE.ConeGeometry(3.6 + (i % 3), 12 + (i % 4) * 5, 5), 0x151e26, laneX + side * 4, 4.8, z);
+          sp.rotation.z = -side * 0.16;
+          sp.rotation.y = i * 0.7;
+        }
+        if (id === 'volcano') {
+          const h = 13 + (i % 4) * 6.5;
+          M(cyl(3.2, 5.0, h, 6), 0x1e1918, laneX + side * 4, h * 0.42, z);
+          M(new THREE.BoxGeometry(0.65, h * 0.78, 0.65), 0xff5a1f, laneX + side * 1.1, h * 0.38, z, glow(0xff3d00, 1.8));
+          if (i % 3 === 0) {
+            M(cyl(2.2, 2.8, 0.35, 7), 0xff4500, laneX - side * 2, 0.2, z, glow(0xff3d00, 1.4));
+          }
+        }
+        if (id === 'aurora') {
+          const cr = M(new THREE.OctahedronGeometry(2.3 + (i % 3) * 0.55), i % 4 === 0 ? 0x38bdf8 : 0x818cf8, laneX + side * 3, 4.2 + (i % 3) * 1.6, z, glow(i % 4 === 0 ? 0x0ea5e9 : 0x6366f1, 1.25));
+          cr.scale.set(0.85, 2.6, 0.85);
+          cr.rotation.z = -side * 0.12;
+        }
       }
-      const nz = -hh - 6;
-      if (id === 'lake') { M(new THREE.BoxGeometry(7, 5, 6), 0xa9744f, -hw, 3, 0); M(new THREE.ConeGeometry(6, 3.5, 4), 0x7c3f24, -hw, 7, 0).rotation.y = Math.PI / 4;
-        move(M(new THREE.TorusGeometry(3.4, 0.45, 5, 8), 0x6b4423, -hw + 5, 3, 0, {}), (m, t) => { m.rotation.z = t * 0.6; }).rotation.y = Math.PI / 2; }
-      if (id === 'river') { M(new THREE.BoxGeometry(34, 40, 6), 0x6f685c, 0, 18, nz - 8);
-        for (let k = 0; k < 9; k++) move(M(new THREE.BoxGeometry(1.2, 9, 0.6), 0xffffff, (k - 4) * 1.6, 20, nz - 4, { transparent: true, opacity: 0.75 }), (m, t) => { m.position.y = 36 - ((t * 18 + k * 7) % 34); });
-        for (let k = 0; k < 6; k++) M(ball(3), 0xe8fbff, (k - 2.5) * 4, 1, nz - 2, { transparent: true, opacity: 0.45 }); }
-      if (id === 'coral') for (let k = 0; k < 5; k++) M(cyl(2.2 - k * 0.2, 2.4 - k * 0.2, 3), k % 2 ? 0xdc2626 : 0xffffff, hw * 0.6, 1.5 + k * 3, nz);
-      if (id === 'cobalt') { for (let k = 0; k < 9; k++) M(ball(9), 0xffffff, (k - 4) * 26, 55 + (k % 3) * 8, nz - 60).scale.y = 0.55;
-        M(new THREE.BoxGeometry(18, 3, 4), 0x3b2a1e, hw * 0.4, 1.5, nz - 30); M(new THREE.ConeGeometry(7, 18, 3), 0xf1ead8, hw * 0.4, 12, nz - 30).scale.z = 0.15; }
-      if (id === 'tempest') { const w = M(new THREE.BoxGeometry(22, 6, 8), 0x3a2a20, -hw * 0.6, 1, -hh * 0.4); w.rotation.set(0.2, 0.5, 0.35); M(cyl(0.4, 0.5, 20), 0x2a1d14, -hw * 0.6, 9, -hh * 0.4).rotation.z = 0.5;
-        M(ball(2), 0xfde68a, hw * 0.6, 9, -hh * 0.5, glow(0xfbbf24));
-        M(new THREE.ConeGeometry(12, 70, 8, 1, true), 0xffd978, 0, 32, nz - 20, { transparent: true, opacity: 0.18, depthWrite: false, ...glow(0xd99a20) }); }
-      if (id === 'volcano') { for (let k = 0; k < 60; k++) move(M(new THREE.TetrahedronGeometry(0.25), 0xff7a1a, ((k * 37) % 100 / 50 - 1) * hw, 0, ((k * 61) % 100 / 50 - 1) * hh, glow(0xff4500)), (m, t) => { m.position.y = (t * 3 + k) % 22; });
-        for (let k = 0; k < 7; k++) M(new THREE.TorusGeometry(9 - Math.abs(k - 3), 0.6, 5, 12, Math.PI), 0xe7dcc3, -hw - 8, 28, -hh * 0.5 + k * 4); }
-      if (id === 'aurora') { [0x34d399, 0xa855f7, 0xfbbf24].forEach((c, k) => { const g = new THREE.PlaneGeometry(hw * 4, 12, 40, 1), base = g.attributes.position.array.slice();
-          move(M(g, c, 0, 48 + k * 9, nz - 20 - k * 8, { transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, ...glow(c) }), (m, t) => { const p = g.attributes.position; for (let v = 0; v < p.count; v++) p.setY(v, base[v * 3 + 1] + Math.sin(base[v * 3] * 0.04 + t + k * 2) * 7); p.needsUpdate = true; }); });
-        M(new THREE.TorusGeometry(14, 2, 5, 10, Math.PI), 0x8d8a99, 0, 0, nz);
-        for (let k = 0; k < 7; k++) { const a = (k + 0.5) / 7 * Math.PI; M(rock(0.8), 0xf2c96b, Math.cos(a) * 14, Math.sin(a) * 14, nz + 2.2, glow(0xd99a20)); }
-        [-26, -20, 20, 26].forEach(px => M(cyl(1.4, 1.7, 14, 8), 0xa8a3b8, px, 6, nz)); }
+
+      // 2) 근거리/중거리 시그니처 랜드마크 (부두 화면 + 출항 즉시 화면 정면에 확실히 보임!)
+      if (id === 'lake') {
+        // 가까운 좌측 호반 물레방앗간
+        M(cyl(8.5, 10, 1.8, 8), 0x5ea658, -nearX - 2, 0.4, zNear1);
+        M(new THREE.BoxGeometry(7.2, 5.2, 6.2), 0xa9744f, -nearX - 3, 3.6, zNear1);
+        M(new THREE.ConeGeometry(6.2, 3.6, 4), 0x7c3f24, -nearX - 3, 7.8, zNear1).rotation.y = Math.PI / 4;
+        const wheel = move(M(new THREE.TorusGeometry(3.2, 0.42, 5, 10), 0x6b4423, -nearX + 1.6, 3.2, zNear1), (m, tt) => { m.rotation.z = tt * 0.85; });
+        wheel.rotation.y = Math.PI / 2;
+        // 우측 버드나무 쉼터 섬
+        M(cyl(7, 8.5, 1.5, 8), 0x65b55e, nearX + 3, 0.3, zNear2);
+        M(cyl(0.7, 1.1, 5.5), 0x6e4b2a, nearX + 3, 3.4, zNear2);
+        M(ball(4.8), 0x4fb865, nearX + 3, 7.2, zNear2).scale.y = 1.15;
+      }
+
+      if (id === 'river') {
+        // 중거리 협곡 돌기둥 관문 + 전방 거대 폭포 절벽
+        M(cyl(5.5, 8.5, 22, 6), 0x787165, -nearX - 2, 9, zNear2);
+        M(cyl(5.5, 8.5, 24, 6), 0x787165, nearX + 2, 10, zNear2);
+        M(new THREE.BoxGeometry(44, 42, 9), 0x6b6459, 0, 19, zFar - 6);
+        for (let k = 0; k < 11; k++) {
+          move(M(new THREE.BoxGeometry(1.6, 11, 0.9), 0xf0fbff, (k - 5) * 1.9, 20, zFar - 1, { transparent: true, opacity: 0.82, ...glow(0x7dd3fc, 0.4) }), (m, tt) => {
+            m.position.y = 37 - ((tt * 20 + k * 6.5) % 35);
+          });
+        }
+        for (let k = 0; k < 7; k++) {
+          M(ball(3.6), 0xe8fbff, (k - 3) * 3.8, 1.4, zFar + 2, { transparent: true, opacity: 0.52 });
+        }
+      }
+
+      if (id === 'coral') {
+        // 가까운 우측 빨강/흰색 줄무늬 등대 + 좌측 산호 아치
+        M(cyl(7.5, 9.2, 2.0, 8), 0xf7e3b2, nearX + 1, 0.4, zNear1);
+        for (let k = 0; k < 6; k++) {
+          M(cyl(2.3 - k * 0.2, 2.5 - k * 0.2, 3.0, 9), k % 2 ? 0xdc2626 : 0xffffff, nearX + 1, 2.4 + k * 3.0, zNear1);
+        }
+        M(ball(1.8), 0xfef08a, nearX + 1, 20.6, zNear1, glow(0xfacc15, 1.6));
+        M(new THREE.ConeGeometry(2.1, 2.4, 8), 0xc9443a, nearX + 1, 22.8, zNear1);
+        // 좌측 대형 산호 암초
+        M(new THREE.TorusGeometry(9, 1.7, 6, 12, Math.PI), 0xf472b6, -nearX - 1, 0, zNear2);
+      }
+
+      if (id === 'cobalt') {
+        // 원양 범선 실루엣 (근거리 + 중거리)
+        const makeShip = (sx, sz, sc = 1) => {
+          const hull = M(new THREE.BoxGeometry(16 * sc, 3.2 * sc, 4.6 * sc), 0x3b2a1e, sx, 1.4 * sc, sz);
+          hull.rotation.y = 0.35;
+          const mast = M(cyl(0.32 * sc, 0.42 * sc, 17 * sc), 0x4f3828, sx, 9.5 * sc, sz);
+          const sail = M(new THREE.ConeGeometry(6.8 * sc, 14 * sc, 3), 0xf7f1e3, sx, 10.5 * sc, sz);
+          sail.scale.z = 0.16; sail.rotation.y = 0.35;
+          move(hull, (m, tt) => { m.position.y = 1.4 * sc + Math.sin(tt * 1.4 + sz) * 0.45; });
+          move(mast, (m, tt) => { m.position.y = 9.5 * sc + Math.sin(tt * 1.4 + sz) * 0.45; });
+          move(sail, (m, tt) => { m.position.y = 10.5 * sc + Math.sin(tt * 1.4 + sz) * 0.45; });
+        };
+        makeShip(nearX + 2, zNear2 - 8, 1.05);
+        makeShip(-midX * 0.72, zMid - 12, 1.25);
+      }
+
+      if (id === 'tempest') {
+        // 가까운 좌측 난파선 + 우측 폭풍 등대 + 전방 구름 사이 빛기둥
+        const w = M(new THREE.BoxGeometry(19, 5.5, 7.5), 0x38281e, -nearX - 1, 1.2, zNear1);
+        w.rotation.set(0.22, 0.55, 0.34);
+        const mast = M(cyl(0.4, 0.55, 19), 0x261a12, -nearX + 1, 9.0, zNear1);
+        mast.rotation.z = 0.46;
+        // 우측 암초 위 번쩍이는 폭풍 등대
+        M(cyl(4.5, 7.2, 6, 6), 0x18222a, nearX + 2, 2.2, zNear2);
+        M(cyl(1.8, 2.4, 13, 7), 0x2b363e, nearX + 2, 10.5, zNear2);
+        const beacon = M(ball(2.0), 0xfde68a, nearX + 2, 18.2, zNear2, glow(0xfbbf24, 2.2));
+        move(beacon, (m, tt) => { m.material.emissiveIntensity = 1.4 + Math.sin(tt * 4.2) * 0.9; });
+        // 전방 하늘을 뚫는 황금빛 폭풍 빛기둥
+        M(new THREE.ConeGeometry(13, 76, 8, 1, true), 0xffd978, 0, 34, zMid - 10, { transparent: true, opacity: 0.16, depthWrite: false, ...glow(0xd99a20, 1.1) });
+      }
+
+      if (id === 'volcano') {
+        // 가까운 좌측 거대 해저 괴수 갈비뼈 화석
+        for (let k = 0; k < 7; k++) {
+          const rib = M(new THREE.TorusGeometry(8.5 - Math.abs(k - 3) * 0.95, 0.65, 5, 12, Math.PI), 0xe7dcc3, -nearX - 2, 0.5, zNear1 - 14 + k * 4.2);
+          rib.rotation.y = 0.25;
+        }
+        // 우측 중거리 활화산 봉우리 + 붉게 타오르는 분화구
+        const vPeak = M(new THREE.ConeGeometry(28, 38, 7), 0x221717, nearX + 14, 17, zNear2 - 22);
+        M(cyl(5.2, 7.2, 3.5, 7), 0xff4d00, nearX + 14, 34.5, zNear2 - 22, glow(0xff3d00, 2.4));
+        // 정면 원거리 초대형 화산 + 용암폭포
+        M(new THREE.ConeGeometry(46, 64, 7), 0x1e1314, -6, 28, zFar - 22);
+        M(cyl(8.5, 11.5, 5.5, 8), 0xff5a1f, -6, 58, zFar - 22, glow(0xff3d00, 2.5));
+        M(new THREE.BoxGeometry(3.2, 42, 2.4), 0xff4d00, -6, 28, zFar - 2, glow(0xff3d00, 2.2));
+      }
+
+      if (id === 'aurora') {
+        // 가까운 좌우 고대 룬 석주 관문 (부두/출항 시 즉시 시야에 들어옴)
+        [-nearX, nearX].forEach(px => {
+          M(cyl(2.1, 2.6, 16, 8), 0x8e8aa8, px, 7.5, zNear1);
+          M(rock(1.3), 0x38bdf8, px, 16.8, zNear1, glow(0x38bdf8, 1.8));
+        });
+        // 항로 정면을 가로지르는 거대 고대 룬 아치 (배가 아래로 통과 가능!)
+        M(new THREE.TorusGeometry(17, 2.1, 6, 14, Math.PI), 0x918da8, 0, 0, zNear2 - 10);
+        for (let k = 0; k < 7; k++) {
+          const a = (k + 0.5) / 7 * Math.PI;
+          M(rock(0.95), 0xf6d379, Math.cos(a) * 17, Math.sin(a) * 17, zNear2 - 7.8, glow(0xf59e0b, 1.8));
+        }
+        // 북쪽 원거리 성소 기둥군 + 하늘을 가로지르는 3D 오로라 리본
+        [-28, -20, 20, 28].forEach(px => M(cyl(1.6, 2.0, 18, 8), 0xa8a3b8, px, 8, zFar));
+        [0x34d399, 0xa855f7, 0x38bdf8].forEach((c, k) => {
+          const g = new THREE.PlaneGeometry(Math.max(240, hw * 3), 15, 36, 1);
+          const base = g.attributes.position.array.slice();
+          move(M(g, c, 0, 38 + k * 8, zNear2 - 38 - k * 24, { transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false, ...glow(c, 1.35) }), (m, tt) => {
+            const p = g.attributes.position;
+            for (let v = 0; v < p.count; v++) p.setY(v, base[v * 3 + 1] + Math.sin(base[v * 3] * 0.04 + tt * 0.9 + k * 2.1) * 6.5);
+            p.needsUpdate = true;
+          });
+        });
+      }
     }
+
+    const hasDistinctMapWater = new Set(MAPS.map(m => m.waterColor).filter(v => v != null)).size > 1;
+
     function buildMapEnvironment(mapId) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
       islands = []; fishingSpots = [];
 
       const cfg = MAPS.find(m => m.id === mapId) || MAPS[0];
-      waterMat.uniforms.deep.value.setHex(cfg.waterColor);
-      currentWaveAmp = cfg.waveAmp;
+      activeSeaVis = getSeaVisual(cfg.id);
+      const deepHex = hasDistinctMapWater && cfg.waterColor ? cfg.waterColor : activeSeaVis.waterDeep;
+      waterMat.uniforms.deep.value.setHex(deepHex);
+      waterMat.uniforms.surf.value.setHex(activeSeaVis.waterSurf);
+      currentWaveAmp = (cfg.waveAmp || 0.22) * (activeSeaVis.waveBoost || 1.0);
+
+      // 해역 전환 시 하늘/안개/조명 색을 즉시 근사치로 동기화해 대기 없이 바로 차별화 체감
+      timeBlend.waterDeep.setHex(deepHex);
+      timeBlend.waterSurf.setHex(activeSeaVis.waterSurf);
+      timeBlend.fog.setHex(activeSeaVis.fog);
+      timeBlend.hor.setHex(activeSeaVis.skyHor);
+      timeBlend.sky.setHex(activeSeaVis.skyTop);
+      timeBlend.fogD = activeSeaVis.fogD;
+      timeBlend.aurora = activeSeaVis.aurora;
+      timeBlend.volcano = activeSeaVis.volcano;
+      timeBlend.storm = activeSeaVis.storm;
+      timeBlend.night = activeSeaVis.nightFloor;
 
       const halfW = cfg.width * 0.5, halfH = cfg.height * 0.5;
       mapBounds = { halfW, southZ: halfH - 14, northZ: -halfH + 14, harborZ: halfH + 10 };
       decorate(cfg.id, halfW, halfH);
 
-      // Southern Harbor Dock
+      // Southern Harbor Dock (해역 테마에 맞춘 부두 지반/식생)
       const hGroup = new THREE.Group();
       hGroup.position.set(0, 0, mapBounds.harborZ);
-      const hBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 19, 3.4, 8), new THREE.MeshStandardMaterial({ color: 0xd6c79c, flatShading: true }));
+      const hBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 19, 3.4, 8), new THREE.MeshStandardMaterial({ color: activeSeaVis.dockBase, flatShading: true }));
       hBase.position.y = 0.4; hGroup.add(hBase);
-      const hTop = new THREE.Mesh(new THREE.CylinderGeometry(14.5, 15.5, 1.2, 8), new THREE.MeshStandardMaterial({ color: cfg.theme === 'volcano' ? 0x57534e : 0x4ade80, flatShading: true }));
+      const hTop = new THREE.Mesh(new THREE.CylinderGeometry(14.5, 15.5, 1.2, 8), new THREE.MeshStandardMaterial({ color: activeSeaVis.dockTop, flatShading: true }));
       hTop.position.y = 2.1; hGroup.add(hTop);
-      const pier = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.65, 15), new THREE.MeshStandardMaterial({ color: 0x8b5a2b, flatShading: true }));
+      const pier = new THREE.Mesh(new THREE.BoxGeometry(6.5, 0.65, 15), new THREE.MeshStandardMaterial({ color: activeSeaVis.pier, flatShading: true }));
       pier.position.set(0, 1.2, -14); hGroup.add(pier);
       const lh = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.7, 9.5, 7), new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true }));
       lh.position.set(-5.5, 6.8, -1); hGroup.add(lh);
@@ -1180,14 +2142,13 @@
 
       // Distant Horizon Mountain / Volcano / Crystal Silhouettes (north backdrop)
       for (let m = -2; m <= 2; m++) {
-        const mh = cfg.theme === 'volcano' ? 56 : 42;
+        const mh = cfg.id === 'volcano' ? 62 : cfg.id === 'tempest' ? 50 : 44;
         const mw = 48 + Math.abs(m) * 14;
-        const mCol = cfg.theme === 'volcano' ? 0x3b2329 : cfg.theme === 'aurora' ? 0x2d2a6e : cfg.theme === 'coral' ? 0x3b8c8e : 0x2d6a62;
         const peak = new THREE.Mesh(
           new THREE.ConeGeometry(mw, mh, 6),
-          new THREE.MeshStandardMaterial({ color: mCol, flatShading: true })
+          new THREE.MeshStandardMaterial({ color: activeSeaVis.mtnC, flatShading: true })
         );
-        peak.position.set(m * 115, mh * 0.42, mapBounds.northZ - 140 - Math.abs(m) * 28);
+        peak.position.set(m * 105, mh * 0.42, mapBounds.northZ - 110 - Math.abs(m) * 24);
         mapGroup.add(peak);
       }
 
@@ -1196,19 +2157,20 @@
         { rx: -0.92, rz: 0.65, r: 15 }, { rx: 0.92, rz: 0.60, r: 16 },
         { rx: -0.95, rz: 0.05, r: 18 }, { rx: 0.95, rz: -0.05, r: 18 },
         { rx: -0.90, rz: -0.58, r: 17 }, { rx: 0.90, rz: -0.62, r: 17 },
-        { rx: 0.00, rz: -1.03, r: 20 }, { rx: -0.36, rz: 0.22, r: 9 }, { rx: 0.40, rz: -0.30, r: 10 }
+        { rx: 0.00, rz: -1.03, r: 20 }, { rx: -0.44, rz: 0.22, r: 9 }, { rx: 0.46, rz: -0.30, r: 10 }
       ];
       ratios.forEach(ir => {
         const x = ir.rx * halfW, z = ir.rz * halfH, r = ir.r * (0.85 + (cfg.width / 580) * 0.55);
         const g = new THREE.Group(); g.position.set(x, 0, z);
+        const rockCol = cfg.id === 'coral' ? 0xfde68a : cfg.id === 'aurora' ? 0x2f346e : cfg.id === 'volcano' ? 0x291e1d : cfg.id === 'tempest' ? 0x252f36 : 0x78716c;
         const rock = new THREE.Mesh(
           new THREE.CylinderGeometry(r * 0.78, r, 3.2, 7),
-          new THREE.MeshStandardMaterial({ color: cfg.theme === 'coral' ? 0xfde68a : cfg.theme === 'aurora' ? 0x312e81 : 0x78716c, flatShading: true })
+          new THREE.MeshStandardMaterial({ color: rockCol, flatShading: true })
         );
         rock.position.y = 0.6; g.add(rock);
-        if (cfg.theme === 'river') {
+        if (cfg.id === 'river' || cfg.id === 'lake') {
           const p = createPine(1.2); p.position.y = 2.2; g.add(p);
-        } else if (cfg.theme === 'aurora') {
+        } else if (cfg.id === 'aurora') {
           const cr = new THREE.Mesh(new THREE.OctahedronGeometry(r * 0.35, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
           cr.scale.set(0.7, 2.2, 0.7); cr.position.y = r * 0.7; g.add(cr);
         }
@@ -1271,8 +2233,114 @@
     boatVisual.add(boatModelHolder, captainHolder);
     let boatSpriteRef = null;
 
-    // GLB 모델 설정: 방향/크기/선장 위치가 어긋나면 여기만 수정
-    const GLB_CFG = { boatYaw: -Math.PI / 2, captainYaw: Math.PI, captainHeight: 3.0, captainPos: [0, 0.4, -0.6] };
+    // GLB 모델 설정: 방향/크기/선장·낚싯대 위치가 어긋나면 여기만 수정
+    const GLB_CFG = {
+      boatYaw: -Math.PI / 2,
+      captainYaw: Math.PI, captainHeight: 3.0, captainPos: [0, 0.4, -0.6],
+      rodLength: 4.8, rodPos: [0.34, -1.62, -1.90], rodPitch: -0.66, rodYaw: 0
+    };
+
+    // 1인칭 3D 낚싯대 GLB 리그 (카메라에 부착되어 낚시 모드에서만 표시)
+    scene.add(camera);
+    const fishingRodRig = new THREE.Group();
+    fishingRodRig.visible = false;
+    camera.add(fishingRodRig);
+    const rodFillLight = new THREE.PointLight(0xfff5e0, 0.0, 12);
+    rodFillLight.position.set(0.9, 0.9, -0.4);
+    camera.add(rodFillLight);
+    const rodModelHolder = new THREE.Group();
+    fishingRodRig.add(rodModelHolder);
+    const rodRigU = { uBend: { value: 0 }, uLateral: { value: 0 }, uShake: { value: 0 }, uT: { value: 0 } };
+    const _rodTipLocal = new THREE.Vector3();
+    const _rodTipWorld = new THREE.Vector3();
+    let rodGlbReady = false;
+    let rodWrapRef = null;
+
+    function rigRod(mesh, minY, spanY) {
+      const mat = mesh.material;
+      if (!mat || mat.userData.rodRigged) return;
+      mat.userData.rodRigged = true;
+      mesh.frustumCulled = false;
+      const uMinY = { value: minY }, uSpanY = { value: Math.max(0.001, spanY) };
+      mat.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, rodRigU, { uMinY, uSpanY });
+        sh.vertexShader = 'uniform float uBend, uLateral, uShake, uT, uMinY, uSpanY;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          {
+            float h = clamp((transformed.y - uMinY) / uSpanY, 0.0, 1.0);
+            float h2 = h * h;
+            transformed.z -= h2 * uBend * uSpanY * 0.22;
+            transformed.y -= h2 * uBend * uSpanY * 0.24;
+            transformed.x += h2 * uLateral * uSpanY * 0.16 + h2 * uShake * sin(uT * 46.0) * uSpanY * 0.018;
+          }`);
+      };
+      mat.needsUpdate = true;
+    }
+
+    function rebuildRodGLB() {
+      const eqRod = getEquipped('rods');
+      const url = eqRod.img.replace(/\.png$/, '.glb');
+      if (rodModelHolder.userData.want === url && rodModelHolder.userData.shown === url) return;
+      rodModelHolder.userData.want = url;
+      rodGlbReady = false;
+      rodWrapRef = null;
+      rodModelHolder.clear();
+      glbCache[url] ||= expandCandidates([url]).reduce((prev, u) => prev.then(g => g || gltfLoader.loadAsync(u).catch(() => null)), Promise.resolve(null));
+      glbCache[url].then(g => {
+        if (!g || rodModelHolder.userData.want !== url) return;
+        const m = g.scene.clone(true);
+        m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
+        let box = new THREE.Box3().setFromObject(m);
+        let dim = box.getSize(new THREE.Vector3());
+        // 가장 긴 축을 Y축(위쪽)으로 자동 정렬
+        if (dim.x >= dim.y && dim.x >= dim.z) {
+          m.rotation.z = Math.PI / 2;
+        } else if (dim.z >= dim.y && dim.z >= dim.x) {
+          m.rotation.x = Math.PI / 2;
+        }
+        m.updateMatrixWorld(true);
+        box = new THREE.Box3().setFromObject(m);
+        dim = box.getSize(new THREE.Vector3());
+        const center = box.getCenter(new THREE.Vector3());
+        const k = GLB_CFG.rodLength / Math.max(0.001, dim.y);
+        m.scale.setScalar(k);
+        m.position.set(-center.x * k, -box.min.y * k, -center.z * k);
+
+        m.traverse(o => {
+          if (o.isMesh && o.geometry) {
+            o.material = Array.isArray(o.material) ? o.material.map(mt => mt.clone()) : o.material.clone();
+            o.geometry.computeBoundingBox();
+            const gbb = o.geometry.boundingBox;
+            const span = Math.max(0.001, gbb.max.y - gbb.min.y);
+            if (!Array.isArray(o.material)) rigRod(o, gbb.min.y, span);
+          }
+        });
+
+        const wrap = new THREE.Group();
+        wrap.add(m);
+        wrap.rotation.set(GLB_CFG.rodPitch, GLB_CFG.rodYaw, 0);
+        rodModelHolder.clear();
+        rodModelHolder.add(wrap);
+        rodModelHolder.userData.shown = url;
+        rodWrapRef = wrap;
+        rodGlbReady = true;
+      });
+    }
+
+    function getRodGlbTip2D(w, h) {
+      if (!rodGlbReady || !rodWrapRef || !fishingRodRig.visible) return null;
+      const L = GLB_CFG.rodLength;
+      const b = rodRigU.uBend.value;
+      const lat = rodRigU.uLateral.value;
+      _rodTipLocal.set(lat * L * 0.16, L - b * L * 0.24, -b * L * 0.22);
+      fishingRodRig.updateMatrixWorld(true);
+      _rodTipWorld.copy(_rodTipLocal);
+      rodWrapRef.localToWorld(_rodTipWorld);
+      _rodTipWorld.project(camera);
+      return {
+        x: (_rodTipWorld.x * 0.5 + 0.5) * w,
+        y: (-_rodTipWorld.y * 0.5 + 0.5) * h
+      };
+    }
     // 뼈대 없는 선장 모델을 정점 셰이더로 움직임 (숨쉬기·고개·팔·손 흔들기·기울임)
     const rigU = { uT: { value: 0 }, uLean: { value: 0 }, uWave: { value: 0 } };
     function rigCaptain(mesh) {
@@ -1374,6 +2442,7 @@
     assets.onLoad(() => {
       rebuildBoatMesh();
       rebuildCaptainOnBoat();
+      rebuildRodGLB();
       updateHUD();
       if (isModalOpen) renderModalBody();
     });
@@ -1461,12 +2530,13 @@
       let dx = cx - (r.left + r.width / 2), dy = cy - (r.top + r.height / 2);
       const d = Math.hypot(dx, dy);
       if (d > joyMaxR) { dx = (dx / d) * joyMaxR; dy = (dy / d) * joyMaxR; }
-      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      const rot = (dx / joyMaxR) * 48;
+      joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) rotate(${rot}deg)`;
       joystick.dx = dx / joyMaxR; joystick.dy = dy / joyMaxR; joystick.mag = Math.min(1, d / joyMaxR);
     }
     function resetJoy() {
       joystick.active = false; joystick.dx = 0; joystick.dy = 0; joystick.mag = 0;
-      joyKnob.style.transform = 'translate(-50%, -50%)';
+      joyKnob.style.transform = 'translate(-50%, -50%) rotate(0deg)';
     }
     joyBase.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
@@ -1933,17 +3003,23 @@
 
         // Danger Zone & 0.45s Snap Grace at 99-100%
         const vCasing = document.getElementById('vertical-tension-casing');
+        const tShell = document.getElementById('tension-bar-shell');
+        const shakeEl = document.body.classList.contains('ui-frame-tension') ? tShell : vCasing;
         const vig = document.getElementById('danger-vignette');
         if (fishing.tension >= 86) {
-          vCasing.classList.add('shake-danger');
+          shakeEl.classList.add('shake-danger');
           vig.style.opacity = Math.min(1, (fishing.tension - 86) / 14).toFixed(2);
           fishing.durability -= (fishing.powerRatio < 0.85 ? 36 : 22) * dt;
         } else {
           vCasing.classList.remove('shake-danger');
+          tShell.classList.remove('shake-danger');
           vig.style.opacity = '0';
         }
-        if (fishing.overheatTimer > 0) vCasing.classList.add('overheat-glow');
-        else vCasing.classList.remove('overheat-glow');
+        if (fishing.overheatTimer > 0) shakeEl.classList.add('overheat-glow');
+        else {
+          vCasing.classList.remove('overheat-glow');
+          tShell.classList.remove('overheat-glow');
+        }
 
         if (fishing.tension >= 99) fishing.snapGrace += dt;
         else fishing.snapGrace = Math.max(0, fishing.snapGrace - dt * 2);
@@ -2052,6 +3128,11 @@
 
       if (fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
         const bobY = h * 0.62 + Math.sin(t * 2.5) * 4;
+        const tip3d = getRodGlbTip2D(w, h);
+        if (tip3d) {
+          fCtx.beginPath(); fCtx.moveTo(tip3d.x, tip3d.y); fCtx.lineTo(w * 0.5, bobY);
+          fCtx.strokeStyle = 'rgba(240,231,213,0.75)'; fCtx.lineWidth = 1.4; fCtx.stroke();
+        }
         fCtx.beginPath(); fCtx.arc(w * 0.5, bobY, 10, 0, Math.PI * 2);
         fCtx.fillStyle = '#c9443a'; fCtx.fill();
         fCtx.strokeStyle = '#fff4d4'; fCtx.lineWidth = 2.5; fCtx.stroke();
@@ -2115,45 +3196,48 @@
         fCtx.restore();
 
         drawBoatDeckForeground(fCtx, w, h, SHOP_ITEMS.boats.indexOf(getEquipped('boats')) + 1, performance.now() / 1000);
-        // Bending Fishing Rod & Taut Line (Uses custom rod_1~10.png if available!)
+        // Bending Fishing Rod & Taut Line (3D GLB 우선, 없으면 rod_1~10.png / 벡터 폴백)
         const eqRod = getEquipped('rods');
+        const tip3d = getRodGlbTip2D(w, h);
         const bend = (fishing.tension / 100) * 115;
         const sx = fishing.tension > 84 ? (Math.random() - 0.5) * 6 : 0;
         const baseX = w * 0.5 - fishing.rodX * 28, baseY = h * 1.08;
-        const tipX = w * 0.5 + fishing.rodX * (trackW * 0.36) + sx;
-        const tipY = h * 0.42 + bend * 0.48;
+        const tipX = tip3d ? tip3d.x : (w * 0.5 + fishing.rodX * (trackW * 0.36) + sx);
+        const tipY = tip3d ? tip3d.y : (h * 0.42 + bend * 0.48);
         const ctrlX = baseX * 0.38 + tipX * 0.62, ctrlY = h * 0.56;
 
         fCtx.beginPath(); fCtx.moveTo(tipX, tipY); fCtx.lineTo(sX, fishY);
         fCtx.strokeStyle = fishing.tension > 84 ? '#ff7b72' : 'rgba(240,231,213,0.88)';
         fCtx.lineWidth = fishing.tension > 84 ? 2.4 : 1.5; fCtx.stroke();
 
-        const rodImg = assets.getPlayImage(eqRod.img);
-        if (rodImg && rodImg._horizStrip) {
-          const strip = rodImg._horizStrip;
-          const segs = 18;
-          const T = Math.min(96, w * 0.22);
-          for (let i = 0; i < segs; i++) {
-            const t0 = i / segs, t1 = (i + 1) / segs;
-            const thickness = T * (1.15 - 0.53 * t0);
-            const px0 = (1 - t0) * (1 - t0) * baseX + 2 * (1 - t0) * t0 * ctrlX + t0 * t0 * tipX;
-            const py0 = (1 - t0) * (1 - t0) * baseY + 2 * (1 - t0) * t0 * ctrlY + t0 * t0 * tipY;
-            const px1 = (1 - t1) * (1 - t1) * baseX + 2 * (1 - t1) * t1 * ctrlX + t1 * t1 * tipX;
-            const py1 = (1 - t1) * (1 - t1) * baseY + 2 * (1 - t1) * t1 * ctrlY + t1 * t1 * tipY;
-            const segLen = Math.hypot(px1 - px0, py1 - py0);
-            const ang = Math.atan2(py1 - py0, px1 - px0);
-            fCtx.save();
-            fCtx.translate(px0, py0);
-            fCtx.rotate(ang);
-            const srcX = (i / segs) * strip.width;
-            const srcW = strip.width / segs;
-            fCtx.drawImage(strip, srcX, 0, srcW, strip.height, 0, -thickness * 0.5, segLen + 2, thickness);
-            fCtx.restore();
+        if (!tip3d) {
+          const rodImg = assets.getPlayImage(eqRod.img);
+          if (rodImg && rodImg._horizStrip) {
+            const strip = rodImg._horizStrip;
+            const segs = 18;
+            const T = Math.min(96, w * 0.22);
+            for (let i = 0; i < segs; i++) {
+              const t0 = i / segs, t1 = (i + 1) / segs;
+              const thickness = T * (1.15 - 0.53 * t0);
+              const px0 = (1 - t0) * (1 - t0) * baseX + 2 * (1 - t0) * t0 * ctrlX + t0 * t0 * tipX;
+              const py0 = (1 - t0) * (1 - t0) * baseY + 2 * (1 - t0) * t0 * ctrlY + t0 * t0 * tipY;
+              const px1 = (1 - t1) * (1 - t1) * baseX + 2 * (1 - t1) * t1 * ctrlX + t1 * t1 * tipX;
+              const py1 = (1 - t1) * (1 - t1) * baseY + 2 * (1 - t1) * t1 * ctrlY + t1 * t1 * tipY;
+              const segLen = Math.hypot(px1 - px0, py1 - py0);
+              const ang = Math.atan2(py1 - py0, px1 - px0);
+              fCtx.save();
+              fCtx.translate(px0, py0);
+              fCtx.rotate(ang);
+              const srcX = (i / segs) * strip.width;
+              const srcW = strip.width / segs;
+              fCtx.drawImage(strip, srcX, 0, srcW, strip.height, 0, -thickness * 0.5, segLen + 2, thickness);
+              fCtx.restore();
+            }
+          } else {
+            fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+            fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 10; fCtx.lineCap = 'round'; fCtx.stroke();
+            fCtx.strokeStyle = eqRod.color; fCtx.lineWidth = 6.5; fCtx.stroke();
           }
-        } else {
-          fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
-          fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 10; fCtx.lineCap = 'round'; fCtx.stroke();
-          fCtx.strokeStyle = eqRod.color; fCtx.lineWidth = 6.5; fCtx.stroke();
         }
       }
 
@@ -2306,21 +3390,45 @@
       const atDock = gameState === 'DOCK';
 
       if (activeTab === 'map') {
-        el.innerHTML = `<div class="flex flex-col gap-2">` + MAPS.map(m => {
+        const renderMapThumbSvg = (id) => {
+          const scenes = {
+            lake: `<svg viewBox="0 0 120 84" class="w-full h-full block"><defs><linearGradient id="mlk" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#58a6d8"/><stop offset="56%" stop-color="#c9efe2"/><stop offset="57%" stop-color="#1da892"/><stop offset="100%" stop-color="#116e63"/></linearGradient></defs><rect width="120" height="84" fill="url(#mlk)"/><circle cx="92" cy="18" r="8" fill="#fff4bd"/><path d="M0 48 Q28 24 62 44 T120 46 L120 52 L0 52 Z" fill="#468775"/><rect x="14" y="34" width="16" height="14" fill="#9e6b43"/><polygon points="11,35 22,25 33,35" fill="#7a3e24"/><circle cx="32" cy="43" r="6" fill="none" stroke="#5c3a1d" stroke-width="2"/><ellipse cx="76" cy="64" rx="9" ry="3.5" fill="#3da854"/><circle cx="76" cy="62" r="2.5" fill="#f9a8d4"/><ellipse cx="44" cy="70" rx="7" ry="2.8" fill="#3da854"/></svg>`,
+            river: `<svg viewBox="0 0 120 84" class="w-full h-full block"><defs><linearGradient id="mrv" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#3c86c4"/><stop offset="54%" stop-color="#b5e5d8"/><stop offset="55%" stop-color="#168b82"/><stop offset="100%" stop-color="#0d5757"/></linearGradient></defs><rect width="120" height="84" fill="url(#mrv)"/><polygon points="0,52 18,18 42,52" fill="#6b6459"/><polygon points="78,52 102,16 120,52" fill="#6b6459"/><rect x="44" y="20" width="32" height="32" fill="#5e584e"/><rect x="53" y="21" width="14" height="32" fill="#e6fbff" opacity="0.9"/><ellipse cx="60" cy="53" rx="14" ry="4" fill="#e6fbff" opacity="0.75"/><polygon points="22,52 28,36 34,52" fill="#1d6f49"/><polygon points="88,52 94,35 100,52" fill="#1d6f49"/></svg>`,
+            coral: `<svg viewBox="0 0 120 84" class="w-full h-full block"><defs><linearGradient id="mcr" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2494e8"/><stop offset="52%" stop-color="#baf4ff"/><stop offset="53%" stop-color="#22dce4"/><stop offset="100%" stop-color="#0a8fb8"/></linearGradient></defs><rect width="120" height="84" fill="url(#mcr)"/><circle cx="24" cy="18" r="9" fill="#fff7bf"/><ellipse cx="94" cy="49" rx="18" ry="5" fill="#f5e2b5"/><rect x="91" y="22" width="7" height="26" fill="#ffffff"/><rect x="91" y="27" width="7" height="5" fill="#dc2626"/><rect x="91" y="37" width="7" height="5" fill="#dc2626"/><polygon points="90,22 94.5,16 99,22" fill="#c9443a"/><circle cx="30" cy="68" r="7" fill="#f43f5e" opacity="0.85"/><circle cx="42" cy="72" r="5" fill="#a855f7" opacity="0.85"/><circle cx="52" cy="67" r="4.5" fill="#facc15" opacity="0.85"/></svg>`,
+            cobalt: `<svg viewBox="0 0 120 84" class="w-full h-full block"><defs><linearGradient id="mcb" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1b4ea3"/><stop offset="52%" stop-color="#87bcf2"/><stop offset="53%" stop-color="#1a5fb8"/><stop offset="100%" stop-color="#092763"/></linearGradient></defs><rect width="120" height="84" fill="url(#mcb)"/><circle cx="28" cy="24" r="10" fill="#ffffff" opacity="0.82"/><circle cx="40" cy="26" r="8" fill="#ffffff" opacity="0.82"/><polygon points="74,48 96,48 92,53 78,53" fill="#3b2a1e"/><polygon points="85,22 96,46 85,46" fill="#f5efe0"/><path d="M0 64 Q20 58 40 64 T80 64 T120 64" fill="none" stroke="#60a5fa" stroke-width="2" opacity="0.55"/><rect x="26" y="54" width="4" height="10" fill="#dc2626"/><circle cx="28" cy="53" r="2" fill="#facc15"/></svg>`,
+            tempest: `<svg viewBox="0 0 120 84" class="w-full h-full block"><defs><linearGradient id="mtp" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#0d1721"/><stop offset="54%" stop-color="#2e4652"/><stop offset="55%" stop-color="#183842"/><stop offset="100%" stop-color="#09161c"/></linearGradient></defs><rect width="120" height="84" fill="url(#mtp)"/><polyline points="68,6 58,25 66,27 54,48" fill="none" stroke="#e0f2fe" stroke-width="2.2"/><polygon points="14,54 34,46 40,56 18,60" fill="#38281e"/><line x1="28" y1="50" x2="36" y2="28" stroke="#241811" stroke-width="2.2"/><rect x="94" y="34" width="6" height="18" fill="#2c3740"/><circle cx="97" cy="32" r="3.5" fill="#fde68a"/><line x1="12" y1="14" x2="6" y2="30" stroke="#9ec5d4" stroke-width="1" opacity="0.5"/><line x1="88" y1="10" x2="82" y2="26" stroke="#9ec5d4" stroke-width="1" opacity="0.5"/></svg>`,
+            volcano: `<svg viewBox="0 0 120 84" class="w-full h-full block"><defs><linearGradient id="mvl" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#1a0c14"/><stop offset="54%" stop-color="#94381e"/><stop offset="55%" stop-color="#4d1d14"/><stop offset="100%" stop-color="#1c0b0a"/></linearGradient></defs><rect width="120" height="84" fill="url(#mvl)"/><polygon points="34,54 60,14 86,54" fill="#211415"/><ellipse cx="60" cy="15" rx="7" ry="2.5" fill="#ff5a1f"/><path d="M58 17 L55 54 L63 54 L61 17 Z" fill="#ff4d00" opacity="0.88"/><circle cx="26" cy="24" r="1.5" fill="#ff944d"/><circle cx="88" cy="20" r="1.6" fill="#ff944d"/><circle cx="42" cy="32" r="1.3" fill="#ff7033"/><path d="M12 58 Q20 42 28 58" fill="none" stroke="#e7dcc3" stroke-width="2.2"/></svg>`,
+            aurora: `<svg viewBox="0 0 120 84" class="w-full h-full block"><defs><linearGradient id="mar" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#04081c"/><stop offset="54%" stop-color="#1c3569"/><stop offset="55%" stop-color="#163a70"/><stop offset="100%" stop-color="#081030"/></linearGradient></defs><rect width="120" height="84" fill="url(#mar)"/><path d="M0 24 Q30 8 60 22 T120 18" fill="none" stroke="#34d399" stroke-width="7" opacity="0.65"/><path d="M0 32 Q35 16 70 28 T120 26" fill="none" stroke="#a855f7" stroke-width="5" opacity="0.55"/><circle cx="18" cy="10" r="1" fill="#ffffff"/><circle cx="84" cy="9" r="1.2" fill="#ffffff"/><circle cx="104" cy="16" r="1" fill="#ffffff"/><path d="M40 54 A20 20 0 0 1 80 54" fill="none" stroke="#9894b0" stroke-width="4.5"/><circle cx="60" cy="34" r="2.2" fill="#facc15"/><polygon points="14,54 20,34 26,54" fill="#38bdf8" opacity="0.85"/><polygon points="94,54 100,36 106,54" fill="#818cf8" opacity="0.85"/></svg>`
+          };
+          return scenes[id] || scenes.lake;
+        };
+
+        el.innerHTML = `<div class="flex flex-col gap-2">` + MAPS.map((m, idx) => {
           const unl = state.devMode || state.level >= m.unlockLv;
           const cur = state.currentMapId === m.id;
-          return `<div class="p-3 ${cur ? 'dredge-card-active' : 'dredge-card'} flex items-center justify-between gap-2">
-            <div>
-              <div class="flex items-center gap-1.5 font-bold text-sm text-[#f0e7d5]">
-                <span class="w-2.5 h-2.5 rounded-full" style="background:${m.dot}"></span>${m.name}
-                <span class="text-[10px] text-[#93a3ad] font-normal">${m.width}×${m.height}</span>
-              </div>
-              <div class="text-[11px] text-[#93a3ad] mt-0.5">${m.desc}</div>
-              <div class="text-[10px] text-[#e8cf9b] mt-0.5">추천 장비력 ${m.recPower}</div>
+          const thumbUrl = uiAssets.mapThumbs[m.id];
+          const thumbInner = thumbUrl
+            ? `<img src="${thumbUrl}" alt="${m.name}" class="w-full h-full object-cover ${unl ? '' : 'grayscale brightness-50'}" />`
+            : `<div class="w-full h-full ${unl ? '' : 'grayscale brightness-50'}">${renderMapThumbSvg(m.id)}</div>`;
+          return `<div class="p-2.5 ${cur ? 'dredge-card-active' : 'dredge-card'} flex items-center gap-2.5">
+            <div class="map-thumb-box">
+              ${thumbInner}
+              <span class="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-[9px] font-extrabold text-[#e8cf9b]">${idx + 1}해역</span>
+              ${!unl ? `<div class="absolute inset-0 bg-black/45 flex items-center justify-center text-[10px] font-black text-[#f0e7d5]">🔒 Lv.${m.unlockLv}</div>` : ''}
             </div>
-            ${cur ? `<span class="px-2.5 py-1 bg-[#1b2e26] border border-[#2f9e73] text-[#6de0b3] text-[11px] font-bold rounded shrink-0">선택됨</span>`
-              : unl ? `<button onclick="window._travel('${m.id}')" class="dredge-btn-gold px-3 py-1.5 text-xs shrink-0">이동</button>`
-              : `<span class="px-2.5 py-1 bg-[#0d141a] text-[#93a3ad] text-[11px] rounded shrink-0">Lv.${m.unlockLv}</span>`}
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 font-bold text-sm text-[#f0e7d5] truncate">
+                <span class="w-2 h-2 rounded-full shrink-0" style="background:${m.dot}"></span>
+                <span class="truncate">${m.name}</span>
+              </div>
+              <div class="text-[11px] text-[#93a3ad] mt-0.5 line-clamp-2">${m.desc}</div>
+              <div class="flex items-center justify-between gap-2 mt-1.5">
+                <span class="text-[10px] text-[#e8cf9b] font-bold">추천 장비력 ${m.recPower}</span>
+                ${cur ? `<span class="px-2 py-0.5 bg-[#1b2e26] border border-[#2f9e73] text-[#6de0b3] text-[10px] font-bold rounded shrink-0">선택됨</span>`
+                  : unl ? `<button onclick="window._travel('${m.id}')" class="dredge-btn-gold px-3 py-1 text-[11px] shrink-0">이동</button>`
+                  : `<span class="px-2 py-0.5 bg-[#0d141a] text-[#93a3ad] text-[10px] rounded shrink-0">Lv.${m.unlockLv}</span>`}
+              </div>
+            </div>
           </div>`;
         }).join('') + `</div>`;
       } else if (activeTab === 'shop') {
@@ -2484,10 +3592,13 @@
       const it = SHOP_ITEMS[cat].find(i => i.id === id); if (!it || state.gold < it.price) return;
       state.gold -= it.price; state.owned[cat].push(id); state.equipped[cat] = id;
       if (cat === 'boats') rebuildBoatMesh();
+      if (cat === 'rods') rebuildRodGLB();
       audio.playFanfare(); saveState(); updateHUD(); renderModalBody();
     };
     window._eqItem = (cat, id) => {
-      state.equipped[cat] = id; if (cat === 'boats') rebuildBoatMesh();
+      state.equipped[cat] = id;
+      if (cat === 'boats') rebuildBoatMesh();
+      if (cat === 'rods') rebuildRodGLB();
       audio.playCoin(); saveState(); updateHUD(); renderModalBody();
     };
     window._buyBait = (id) => {
@@ -2599,7 +3710,14 @@
       audio.init();
       currentTimeIdx = (currentTimeIdx + 1) % TIME_PRESETS.length;
       const tp = TIME_PRESETS[currentTimeIdx];
-      document.getElementById('btn-dock-time').textContent = tp.icon;
+      const tSlot = document.getElementById('dock-time-icon');
+      if (tSlot) {
+        tSlot.dataset.uiIcon = tp.iconKey;
+        tSlot.dataset.fallbackHtml = tp.icon;
+        delete tSlot.dataset.appliedUrl;
+        tSlot.innerHTML = tp.icon;
+        applyUiIcons();
+      }
       document.getElementById('label-sail-time').textContent = tp.label;
       showToast(`${tp.icon} ${tp.label} 시간대로 전환됩니다.`, 'brass');
     }
@@ -2652,13 +3770,13 @@
     document.getElementById('dev-legend').addEventListener('click', () => { if (!fishing.active) startFishing(null, true); });
     document.getElementById('dev-cook').addEventListener('click', () => { state.cookingJobs.forEach(j => j.startTime = Date.now() - j.durationMs - 1000); saveState(); updateReadyBadges(); showToast('🛠️ 요리 즉시 완료!', 'brass'); });
     document.getElementById('dev-paths').addEventListener('click', () => {
-      showToast('경로: ./assets/boats/boat_1~8.png · rods/rod_1~10.png · reels/reel_1~10.png · audio/bgm_dock|sail|fish.mp3', 'brass');
+      showToast('경로: ./assets/rods/rod_1~10.glb · maps/map_<id>.png · ui/frame_*.png · ui/icon_*.png', 'brass');
     });
     document.getElementById('dev-reset').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); m.classList.add('flex'); });
     document.getElementById('btn-reset-no').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex'); });
     document.getElementById('btn-reset-yes').addEventListener('click', () => {
       localStorage.removeItem(SAVE_KEY); state = JSON.parse(JSON.stringify(DEFAULT_STATE));
-      rebuildBoatMesh(); rebuildCaptainOnBoat(); buildMapEnvironment('river');
+      rebuildBoatMesh(); rebuildCaptainOnBoat(); rebuildRodGLB(); buildMapEnvironment(state.currentMapId);
       document.getElementById('dev-dock').classList.add('hidden');
       const m = document.getElementById('reset-modal'); m.classList.add('hidden'); m.classList.remove('flex');
       enterDock();
@@ -2681,25 +3799,89 @@
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
-      // Lighting & Sky Blend
+      // Lighting, Sky, Fog & 7-Sea Atmosphere Blend
       const tp = TIME_PRESETS[currentTimeIdx];
-      timeBlend.sky.lerp(tp.sky, dt * 2); timeBlend.fog.lerp(tp.fog, dt * 2);
-      timeBlend.sunC.lerp(tp.sunC, dt * 2); timeBlend.hSky.lerp(tp.hSky, dt * 2); timeBlend.hGnd.lerp(tp.hGnd, dt * 2);
-      timeBlend.fogD += (tp.fogD - timeBlend.fogD) * dt * 2;
-      timeBlend.sunI += (tp.sunI - timeBlend.sunI) * dt * 2;
-      timeBlend.hI += (tp.hI - timeBlend.hI) * dt * 2;
-      timeBlend.lamp += (tp.lamp - timeBlend.lamp) * dt * 2.2;
+      const sv = activeSeaVis;
+      const tw = currentTimeIdx === 0 ? 0.0 : sv.timeWeight;
 
-      scene.background.copy(timeBlend.sky); scene.fog.color.copy(timeBlend.fog); scene.fog.density = timeBlend.fogD;
-      sunLight.color.copy(timeBlend.sunC); sunLight.intensity = timeBlend.sunI;
-      hemiLight.color.copy(timeBlend.hSky); hemiLight.groundColor.copy(timeBlend.hGnd); hemiLight.intensity = timeBlend.hI;
-      boatLantern.intensity = timeBlend.lamp; boatSpot.intensity = timeBlend.lamp * 1.4;
+      _tmpSky.setHex(sv.skyTop).lerp(tp.sky, tw);
+      _tmpHor.setHex(sv.skyHor).lerp(tp.fog, tw);
+      _tmpFog.setHex(sv.fog).lerp(tp.fog, tw);
+      _tmpSun.setHex(sv.sunC).lerp(tp.sunC, tw);
+      _tmpHSky.setHex(sv.hSky).lerp(tp.hSky, tw);
+      _tmpHGnd.setHex(sv.hGnd).lerp(tp.hGnd, tw);
+      _tmpCloudC.setHex(sv.cloudC).lerp(tp.fog, tw * 0.45);
+      _tmpCloudEm.setHex(sv.cloudEm);
+      _tmpMtnC.setHex(sv.mtnC).lerp(tp.fog, tw * 0.35);
+      _tmpOrb.setHex(sv.orbColor).lerp(new THREE.Color(tp.orbColor), tw);
 
-      celestialOrb.material.color.setHex(tp.orbColor);
-      celestialOrb.position.set(boat.x + 85, tp.orbY, boat.z - 420);
+      const cfgMap = getCurMap();
+      _tmpWaterDeep.setHex(hasDistinctMapWater && cfgMap.waterColor ? cfgMap.waterColor : sv.waterDeep);
+      _tmpWaterSurf.setHex(sv.waterSurf);
+
+      const tgtFogD = sv.fogD + (tp.fogD - TIME_PRESETS[0].fogD) * tw;
+      const tgtSunI = sv.sunI + (tp.sunI - sv.sunI) * tw;
+      const tgtHI = sv.hI + (tp.hI - sv.hI) * tw;
+      const tgtLamp = Math.max(sv.lampFloor, tp.lamp);
+      const tgtOrbY = sv.orbY + (tp.orbY - sv.orbY) * tw;
+      const tgtNight = Math.max(sv.nightFloor, currentTimeIdx === 2 ? 0.92 : 0.0);
+      const tgtAurora = Math.max(sv.aurora, currentTimeIdx === 2 ? 0.52 : 0.0);
+
+      const blendK = Math.min(1, dt * 2.4);
+      timeBlend.sky.lerp(_tmpSky, blendK);
+      timeBlend.hor.lerp(_tmpHor, blendK);
+      timeBlend.fog.lerp(_tmpFog, blendK);
+      timeBlend.sunC.lerp(_tmpSun, blendK);
+      timeBlend.hSky.lerp(_tmpHSky, blendK);
+      timeBlend.hGnd.lerp(_tmpHGnd, blendK);
+      timeBlend.waterDeep.lerp(_tmpWaterDeep, blendK);
+      timeBlend.waterSurf.lerp(_tmpWaterSurf, blendK);
+      timeBlend.cloudC.lerp(_tmpCloudC, blendK);
+      timeBlend.cloudEm.lerp(_tmpCloudEm, blendK);
+      timeBlend.mtnC.lerp(_tmpMtnC, blendK);
+      timeBlend.fogD += (tgtFogD - timeBlend.fogD) * blendK;
+      timeBlend.sunI += (tgtSunI - timeBlend.sunI) * blendK;
+      timeBlend.hI += (tgtHI - timeBlend.hI) * blendK;
+      timeBlend.lamp += (tgtLamp - timeBlend.lamp) * blendK;
+      timeBlend.orbY += (tgtOrbY - timeBlend.orbY) * blendK;
+      timeBlend.night += (tgtNight - timeBlend.night) * blendK;
+      timeBlend.aurora += (tgtAurora - timeBlend.aurora) * blendK;
+      timeBlend.volcano += (sv.volcano - timeBlend.volcano) * blendK;
+      timeBlend.storm += (sv.storm - timeBlend.storm) * blendK;
+      timeBlend.cloudOp += (sv.cloudOp - timeBlend.cloudOp) * blendK;
+
+      // 폭풍우 해역 번개 섬광
+      if (timeBlend.storm > 0.5) {
+        nextLightningIn -= dt;
+        if (nextLightningIn <= 0) {
+          stormFlash = 0.85 + Math.random() * 0.25;
+          nextLightningIn = 4.2 + Math.random() * 5.8;
+        }
+      }
+      stormFlash = Math.max(0, stormFlash - dt * 3.8);
+
+      scene.background.copy(timeBlend.sky);
+      scene.fog.color.copy(timeBlend.fog);
+      scene.fog.density = timeBlend.fogD;
+      sunLight.color.copy(timeBlend.sunC);
+      sunLight.intensity = timeBlend.sunI + stormFlash * 1.6;
+      hemiLight.color.copy(timeBlend.hSky);
+      hemiLight.groundColor.copy(timeBlend.hGnd);
+      hemiLight.intensity = timeBlend.hI + stormFlash * 0.9;
+      boatLantern.intensity = timeBlend.lamp;
+      boatSpot.intensity = timeBlend.lamp * 1.45;
+
+      cloudMat.color.copy(timeBlend.cloudC);
+      cloudMat.emissive.copy(timeBlend.cloudEm);
+      if (stormFlash > 0.02) cloudMat.emissive.lerp(new THREE.Color(0xc8e4ff), stormFlash * 0.6);
+      cloudMat.opacity = timeBlend.cloudOp;
+
+      celestialOrb.material.color.copy(_tmpOrb);
+      celestialOrb.visible = timeBlend.storm < 0.65;
+      celestialOrb.position.set(boat.x + 85, timeBlend.orbY, boat.z - 420);
 
       for (const c of clouds) {
-        c.mesh.position.x += c.speed * dt;
+        c.mesh.position.x += c.speed * (1 + timeBlend.storm * 2.2) * dt;
         if (c.mesh.position.x > 340) c.mesh.position.x = -340;
       }
 
@@ -2761,17 +3943,73 @@
       for (let i = 0; i < arr.length; i += 3) arr[i + 1] = getWaveHeight(waterBasePos[i] + waterMesh.position.x, waterBasePos[i + 2] + waterMesh.position.z, elapsed, currentWaveAmp);
       pa.needsUpdate = true;
 
-      // 하늘·바다 색 동기화
+      // 하늘·바다·산맥·날씨 파티클 동기화
       for (const h of [boatModelHolder, captainHolder]) h.userData.mixer?.update(dt);
       const su = skyMat.uniforms, wu = waterMat.uniforms;
       skyDome.position.copy(camera.position);
       su.sun.value.copy(celestialOrb.position).sub(camera.position).normalize();
-      su.night.value = Math.max(0, (timeBlend.lamp - 1.6) / 1.8);
-      for (const u of [su, wu]) { u.hor.value.copy(timeBlend.fog); u.top.value.copy(timeBlend.sky); u.sunC.value.copy(timeBlend.sunC); }
-      wu.sun.value.copy(su.sun.value); wu.t.value = elapsed; wu.dens.value = timeBlend.fogD;
-      ranges.forEach((m, i) => { m.position.set(camera.position.x, 0, camera.position.z); m.material.color.copy(timeBlend.fog).lerp(timeBlend.sky, 0.3 + i * 0.3).multiplyScalar(0.92 - i * 0.12); });
-      flies.position.set(boat.x + Math.sin(elapsed * 0.2) * 3, 8 + Math.sin(elapsed * 0.5), boat.z);
-      flies.material.opacity = 0.35 + Math.min(0.5, timeBlend.lamp * 0.2);
+      su.night.value = timeBlend.night;
+      su.uTime.value = elapsed;
+      su.uAurora.value = timeBlend.aurora;
+      su.uVolcano.value = timeBlend.volcano;
+      su.uStorm.value = timeBlend.storm;
+      su.uFlash.value = stormFlash;
+
+      for (const u of [su, wu]) {
+        u.hor.value.copy(timeBlend.fog);
+        u.top.value.copy(timeBlend.sky);
+        u.sunC.value.copy(timeBlend.sunC);
+      }
+      wu.deep.value.copy(timeBlend.waterDeep);
+      wu.surf.value.copy(timeBlend.waterSurf);
+      wu.sun.value.copy(su.sun.value);
+      wu.t.value = elapsed;
+      wu.dens.value = timeBlend.fogD;
+      wu.uVolcano.value = timeBlend.volcano;
+      wu.uAurora.value = timeBlend.aurora;
+      wu.uFlash.value = stormFlash;
+
+      ranges.forEach((m, i) => {
+        m.position.set(camera.position.x, 0, camera.position.z);
+        m.material.color.copy(timeBlend.mtnC).lerp(timeBlend.fog, 0.25 + (2 - i) * 0.18).multiplyScalar(0.96 - i * 0.10);
+      });
+
+      // 부유 파티클 (화산: 상승하는 불티 / 오로라: 별가루 / 일반: 반딧불)
+      const fArr = flyGeo.attributes.position.array;
+      const isVolc = timeBlend.volcano > 0.45;
+      const isAur = timeBlend.aurora > 0.65;
+      flies.material.color.setHex(isVolc ? 0xff6b24 : isAur ? 0x7df9ff : 0xffe6a8);
+      flies.material.size = isVolc ? 0.52 : isAur ? 0.44 : 0.26;
+      flies.material.opacity = isVolc ? 0.88 : isAur ? 0.78 : (0.28 + Math.min(0.45, timeBlend.lamp * 0.18));
+      for (let i = 0; i < FLY_COUNT; i++) {
+        if (isVolc) {
+          fArr[i * 3 + 1] += (3.2 + (i % 5) * 0.6) * dt;
+          fArr[i * 3] += Math.sin(elapsed * 1.4 + i) * 0.8 * dt;
+          if (fArr[i * 3 + 1] > 24) fArr[i * 3 + 1] = 0.2;
+        } else {
+          fArr[i * 3 + 1] += Math.sin(elapsed * 1.1 + i) * 0.35 * dt;
+        }
+      }
+      flyGeo.attributes.position.needsUpdate = true;
+      flies.position.set(boat.x, 1.5, boat.z - 12);
+
+      // 폭풍우 3D 빗줄기 업데이트
+      rainLines.visible = timeBlend.storm > 0.35;
+      if (rainLines.visible) {
+        const rArr = rainGeo.attributes.position.array;
+        const cx = boat.x, cz = boat.z;
+        for (let i = 0; i < RAIN_COUNT; i++) {
+          const d = rainDrops[i];
+          d.y -= d.spd * dt;
+          d.x -= 6.5 * dt;
+          if (d.y < 0) { d.y = 32 + Math.random() * 6; d.x = (Math.random() - 0.5) * 76; }
+          if (d.x < -42) d.x += 84;
+          const idx = i * 6;
+          rArr[idx] = cx + d.x; rArr[idx + 1] = d.y; rArr[idx + 2] = cz + d.z;
+          rArr[idx + 3] = cx + d.x - 0.45; rArr[idx + 4] = d.y - 2.1; rArr[idx + 5] = cz + d.z;
+        }
+        rainGeo.attributes.position.needsUpdate = true;
+      }
 
       // Boat Bobbing
       boatGroup.position.set(boat.x, getWaveHeight(boat.x, boat.z, elapsed, currentWaveAmp), boat.z);
@@ -2825,13 +4063,44 @@
         camera.lookAt(camLook);
       }
 
-      if (scene.fog) scene.fog.color.lerp(fogTint, 0.4);
+      // 3D 낚싯대 GLB 애니메이션 업데이트
+      const showRod3D = (gameState === 'FISHING' && rodGlbReady);
+      fishingRodRig.visible = showRod3D;
+      rodFillLight.intensity = showRod3D ? 1.15 : 0.0;
+      if (showRod3D) {
+        rodRigU.uT.value = elapsed;
+        let tgtBend = 0.08, tgtLat = 0, tgtShake = 0, castPitch = 0;
+        if (fishing.phase === 'CASTING') {
+          castPitch = Math.sin((1 - Math.max(0, fishing.phaseTimer / 0.55)) * Math.PI) * 0.55;
+          tgtBend = 0.25;
+        } else if (fishing.phase === 'WAITING') {
+          tgtBend = 0.10 + Math.sin(elapsed * 2.2) * 0.03;
+        } else if (fishing.phase === 'BITE') {
+          tgtBend = 0.45 + Math.sin(elapsed * 28) * 0.14;
+          tgtShake = 1.4;
+        } else if (fishing.phase === 'FIGHTING') {
+          tgtBend = 0.18 + (fishing.tension / 100) * 1.45;
+          tgtLat = fishing.rodX * 1.15;
+          tgtShake = fishing.tension > 84 ? ((fishing.tension - 80) / 15) : 0;
+        }
+        rodRigU.uBend.value += (tgtBend - rodRigU.uBend.value) * Math.min(1, dt * 12);
+        rodRigU.uLateral.value += (tgtLat - rodRigU.uLateral.value) * Math.min(1, dt * 14);
+        rodRigU.uShake.value = tgtShake;
+        fishingRodRig.position.set(
+          GLB_CFG.rodPos[0] + fishing.rodX * 0.32,
+          GLB_CFG.rodPos[1] - Math.min(0.18, rodRigU.uBend.value * 0.08),
+          GLB_CFG.rodPos[2]
+        );
+        fishingRodRig.rotation.set(-castPitch, -fishing.rodX * 0.24, -fishing.rodX * 0.18);
+      }
+
       renderer.render(scene, camera);
       if (gameState === 'SAILING') drawMinimap();
     }
 
     window.onload = async () => {
       await assets.initManifest();
+      initUiAssets();
       // Preload currently equipped PNG assets right away
       assets.getPlayImage(getEquipped('boats').img);
       assets.getPlayImage(getEquipped('rods').img);
@@ -2839,6 +4108,7 @@
       assets.getPlayImage(getCaptain().img);
       rebuildBoatMesh();
       rebuildCaptainOnBoat();
+      rebuildRodGLB();
       buildMapEnvironment(state.currentMapId);
       if (state.devMode) {
         document.getElementById('dev-dock').classList.remove('hidden');
