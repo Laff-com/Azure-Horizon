@@ -220,7 +220,11 @@
     ::-webkit-scrollbar { width: 5px; height: 5px; }
     ::-webkit-scrollbar-track { background: #0c1318; }
     ::-webkit-scrollbar-thumb { background: var(--brass-dark); border-radius: 3px; }
+    body, button { font-family: Pretendard, 'Noto Sans KR', sans-serif !important; }
+    body { color: #f7f5ee; }
+    button:active { transform: scale(0.94); filter: brightness(0.88); }
   </style>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
 <body>
   <div id="app-shell">
@@ -619,6 +623,8 @@
   </div>
 
   <script type="module">
+    import { ENABLE_SPECIAL_GIMMICKS, MAPS, GRADE_INFO, RAW_FISH_77 } from "./data.js";
+    import { AssetManager, drawBoatDeckForeground } from "./core.js";
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -626,96 +632,6 @@
     // 1. GITHUB PAGES / LOCAL STATIC PNG AUTO-DETECTION ASSET MANAGER
     //    Checks ./assets/{folder}/{file}, ./assets/{file}, and ./{file} automatically
     // =========================================================================
-    class AssetManager {
-      constructor() {
-        const proto = window.location.protocol;
-        this.canFetch = proto === 'http:' || proto === 'https:' || proto === 'file:';
-        this.cache = new Map();
-        this.listeners = [];
-        this._notifyTimer = null;
-      }
-
-      onLoad(fn) { this.listeners.push(fn); }
-
-      notifyLoaded() {
-        clearTimeout(this._notifyTimer);
-        this._notifyTimer = setTimeout(() => {
-          this.listeners.forEach(fn => { try { fn(); } catch (e) {} });
-        }, 60);
-      }
-
-      getCandidates(path, preferPlay = false) {
-        if (!path) return [];
-        const fileName = path.split('/').pop();
-        const dotIdx = fileName.lastIndexOf('.');
-        const playName = dotIdx > 0 ? `${fileName.slice(0, dotIdx)}_play${fileName.slice(dotIdx)}` : fileName;
-        const dir = path.slice(0, path.lastIndexOf('/') + 1);
-
-        const baseList = [path, `./assets/${fileName}`, `./${fileName}`];
-        const playList = preferPlay ? [`${dir}${playName}`, `./assets/${playName}`, `./${playName}`] : [];
-        return [...new Set([...playList, ...baseList])];
-      }
-
-      // Pre-rotate diagonal rod PNG (bottom-left handle -> top-right tip) into a horizontal strip
-      prepareRodStrip(img) {
-        try {
-          const size = Math.max(img.naturalWidth || img.width, img.naturalHeight || img.height);
-          const diag = Math.round(size * 1.42);
-          const off = document.createElement('canvas');
-          off.width = diag;
-          off.height = Math.round(size * 0.42);
-          const ctx = off.getContext('2d');
-          ctx.translate(off.width * 0.5, off.height * 0.5);
-          ctx.rotate(Math.PI / 4);
-          ctx.drawImage(img, -size * 0.5, -size * 0.5, size, size);
-          img._horizStrip = off;
-        } catch (e) {}
-      }
-
-      probe(path, preferPlay = false) {
-        if (!this.canFetch || !path) return null;
-        const key = `${preferPlay ? 'play:' : 'shop:'}${path}`;
-        const existing = this.cache.get(key);
-        if (existing) return existing.status === 'ok' ? existing.img : null;
-
-        const candidates = this.getCandidates(path, preferPlay);
-        const rec = { status: 'loading', img: null, resolvedUrl: null };
-        this.cache.set(key, rec);
-
-        let idx = 0;
-        const tryNext = () => {
-          if (idx >= candidates.length) { rec.status = 'fail'; return; }
-          const url = candidates[idx++];
-          const img = new Image();
-          img.onload = () => {
-            rec.status = 'ok';
-            rec.img = img;
-            rec.resolvedUrl = url;
-            if (path.includes('rod_')) this.prepareRodStrip(img);
-            this.notifyLoaded();
-          };
-          img.onerror = () => tryNext();
-          img.src = url;
-        };
-        tryNext();
-        return null;
-      }
-
-      getImageIfReady(path) { return this.probe(path, false); }
-      getPlayImage(path) { return this.probe(path, true) || this.probe(path, false); }
-
-      renderImgOrFallback(path, fallbackHTML, cls = 'w-10 h-10 object-contain') {
-        if (!this.canFetch || !path) return fallbackHTML;
-        const key = `shop:${path}`;
-        const rec = this.cache.get(key);
-        if (rec?.status === 'ok' && rec.resolvedUrl) {
-          return `<img src="${rec.resolvedUrl}" class="${cls}" alt="" />`;
-        }
-        if (rec?.status === 'fail') return fallbackHTML;
-        this.probe(path, false);
-        return fallbackHTML;
-      }
-    }
     const assets = new AssetManager();
 
     // =========================================================================
@@ -883,21 +799,9 @@
     // =========================================================================
     // 3. CORE GAME DATA: 5 MAPS, 60 SPECIES, 38 GEAR, 4 BAITS, 2 CAPTAINS
     // =========================================================================
-    const MAPS = [
-      { id: 'river', name: '에메랄드 강', unlockLv: 1, recPower: 16, width: 140, height: 240, waterColor: 0x1fb89a, waveAmp: 0.22, dot: '#2f9e73', theme: 'river', desc: '잔잔한 에메랄드빛 강물과 소나무 언덕.' },
-      { id: 'coral', name: '산호초 연안', unlockLv: 3, recPower: 52, width: 220, height: 380, waterColor: 0x0ea5c6, waveAmp: 0.40, dot: '#48a8c7', theme: 'coral', desc: '청량한 터키옥 바다와 산호 모래톱.' },
-      { id: 'cobalt', name: '코발트 외해', unlockLv: 6, recPower: 135, width: 320, height: 540, waterColor: 0x164e9e, waveAmp: 0.70, dot: '#5b8fd9', theme: 'cobalt', desc: '굵은 너울이 치는 상어와 고래의 외해.' },
-      { id: 'volcano', name: '고대의 화산 해구', unlockLv: 10, recPower: 310, width: 440, height: 740, waterColor: 0x4c2838, waveAmp: 0.90, dot: '#e07a3f', theme: 'volcano', desc: '현무암 기둥과 붉은 룬이 잠든 심해 해구.' },
-      { id: 'aurora', name: '오로라 신화 성역', unlockLv: 14, recPower: 640, width: 580, height: 980, waterColor: 0x26215c, waveAmp: 1.08, dot: '#e8cf9b', theme: 'aurora', desc: '수정 오벨리스크와 오로라가 빛나는 최광활 성역.' }
-    ];
+    
 
-    const GRADE_INFO = {
-      '노말': { color: '#cbd5e1', bg: 'rgba(148,163,184,0.18)', skillChance: 0.20, cookMult: 1.0, escapeBase: 4.2 },
-      '레어': { color: '#6cb4d4', bg: 'rgba(72,168,199,0.22)', skillChance: 0.35, cookMult: 1.2, escapeBase: 5.2 },
-      '에픽': { color: '#b48ce2', bg: 'rgba(156,110,209,0.24)', skillChance: 0.52, cookMult: 1.45, escapeBase: 6.4 },
-      '유니크': { color: '#e08b4f', bg: 'rgba(212,122,58,0.26)', skillChance: 0.68, cookMult: 1.75, escapeBase: 7.5 },
-      '전설': { color: '#facc15', bg: 'rgba(201,168,106,0.32)', skillChance: 0.84, cookMult: 2.1, escapeBase: 8.8 }
-    };
+    
 
     const CAPTAINS = [
       { id: 'char_sera', name: '세라 (Sera)', gender: '여성 선장', emoji: '👩‍✈️', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, coat: 0xb8443a, hair: 0x5c3a21, img: './assets/characters/char_sera.png', desc: '상인 조합 출신 항해사. 모든 어획물 판매·식당 정산 시 골드 +10%.' },
@@ -912,82 +816,17 @@
     ];
 
     function buildSpeciesDB() {
-      const raw = [
-        // 1. 에메랄드 강 (12)
-        ['river', '피라미', '🐟', '민물', '노말', 'shallow', 10, 72, 26, 22, 10, 20],
-        ['river', '붕어', '🐟', '민물', '노말', 'shallow', 11, 80, 34, 26, 16, 35],
-        ['river', '민물가재', '🦞', '갑각류', '노말', 'shallow', 12, 84, 42, 30, 12, 24],
-        ['river', '참게', '🦀', '갑각류', '노말', 'shallow', 13, 90, 48, 34, 10, 18],
-        ['river', '쏘가리', '🐠', '민물', '노말', 'mid', 15, 102, 62, 40, 25, 52],
-        ['river', '배스', '🐟', '민물', '노말', 'mid', 16, 110, 70, 44, 30, 62],
-        ['river', '메기', '🐋', '민물', '레어', 'mid', 19, 126, 95, 54, 55, 115],
-        ['river', '자라', '🐢', '파충류', '레어', 'mid', 20, 134, 110, 60, 25, 48],
-        ['river', '향어', '🐠', '민물', '레어', 'deep', 23, 150, 135, 70, 45, 88],
-        ['river', '가물치', '🐊', '민물', '레어', 'deep', 25, 164, 155, 78, 65, 120],
-        ['river', '황쏘가리', '✨', '민물', '레어', 'deep', 28, 180, 190, 92, 35, 68],
-        ['river', '민물악어거북', '🐢', '파충류', '레어', 'deep', 30, 198, 230, 108, 50, 95],
-        // 2. 산호초 연안 (12)
-        ['coral', '고등어', '🐟', '바다', '노말', 'shallow', 36, 215, 120, 68, 28, 48],
-        ['coral', '우럭', '🐟', '바다', '노말', 'shallow', 38, 230, 135, 74, 30, 56],
-        ['coral', '꽃게', '🦀', '갑각류', '노말', 'shallow', 40, 240, 150, 80, 15, 28],
-        ['coral', '주꾸미', '🐙', '두족류', '노말', 'shallow', 42, 250, 165, 86, 18, 32],
-        ['coral', '참돔', '🐠', '바다', '레어', 'mid', 48, 280, 220, 108, 40, 82],
-        ['coral', '무늬오징어', '🦑', '두족류', '레어', 'mid', 51, 295, 245, 118, 32, 60],
-        ['coral', '농어', '🐟', '바다', '레어', 'mid', 54, 315, 270, 128, 48, 95],
-        ['coral', '돌문어', '🐙', '두족류', '레어', 'mid', 58, 335, 305, 142, 55, 110],
-        ['coral', '부시리', '🐠', '바다', '에픽', 'deep', 65, 375, 410, 178, 85, 150],
-        ['coral', '바다거북', '🐢', '파충류', '에픽', 'deep', 69, 400, 460, 198, 90, 145],
-        ['coral', '붉은바닷가재', '🦞', '갑각류', '에픽', 'deep', 73, 425, 520, 218, 45, 85],
-        ['coral', '바다악어', '🐊', '파충류', '에픽', 'deep', 78, 460, 610, 255, 240, 480],
-        // 3. 코발트 외해 (12)
-        ['cobalt', '만새기', '🐠', '바다', '레어', 'shallow', 95, 515, 480, 215, 100, 185],
-        ['cobalt', '대방어', '🐟', '바다', '레어', 'shallow', 102, 550, 540, 235, 85, 140],
-        ['cobalt', '황다랑어', '🐟', '바다', '레어', 'shallow', 110, 590, 610, 260, 120, 210],
-        ['cobalt', '대왕오징어', '🦑', '두족류', '레어', 'shallow', 118, 625, 690, 290, 280, 620],
-        ['cobalt', '청새치', '🗡️', '바다', '레어', 'mid', 128, 675, 780, 325, 210, 370],
-        ['cobalt', '돛새치', '🗡️', '바다', '레어', 'mid', 135, 710, 840, 350, 190, 330],
-        ['cobalt', '대왕쥐가오리', '🛸', '바다', '에픽', 'mid', 145, 765, 1020, 405, 320, 650],
-        ['cobalt', '귀상어', '🦈', '상어', '에픽', 'mid', 155, 815, 1150, 450, 250, 430],
-        ['cobalt', '개복치', '🐡', '바다', '에픽', 'deep', 165, 865, 1280, 495, 180, 310],
-        ['cobalt', '백상아리', '🦈', '상어', '에픽', 'deep', 175, 925, 1480, 565, 380, 640],
-        ['cobalt', '혹등고래', '🐳', '고래', '유니크', 'deep', 185, 985, 1720, 645, 1100, 1600],
-        ['cobalt', '범고래', '🐋', '고래', '유니크', 'deep', 195, 1045, 1980, 725, 550, 880],
-        // 4. 고대의 화산 해구 (12)
-        ['volcano', '앵무조개', '🐚', '고대', '에픽', 'shallow', 230, 1190, 1650, 625, 40, 85],
-        ['volcano', '삼엽충', '🪲', '갑각류', '에픽', 'shallow', 245, 1260, 1850, 685, 65, 125],
-        ['volcano', '실러캔스', '🐟', '고대', '에픽', 'shallow', 260, 1330, 2100, 755, 140, 220],
-        ['volcano', '아노말로카리스', '🦐', '갑각류', '에픽', 'shallow', 275, 1410, 2350, 825, 120, 210],
-        ['volcano', '헬리코프리온', '🦈', '고대', '에픽', 'mid', 295, 1510, 2750, 945, 480, 780],
-        ['volcano', '오르토콘', '🦑', '두족류', '에픽', 'mid', 310, 1590, 3050, 1025, 420, 850],
-        ['volcano', '시파쿠티누스', '🐟', '고대', '유니크', 'mid', 330, 1700, 3600, 1185, 380, 600],
-        ['volcano', '플레시오사우루스', '🦕', '파충류', '유니크', 'mid', 350, 1800, 4100, 1325, 550, 1100],
-        ['volcano', '둔클레오스테우스', '🦈', '고대', '유니크', 'deep', 370, 1910, 4700, 1505, 500, 860],
-        ['volcano', '모사사우루스', '🐊', '파충류', '유니크', 'deep', 390, 2030, 5400, 1705, 950, 1600],
-        ['volcano', '메갈로돈', '🦈', '고대', '전설', 'deep', 410, 2160, 6300, 1955, 1450, 2200],
-        ['volcano', '리비아탄', '🐉', '고대', '전설', 'deep', 430, 2290, 7200, 2205, 1850, 2900],
-        // 5. 오로라 신화 성역 (12)
-        ['aurora', '성광 해파리', '🪼', '신화', '유니크', 'shallow', 490, 2560, 6200, 1910, 180, 360],
-        ['aurora', '수정 쥐가오리', '💎', '신화', '유니크', 'shallow', 520, 2710, 6900, 2110, 380, 720],
-        ['aurora', '심연의 랍스터', '🦞', '갑각류', '유니크', 'shallow', 550, 2860, 7600, 2310, 160, 310],
-        ['aurora', '유령 대왕문어', '🐙', '두족류', '유니크', 'shallow', 580, 3010, 8400, 2560, 520, 980],
-        ['aurora', '백은 바다거북', '🐢', '파충류', '유니크', 'mid', 615, 3190, 9400, 2860, 260, 480],
-        ['aurora', '심해 용어', '🐉', '신화', '유니크', 'mid', 650, 3370, 10500, 3160, 650, 1250],
-        ['aurora', '세이렌의 비단잉어', '✨', '신화', '전설', 'mid', 690, 3590, 12500, 3660, 220, 440],
-        ['aurora', '황금고래', '🐳', '고래', '전설', 'mid', 725, 3790, 14200, 4110, 2200, 3600],
-        ['aurora', '천둥 히드라', '⚡', '신화', '전설', 'deep', 760, 3990, 16500, 4710, 2600, 4200],
-        ['aurora', '요르문간드', '🐍', '신화', '전설', 'deep', 795, 4190, 19200, 5410, 3400, 5600],
-        ['aurora', '심연의 레비아탄', '🌌', '신화', '전설', 'deep', 830, 4410, 22500, 6210, 3000, 4800],
-        ['aurora', '태초의 크라켄', '🦑', '신화', '전설', 'deep', 860, 4660, 26800, 7510, 3800, 6200]
-      ];
-      return raw.map((r, i) => ({
-        id: `fish_${i + 1}`,
-        img: `./assets/fish/fish_${i + 1}.png`,
-        map: r[0], name: r[1], icon: r[2], category: r[3], grade: r[4],
-        prefDepth: r[5], reqPower: r[6], stamina: r[7], price: r[8], xp: r[9],
-        minCm: r[10], maxCm: r[11],
-        speed: 0.68 + (i % 12) * 0.04 + MAPS.findIndex(m => m.id === r[0]) * 0.12,
-        startDist: 20 + MAPS.findIndex(m => m.id === r[0]) * 24 + (i % 12) * 2.0
-      }));
+      return RAW_FISH_77.map((r, i) => {
+        const [map, name, icon, category, grade, prefDepth, gimmick, desc] = r;
+        const tier = MAPS.findIndex(m => m.id === map), slot = i % 11;
+        const reqPower = Math.round(MAPS[tier].recPower * (0.7 + slot * 0.08 + (slot === 10 ? 0.15 : 0)));
+        const price = Math.round(Math.pow(reqPower, 1.5) * 0.9 + 8);
+        const maxCm = Math.round((28 + slot * 16) * (1 + tier * 0.55) * (slot === 10 ? 1.8 : 1));
+        return { id: `fish_${i + 1}`, img: `./assets/fish/fish_${String(i + 1).padStart(2, '0')}.png`,
+          map, name, icon, category, grade, prefDepth, gimmick, desc, reqPower, price, maxCm,
+          minCm: Math.round(maxCm * 0.55), stamina: Math.round(reqPower * 5.3 + 20), xp: Math.round(price * 0.32 + 14),
+          speed: 0.68 + slot * 0.04 + tier * 0.09, startDist: 20 + tier * 18 + slot * 2 };
+      });
     }
     const FISH_DB = buildSpeciesDB();
 
@@ -1051,10 +890,10 @@
     // =========================================================================
     // 4. SAVE STATE & HELPERS
     // =========================================================================
-    const SAVE_KEY = 'azure_horizon_v1_save';
+    const SAVE_KEY = 'azure_horizon_v2_save';
     const DEFAULT_STATE = {
       level: 1, xp: 0, gold: 120,
-      currentMapId: 'river',
+      currentMapId: 'lake',
       captainId: 'char_sera',
       owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'] },
       equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1' },
@@ -1076,6 +915,7 @@
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
         const p = JSON.parse(raw);
+        if (!MAPS.some(x => x.id === p.currentMapId)) p.currentMapId = 'lake';
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p,
           owned: { ...DEFAULT_STATE.owned, ...(p.owned || {}) },
@@ -1264,6 +1104,48 @@
       return g;
     }
 
+    const FOG = { lake:0xcdeede, river:0xb6e3d3, coral:0xbfeaff, cobalt:0x8ebcf0, tempest:0x34505c, volcano:0x4a2620, aurora:0x1b1c4a };
+    const fogTint = new THREE.Color();
+    function decorate(id, hw, hh) {
+      fogTint.setHex(FOG[id]);
+      const M = (g, c, x, y, z, o = {}) => { const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, flatShading: true, ...o })); m.position.set(x, y, z); mapGroup.add(m); return m; };
+      const cyl = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n), rock = r => new THREE.DodecahedronGeometry(r), ball = r => new THREE.IcosahedronGeometry(r);
+      const glow = c => ({ emissive: c, emissiveIntensity: 0.9 });
+      const now = () => performance.now() / 1000;
+      const move = (m, fn) => { m.frustumCulled = false; m.onBeforeRender = () => fn(m, now()); return m; };
+      for (let i = 0; i < 28; i++) {
+        const side = i % 2 ? 1 : -1, x = side * (hw + 8 + (i % 3) * 5), z = -hh + (i >> 1) * (hh * 2 / 14);
+        const ix = side * hw * (0.35 + (i % 4) * 0.15);
+        if (id === 'lake') { M(cyl(1.6, 1.6, 0.15, 9), 0x3f9d4f, ix, 0.25, z); if (i % 3 === 0) M(ball(0.7), 0xf9a8d4, ix, 0.8, z);
+          M(cyl(0.5, 0.8, 4), 0x7c5a34, x, 2, z); M(ball(4), 0x74c365, x, 6, z).scale.y = 1.3; }
+        if (id === 'river') { M(cyl(4, 7, 22 + (i % 4) * 7, 5), 0x8a8172, x, 9, z); M(new THREE.ConeGeometry(2.4, 7, 6), 0x1f6b47, x - side * 7, 4, z); }
+        if (id === 'coral') { for (let k = 0; k < 3; k++) M(new THREE.ConeGeometry(0.6, 2.5 + k, 5), [0xef4444, 0xa855f7, 0xfacc15][k], ix + k, 1, z);
+          M(cyl(5, 6, 0.8, 9), 0xfff1c9, x, 0.2, z); M(cyl(0.3, 0.5, 7), 0x8b5a2b, x, 4, z); M(ball(2.6), 0x22a45a, x, 8, z).scale.y = 0.4; }
+        if (id === 'cobalt' && i % 4 < 2) move(M(cyl(0.3, 1.3, 3.5), i % 2 ? 0xdc2626 : 0xb8860b, ix, 1.2, z), (m, t) => { m.rotation.z = Math.sin(t * 1.6 + z) * 0.25; });
+        if (id === 'tempest') M(new THREE.ConeGeometry(4, 14 + (i % 5) * 4, 5), 0x10161c, x, 5, z).rotation.z = side * 0.15;
+        if (id === 'volcano') { const h = 16 + (i % 4) * 8; M(cyl(3.5, 5, h), 0x1c1917, x, h / 2 - 2, z); M(new THREE.BoxGeometry(0.5, h * 0.8, 0.5), 0xff5a1f, x - side * 4.4, h * 0.35, z, glow(0xff3d00)); }
+        if (id === 'aurora' && i % 2 === 0) M(new THREE.OctahedronGeometry(2.4), 0x7dd3fc, x, 5, z, glow(0x2563eb)).scale.y = 2.8;
+      }
+      const nz = -hh - 6;
+      if (id === 'lake') { M(new THREE.BoxGeometry(7, 5, 6), 0xa9744f, -hw, 3, 0); M(new THREE.ConeGeometry(6, 3.5, 4), 0x7c3f24, -hw, 7, 0).rotation.y = Math.PI / 4;
+        move(M(new THREE.TorusGeometry(3.4, 0.45, 5, 8), 0x6b4423, -hw + 5, 3, 0, {}), (m, t) => { m.rotation.z = t * 0.6; }).rotation.y = Math.PI / 2; }
+      if (id === 'river') { M(new THREE.BoxGeometry(34, 40, 6), 0x6f685c, 0, 18, nz - 8);
+        for (let k = 0; k < 9; k++) move(M(new THREE.BoxGeometry(1.2, 9, 0.6), 0xffffff, (k - 4) * 1.6, 20, nz - 4, { transparent: true, opacity: 0.75 }), (m, t) => { m.position.y = 36 - ((t * 18 + k * 7) % 34); });
+        for (let k = 0; k < 6; k++) M(ball(3), 0xe8fbff, (k - 2.5) * 4, 1, nz - 2, { transparent: true, opacity: 0.45 }); }
+      if (id === 'coral') for (let k = 0; k < 5; k++) M(cyl(2.2 - k * 0.2, 2.4 - k * 0.2, 3), k % 2 ? 0xdc2626 : 0xffffff, hw * 0.6, 1.5 + k * 3, nz);
+      if (id === 'cobalt') { for (let k = 0; k < 9; k++) M(ball(9), 0xffffff, (k - 4) * 26, 55 + (k % 3) * 8, nz - 60).scale.y = 0.55;
+        M(new THREE.BoxGeometry(18, 3, 4), 0x3b2a1e, hw * 0.4, 1.5, nz - 30); M(new THREE.ConeGeometry(7, 18, 3), 0xf1ead8, hw * 0.4, 12, nz - 30).scale.z = 0.15; }
+      if (id === 'tempest') { const w = M(new THREE.BoxGeometry(22, 6, 8), 0x3a2a20, -hw * 0.6, 1, -hh * 0.4); w.rotation.set(0.2, 0.5, 0.35); M(cyl(0.4, 0.5, 20), 0x2a1d14, -hw * 0.6, 9, -hh * 0.4).rotation.z = 0.5;
+        M(ball(2), 0xfde68a, hw * 0.6, 9, -hh * 0.5, glow(0xfbbf24));
+        M(new THREE.ConeGeometry(12, 70, 8, 1, true), 0xffd978, 0, 32, nz - 20, { transparent: true, opacity: 0.18, depthWrite: false, ...glow(0xd99a20) }); }
+      if (id === 'volcano') { for (let k = 0; k < 60; k++) move(M(new THREE.TetrahedronGeometry(0.25), 0xff7a1a, ((k * 37) % 100 / 50 - 1) * hw, 0, ((k * 61) % 100 / 50 - 1) * hh, glow(0xff4500)), (m, t) => { m.position.y = (t * 3 + k) % 22; });
+        for (let k = 0; k < 7; k++) M(new THREE.TorusGeometry(9 - Math.abs(k - 3), 0.6, 5, 12, Math.PI), 0xe7dcc3, -hw - 8, 28, -hh * 0.5 + k * 4); }
+      if (id === 'aurora') { [0x34d399, 0xa855f7, 0xfbbf24].forEach((c, k) => { const g = new THREE.PlaneGeometry(hw * 4, 12, 40, 1), base = g.attributes.position.array.slice();
+          move(M(g, c, 0, 48 + k * 9, nz - 20 - k * 8, { transparent: true, opacity: 0.35, side: THREE.DoubleSide, depthWrite: false, ...glow(c) }), (m, t) => { const p = g.attributes.position; for (let v = 0; v < p.count; v++) p.setY(v, base[v * 3 + 1] + Math.sin(base[v * 3] * 0.04 + t + k * 2) * 7); p.needsUpdate = true; }); });
+        M(new THREE.TorusGeometry(14, 2, 5, 10, Math.PI), 0x8d8a99, 0, 0, nz);
+        for (let k = 0; k < 7; k++) { const a = (k + 0.5) / 7 * Math.PI; M(rock(0.8), 0xf2c96b, Math.cos(a) * 14, Math.sin(a) * 14, nz + 2.2, glow(0xd99a20)); }
+        [-26, -20, 20, 26].forEach(px => M(cyl(1.4, 1.7, 14, 8), 0xa8a3b8, px, 6, nz)); }
+    }
     function buildMapEnvironment(mapId) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
       islands = []; fishingSpots = [];
@@ -1274,6 +1156,7 @@
 
       const halfW = cfg.width * 0.5, halfH = cfg.height * 0.5;
       mapBounds = { halfW, southZ: halfH - 14, northZ: -halfH + 14, harborZ: halfH + 10 };
+      decorate(cfg.id, halfW, halfH);
 
       // Southern Harbor Dock
       const hGroup = new THREE.Group();
@@ -1436,7 +1319,9 @@
       });
     }
 
+    const runeLight = new THREE.PointLight(0x2dd4bf, 0, 14); runeLight.position.set(0, 2.2, 0); boatVisual.add(runeLight);
     function rebuildBoatMesh() {
+      runeLight.intensity = SHOP_ITEMS.boats.indexOf(getEquipped('boats')) >= 6 ? 12 : 0;
       const eqBoat = getEquipped('boats'), tier = eqBoat.tier;
       const url = eqBoat.img.replace(/\.png$/, '.glb');
       captainHolder.position.set(0, ...(({ 8: [1.5, 3.4] })[tier] || [0, 0])); // 큰 배 선장 위치 보정 (등급: [높이, 뒤쪽])
@@ -1737,6 +1622,7 @@
           w *= (f.prefDepth === 'deep' ? (1 + bait.boost) : (1 + bait.boost * 0.45));
         }
         if (inSpot) w *= 1 + 0.35 * pool.filter(o => o.price < f.price).length / Math.max(1, pool.length - 1); // 비싼 어종일수록 최대 +35% 가중
+        if (f.grade === '보스') w *= 0.15;
         return { fish: f, w };
       });
       const sum = weighted.reduce((s, x) => s + x.w, 0);
@@ -1960,7 +1846,7 @@
           fishing.skillTimer -= dt;
           if (fishing.skillTimer <= 0) {
             fishing.skillTimer = 3.0 + Math.random() * 1.6;
-            if (Math.random() < gi.skillChance) {
+            if (ENABLE_SPECIAL_GIMMICKS && Math.random() < gi.skillChance) {
               if (Math.random() < 0.62) {
                 fishing.dashDir = Math.random() < 0.5 ? 'left' : 'right';
                 fishing.dashTimer = 1.45;
@@ -2176,6 +2062,8 @@
         }
       }
 
+      if (fishing.phase !== 'FIGHTING') drawBoatDeckForeground(fCtx, w, h, SHOP_ITEMS.boats.indexOf(getEquipped('boats')) + 1, performance.now() / 1000);
+
       if (fishing.phase === 'FIGHTING') {
         // Aiming Ellipse on Water
         fCtx.save();
@@ -2226,14 +2114,15 @@
         fCtx.fillText(distLabel, badgeX, badgeY + 4);
         fCtx.restore();
 
+        drawBoatDeckForeground(fCtx, w, h, SHOP_ITEMS.boats.indexOf(getEquipped('boats')) + 1, performance.now() / 1000);
         // Bending Fishing Rod & Taut Line (Uses custom rod_1~10.png if available!)
         const eqRod = getEquipped('rods');
         const bend = (fishing.tension / 100) * 115;
         const sx = fishing.tension > 84 ? (Math.random() - 0.5) * 6 : 0;
-        const baseX = w * 0.5, baseY = h * 0.99;
+        const baseX = w * 0.5 - fishing.rodX * 28, baseY = h * 1.08;
         const tipX = w * 0.5 + fishing.rodX * (trackW * 0.36) + sx;
-        const tipY = h * 0.48 + bend * 0.42;
-        const ctrlX = (baseX + tipX) * 0.5, ctrlY = h * 0.62;
+        const tipY = h * 0.42 + bend * 0.48;
+        const ctrlX = baseX * 0.38 + tipX * 0.62, ctrlY = h * 0.56;
 
         fCtx.beginPath(); fCtx.moveTo(tipX, tipY); fCtx.lineTo(sX, fishY);
         fCtx.strokeStyle = fishing.tension > 84 ? '#ff7b72' : 'rgba(240,231,213,0.88)';
@@ -2243,9 +2132,10 @@
         if (rodImg && rodImg._horizStrip) {
           const strip = rodImg._horizStrip;
           const segs = 18;
-          const thickness = Math.min(54, w * 0.13);
+          const T = Math.min(96, w * 0.22);
           for (let i = 0; i < segs; i++) {
             const t0 = i / segs, t1 = (i + 1) / segs;
+            const thickness = T * (1.15 - 0.53 * t0);
             const px0 = (1 - t0) * (1 - t0) * baseX + 2 * (1 - t0) * t0 * ctrlX + t0 * t0 * tipX;
             const py0 = (1 - t0) * (1 - t0) * baseY + 2 * (1 - t0) * t0 * ctrlY + t0 * t0 * tipY;
             const px1 = (1 - t1) * (1 - t1) * baseX + 2 * (1 - t1) * t1 * ctrlX + t1 * t1 * tipX;
@@ -2351,7 +2241,7 @@
     // =========================================================================
     // 10. FACILITY MODALS (DOCK-ONLY MARKET & BISTRO, SHOP, GEAR, MAP, DEX)
     // =========================================================================
-    let activeTab = 'shop', activeShopCat = 'rods', activeDexMap = 'river';
+    let activeTab = 'shop', activeShopCat = 'rods', activeDexMap = 'lake';
 
     function openModal(tab) {
       setFolderOpen(false);
@@ -2368,7 +2258,7 @@
 
     const TAB_TITLES = {
       map: '해역 선택', shop: '항구 상점', gear: '장비 & 선장',
-      cargo: '어창 · 어시장', bistro: '계약 식당', dex: '어류 도감 (60종)'
+      cargo: '어창 · 어시장', bistro: '계약 식당', dex: '어류 도감 (77종)'
     };
 
     let gearPage = null;
@@ -2563,17 +2453,24 @@
         const mBtns = MAPS.map(m => `<button onclick="window._dexMap('${m.id}')" class="px-2 py-1 text-[10px] font-bold ${activeDexMap === m.id ? 'dredge-btn-gold' : 'dredge-btn'}">${m.name.split(' ')[0]}</button>`).join('');
         const cards = FISH_DB.filter(f => f.map === activeDexMap).map(f => {
           const rec = state.dex[f.id], gi = GRADE_INFO[f.grade];
-          return `<div class="dredge-card p-2 text-center">
+          return `<div class="dredge-card p-2 text-center cursor-pointer" ${rec ? `onclick="window._dexInfo('${f.id}')"` : ''}>
             <div class="text-[9px] font-bold" style="color:${gi.color}">${f.grade}</div>
             <div class="h-10 my-1 flex items-center justify-center ${rec ? '' : 'grayscale opacity-20'}">${assets.renderImgOrFallback(f.img, `<span class="text-2xl">${f.icon}</span>`, 'max-h-9 object-contain')}</div>
             <div class="text-[11px] font-bold truncate">${rec ? f.name : '???'}</div>
             <div class="text-[9px] text-[#93a3ad]">${rec ? `${rec.maxCm}cm` : `힘 ${f.reqPower}`}</div>
           </div>`;
         }).join('');
-        el.innerHTML = `<div class="text-xs font-bold text-[#e8cf9b] mb-2">어류 도감 진행도: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div><div class="grid grid-cols-3 gap-1.5">${cards}</div>`;
+        el.innerHTML = `<div class="text-xs font-bold text-[#e8cf9b] mb-2">어류 도감 진행도: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div>${dexDetail()}<div class="grid grid-cols-3 gap-1.5">${cards}</div>`;
       }
     }
 
+    let dexSel = null;
+    function dexDetail() {
+      const f = FISH_DB.find(x => x.id === dexSel), r = f && state.dex[f.id];
+      if (!r || f.map !== activeDexMap) return '';
+      return `<div class="dredge-card p-3 mb-3 text-xs"><b class="text-sm">${f.icon} ${f.name}</b> <span style="color:${GRADE_INFO[f.grade].color}">${f.grade}</span><div class="my-1 text-[#e8cf9b]">최대 ${r.maxCm}cm, 포획 ${r.count || 1}마리</div><p class="leading-relaxed">${f.desc}</p></div>`;
+    }
+    window._dexInfo = (id) => { dexSel = id; renderModalBody(); };
     // Window callbacks for modal actions
     window._returnDock = () => enterDock();
     window._travel = (id) => {
@@ -2928,11 +2825,13 @@
         camera.lookAt(camLook);
       }
 
+      if (scene.fog) scene.fog.color.lerp(fogTint, 0.4);
       renderer.render(scene, camera);
       if (gameState === 'SAILING') drawMinimap();
     }
 
-    window.onload = () => {
+    window.onload = async () => {
+      await assets.initManifest();
       // Preload currently equipped PNG assets right away
       assets.getPlayImage(getEquipped('boats').img);
       assets.getPlayImage(getEquipped('rods').img);
