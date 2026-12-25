@@ -314,37 +314,30 @@
 
     /* 2. Wide Rectangular Frame (landscape ui_modal_panel.png / ui_btn_rect.png) */
     body.ui-frame-btn-rect #dock-status-panel,
-    body.ui-frame-btn-rect #sail-status-panel,
     body.ui-frame-btn-rect #battle-top-panel,
     body.ui-frame-btn-rect #cast-wait-card {
-      background: transparent !important;
-      border-style: solid !important;
-      border-width: 10px 14px !important;
-      border-image-source: var(--ui-frame-btn-rect) !important;
-      border-image-slice: 24% 12% fill !important;
-      border-image-repeat: stretch !important;
+      background: transparent var(--ui-frame-btn-rect) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
+      padding: 12px 18px !important;
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.65));
     }
-    body.ui-frame-btn-rect #btn-set-sail,
-    body.ui-frame-btn-rect #btn-folder-return-dock,
-    body.ui-frame-btn-rect #btn-catch-store {
-      background: transparent !important;
-      border-style: solid !important;
-      border-width: 9px 14px !important;
-      border-image-source: var(--ui-frame-btn-rect) !important;
-      border-image-slice: 24% 12% fill !important;
-      border-image-repeat: stretch !important;
+    body.ui-frame-btn-rect #cast-wait-card {
+      padding: 18px 28px !important;
+    }
+    body.ui-frame-btn-rect:not(.ui-frame-btn-gold) #btn-set-sail,
+    body.ui-frame-btn-rect:not(.ui-frame-btn-gold) #btn-folder-return-dock,
+    body.ui-frame-btn-rect:not(.ui-frame-btn-gold) #btn-catch-store {
+      background: transparent var(--ui-frame-btn-rect) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
       color: var(--brass-glow) !important;
       text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92);
       filter: drop-shadow(0 5px 12px rgba(0, 0, 0, 0.72));
-    }
-    body.ui-frame-btn-rect #btn-set-sail {
-      padding-top: 10px;
-      padding-bottom: 10px;
     }
 
     /* 3. Portrait Modal Window Frame (portrait ui_btn_rect.png / ui_modal_panel.png) */
@@ -410,19 +403,25 @@
     /* 4. Gold Bar (ui_gold_bar.png, 4:1 anchor medallion bar) */
     body.ui-frame-gold-bar .gold-bar-pill {
       position: relative;
-      width: 112px;
-      height: 28px;
-      padding: 0 11px 0 28px !important;
+      width: 118px;
+      height: 30px;
+      padding: 0 13px 0 31px !important;
       background: transparent var(--ui-frame-gold-bar) center / 100% 100% no-repeat !important;
       border: none !important;
       border-radius: 0 !important;
+      display: inline-flex;
+      align-items: center;
       justify-content: flex-end;
-      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.65));
+      font-size: 11px;
+      line-height: 1;
+      white-space: nowrap;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.68));
     }
     body.ui-frame-gold-bar #modal-gold-wrap {
       width: 128px;
       height: 32px;
-      padding: 0 12px 0 32px !important;
+      padding: 0 14px 0 34px !important;
+      font-size: 12px;
     }
     body.ui-frame-gold-bar .gold-bar-pill .gold-bar-prefix {
       display: none;
@@ -516,18 +515,18 @@
       border-image: none !important;
       box-shadow: none !important;
       padding: 0 !important;
-      gap: 3px;
+      gap: 2px;
     }
     body.ui-frame-minimap #minimap-ring-box {
-      width: 112px;
-      height: 112px;
+      width: 92px;
+      height: 92px;
       display: flex;
       align-items: center;
       justify-content: center;
     }
     body.ui-frame-minimap #minimap-canvas {
-      width: 74px !important;
-      height: 74px !important;
+      width: 60px !important;
+      height: 60px !important;
       border-radius: 9999px !important;
     }
     body.ui-frame-minimap #minimap-frame-overlay {
@@ -538,19 +537,20 @@
       filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.72));
     }
     body.ui-frame-minimap #minimap-status {
-      background: rgba(11, 20, 28, 0.88);
+      background: rgba(11, 20, 28, 0.85);
       border: 1px solid var(--brass-mid);
       border-radius: 9999px;
       padding: 1px 7px;
       margin-top: 0;
       color: var(--parchment);
-      max-width: 112px;
+      max-width: 96px;
+      font-size: 9px;
     }
 
     /* 8. Joystick Compass Base & Steering Wheel Knob (ui_joystick_base.png / ui_joystick_knob.png) */
     body.ui-frame-joybase #joystick-base {
-      width: 120px;
-      height: 120px;
+      width: 108px;
+      height: 108px;
       background: transparent var(--ui-frame-joybase) center / contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
@@ -566,8 +566,8 @@
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.72));
     }
     body.ui-frame-joyknob #joystick-knob {
-      width: 60px;
-      height: 60px;
+      width: 54px;
+      height: 54px;
       background: transparent var(--ui-frame-joyknob) center / contain no-repeat !important;
       border: none !important;
       box-shadow: none !important;
@@ -586,8 +586,8 @@
     }
     body.ui-frame-btn-circle #btn-dock-audio,
     body.ui-frame-btn-circle #btn-dock-time {
-      width: 44px;
-      height: 44px;
+      width: 42px;
+      height: 42px;
     }
     body.ui-frame-btn-circle #btn-close-modal,
     body.ui-frame-btn-circle #btn-close-audio {
@@ -598,109 +598,124 @@
 
     /* 10. Dedicated circular cast medallion button (ui_btn_cast.png) */
     body.ui-frame-btn-cast #btn-sail-action {
-      width: 94px;
-      height: 94px;
+      width: 86px;
+      height: 86px;
       background: transparent var(--ui-frame-btn-cast) center / contain no-repeat !important;
       border: none !important;
       border-image: none !important;
       box-shadow: none !important;
-      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.78));
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.78));
       justify-content: flex-end;
-      padding-bottom: 5px;
+      padding-bottom: 4px;
     }
     body.ui-frame-btn-cast #sail-act-icon {
       display: none;
     }
     body.ui-frame-btn-cast #sail-act-text-wrap {
-      background: rgba(11, 20, 28, 0.86);
+      background: rgba(11, 20, 28, 0.88);
       border: 1px solid var(--brass-bright);
       border-radius: 9999px;
-      padding: 2px 8px;
+      padding: 2px 7px;
       color: var(--parchment);
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.65);
     }
     body.ui-frame-btn-cast #sail-act-label {
       color: var(--brass-glow);
-      font-size: 11px;
+      font-size: 10.5px;
     }
     body.ui-frame-btn-cast #sail-act-sub {
       color: #c7d5de;
-      font-size: 8.5px;
+      font-size: 8px;
     }
 
     /* Slightly larger Dock facility icons when custom PNG icons are loaded */
     .dock-icon-slot[data-applied-url] {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.55));
     }
 
-    /* 11. Small Dark Navy Button Frame (ui_btn_small.png) */
+    /* 11. Small Dark Navy Button Frame (ui_btn_small.png — 100% 100% background prevents iOS Safari clipping) */
     body.ui-frame-btn-small .dredge-btn:not(.ui-circle-btn) {
-      background: transparent !important;
-      border-style: solid !important;
-      border-width: 7px 10px !important;
-      border-image-source: var(--ui-frame-btn-small) !important;
-      border-image-slice: 24% 16% fill !important;
-      border-image-repeat: stretch !important;
+      background: transparent var(--ui-frame-btn-small) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
       filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
       color: var(--parchment);
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.88);
+      white-space: nowrap;
+      line-height: 1.15;
     }
     body.ui-frame-btn-small #btn-top-dock {
-      height: auto;
-      min-height: 36px;
-      padding: 2px 8px;
+      height: 34px !important;
+      min-width: 72px;
+      padding: 0 13px !important;
+      justify-content: center;
+      flex-shrink: 0;
     }
     body.ui-frame-btn-small #btn-sail-bait {
-      padding: 2px 6px;
+      height: 30px !important;
+      padding: 0 13px !important;
+      justify-content: center;
+      flex-shrink: 0;
     }
     body.ui-frame-btn-small #btn-cancel-cast,
     body.ui-frame-btn-small #btn-cancel-battle {
-      padding: 2px 8px;
+      height: 30px !important;
+      min-width: 56px;
+      padding: 0 12px !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    body.ui-frame-btn-small .folder-tab-btn {
+      min-height: 36px;
+      padding: 6px 12px !important;
     }
 
-    /* 12. Small Gold Brass Button Frame (ui_btn_gold.png) */
+    /* 12. Small Gold Brass Button Frame (ui_btn_gold.png — 100% 100% background prevents iOS Safari clipping) */
     body.ui-frame-btn-gold .dredge-btn-gold:not(#btn-sail-action) {
-      background: transparent !important;
-      border-style: solid !important;
-      border-width: 7px 10px !important;
-      border-image-source: var(--ui-frame-btn-gold) !important;
-      border-image-slice: 24% 16% fill !important;
-      border-image-repeat: stretch !important;
+      background: transparent var(--ui-frame-btn-gold) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      color: #1a1106 !important;
-      text-shadow: 0 1px 0 rgba(255, 245, 214, 0.45);
+      color: #1c1205 !important;
+      text-shadow: 0 1px 0 rgba(255, 245, 214, 0.5);
       filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.65));
+      white-space: nowrap;
+      line-height: 1.15;
     }
     body.ui-frame-btn-gold #btn-folder-menu {
-      height: auto;
-      min-height: 36px;
-      padding: 2px 10px;
+      height: 34px !important;
+      min-width: 74px;
+      padding: 0 13px !important;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    body.ui-frame-btn-gold #btn-set-sail,
+    body.ui-frame-btn-gold #btn-set-sail {
+      height: 48px;
+      padding: 0 20px !important;
+    }
     body.ui-frame-btn-gold #btn-folder-return-dock,
     body.ui-frame-btn-gold #btn-catch-store {
-      border-width: 9px 14px !important;
-      padding-top: 7px;
-      padding-bottom: 7px;
+      min-height: 40px;
+      padding: 8px 18px !important;
     }
 
     /* 13. Wide Sea/Depth Info Bar Frame (ui_info_bar.png) */
     body.ui-frame-info-bar #sail-sea-pill {
-      background: transparent !important;
-      border-style: solid !important;
-      border-width: 7px 12px !important;
-      border-image-source: var(--ui-frame-info-bar) !important;
-      border-image-slice: 24% 10% fill !important;
-      border-image-repeat: stretch !important;
+      background: transparent var(--ui-frame-info-bar) center / 100% 100% no-repeat !important;
+      border: none !important;
+      border-image: none !important;
       border-radius: 0 !important;
       box-shadow: none !important;
-      padding: 2px 6px;
-      filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.62));
+      height: 30px;
+      padding: 0 14px !important;
+      white-space: nowrap;
+      filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.65));
     }
 
     /* 14. Dramatic Bite Alert Banner (ui_bite_banner.png) */
@@ -875,71 +890,59 @@
     </div>
 
     <!-- ===================================================================== -->
-    <!-- SAILING HUD                                                           -->
+    <!-- SAILING HUD (CLEAN, UNCLUTTERED, SINGLE-LINE BUTTONS)                 -->
     <!-- ===================================================================== -->
     <div id="sail-hud" class="absolute inset-0 z-20 pointer-events-none hidden">
-      <div class="safe-top px-3 flex items-start justify-between gap-2">
-        <!-- Top-Left: Status & Sea Info -->
-        <div class="flex flex-col gap-1.5 pointer-events-auto max-w-[62%]">
-          <div id="sail-status-panel" class="dredge-panel px-2.5 py-2 flex flex-col gap-1">
-            <div class="flex items-center justify-between gap-2">
-              <button id="btn-dev-trigger-sail" class="flex items-center gap-1 font-cinzel font-extrabold text-[11px] tracking-wider text-[#e8cf9b] truncate">
-                <span>AZURE HORIZON</span>
-                <span class="px-1 bg-[#0d141a] border border-[#8f7447] text-[9px] text-[#b59867] rounded font-sans font-bold">V1</span>
-              </button>
-              <span id="sail-lv-pill" class="px-1.5 bg-[#0d141a] border border-[#8f7447] text-[10px] font-extrabold text-[#b59867] rounded shrink-0">Lv.1</span>
-            </div>
-            <div class="flex items-center gap-2">
-              <div class="flex-1 h-1.5 bg-[#091015] border border-[#3d321f] rounded-full overflow-hidden">
-                <div id="sail-xp-bar" class="h-full bg-[#b59867] transition-all duration-300" style="width: 0%;"></div>
+      <div class="safe-top px-3 flex flex-col gap-1.5">
+        <!-- Top Row: Compact Lv+Gold on Left | Crisp Single-Line [부두][메뉴] on Right -->
+        <div class="flex items-center justify-between gap-2 pointer-events-auto">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <button id="btn-dev-trigger-sail" class="px-2 py-1 rounded bg-[#0d161f]/90 border border-[#8f7447] flex flex-col items-center justify-center gap-0.5 shrink-0 shadow-md" title="레벨 / 경험치">
+              <span id="sail-lv-pill" class="text-[10px] font-black text-[#e8cf9b] leading-none whitespace-nowrap">Lv.1</span>
+              <div class="w-9 h-1 bg-[#070c10] rounded-full overflow-hidden">
+                <div id="sail-xp-bar" class="h-full bg-[#e2a43b] transition-all duration-300" style="width: 0%;"></div>
               </div>
-              <div id="sail-gold-wrap" class="gold-bar-pill text-xs font-extrabold text-[#f0e7d5] shrink-0 flex items-center gap-1">
-                <span class="gold-bar-prefix hud-icon-slot w-3.5 h-3.5 text-[#e2a43b]" data-ui-icon="gold">G</span>
-                <span id="sail-gold">120</span>
-              </div>
-            </div>
-          </div>
-
-          <div class="flex flex-wrap items-center gap-1">
-            <div id="sail-sea-pill" class="dredge-panel px-2 py-1 flex items-center gap-1.5 text-[10px] font-bold">
-              <span id="sail-zone-dot" class="w-2 h-2 rounded-full bg-[#2f9e73]"></span>
-              <span id="sail-sea-name" class="text-[#f0e7d5]">에메랄드 강</span>
-              <span id="sail-depth-tag" class="text-[#6de0b3]">얕은 구역</span>
-            </div>
-            <button id="btn-sail-bait" class="dredge-btn px-2 py-1 text-[10px] font-bold text-[#e8cf9b] inline-flex items-center gap-1">
-              <span class="hud-icon-slot w-4 h-4" data-ui-icon="bait">🪱</span>
-              <span id="sail-bait-pill">기본 미끼 ∞</span>
             </button>
+            <div id="sail-gold-wrap" class="gold-bar-pill px-2 py-1 rounded bg-[#0d161f]/90 border border-[#8f7447] text-xs font-extrabold text-[#f0e7d5] shrink-0 flex items-center gap-1">
+              <span class="gold-bar-prefix hud-icon-slot w-3.5 h-3.5 text-[#e2a43b]" data-ui-icon="gold">G</span>
+              <span id="sail-gold">120</span>
+            </div>
           </div>
-        </div>
 
-        <!-- Top-Right: Dedicated Return-to-Dock Button + Single Collapsible Folder Menu Button + Minimap -->
-        <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
-          <div class="flex items-center gap-1.5">
-            <button id="btn-top-dock" class="dredge-btn h-9 px-2.5 flex items-center gap-1 text-xs font-extrabold text-[#e6cca0] shadow-lg" title="부두로 귀항">
-              <span class="hud-icon-slot w-4 h-4" data-ui-icon="dock">⚓</span>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="btn-top-dock" class="dredge-btn h-8 px-2.5 flex items-center gap-1 text-[11px] font-extrabold text-[#e6cca0] whitespace-nowrap shrink-0 shadow-lg" title="부두로 귀항">
+              <span class="hud-icon-slot w-3.5 h-3.5" data-ui-icon="dock">⚓</span>
               <span>부두</span>
             </button>
-            <button id="btn-folder-menu" class="dredge-btn-gold h-9 px-3 flex items-center gap-1.5 text-xs relative shadow-lg">
-              <span class="hud-icon-slot w-4 h-4" data-ui-icon="menu">📁</span>
+            <button id="btn-folder-menu" class="dredge-btn-gold h-8 px-3 flex items-center gap-1 text-[11px] font-black relative whitespace-nowrap shrink-0 shadow-lg">
+              <span class="hud-icon-slot w-3.5 h-3.5" data-ui-icon="menu">📁</span>
               <span>메뉴</span>
               <span id="folder-ready-badge" class="hidden absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-[#2f9e73] text-white border border-[#f0e7d5] text-[10px] font-black flex items-center justify-center animate-bounce">!</span>
             </button>
           </div>
+        </div>
 
-          <div id="minimap-frame-wrap" class="dredge-panel p-1 flex flex-col items-center relative">
+        <!-- Second Row: Single Slim Sea Bar on Left | Compact Circular Minimap on Right -->
+        <div class="flex items-start justify-between gap-2">
+          <div id="sail-sea-pill" class="dredge-panel px-2.5 py-1 flex items-center gap-1.5 text-[10.5px] font-bold pointer-events-auto max-w-[66%] whitespace-nowrap">
+            <span id="sail-zone-dot" class="w-2 h-2 rounded-full bg-[#2f9e73] shrink-0"></span>
+            <span id="sail-sea-name" class="text-[#f0e7d5] truncate">에메랄드 강</span>
+            <span id="sail-depth-tag" class="text-[#6de0b3] shrink-0">얕은 0%</span>
+          </div>
+
+          <div id="minimap-frame-wrap" class="dredge-panel p-1 flex flex-col items-center relative pointer-events-auto shrink-0">
             <div id="minimap-ring-box" class="relative flex items-center justify-center">
-              <canvas id="minimap-canvas" width="100" height="100" class="w-[96px] h-[96px] rounded-[4px] block"></canvas>
+              <canvas id="minimap-canvas" width="100" height="100" class="w-[82px] h-[82px] rounded-[4px] block"></canvas>
               <div id="minimap-frame-overlay" class="ui-frame-overlay rounded-[6px]"></div>
             </div>
-            <div id="minimap-status" class="text-[9px] text-[#93a3ad] font-semibold mt-0.5 truncate max-w-[96px]">북쪽 ▲ 심해</div>
+            <div id="minimap-status" class="text-[9px] text-[#93a3ad] font-semibold mt-0.5 truncate max-w-[92px]">북쪽 ▲ 심해</div>
           </div>
         </div>
       </div>
 
       <!-- Collapsible Folder Menu Drawer -->
       <div id="folder-backdrop" class="hidden absolute inset-0 z-30 bg-black/45 pointer-events-auto"></div>
-      <div id="folder-drawer" class="hidden absolute top-16 right-3 z-40 w-[238px] dredge-panel p-3 pointer-events-auto animate-pop">
+      <div id="folder-drawer" class="hidden absolute top-14 right-3 z-40 w-[238px] dredge-panel p-3 pointer-events-auto animate-pop">
         <div class="flex items-center justify-between border-b border-[#5a482c] pb-2 mb-2">
           <span class="font-cinzel font-bold text-xs text-[#e8cf9b]">SAILING MENU</span>
           <span id="folder-power-text" class="text-[10px] font-bold text-[#93a3ad]">장비력 12</span>
@@ -976,9 +979,14 @@
         </div>
       </div>
 
-      <!-- Bottom-Right: Dedicated Cast Button (Never triggers Dock Return) -->
-      <div class="absolute bottom-5 right-4 z-[40] pointer-events-auto">
-        <button id="btn-sail-action" class="w-[86px] h-[86px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f5e1b5]">
+      <!-- Bottom-Right: Bait Quick-Slot neatly paired above the Cast Button -->
+      <div class="absolute bottom-5 right-4 z-[40] pointer-events-auto flex flex-col items-end gap-2">
+        <button id="btn-sail-bait" class="dredge-btn px-2.5 py-1 text-[10.5px] font-bold text-[#e8cf9b] inline-flex items-center gap-1.5 whitespace-nowrap shadow-lg" title="미끼 변경">
+          <span class="hud-icon-slot w-4 h-4" data-ui-icon="bait">🪱</span>
+          <span id="sail-bait-pill">기본 미끼 ∞</span>
+        </button>
+
+        <button id="btn-sail-action" class="w-[84px] h-[84px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f5e1b5]">
           <span id="sail-act-icon" class="hud-icon-slot w-7 h-7 text-xl leading-none mb-0.5" data-ui-icon="cast">🎣</span>
           <span id="sail-act-text-wrap" class="flex flex-col items-center leading-none">
             <span id="sail-act-label" class="text-[12px] font-black leading-none">낚시</span>
@@ -1077,7 +1085,7 @@
     </div>
 
     <!-- Developer Mode Floating Dock -->
-    <div id="dev-dock" class="hidden absolute bottom-36 right-3 z-40 flex-col items-end gap-1.5">
+    <div id="dev-dock" class="hidden absolute bottom-44 right-3 z-40 flex-col items-end gap-1.5">
       <button id="btn-dev-toggle" class="dredge-btn-gold px-2.5 py-1 text-[11px] shadow-xl">DEV</button>
       <div id="dev-panel" class="hidden dredge-panel p-2.5 w-48 flex-col gap-1.5">
         <div class="text-[10px] font-extrabold text-[#e8cf9b] border-b border-[#5a482c] pb-1">개발자 전용 패널 (V1)</div>
@@ -4203,7 +4211,7 @@
 
         const dPct = getDepthPct(boat.z), dz = getDepthZone(dPct);
         const dtTag = document.getElementById('sail-depth-tag');
-        dtTag.textContent = `${dz.label} ${dPct}%`; dtTag.style.color = dz.color;
+        dtTag.textContent = `${dz.label.replace(' 구역', '')} ${dPct}%`; dtTag.style.color = dz.color;
 
         nearestSpot = null; let minD = SPOT_R + 1;
         for (const sp of fishingSpots) { const d = Math.hypot(boat.x - sp.x, boat.z - sp.z); if (d < minD) { minD = d; nearestSpot = sp; } }
