@@ -1386,11 +1386,14 @@
     let boatSpriteRef = null;
 
     // GLB 모델 설정: 방향/크기/선장 위치가 어긋나면 여기만 수정
-    const GLB_CFG = { boatYaw: Math.PI, captainYaw: Math.PI, captainHeight: 1.8, captainPos: [0, 1.0, -1.05] };
+    const GLB_CFG = { boatYaw: -Math.PI / 2, captainYaw: Math.PI, captainHeight: 1.8, captainPos: [0, 0.4, -0.6] };
     const gltfLoader = new GLTFLoader(), glbCache = {};
     function loadGLB(holder, url, size, byHeight, yaw, pos) {
       holder.userData.want = url;
-      (glbCache[url] ||= gltfLoader.loadAsync(url).catch(() => null)).then(g => {
+      // PNG와 같은 규칙: assets 폴더, 없으면 최상위 폴더에서 찾기
+      glbCache[url] ||= assets.getCandidates(url).reduce((prev, u) => prev.then(g => g || gltfLoader.loadAsync(u).catch(() => null)), Promise.resolve(null));
+      glbCache[url].then(g => {
+        if (!g) console.warn('GLB를 찾지 못함:', url);
         if (!g || holder.userData.want !== url || holder.userData.shown === url) return;
         const m = g.scene;
         m.removeFromParent(); m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
@@ -1408,6 +1411,7 @@
     function rebuildBoatMesh() {
       const eqBoat = getEquipped('boats'), tier = eqBoat.tier;
       const url = eqBoat.img.replace(/\.png$/, '.glb');
+      captainHolder.position.set(0, ...(({ 8: [1.5, 3.4] })[tier] || [0, 0])); // 큰 배 선장 위치 보정 (등급: [높이, 뒤쪽])
       if (boatModelHolder.userData.shown === url) return;
       boatModelHolder.clear(); boatModelHolder.userData = {};
       queueMicrotask(() => loadGLB(boatModelHolder, url, 6 + (tier - 1) * 0.55, false, GLB_CFG.boatYaw, [0, -0.25, 0]));
