@@ -1212,6 +1212,7 @@
       icons: {},
       frames: {},
       mapThumbs: {},
+      reelHud: {},
       bobberImg: null
     };
 
@@ -1394,6 +1395,22 @@
           uiAssets.bobberImg = meta.img;
         }
       }));
+      // 낚시 모드 우측 하단 회전용 릴 스프라이트(reel_hud_1~10.png) 로드
+      SHOP_ITEMS.reels.forEach((r, idx) => {
+        const n = idx + 1;
+        const cands = [
+          `./assets/reels/reel_hud_${n}.png`,
+          `./assets/ui/reel_hud_${n}.png`,
+          `./reels/reel_hud_${n}.png`,
+          `./assets/reels/ui_reel_${n}.png`,
+          `./assets/ui/ui_reel_${n}.png`
+        ];
+        tasks.push(probeFirstImageMeta(cands).then(meta => {
+          if (meta && meta.img) {
+            uiAssets.reelHud[r.id] = meta.img;
+          }
+        }));
+      });
       MAPS.forEach((m, idx) => {
         const cands = [
           m.thumb, m.img,
@@ -3559,18 +3576,20 @@
       const w = reelCanvas.width, h = reelCanvas.height, cx = w / 2, cy = h / 2;
       rCtx.clearRect(0, 0, w, h);
       const eqReel = getEquipped('reels');
-      const img = assets.getPlayImage(eqReel.img);
+      const hudImg = uiAssets.reelHud[eqReel.id];
+      const img = hudImg || assets.getPlayImage(eqReel.img);
       const inCrit = fishing.tension >= 68 && fishing.tension <= 86, inDanger = fishing.tension > 86;
 
       rCtx.save();
       rCtx.translate(cx, cy);
-      rCtx.globalAlpha = fishing.reeling ? 0.92 : 0.65;
+      rCtx.globalAlpha = fishing.reeling ? 0.96 : 0.76;
       if (inCrit) { rCtx.shadowColor = '#facc15'; rCtx.shadowBlur = 16; }
       else if (inDanger) { rCtx.shadowColor = '#ef4444'; rCtx.shadowBlur = 18; }
       rCtx.rotate(fishing.reelAngle);
 
       if (img) {
-        rCtx.drawImage(img, -56, -56, 112, 112);
+        const sz = hudImg ? 120 : 112;
+        rCtx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
       } else {
         rCtx.beginPath(); rCtx.arc(0, 0, 54, 0, Math.PI * 2);
         rCtx.fillStyle = '#131d25'; rCtx.fill();
