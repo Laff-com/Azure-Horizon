@@ -1349,6 +1349,19 @@ body #catch-modal #catch-banner{position:absolute;inset:34% 0 auto;height:28vw;m
 @keyframes cbShine{from{clip-path:polygon(-25% 0,-10% 0,-20% 100%,-35% 100%)}to{clip-path:polygon(120% 0,135% 0,125% 100%,110% 100%)}}
 @keyframes cbSpark{from{transform:rotate(var(--a)) translateX(30px)}to{opacity:0;transform:rotate(var(--a)) translateX(var(--d))}}
 </style>
+<style>
+/* 모달 제목: 나무 명패 정중앙 (액자 높이의 7.3%) */
+body.ui-frame-modal #menu-modal-panel{position:relative;container-type:size}
+body.ui-frame-modal #modal-header{position:static!important;padding:13cqh 0 6px!important}
+body.ui-frame-modal #modal-title{position:absolute;left:50%;top:7.3cqh;transform:translate(-50%,-50%);margin:0;padding:0;min-height:0;white-space:nowrap;font-size:23px!important;line-height:1}
+body.ui-frame-modal #btn-close-modal{top:calc(4.4cqh - 18px);right:6px}
+/* 항구 상단 패널 */
+body #dock-status-panel{padding:16px 22px!important}
+#btn-dev-trigger-dock{min-width:0;font:700 17px/22px MaruBuriBold,serif!important;color:#fff3d6}
+#dock-lv-pill{font-size:13px!important;line-height:20px}
+/* 중단 버튼 */
+#btn-cancel-cast,#btn-cancel-battle,body.ui-frame-btn-small #btn-cancel-cast,body.ui-frame-btn-small #btn-cancel-battle{height:44px!important;min-width:88px;padding:0 16px!important;display:inline-flex;align-items:center;justify-content:center;font-size:17px!important;line-height:1}
+</style>
 </head>
 <body>
   <div id="app-shell">
@@ -1375,9 +1388,9 @@ body #catch-modal #catch-banner{position:absolute;inset:34% 0 auto;height:28vw;m
           <div class="min-w-0 flex-1">
             <div class="flex items-center justify-between gap-1.5">
               <button id="btn-dev-trigger-dock" class="flex items-center gap-1 font-cinzel font-extrabold text-xs tracking-wider text-[#e8cf9b] hover:text-white truncate">
-                <span>AZURE HORIZON</span>
-                <span class="px-1 py-0.2 bg-[#0d141a] border border-[#8f7447] text-[9px] text-[#b59867] rounded font-sans font-bold">V1</span>
+                <span id="dock-nick" class="truncate">선장</span>
               </button>
+              <button id="btn-nick" class="mr-auto shrink-0 px-1 text-base text-[#e2c48c]" title="닉네임 변경">✎</button>
               <span id="dock-lv-pill" class="px-1.5 py-0.2 bg-[#0d141a] border border-[#8f7447] text-[10px] font-extrabold text-[#b59867] rounded shrink-0">Lv.1</span>
             </div>
             <div class="flex items-center gap-2 mt-1">
@@ -1866,21 +1879,25 @@ body #catch-modal #catch-banner{position:absolute;inset:34% 0 auto;height:28vw;m
         const ctx = c.getContext('2d', { willReadFrequently: true });
         ctx.drawImage(meta.img, 0, 0);
         const data = ctx.getImageData(0, 0, w, h).data;
-        const colCnt = new Int32Array(w);
-        const rowCnt = new Int32Array(h);
-        for (let y = 0; y < h; y++) {
-          const row = y * w * 4;
-          for (let x = 0; x < w; x++) {
-            if (data[row + x * 4 + 3] > 80) { colCnt[x]++; rowCnt[y]++; }
+        const seen = new Uint8Array(w * h), stack = new Int32Array(w * h), parts = [];
+        const push = (q, top) => { if (!seen[q] && data[q * 4 + 3] > 80) { seen[q] = 1; stack[top++] = q; } return top; };
+        for (let start = 0; start < w * h; start++) {
+          let top = push(start, 0);
+          if (!top) continue;
+          const b = { n: 0, x0: w, y0: h, x1: 0, y1: 0 };
+          while (top) {
+            const q = stack[--top], x = q % w, y = (q - x) / w;
+            b.n++; b.x0 = Math.min(b.x0, x); b.x1 = Math.max(b.x1, x); b.y0 = Math.min(b.y0, y); b.y1 = Math.max(b.y1, y);
+            if (x > 0) top = push(q - 1, top);
+            if (x < w - 1) top = push(q + 1, top);
+            if (y > 0) top = push(q - w, top);
+            if (y < h - 1) top = push(q + w, top);
           }
+          parts.push(b);
         }
-        const minCol = Math.max(6, Math.round(h * 0.025));
-        const minRow = Math.max(6, Math.round(w * 0.025));
-        let x0 = 0, x1 = w - 1, y0 = 0, y1 = h - 1;
-        while (x0 < w && colCnt[x0] < minCol) x0++;
-        while (x1 > x0 && colCnt[x1] < minCol) x1--;
-        while (y0 < h && rowCnt[y0] < minRow) y0++;
-        while (y1 > y0 && rowCnt[y1] < minRow) y1--;
+        const big = parts.reduce((m, b) => Math.max(m, b.n), 0);
+        let x0 = w, x1 = 0, y0 = h, y1 = 0;
+        parts.filter(b => b.n >= big * 0.01).forEach(b => { x0 = Math.min(x0, b.x0); x1 = Math.max(x1, b.x1); y0 = Math.min(y0, b.y0); y1 = Math.max(y1, b.y1); });
         if (x1 <= x0 + 8 || y1 <= y0 + 8) return null;
         const tw = x1 - x0 + 1, th = y1 - y0 + 1;
         if (tw >= w - 4 && th >= h - 4) return null;
@@ -3344,6 +3361,12 @@ body #catch-modal #catch-banner{position:absolute;inset:34% 0 auto;height:28vw;m
       if (devTaps.length >= 5) { devTaps = []; activateDevMode(); }
     }
     document.getElementById('btn-dev-trigger-dock').addEventListener('click', handleDevTap);
+    document.getElementById('btn-nick').addEventListener('click', () => {
+      const name = (prompt('닉네임을 입력하세요 (최대 10자)', state.nickname || '') || '').trim();
+      if (!name) return;
+      state.nickname = [...name].slice(0, 10).join('');
+      saveState(); updateHUD();
+    });
     document.getElementById('btn-dev-trigger-sail').addEventListener('click', handleDevTap);
 
     function activateDevMode() {
@@ -4675,6 +4698,7 @@ body #catch-modal #catch-banner{position:absolute;inset:34% 0 auto;height:28vw;m
     // 11. HUD UPDATES, TOASTS & UI BINDINGS
     // =========================================================================
     function updateHUD() {
+      document.getElementById('dock-nick').textContent = state.nickname || '선장';
       const m = getCurMap(), need = getXpNeeded(state.level), cap = getCaptain();
       const pct = Math.min(100, (state.xp / need) * 100);
       const maxC = getEquipped('boats').cargo;

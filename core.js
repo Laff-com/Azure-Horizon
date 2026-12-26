@@ -114,9 +114,5 @@ export function drawBoatDeckForeground(ctx, w, h, tier, t) {
   curve(14, -12); ctx.lineTo(w, h + 20); ctx.lineTo(0, h + 20); ctx.closePath(); ctx.fillStyle = dark; ctx.fill();
   curve(18, -14); ctx.lineWidth = 22; ctx.strokeStyle = wood; ctx.stroke();
   curve(8, -24); ctx.lineWidth = 3; ctx.strokeStyle = trim; ctx.stroke();
-  [w * 0.14, w * 0.86].forEach(x => {
-    ctx.fillStyle = trim; ctx.beginPath(); ctx.roundRect(x - 12, y - 8, 24, 14, 4); ctx.fill();
-    ctx.strokeStyle = '#1a140c'; ctx.lineWidth = 2; ctx.stroke();
-  });
   ctx.restore();
 }
