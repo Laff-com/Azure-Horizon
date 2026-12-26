@@ -1262,6 +1262,32 @@
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
   <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
+<style>
+#catch-modal{background:radial-gradient(circle at 50% 42%,#1d4152,#050a10 75%);overflow:hidden}
+#catch-stage{position:relative;width:100%;max-width:520px;height:100%;display:flex;flex-direction:column;align-items:center;text-align:center;padding:max(14px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+#catch-rays{position:absolute;left:50%;top:42%;width:180vmax;height:180vmax;margin:-90vmax;background:repeating-conic-gradient(var(--g) 0 5deg,transparent 5deg 18deg);opacity:.17;-webkit-mask:radial-gradient(#000,transparent 60%);mask:radial-gradient(#000,transparent 60%);animation:spin 24s linear infinite}
+#catch-art-slot{flex:1;min-height:0;width:100%;position:relative;animation:zoom .7s .9s cubic-bezier(.2,1.3,.4,1) both}
+#catch-art{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;animation:float 2.8s ease-in-out infinite}
+#catch-art img{width:118%!important;max-width:none!important;height:100%!important;max-height:100%!important;object-fit:contain;filter:drop-shadow(0 0 28px var(--g))}
+#catch-art span{font-size:min(11rem,45vw)}
+.big{font-style:italic;font-weight:900;paint-order:stroke fill;-webkit-text-stroke:7px #2a0d05}
+#catch-rank{position:absolute;left:4px;top:0;font-size:96px;line-height:1;color:var(--g);animation:stamp .4s 1.45s both}
+#catch-banner{position:absolute;inset:38% 0 auto;font-size:min(84px,21vw);color:#ffc431;z-index:2;pointer-events:none;animation:banner 1.05s both}
+.rise{position:relative;width:100%;animation:rise .4s 1.3s both}
+#reaction-title{font-size:min(56px,14vw)!important;font-style:italic;paint-order:stroke fill;-webkit-text-stroke:7px #2a0d05}
+#fx-combo{position:absolute;left:14px;top:150px;font-size:30px;color:#ffb52e}
+#fx-cue{position:absolute;inset:36% 0 auto;text-align:center;font-size:64px;color:#ffe08a}
+#fx-cue:not(:empty){animation:pulse .3s infinite alternate}
+#fx-flash{position:absolute;inset:0;opacity:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes float{50%{transform:translateY(-12px) rotate(-1.5deg)}}
+@keyframes zoom{from{opacity:0;transform:scale(2.6)}}
+@keyframes stamp{from{opacity:0;transform:scale(3.5) rotate(-18deg)}}
+@keyframes banner{0%{opacity:0;transform:scale(3)}22%,75%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.4)}}
+@keyframes rise{from{opacity:0;transform:translateY(30px)}}
+@keyframes pulse{to{transform:scale(1.18)}}
+@media (prefers-reduced-motion:reduce){#catch-rays,#catch-art,#fx-cue{animation:none!important}}
+</style>
 </head>
 <body>
   <div id="app-shell">
@@ -1501,6 +1527,7 @@
     <!-- FISHING PHASE 2: ACTIVE BATTLE HUD (COMPACT TOP + RIGHT VERTICAL TENSION) -->
     <!-- ===================================================================== -->
     <div id="battle-hud" class="absolute inset-0 z-30 pointer-events-none hidden">
+      <div id="fx-flash"></div><div id="fx-combo" class="big"></div><div id="fx-cue" class="big"></div>
       <div class="safe-top px-3 flex flex-col gap-1.5">
         <div id="battle-top-panel" class="dredge-panel p-2.5 pointer-events-auto">
           <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -1583,39 +1610,24 @@
     <div id="toast-container" class="absolute top-16 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none w-[90%]"></div>
 
     <!-- Trophy Catch Result Modal -->
-    <div id="catch-modal" class="hidden absolute inset-0 z-40 items-center justify-center bg-black/75 backdrop-blur-[2px] p-4">
-      <div id="catch-modal-panel" class="dredge-panel p-5 w-full max-w-[340px] text-center">
-        <div class="font-cinzel font-extrabold text-2xl tracking-widest text-[#e8cf9b]">CATCH!</div>
-        <div class="flex items-center justify-center gap-1.5 my-1.5">
-          <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#b59867] text-[#080e13] text-[10px] font-black rounded">NEW 도감</span>
-          <span id="catch-rec-tag" class="hidden px-2 py-0.5 bg-[#2f9e73] text-white text-[10px] font-black rounded">NEW RECORD</span>
-          <span id="catch-grade-tag" class="px-2 py-0.5 bg-[#16212b] border border-[#8f7447] text-[10px] font-bold rounded">노말</span>
-        </div>
-
-        <h2 id="catch-name" class="text-xl font-black text-[#f0e7d5] mb-2">붕어</h2>
-        <div id="catch-art-slot" class="dredge-card w-32 h-24 mx-auto my-2 flex items-center justify-center relative p-2">
-          <div id="catch-art" class="w-full h-full flex items-center justify-center"></div>
-          <span id="catch-rank" class="absolute top-1 right-2 font-cinzel font-extrabold text-lg text-[#e8cf9b]">S</span>
-        </div>
-
-        <div class="grid grid-cols-3 gap-1.5 my-3 text-xs">
-          <div class="dredge-card p-2">
-            <div class="text-[10px] text-[#93a3ad]">크기</div>
-            <div id="catch-cm" class="font-extrabold text-[#f0e7d5]">32.5cm</div>
+    <div id="catch-modal" class="hidden absolute inset-0 z-40 items-center justify-center">
+      <div id="catch-rays"></div>
+      <div id="catch-banner" class="big text-center">CATCH!</div>
+      <div id="catch-stage">
+        <div class="rise">
+          <div class="flex items-center justify-center gap-1.5">
+            <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#b59867] text-[#080e13] text-xs font-black rounded">NEW 도감</span>
+            <span id="catch-rec-tag" class="hidden px-2 py-0.5 bg-[#2f9e73] text-white text-xs font-black rounded">NEW RECORD</span>
+            <span id="catch-grade-tag" class="px-2 py-0.5 bg-[#16212b] border border-[#8f7447] text-xs font-bold rounded"></span>
           </div>
-          <div class="dredge-card p-2">
-            <div class="text-[10px] text-[#93a3ad]">예상 시세</div>
-            <div id="catch-gold" class="font-extrabold text-[#e8cf9b]">45 G</div>
-            <div id="catch-sera-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">세라+10%</div>
-          </div>
-          <div class="dredge-card p-2">
-            <div class="text-[10px] text-[#93a3ad]">경험치</div>
-            <div id="catch-xp" class="font-extrabold text-[#6de0b3]">+25 XP</div>
-            <div id="catch-kai-tag" class="hidden text-[9px] text-[#e8cf9b] font-bold">카이+10%</div>
-          </div>
+          <h2 id="catch-name" class="big text-3xl text-white mt-2"></h2>
+          <div id="catch-cm" class="big text-5xl text-[#ffd45a]"></div>
         </div>
-
-        <button id="btn-catch-store" class="dredge-btn-gold w-full py-2.5 text-sm">어창에 보관</button>
+        <div id="catch-art-slot"><div id="catch-art"></div><span id="catch-rank" class="big"></span></div>
+        <div class="rise">
+          <div class="grid grid-cols-2 gap-2 mb-2"><div class="dredge-card p-2"><div class="text-[10px] text-[#93a3ad]">예상 시세</div><div id="catch-gold" class="font-extrabold text-base text-[#e8cf9b]"></div><div id="catch-sera-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">세라+10%</div></div><div class="dredge-card p-2"><div class="text-[10px] text-[#93a3ad]">경험치</div><div id="catch-xp" class="font-extrabold text-base text-[#6de0b3]"></div><div id="catch-kai-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">카이+10%</div></div></div>
+          <button id="btn-catch-store" class="dredge-btn-gold w-full py-3 text-base">어창에 보관</button>
+        </div>
       </div>
     </div>
 
@@ -3512,6 +3524,7 @@
         document.getElementById('casting-hud').classList.add('hidden');
         document.getElementById('battle-hud').classList.remove('hidden');
         showReaction(ttl, sub, col);
+        fx.clear(); if (pct > 0) fx.hit(pct * 15, col);
         spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.60, 22);
 
         const f = fishing.fish, gi = GRADE_INFO[f.grade];
@@ -3539,6 +3552,7 @@
         fishing.dashDir = null; fishing.dashTimer = 0; fishing.dashStartX = null;
         audio.playCounter();
         showReaction('COUNTER!', `대쉬 반격 -${dmg} HP!`, '#facc15');
+        fishing.hitStop = 0.11; fx.hit(1.5, '#facc15');
         spawnDmg(`카운터 -${dmg}!`, fishCanvas.width * 0.5, fishCanvas.height * 0.52, '#facc15', true);
         spawnSplash(fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.36), fishCanvas.height * 0.62, 18);
         setBattleAlert('', false);
@@ -3551,7 +3565,7 @@
       fishing.dashDir = null; fishing.dashTimer = 0; fishing.dashStartX = null;
       fishing.overheatTimer = 3.5;
       fishing.distance += 5.0;
-      fishing.camShake = 0.25;
+      fishing.camShake = 0.25; fx.hit(1.2, '#ff3b30');
       audio.playSnap();
       setBattleAlert('🔥 대쉬 대응 실패! 3.5초간 텐션 과열 & 도주!', true, 'warn');
     }
@@ -3565,8 +3579,35 @@
       dmgTexts.push({ text, x: x + (Math.random() - 0.5) * 24, y, vy: -45, color, big, life: 0.85 });
     }
 
+    const fx = {
+      n: 0, idle: 0, at: 0,
+      el(id) { return document.getElementById(id); },
+      hit(p = 1, color = '#fff') {
+        const d = 10 * p;
+        fishCanvas.animate([{ transform: `translate(${d}px,${-d}px) scale(1.04)` }, { transform: `translate(${-d}px,${d / 2}px) scale(1.03)` }, { transform: 'none' }], 220);
+        this.el('fx-flash').animate([{ opacity: 0.4 * Math.min(1, p), background: color }, { opacity: 0, background: color }], 200);
+        navigator.vibrate?.(Math.round(30 * p));
+      },
+      combo(ok, crit) {
+        this.n = ok ? this.n + 1 : 0;
+        const c = this.el('fx-combo');
+        c.textContent = this.n > 1 ? `${crit ? 'HIGH ' : ''}COMBO ${this.n}` : '';
+        c.animate([{ transform: 'scale(1.5)' }, { transform: 'none' }], 160);
+        if (crit) this.hit(0.35, '#ffb52e');
+      },
+      frame(f, dt) {
+        this.idle = f.reeling ? 0 : this.idle + dt;
+        if (this.idle > 1 && this.n) this.clear();
+        const cue = f.isDiving ? '손 떼!' : f.dashDir === 'left' ? '◀◀ 밀어!' : f.dashDir === 'right' ? '밀어! ▶▶' : '';
+        const e = this.el('fx-cue');
+        if (e.textContent !== cue) e.textContent = cue;
+      },
+      clear() { this.n = 0; this.el('fx-combo').textContent = ''; this.el('fx-cue').textContent = ''; }
+    };
+
     function updateFishing(dt) {
       if (!fishing.active) return;
+      if (fishing.hitStop > 0) { fishing.hitStop -= dt; return; }
 
       const eqReel = getEquipped('reels');
       if (!fishing.dashDir) {
@@ -3722,6 +3763,7 @@
             fishing.dmgPopTimer -= dt;
             if (fishing.dmgPopTimer <= 0) {
               fishing.dmgPopTimer = 0.34;
+              fx.combo(fishing.aligned, inCrit && fishing.aligned);
               const sx = fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.38);
               const val = Math.max(1, Math.round(dps * 0.34));
               spawnDmg(inCrit && fishing.aligned ? `-${val}!` : `-${val}`, sx, fishCanvas.height * 0.56, inCrit && fishing.aligned ? '#facc15' : '#f0e7d5', inCrit && fishing.aligned);
@@ -3780,6 +3822,8 @@
         else if (fishing.tension <= 86) { sb.textContent = '★1.7x'; sb.style.color = '#facc15'; }
         else { sb.textContent = '위험!'; sb.style.color = '#ff7b72'; }
 
+        fx.frame(fishing, dt);
+
         // Update Top HP Bar
         const hpPct = Math.max(0, Math.round((fishing.stamina / fishing.maxStamina) * 100));
         document.getElementById('battle-hp-fill').style.width = `${hpPct}%`;
@@ -3809,6 +3853,7 @@
       document.getElementById('danger-vignette').style.opacity = '0';
       fishCanvas.style.display = 'none';
       audio.playBgm('sail');
+      fx.clear();
 
       if (!win) { if (msg) showToast(msg, 'crimson'); return; }
 
@@ -3842,12 +3887,15 @@
       document.getElementById('catch-sera-tag').classList.toggle('hidden', cap.goldMult <= 1);
       document.getElementById('catch-xp').textContent = `+${xp} XP`;
       document.getElementById('catch-kai-tag').classList.toggle('hidden', cap.xpMult <= 1);
+      document.getElementById('catch-modal').style.setProperty('--g', gi.color);
+      fx.at = performance.now();
 
       const m = document.getElementById('catch-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
 
     function storeCaughtFish() {
+      if (performance.now() - fx.at < 1400) return; // 컷인 중 오입력 방지
       if (lastCatch) {
         state.cargo.push(lastCatch);
         lastCatch = null;
