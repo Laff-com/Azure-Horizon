@@ -1288,6 +1288,22 @@
 @keyframes pulse{to{transform:scale(1.18)}}
 @media (prefers-reduced-motion:reduce){#catch-rays,#catch-art,#fx-cue{animation:none!important}}
 </style>
+<style>
+body #catch-modal #catch-stage{max-width:520px;padding:0;justify-content:space-between;z-index:1;overflow:hidden}
+body #catch-modal #catch-art-slot{position:absolute!important;inset:0;z-index:-1;width:100%!important;height:100%!important;margin:0;padding:0!important;background:none!important}
+body #catch-modal #catch-art img{flex:none;width:135%!important;height:auto!important;max-height:none!important}
+body #catch-modal #catch-art img.wide{width:155%!important;rotate:-32deg}
+#catch-top{padding:max(12px,env(safe-area-inset-top)) 14px 40px;background:linear-gradient(#000d 45%,transparent);text-align:right}
+body #catch-modal #catch-rank{position:static!important;font-size:92px;line-height:.9}
+#catch-bottom{padding:44px 14px max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#000e 45%)}
+body #catch-modal #btn-catch-store{background:linear-gradient(#2f93ad,#0f4a63)!important;border:2px solid #9fe3f0!important;border-image:none!important;border-radius:10px;color:#fff;text-shadow:0 2px 2px #000}
+</style>
+<style>
+body #catch-modal.boss #catch-art-slot{animation:none}
+#catch-modal.boss .rise{animation-delay:2.2s}
+body #catch-modal.boss #catch-rank{animation-delay:2.5s}
+#catch-modal.boss #catch-banner{font-size:min(60px,13vw)}
+</style>
 </head>
 <body>
   <div id="app-shell">
@@ -1614,18 +1630,20 @@
       <div id="catch-rays"></div>
       <div id="catch-banner" class="big text-center">CATCH!</div>
       <div id="catch-stage">
-        <div class="rise">
-          <div class="flex items-center justify-center gap-1.5">
+        <div class="rise" id="catch-top">
+          <div class="flex items-center justify-end gap-1.5">
             <span id="catch-new-tag" class="hidden px-2 py-0.5 bg-[#b59867] text-[#080e13] text-xs font-black rounded">NEW 도감</span>
             <span id="catch-rec-tag" class="hidden px-2 py-0.5 bg-[#2f9e73] text-white text-xs font-black rounded">NEW RECORD</span>
             <span id="catch-grade-tag" class="px-2 py-0.5 bg-[#16212b] border border-[#8f7447] text-xs font-bold rounded"></span>
           </div>
-          <h2 id="catch-name" class="big text-3xl text-white mt-2"></h2>
-          <div id="catch-cm" class="big text-5xl text-[#ffd45a]"></div>
+          <div class="flex items-end justify-end gap-3 mt-2"><span id="catch-rank" class="big"></span><div>
+            <h2 id="catch-name" class="big text-3xl text-white"></h2>
+            <div id="catch-cm" class="big text-5xl text-[#ffd45a] whitespace-nowrap"></div>
+          </div></div>
         </div>
-        <div id="catch-art-slot"><div id="catch-art"></div><span id="catch-rank" class="big"></span></div>
-        <div class="rise">
-          <div class="grid grid-cols-2 gap-2 mb-2"><div class="dredge-card p-2"><div class="text-[10px] text-[#93a3ad]">예상 시세</div><div id="catch-gold" class="font-extrabold text-base text-[#e8cf9b]"></div><div id="catch-sera-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">세라+10%</div></div><div class="dredge-card p-2"><div class="text-[10px] text-[#93a3ad]">경험치</div><div id="catch-xp" class="font-extrabold text-base text-[#6de0b3]"></div><div id="catch-kai-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">카이+10%</div></div></div>
+        <div id="catch-art-slot"><div id="catch-art"></div></div>
+        <div class="rise" id="catch-bottom">
+          <div class="grid grid-cols-2 gap-2 mb-2"><div class="p-1"><div class="text-[10px] text-[#93a3ad]">예상 시세</div><div id="catch-gold" class="font-extrabold text-base text-[#e8cf9b]"></div><div id="catch-sera-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">세라+10%</div></div><div class="p-1"><div class="text-[10px] text-[#93a3ad]">경험치</div><div id="catch-xp" class="font-extrabold text-base text-[#6de0b3]"></div><div id="catch-kai-tag" class="hidden text-[9px] text-[#6de0b3] font-bold">카이+10%</div></div></div>
           <button id="btn-catch-store" class="dredge-btn-gold w-full py-3 text-base">어창에 보관</button>
         </div>
       </div>
@@ -3888,11 +3906,67 @@
       document.getElementById('catch-xp').textContent = `+${xp} XP`;
       document.getElementById('catch-kai-tag').classList.toggle('hidden', cap.xpMult <= 1);
       document.getElementById('catch-modal').style.setProperty('--g', gi.color);
-      fx.at = performance.now();
+      const cm_ = document.getElementById('catch-modal');
+      cm_.dataset.boss = f.grade === '보스' ? (f.img.match(/fish_(\d+)_/) || [])[1] || '' : '';
+      cm_.classList.toggle('boss', !!cm_.dataset.boss);
+      document.getElementById('catch-banner').textContent = cm_.dataset.boss ? 'BOSS CATCH!' : 'CATCH!';
+      fx.at = performance.now() + (cm_.dataset.boss ? 1400 : 0);
 
       const m = document.getElementById('catch-modal');
       m.classList.remove('hidden'); m.classList.add('flex');
     }
+
+    // 보스 컷인: [눈 x, 눈 y (여백 제거 후 비율), 화면 폭 대비 크기, 눈이 놓일 화면 x]
+    const BOSS_POSE = {
+      1: [0.21, 0.49, 1.55, 0.30], 2: [0.17, 0.47, 1.6, 0.28], 3: [0.24, 0.36, 1.6, 0.32], 4: [0.38, 0.49, 1.3, 0.40],
+      5: [0.27, 0.48, 1.6, 0.34], 6: [0.18, 0.39, 1.6, 0.30], 7: [0.12, 0.31, 1.45, 0.26]
+    };
+    function bossPose(img, [ex, ey, size, tx]) {
+      const stage = document.getElementById('catch-stage'), W = stage.clientWidth, H = stage.clientHeight;
+      const w = W * size, h = w * img.naturalHeight / img.naturalWidth;
+      const set = (k, v) => img.style.setProperty(k, v, 'important');
+      set('position', 'absolute'); set('width', `${w}px`);
+      set('left', `${W * tx - w * ex}px`); set('top', `${H * 0.47 - h * ey}px`);
+      img.style.transformOrigin = `${ex * 100}% ${ey * 100}%`;
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const near = `translate(${W * (0.5 - tx)}px, 0) scale(`;
+      img.animate([
+        { transform: near + '1.8)', opacity: 0 },
+        { opacity: 1, offset: 0.08 },
+        { transform: near + '2)', opacity: 1, offset: 0.55, easing: 'cubic-bezier(.7,0,.2,1)' },
+        { transform: 'none', opacity: 1 }
+      ], { duration: 1800, delay: 800, fill: 'both' });
+      setTimeout(() => {
+        audio.tone(120, 0.9, 'sawtooth', 0.16, 45);
+        stage.animate([0, 14, -12, 9, -6, 3, 0].map(x => ({ transform: `translate(${x}px, ${-x / 2}px)` })), 500);
+        navigator.vibrate?.([80, 40, 160]);
+      }, 900);
+    }
+
+    document.getElementById('catch-art').addEventListener('load', e => {
+      const img = e.target;
+      if (!img.dataset.trimmed) {
+        img.dataset.trimmed = '1';
+        try {
+          const w = img.naturalWidth, h = img.naturalHeight, c = document.createElement('canvas');
+          c.width = w; c.height = h;
+          const g = c.getContext('2d'); g.drawImage(img, 0, 0);
+          const d = g.getImageData(0, 0, w, h).data;
+          let x0 = w, y0 = h, x1 = 0, y1 = 0;
+          for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 20) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+          if (x1 > x0 && y1 > y0) {
+            const o = document.createElement('canvas');
+            o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+            o.getContext('2d').drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+            img.src = o.toDataURL();
+            return;
+          }
+        } catch (err) {}
+      }
+      const boss = BOSS_POSE[document.getElementById('catch-modal').dataset.boss];
+      if (boss) bossPose(img, boss);
+      else img.classList.toggle('wide', img.naturalWidth > img.naturalHeight * 1.25);
+    }, true);
 
     function storeCaughtFish() {
       if (performance.now() - fx.at < 1400) return; // 컷인 중 오입력 방지
