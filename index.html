@@ -8,7 +8,7 @@
   <!-- Fonts: Cinzel + Noto Sans KR -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet" />
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1304,6 +1304,51 @@ body #catch-modal.boss #catch-art-slot{animation:none}
 body #catch-modal.boss #catch-rank{animation-delay:2.5s}
 #catch-modal.boss #catch-banner{font-size:min(60px,13vw)}
 </style>
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.min.css" rel="stylesheet" />
+<style>
+@font-face{font-family:'MaruBuri';src:url(https://cdn.jsdelivr.net/npm/@kfonts/maruburi@0.1.0/MaruBuri-Regular.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'MaruBuri';src:url(https://cdn.jsdelivr.net/npm/@kfonts/maruburi@0.1.0/MaruBuri-Bold.woff2) format('woff2');font-weight:500 900;font-display:swap}
+@font-face{font-family:'MaruBuriBold';src:url(https://cdn.jsdelivr.net/npm/@kfonts/maruburi@0.1.0/MaruBuri-Bold.woff2) format('woff2');font-weight:100 900;font-display:swap}
+/* 가독성: 최소 크기, 밝은 보조색, HUD 그림자 */
+.text-\[9px\]{font-size:11px!important}
+.text-\[10px\],.text-\[10\.5px\]{font-size:12px!important}
+.text-\[11px\]{font-size:12.5px!important}
+.text-xs{font-size:13px!important;line-height:1.4}
+.text-\[\#93a3ad\]{color:#c6d3da!important}
+.text-\[\#b59867\]{color:#e2c48c!important}
+#dock-hud,#sail-hud,#casting-hud,#battle-hud{text-shadow:0 1px 3px #000}
+body .dredge-btn-gold,body .dredge-btn-gold *{color:#1b1003!important;text-shadow:none!important}
+#reaction-title{font-family:Cinzel,serif!important;font-style:normal;font-weight:900;-webkit-text-stroke:5px #1a0a04}
+#reaction-sub{font-size:17px!important;font-weight:800;text-shadow:0 2px 4px #000,0 0 3px #000}
+#fx-combo{font:900 26px Pretendard,sans-serif;-webkit-text-stroke:4px #1a0a04}
+
+/* 포획 화면 글자 */
+body #catch-modal #catch-name{font:700 32px/1.2 MaruBuriBold,serif!important;-webkit-text-stroke:0;color:#fff;text-shadow:0 2px 3px #000,0 0 14px #000}
+body #catch-modal #catch-cm{font:900 44px/1.1 Pretendard,sans-serif!important;-webkit-text-stroke:0;color:#ffd866;text-shadow:0 3px 0 #3a1c05,0 0 14px #000}
+body #catch-modal #catch-rank{font-family:Cinzel,serif;font-style:normal;-webkit-text-stroke:5px #1a0a04}
+#catch-grade-tag{font-size:14px!important}
+#catch-bottom .p-1>div:first-child{font-size:14px!important;color:#dbe5ea!important;font-weight:600}
+#catch-gold,#catch-xp{font-size:22px!important;font-weight:900}
+body #catch-modal #btn-catch-store{font:800 19px Pretendard,sans-serif!important;background:linear-gradient(#ffe6a3,#e8b347)!important;border:2px solid #fff3cc!important;color:#1b1003!important;-webkit-text-fill-color:#1b1003;box-shadow:0 4px 0 #7a531b}
+
+/* 일반 어종: 기울이지 않고 수평 등장 */
+body #catch-modal #catch-art img,body #catch-modal #catch-art img.wide{width:120%!important;rotate:none}
+@keyframes float{50%{transform:translateY(-12px)}}
+
+/* CATCH 컷인 */
+body #catch-modal #catch-banner{position:absolute;inset:34% 0 auto;height:28vw;max-height:150px;z-index:3;pointer-events:none;animation:cbOut 1.25s both}
+#catch-banner .band{position:absolute;inset:8% -10%;background:linear-gradient(90deg,transparent,#140603f2 25% 75%,transparent);border-block:3px solid #ffd36a;transform:skewY(-5deg);animation:cbBand .25s both}
+#catch-banner .ring{position:absolute;left:50%;top:50%;width:40vmin;height:40vmin;margin:-20vmin;border:6px solid #fff1b8;border-radius:50%;animation:cbRing .6s .18s both}
+#catch-banner svg{position:absolute;left:3%;width:94%;height:100%;overflow:visible;font:900 112px Cinzel,serif;animation:cbSlam .38s cubic-bezier(.2,1.5,.35,1) both}
+#catch-banner .shine{animation:cbSlam .38s cubic-bezier(.2,1.5,.35,1) both,cbShine .55s .42s both}
+#catch-banner b{position:absolute;left:50%;top:50%;width:26px;height:3px;border-radius:3px;background:#ffe08a;animation:cbSpark .7s .2s ease-out both}
+@keyframes cbOut{0%,80%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+@keyframes cbBand{from{transform:skewY(-5deg) scaleY(0)}}
+@keyframes cbSlam{from{opacity:0;transform:scale(2.8)}}
+@keyframes cbRing{from{transform:scale(.2)}to{opacity:0;transform:scale(3.4)}}
+@keyframes cbShine{from{clip-path:polygon(-25% 0,-10% 0,-20% 100%,-35% 100%)}to{clip-path:polygon(120% 0,135% 0,125% 100%,110% 100%)}}
+@keyframes cbSpark{from{transform:rotate(var(--a)) translateX(30px)}to{opacity:0;transform:rotate(var(--a)) translateX(var(--d))}}
+</style>
 </head>
 <body>
   <div id="app-shell">
@@ -1543,7 +1588,7 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
     <!-- FISHING PHASE 2: ACTIVE BATTLE HUD (COMPACT TOP + RIGHT VERTICAL TENSION) -->
     <!-- ===================================================================== -->
     <div id="battle-hud" class="absolute inset-0 z-30 pointer-events-none hidden">
-      <div id="fx-flash"></div><div id="fx-combo" class="big"></div><div id="fx-cue" class="big"></div>
+      <div id="fx-flash"></div><div id="fx-combo" class="big"></div>
       <div class="safe-top px-3 flex flex-col gap-1.5">
         <div id="battle-top-panel" class="dredge-panel p-2.5 pointer-events-auto">
           <div class="flex items-center justify-between gap-2 mb-1.5">
@@ -1572,7 +1617,7 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
       </div>
 
       <!-- Floating Reaction Bonus Callout -->
-      <div id="reaction-callout" class="hidden absolute top-[34%] left-1/2 -translate-x-1/2 text-center pointer-events-none">
+      <div id="reaction-callout" class="hidden absolute top-[34%] inset-x-0 text-center pointer-events-none">
         <div id="reaction-title" class="font-cinzel font-extrabold text-4xl text-[#facc15] drop-shadow-[0_4px_12px_rgba(0,0,0,0.95)]">PERFECT!</div>
         <div id="reaction-sub" class="text-sm font-black text-white drop-shadow mt-0.5">-10% HP</div>
       </div>
@@ -1628,7 +1673,7 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
     <!-- Trophy Catch Result Modal -->
     <div id="catch-modal" class="hidden absolute inset-0 z-40 items-center justify-center">
       <div id="catch-rays"></div>
-      <div id="catch-banner" class="big text-center">CATCH!</div>
+      <div id="catch-banner"><div class="band"></div><div class="ring"></div><b style="--a:0deg;--d:150px"></b><b style="--a:20deg;--d:197px"></b><b style="--a:40deg;--d:244px"></b><b style="--a:60deg;--d:181px"></b><b style="--a:80deg;--d:228px"></b><b style="--a:100deg;--d:165px"></b><b style="--a:120deg;--d:212px"></b><b style="--a:140deg;--d:259px"></b><b style="--a:160deg;--d:196px"></b><b style="--a:180deg;--d:243px"></b><b style="--a:200deg;--d:180px"></b><b style="--a:220deg;--d:227px"></b><b style="--a:240deg;--d:164px"></b><b style="--a:260deg;--d:211px"></b><b style="--a:280deg;--d:258px"></b><b style="--a:300deg;--d:195px"></b><b style="--a:320deg;--d:242px"></b><b style="--a:340deg;--d:179px"></b><svg viewBox="0 0 600 170"><defs><linearGradient id="cbg" x1="0" y1="0" x2="0" y2="1"><stop offset=".15" stop-color="#fffbd6"/><stop offset=".5" stop-color="#ffc42b"/><stop offset=".85" stop-color="#e2421a"/></linearGradient></defs><g stroke-linejoin="round"><text x="300" y="125" text-anchor="middle" textLength="520" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#1c0502" stroke-width="24">CATCH!</text><text x="300" y="125" text-anchor="middle" textLength="520" lengthAdjust="spacingAndGlyphs" fill="none" stroke="#fff4d0" stroke-width="12">CATCH!</text><text x="300" y="125" text-anchor="middle" textLength="520" lengthAdjust="spacingAndGlyphs" fill="url(#cbg)" stroke="#8c1d08" stroke-width="3">CATCH!</text></g></svg><svg class="shine" viewBox="0 0 600 170"><text x="300" y="125" text-anchor="middle" textLength="520" lengthAdjust="spacingAndGlyphs" fill="#fff" opacity=".85">CATCH!</text></svg></div>
       <div id="catch-stage">
         <div class="rise" id="catch-top">
           <div class="flex items-center justify-end gap-1.5">
@@ -3616,11 +3661,8 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
       frame(f, dt) {
         this.idle = f.reeling ? 0 : this.idle + dt;
         if (this.idle > 1 && this.n) this.clear();
-        const cue = f.isDiving ? '손 떼!' : f.dashDir === 'left' ? '◀◀ 밀어!' : f.dashDir === 'right' ? '밀어! ▶▶' : '';
-        const e = this.el('fx-cue');
-        if (e.textContent !== cue) e.textContent = cue;
       },
-      clear() { this.n = 0; this.el('fx-combo').textContent = ''; this.el('fx-cue').textContent = ''; }
+      clear() { this.n = 0; this.el('fx-combo').textContent = ''; }
     };
 
     function updateFishing(dt) {
@@ -3896,7 +3938,7 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
       document.getElementById('catch-rec-tag').classList.toggle('hidden', !isRec);
       const gi = GRADE_INFO[f.grade];
       const gt = document.getElementById('catch-grade-tag');
-      gt.textContent = `${f.grade} · ${f.category}`; gt.style.color = gi.color;
+      gt.textContent = f.grade === f.category ? f.grade : `${f.grade} · ${f.category}`; gt.style.color = gi.color;
       document.getElementById('catch-name').textContent = f.name;
       document.getElementById('catch-art').innerHTML = assets.renderImgOrFallback(f.img, `<span class="text-5xl">${f.icon}</span>`, 'max-h-20 object-contain');
       document.getElementById('catch-rank').textContent = rank;
@@ -3909,7 +3951,7 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
       const cm_ = document.getElementById('catch-modal');
       cm_.dataset.boss = f.grade === '보스' ? (f.img.match(/fish_(\d+)_/) || [])[1] || '' : '';
       cm_.classList.toggle('boss', !!cm_.dataset.boss);
-      document.getElementById('catch-banner').textContent = cm_.dataset.boss ? 'BOSS CATCH!' : 'CATCH!';
+      document.querySelectorAll('#catch-banner text').forEach(t => t.textContent = cm_.dataset.boss ? 'BOSS CATCH!' : 'CATCH!');
       fx.at = performance.now() + (cm_.dataset.boss ? 1400 : 0);
 
       const m = document.getElementById('catch-modal');
@@ -4131,7 +4173,7 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
         const badgeX = Math.max(46, Math.min(w - 72, sX + 30));
         const badgeY = fishY - 14;
         fCtx.save();
-        fCtx.font = '800 12px "Noto Sans KR", sans-serif';
+        fCtx.font = '800 15px Pretendard, sans-serif';
         const tw = fCtx.measureText(distLabel).width + 12;
         fCtx.fillStyle = warnDist ? 'rgba(180, 38, 34, 0.92)' : 'rgba(12, 20, 28, 0.86)';
         fCtx.strokeStyle = warnDist ? '#fca5a5' : '#b59867';
@@ -4203,7 +4245,7 @@ body #catch-modal.boss #catch-rank{animation-delay:2.5s}
         if (d.life <= 0) { dmgTexts.splice(i, 1); continue; }
         d.y += d.vy * dt;
         fCtx.save(); fCtx.globalAlpha = Math.min(1, d.life * 1.4);
-        fCtx.font = d.big ? '900 20px "Cinzel", sans-serif' : '700 14px "Noto Sans KR", sans-serif';
+        fCtx.font = d.big ? '900 27px Pretendard, sans-serif' : '800 18px Pretendard, sans-serif';
         fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 3.5; fCtx.strokeText(d.text, d.x, d.y);
         fCtx.fillStyle = d.color; fCtx.fillText(d.text, d.x, d.y); fCtx.restore();
       }
