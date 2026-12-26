@@ -1177,8 +1177,91 @@
       z-index: 10 !important;
     }
 
+
+    /* ===================================================================== */
+    /* DREDGE TYPOGRAPHY (MaruBuri + Cinzel) & MOBILE UI ALIGNMENT FIXES     */
+    /* ===================================================================== */
+    .font-dredge,
+    #modal-title,
+    #battle-fish-name,
+    #catch-name,
+    #cast-wait-title,
+    #btn-bite-banner > div,
+    #btn-set-sail-text,
+    #dock-hud .dock-nav-btn > span:nth-of-type(2),
+    #battle-alert-strip {
+      font-family: 'Cinzel', 'MaruBuriBold', 'MaruBuri', 'Noto Sans KR', serif !important;
+      letter-spacing: -0.01em;
+    }
+
+    /* Keep numeric/HUD elements crisp with Pretendard */
+    #dock-gold, #sail-gold, #modal-gold,
+    #battle-hp-text, #tension-pct-text, #tension-status-badge,
+    #catch-cm, #catch-gold, #catch-xp {
+      font-family: Pretendard, 'Noto Sans KR', sans-serif !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 1. Clean CSS buttons for small buttons & tabs inside modals and sailing drawer (prevents text clipping) */
+    body.ui-frame-btn-small #folder-drawer .dredge-btn,
+    body.ui-frame-btn-small #menu-modal .dredge-btn:not(.ui-circle-btn),
+    body.ui-frame-btn-small #reset-modal .dredge-btn,
+    body.ui-frame-btn-small #audio-modal .dredge-btn:not(.ui-circle-btn) {
+      background: linear-gradient(180deg, #1d2b38 0%, #111a23 100%) !important;
+      background-image: linear-gradient(180deg, #1d2b38 0%, #111a23 100%) !important;
+      border: 1px solid var(--brass-mid) !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      filter: none !important;
+      padding: 6px 10px !important;
+      min-height: 32px;
+      height: auto !important;
+      color: var(--parchment) !important;
+      text-shadow: none !important;
+      font-family: Pretendard, 'Noto Sans KR', sans-serif !important;
+    }
+    body.ui-frame-btn-gold #menu-modal .dredge-btn-gold {
+      background: linear-gradient(180deg, #e0c182 0%, #a58446 100%) !important;
+      background-image: linear-gradient(180deg, #e0c182 0%, #a58446 100%) !important;
+      border: 1px solid #f6e4ba !important;
+      border-radius: 6px !important;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+      filter: none !important;
+      padding: 6px 11px !important;
+      min-height: 32px;
+      color: #161108 !important;
+      font-family: Pretendard, 'Noto Sans KR', sans-serif !important;
+    }
+    #folder-drawer #btn-sail-time {
+      padding: 7px 11px !important;
+      gap: 8px;
+    }
+
+    /* 2. Center modal title inside wooden plaque & add breathing room for gold bar */
+    body.ui-frame-modal #modal-header {
+      padding: 3.8% 0 6px 0 !important;
+      gap: 8px !important;
+    }
+    body.ui-frame-modal #modal-title {
+      margin-top: 6px;
+      min-height: 36px;
+      font-size: 16px !important;
+      font-weight: 800 !important;
+      line-height: 1.2;
+    }
+    body.ui-frame-modal #modal-header-actions {
+      padding: 4px 4px 2px 4px !important;
+    }
+
+    /* 3. Keep CATCH! rank badge cleanly inside the wooden portrait frame */
+    body.ui-frame-slot #catch-rank {
+      top: 16px !important;
+      right: 18px !important;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+    }
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  <link href="https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css" rel="stylesheet">
 </head>
 <body>
   <div id="app-shell">
