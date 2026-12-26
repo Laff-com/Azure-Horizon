@@ -32,7 +32,8 @@ export class AssetManager {
     if (/\.(glb|gltf)$/.test(f)) return model ? d(`models/${model}`, model) : d('models');
     if (/\.(mp3|wav|ogg)$/.test(f)) return d('audio');
     if (model) return d('thumbs', model);
-    return d(...({ ui: ['ui/frames', 'ui'], icon: ['ui/icons', 'ui'], map: ['maps'], bait: ['baits'], fish: ['fish'], reel: ['reels'], line: ['lines'] }[kind] || []));
+    const base = d(...({ ui: ['ui/frames', 'ui'], icon: ['ui/icons', 'ui'], map: ['maps'], bait: ['baits'], fish: ['fish'], reel: ['reels'], line: ['lines'] }[kind] || []));
+    return kind === 'fish' ? [...base, './fish/'] : base;
   }
   getCandidates(path, play = false) {
     if (!path) return [];
@@ -42,7 +43,7 @@ export class AssetManager {
       const names = play && nm.lastIndexOf('.') > 0 ? [nm.replace(/(\.[^.]+)$/, '_play$1'), nm] : [nm];
       for (const n of names) {
         if (this.manifestByFile) { const hit = this.manifestByFile[n.toLowerCase()]; if (hit) list.push(hit); }
-        else list.push(...this.getFallbackDirs(nm).map(x => x + n), ...(dir ? [dir + n] : []), `./assets/${n}`, `./${n}`);
+        list.push(...this.getFallbackDirs(nm).map(x => x + n), ...(dir ? [dir + n] : []), `./assets/${n}`, `./${n}`);
       }
     }
     return [...new Set(list)];

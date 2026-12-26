@@ -783,6 +783,400 @@
       padding: 0 7.5% 0 23% !important;
       color: #a5f3fc;
     }
+
+    /* ===================================================================== */
+    /* REDESIGNED UNIFIED HUD: CLEAN GLASS SAILING + WARM WOOD FISHING PNGs  */
+    /* ===================================================================== */
+    :root {
+      --glass-bg: rgba(15, 29, 44, 0.56);
+      --glass-bg-strong: rgba(15, 29, 44, 0.78);
+      --glass-border: rgba(247, 243, 232, 0.28);
+      --glass-highlight: rgba(255, 255, 255, 0.14);
+      --glass-shadow: 0 6px 18px rgba(8, 20, 34, 0.22);
+    }
+
+    /* 1. Sailing HUD: Clean Unified Translucent Glass (overrides antique PNG frames on #sail-hud) */
+    #sail-hud #btn-dev-trigger-sail,
+    #sail-hud #sail-gold-wrap,
+    #sail-hud #btn-top-dock,
+    #sail-hud #btn-folder-menu,
+    #sail-hud #sail-sea-pill {
+      background: var(--glass-bg) !important;
+      background-image: none !important;
+      border: 1px solid var(--glass-border) !important;
+      border-image: none !important;
+      border-radius: 9999px !important;
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      filter: none !important;
+      color: #f8fafc !important;
+      text-shadow: none !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #sail-hud #btn-dev-trigger-sail {
+      height: 34px !important;
+      padding: 0 11px !important;
+      min-width: 54px;
+    }
+    #sail-hud #sail-lv-pill {
+      color: #2dd4bf !important;
+      font-size: 11px !important;
+      font-weight: 800;
+    }
+    #sail-hud #sail-xp-bar {
+      background: #2dd4bf !important;
+    }
+
+    #sail-hud #sail-gold-wrap {
+      width: auto !important;
+      height: 34px !important;
+      padding: 0 12px 0 9px !important;
+      font-size: 13px !important;
+      font-weight: 700 !important;
+      justify-content: center !important;
+      gap: 5px !important;
+    }
+    #sail-hud #sail-gold-wrap .gold-bar-prefix {
+      display: inline-flex !important;
+      width: 16px !important;
+      height: 16px !important;
+    }
+
+    #sail-hud #btn-top-dock,
+    #sail-hud #btn-folder-menu {
+      height: 34px !important;
+      min-width: 0 !important;
+      padding: 0 12px !important;
+      font-size: 12.5px !important;
+      font-weight: 700 !important;
+      gap: 5px !important;
+    }
+    #sail-hud #btn-top-dock:active,
+    #sail-hud #btn-folder-menu:active {
+      background: var(--glass-bg-strong) !important;
+    }
+
+    #sail-hud #sail-sea-pill {
+      height: 30px !important;
+      padding: 0 12px !important;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      max-width: 64%;
+    }
+    /* Hide duplicate depth in top-left (kept in DOM for JS safety; depth displays cleanly under minimap) */
+    #sail-hud #sail-depth-tag {
+      display: none !important;
+    }
+
+    /* Clean Circular Glass Minimap + Single Unified Depth Badge */
+    #sail-hud #minimap-frame-wrap {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+      gap: 5px !important;
+    }
+    #sail-hud #minimap-ring-box {
+      width: 82px !important;
+      height: 82px !important;
+      border-radius: 9999px;
+      overflow: hidden;
+      background: rgba(11, 23, 36, 0.72);
+      border: 2px solid rgba(247, 243, 232, 0.38);
+      box-shadow: var(--glass-shadow);
+    }
+    #sail-hud #minimap-canvas {
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 9999px !important;
+    }
+    #sail-hud #minimap-frame-overlay {
+      display: none !important;
+    }
+    #sail-hud #minimap-status {
+      margin-top: 0 !important;
+      padding: 2px 9px !important;
+      border-radius: 9999px !important;
+      background: var(--glass-bg) !important;
+      border: 1px solid var(--glass-border) !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: rgba(241, 245, 249, 0.92) !important;
+      font-size: 10.5px !important;
+      font-weight: 600 !important;
+      max-width: 112px !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Lightweight Translucent Glass Joystick */
+    #sail-hud #joystick-base {
+      width: 106px !important;
+      height: 106px !important;
+      border-radius: 9999px !important;
+      background: rgba(15, 29, 44, 0.24) !important;
+      background-image: none !important;
+      border: 1.5px solid rgba(255, 255, 255, 0.36) !important;
+      box-shadow: 0 6px 18px rgba(8, 20, 34, 0.18) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      filter: none !important;
+      opacity: 0.78;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    #sail-hud #joystick-base::after {
+      content: "";
+      position: absolute;
+      inset: 10px;
+      border-radius: 9999px;
+      border: 1px dashed rgba(255, 255, 255, 0.24);
+      pointer-events: none;
+    }
+    #sail-hud #joystick-base.is-active {
+      opacity: 1;
+      background: rgba(15, 29, 44, 0.40) !important;
+    }
+    #sail-hud .joy-dir-label {
+      display: none !important;
+    }
+    #sail-hud #joystick-knob {
+      width: 42px !important;
+      height: 42px !important;
+      border-radius: 9999px !important;
+      background: rgba(255, 255, 255, 0.88) !important;
+      background-image: none !important;
+      border: 2px solid rgba(255, 255, 255, 0.96) !important;
+      box-shadow: 0 4px 12px rgba(8, 20, 34, 0.26) !important;
+      filter: none !important;
+    }
+
+    /* Bottom-Right Action Cluster: Circular Bait Slot + Clean Warm Gold Cast Button */
+    #sail-hud #btn-sail-bait {
+      background: transparent !important;
+      background-image: none !important;
+      border: none !important;
+      border-image: none !important;
+      box-shadow: none !important;
+      filter: none !important;
+      height: auto !important;
+      padding: 0 !important;
+      display: flex !important;
+      flex-direction: column !important;
+      align-items: center !important;
+      gap: 4px !important;
+      overflow: visible !important;
+    }
+    .sail-bait-circle {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 9999px;
+      background: var(--glass-bg);
+      border: 1.5px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), inset 0 1px 0 var(--glass-highlight);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .sail-bait-count-badge {
+      position: absolute;
+      right: -3px;
+      bottom: -2px;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 5px;
+      border-radius: 9999px;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 800;
+      line-height: 16px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    #sail-hud #sail-bait-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(8, 20, 34, 0.85);
+      line-height: 1.1;
+    }
+
+    #sail-hud #btn-sail-action {
+      width: 82px !important;
+      height: 82px !important;
+      border-radius: 9999px !important;
+      border: 2.5px solid rgba(255, 255, 255, 0.82) !important;
+      border-image: none !important;
+      background: linear-gradient(150deg, #fbbf24 0%, #ea580c 100%) !important;
+      box-shadow: 0 10px 24px rgba(234, 88, 12, 0.36), inset 0 2px 3px rgba(255, 255, 255, 0.45) !important;
+      filter: none !important;
+      justify-content: center !important;
+      padding: 0 !important;
+      gap: 2px;
+    }
+    #sail-hud #sail-act-icon {
+      display: inline-flex !important;
+      width: 26px !important;
+      height: 26px !important;
+      margin-bottom: 0 !important;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.25));
+    }
+    #sail-hud #sail-act-text-wrap {
+      background: transparent !important;
+      border: none !important;
+      box-shadow: none !important;
+      padding: 0 !important;
+    }
+    #sail-hud #sail-act-label {
+      color: #ffffff !important;
+      font-size: 13.5px !important;
+      font-weight: 800 !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.28);
+    }
+    #sail-hud #sail-act-sub {
+      color: #fef3c7 !important;
+      font-size: 9px !important;
+      font-weight: 700 !important;
+      margin-top: 1px;
+    }
+    #sail-hud #sail-act-sub.is-hidden-sub {
+      display: none !important;
+    }
+
+    /* 2. Fishing Battle HUD: Warm Wood & Ivory PNG Frames (ui_hp_bar_frame.png & ui_tension_bar_frame.png) */
+    #battle-hud #battle-top-panel {
+      background: rgba(15, 29, 44, 0.62) !important;
+      background-image: none !important;
+      border: 1px solid rgba(247, 243, 232, 0.26) !important;
+      border-image: none !important;
+      border-radius: 16px !important;
+      box-shadow: var(--glass-shadow) !important;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      filter: none !important;
+      padding: 8px 11px 9px 11px !important;
+    }
+    #battle-hud #btn-cancel-battle {
+      background: rgba(15, 29, 44, 0.68) !important;
+      background-image: none !important;
+      border: 1px solid rgba(248, 113, 113, 0.45) !important;
+      border-radius: 9999px !important;
+      filter: none !important;
+      height: 26px !important;
+      padding: 0 11px !important;
+    }
+
+    /* Warm Wood Fish HP Bar (904x143 transparent inner slot overlay) */
+    body.ui-frame-hp #battle-hp-wrap {
+      height: auto !important;
+      aspect-ratio: 904 / 143 !important;
+      max-height: 62px !important;
+      background: none !important;
+      filter: drop-shadow(0 4px 10px rgba(34, 20, 8, 0.34));
+    }
+    body.ui-frame-hp #battle-hp-track {
+      position: absolute !important;
+      left: 16.37% !important;
+      right: 7.52% !important;
+      top: 35.66% !important;
+      bottom: 37.76% !important;
+      width: auto !important;
+      height: auto !important;
+      background: #f7f3e8 !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      box-shadow: inset 0 2px 4px rgba(90, 56, 26, 0.28);
+      overflow: hidden !important;
+      z-index: 2 !important;
+    }
+    body.ui-frame-hp #battle-hp-fill {
+      background: linear-gradient(90deg, #de4d54 0%, #ef7b4d 55%, #f5ab4b 100%) !important;
+      border-radius: 9999px !important;
+      box-shadow: inset 0 2px 3px rgba(255, 255, 255, 0.42);
+    }
+    body.ui-frame-hp #battle-hp-text-row {
+      font-size: 9.5px !important;
+      padding-left: 8px !important;
+      padding-right: 8px !important;
+      text-shadow: 0 1px 2px rgba(70, 28, 14, 0.85);
+      font-variant-numeric: tabular-nums;
+    }
+    body.ui-frame-hp #battle-hp-frame {
+      display: block !important;
+      background-image: var(--ui-frame-hp) !important;
+      background-size: 100% 100% !important;
+      z-index: 6 !important;
+    }
+
+    /* Warm Wood Vertical Tension Bar (84x374 transparent inner slot overlay) */
+    #battle-hud #vertical-tension-wrap {
+      right: 16px !important;
+      bottom: 168px !important;
+    }
+    #battle-hud #vertical-tension-wrap > div:first-child {
+      background: var(--glass-bg) !important;
+      border: 1px solid var(--glass-border) !important;
+      border-radius: 12px !important;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 3px 8px !important;
+      font-variant-numeric: tabular-nums;
+    }
+    body.ui-frame-tension #tension-bar-shell {
+      width: 58px !important;
+      height: auto !important;
+      aspect-ratio: 84 / 374 !important;
+      background: none !important;
+      filter: drop-shadow(0 6px 14px rgba(34, 20, 8, 0.36));
+    }
+    body.ui-frame-tension #tension-bar-shell.overheat-glow {
+      filter: drop-shadow(0 0 14px rgba(239, 68, 68, 0.95));
+    }
+    body.ui-frame-tension #vertical-tension-casing {
+      position: absolute !important;
+      left: 33.33% !important;
+      right: 29.76% !important;
+      top: 19.25% !important;
+      bottom: 10.43% !important;
+      width: auto !important;
+      height: auto !important;
+      background: #f7f3e8 !important;
+      border: none !important;
+      border-radius: 9999px !important;
+      box-shadow: inset 0 2px 5px rgba(90, 56, 26, 0.28) !important;
+      overflow: visible !important;
+      z-index: auto !important;
+    }
+    body.ui-frame-tension .tension-zones-clip {
+      border-radius: 9999px !important;
+      z-index: 1 !important;
+      opacity: 0.95 !important;
+    }
+    body.ui-frame-tension #tension-bar-frame {
+      display: block !important;
+      background-image: var(--ui-frame-tension) !important;
+      background-size: 100% 100% !important;
+      z-index: 5 !important;
+    }
+    /* Gold Teardrop Pointer gliding smoothly on top of the right rail */
+    body.ui-frame-tension-pointer #tension-needle {
+      left: auto !important;
+      right: -21px !important;
+      width: 32px !important;
+      height: 20px !important;
+      margin-bottom: -10px !important;
+      background: transparent var(--ui-frame-tension-pointer) center / contain no-repeat !important;
+      border: none !important;
+      box-shadow: none !important;
+      filter: drop-shadow(0 2px 4px rgba(45, 24, 8, 0.55));
+      z-index: 10 !important;
+    }
+
   </style>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 </head>
@@ -979,18 +1373,21 @@
         </div>
       </div>
 
-      <!-- Bottom-Right: Bait Quick-Slot neatly paired above the Cast Button -->
-      <div class="absolute bottom-5 right-4 z-[40] pointer-events-auto flex flex-col items-end gap-2">
-        <button id="btn-sail-bait" class="dredge-btn px-2.5 py-1 text-[10.5px] font-bold text-[#e8cf9b] inline-flex items-center gap-1.5 whitespace-nowrap shadow-lg" title="미끼 변경">
-          <span class="hud-icon-slot w-4 h-4" data-ui-icon="bait">🪱</span>
-          <span id="sail-bait-pill">기본 미끼 ∞</span>
+      <!-- Bottom-Right: Compact Circular Bait Slot + Clean Cast Button -->
+      <div class="absolute bottom-5 right-4 z-[40] pointer-events-auto flex items-end gap-3">
+        <button id="btn-sail-bait" class="dredge-btn" title="미끼 변경">
+          <div class="sail-bait-circle">
+            <span class="hud-icon-slot w-6 h-6 text-lg" data-ui-icon="bait">🪱</span>
+            <span id="sail-bait-count" class="sail-bait-count-badge">∞</span>
+          </div>
+          <span id="sail-bait-pill">기본 미끼</span>
         </button>
 
-        <button id="btn-sail-action" class="w-[84px] h-[84px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl border-2 border-[#f5e1b5]">
-          <span id="sail-act-icon" class="hud-icon-slot w-7 h-7 text-xl leading-none mb-0.5" data-ui-icon="cast">🎣</span>
+        <button id="btn-sail-action" class="w-[82px] h-[82px] rounded-full dredge-btn-gold flex flex-col items-center justify-center shadow-2xl">
+          <span id="sail-act-icon" class="hud-icon-slot w-7 h-7 text-xl leading-none" data-ui-icon="cast">🎣</span>
           <span id="sail-act-text-wrap" class="flex flex-col items-center leading-none">
-            <span id="sail-act-label" class="text-[12px] font-black leading-none">낚시</span>
-            <span id="sail-act-sub" class="text-[9px] font-bold opacity-80 mt-0.5">수면</span>
+            <span id="sail-act-label" class="text-[13px] font-black leading-none">낚시</span>
+            <span id="sail-act-sub" class="text-[9px] font-bold is-hidden-sub">희귀 ↑</span>
           </span>
         </button>
       </div>
@@ -1024,7 +1421,8 @@
       <div class="safe-top px-3 flex flex-col gap-1.5">
         <div id="battle-top-panel" class="dredge-panel p-2.5 pointer-events-auto">
           <div class="flex items-center justify-between gap-2 mb-1.5">
-            <div class="flex items-center gap-1.5 min-w-0">
+            <div class="flex items-center gap-2 min-w-0">
+              <span id="battle-fish-thumb" class="w-7 h-7 rounded-full bg-[#0d141a]/80 border border-[#d4a853]/50 flex items-center justify-center overflow-hidden shrink-0"></span>
               <span id="battle-rarity" class="px-1.5 py-0.5 text-[10px] font-extrabold bg-[#1a2630] border border-[#8f7548] text-[#e6cca0] rounded shrink-0">노말</span>
               <span id="battle-fish-name" class="font-black text-sm text-[#f0e7d5] truncate">붕어</span>
             </div>
@@ -1248,9 +1646,9 @@
       'skill-dive': ['./assets/ui/ui_skill_dive.png', './assets/ui/skill_dive.png'],
       slot: ['./assets/ui/ui_slot_frame.png', './assets/ui/ui_slot.png', './assets/ui/frame_card.png', './assets/ui/ui_card.png'],
       'gold-bar': ['./assets/ui/ui_gold_bar.png', './assets/ui/gold_bar.png'],
-      hp: ['./assets/ui/ui_hp_bar.png', './assets/ui/ui_hp_frame.png', './assets/ui/frame_hp.png', './assets/ui/hp_bar_frame.png', './assets/ui/hp_bar.png'],
-      tension: ['./assets/ui/ui_tension_bar.png', './assets/ui/ui_tension_frame.png', './assets/ui/frame_tension.png', './assets/ui/tension_bar_frame.png', './assets/ui/tension_bar.png'],
-      'tension-pointer': ['./assets/ui/ui_tension_pointer.png', './assets/ui/tension_pointer.png'],
+      hp: ['./assets/ui/ui_hp_bar_frame.png', './assets/ui_hp_bar_frame.png', './assets/ui/ui_hp_bar.png', './assets/ui/ui_hp_frame.png', './assets/ui/frame_hp.png', './assets/ui/hp_bar_frame.png', './assets/ui/hp_bar.png'],
+      tension: ['./assets/ui/ui_tension_bar_frame.png', './assets/ui_tension_bar_frame.png', './assets/ui/ui_tension_bar.png', './assets/ui/ui_tension_frame.png', './assets/ui/frame_tension.png', './assets/ui/tension_bar_frame.png', './assets/ui/tension_bar.png'],
+      'tension-pointer': ['./assets/ui/ui_tension_pointer_v2.png', './assets/ui_tension_pointer_v2.png', './assets/ui/ui_tension_pointer.png', './assets/ui/tension_pointer.png'],
       minimap: ['./assets/ui/ui_minimap_frame.png', './assets/ui/ui_minimap.png', './assets/ui/frame_minimap.png', './assets/ui/minimap_frame.png'],
       joybase: ['./assets/ui/ui_joystick_base.png', './assets/ui/joystick_base.png', './assets/ui/ui_joystick.png'],
       joyknob: ['./assets/ui/ui_joystick_knob.png', './assets/ui/joystick_knob.png']
@@ -1267,6 +1665,7 @@
         list.forEach(add);
         const base = p.split('/').pop();
         if (base) {
+          add(`./assets/ui/frames/${base}`);
           add(`./assets/ui/${base}`);
           add(`./assets/icons/${base}`);
           add(`./assets/${base}`);
@@ -2622,12 +3021,35 @@
       captainHolder.add(g);
     }
 
+    function resolveFishImg(item) {
+      if (!item) return null;
+      if (item.img) return item.img;
+      const found = FISH_DB.find(f => (item.fishId && f.id === item.fishId) || (item.id && f.id === item.id) || f.name === (item.fishName || item.name));
+      return found ? found.img : null;
+    }
+
+    function renderBattleFishHeader(f) {
+      if (!f) return;
+      const thumbEl = document.getElementById('battle-fish-thumb');
+      if (thumbEl) {
+        thumbEl.innerHTML = assets.renderImgOrFallback(f.img, `<span class="text-base leading-none">${f.icon}</span>`, 'w-6 h-6 object-contain');
+      }
+      const nameEl = document.getElementById('battle-fish-name');
+      if (nameEl) nameEl.textContent = f.name;
+    }
+
     assets.onLoad(() => {
       rebuildBoatMesh();
       rebuildCaptainOnBoat();
       rebuildRodGLB();
       updateHUD();
       if (isModalOpen) renderModalBody();
+      if (typeof fishing !== 'undefined' && fishing.active && fishing.phase === 'FIGHTING' && fishing.fish) {
+        renderBattleFishHeader(fishing.fish);
+      }
+      if (typeof lastCatch !== 'undefined' && lastCatch && !document.getElementById('catch-modal').classList.contains('hidden')) {
+        document.getElementById('catch-art').innerHTML = assets.renderImgOrFallback(resolveFishImg(lastCatch), `<span class="text-5xl">${lastCatch.icon}</span>`, 'max-h-20 object-contain');
+      }
     });
 
     // Wake Pool
@@ -2719,12 +3141,14 @@
     }
     function resetJoy() {
       joystick.active = false; joystick.dx = 0; joystick.dy = 0; joystick.mag = 0;
+      joyBase.classList.remove('is-active');
       joyKnob.style.transform = 'translate(-50%, -50%) rotate(0deg)';
     }
     joyBase.addEventListener('pointerdown', (e) => {
       e.preventDefault(); e.stopPropagation();
       audio.init();
       joyBase.setPointerCapture(e.pointerId);
+      joyBase.classList.add('is-active');
       joystick.active = true;
       updateJoy(e.clientX, e.clientY);
     });
@@ -2906,6 +3330,7 @@
 
       fishing.active = true; fishing.phase = 'CASTING';
       fishing.fish = fish;
+      assets.getImageIfReady(fish.img);
       fishing.cm = Number((fish.minCm + (fish.maxCm - fish.minCm) * sizeR).toFixed(1));
       fishing.maxStamina = Math.round(fish.stamina * (0.9 + sizeR * 0.22));
       fishing.stamina = fishing.maxStamina;
@@ -3002,7 +3427,7 @@
         const f = fishing.fish, gi = GRADE_INFO[f.grade];
         const rb = document.getElementById('battle-rarity');
         rb.textContent = f.grade; rb.style.color = gi.color; rb.style.background = gi.bg;
-        document.getElementById('battle-fish-name').textContent = `${f.icon} ${f.name}`;
+        renderBattleFishHeader(f);
         setBattleAlert('', false);
         if (fishing.powerRatio < 0.85) {
           setBattleAlert(`⚠️ 장비 부족 (추천 ${f.reqPower} / 현재 ${getGearPower()}) — 텐션 급등 주의!`, true);
@@ -3829,7 +4254,7 @@
               return `<div class="dredge-card p-2.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
-                    <div class="w-9 h-9 bg-[#0d141a] rounded flex items-center justify-center shrink-0">${assets.renderImgOrFallback(c.img, `<span class="text-2xl">${c.icon}</span>`, 'w-8 h-8 object-contain')}</div>
+                    <div class="w-10 h-10 bg-[#0d141a] border border-[#5a482c]/60 rounded flex items-center justify-center shrink-0 p-0.5">${assets.renderImgOrFallback(resolveFishImg(c), `<span class="text-2xl">${c.icon}</span>`, 'w-full h-full object-contain')}</div>
                     <div><div class="text-xs font-bold">${c.name} <span class="text-[10px] text-[#e8cf9b]">${c.grade}</span></div><div class="text-[10px] text-[#93a3ad]">${c.cm}cm · ${p.toLocaleString()}G</div></div>
                   </div>
                   <button onclick="window._sellOne(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn px-2.5 py-1 text-[11px] font-bold text-[#e8cf9b]">판매</button>
@@ -3862,9 +4287,15 @@
               const rem = Math.max(0, j.startTime + j.durationMs - now);
               const pct = Math.min(100, Math.round(((j.durationMs - rem) / j.durationMs) * 100));
               return `<div class="dredge-card p-2.5">
-                <div class="flex items-center justify-between mb-1.5">
-                  <div class="text-xs font-bold">${j.icon} ${j.fishName} (${j.dishType === 'sashimi' ? '회' : '구이'}) · <span class="text-[#e8cf9b]">+${j.reward.toLocaleString()}G</span></div>
-                  ${rem <= 0 ? `<button onclick="window._collect(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn-gold px-2.5 py-1 text-[11px]">수령</button>` : `<span class="font-mono text-xs text-[#7dd3fc]">${Math.ceil(rem / 1000)}s</span>`}
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-9 h-9 bg-[#0d141a] border border-[#5a482c]/60 rounded flex items-center justify-center shrink-0 p-0.5">${assets.renderImgOrFallback(resolveFishImg(j), `<span class="text-xl">${j.icon}</span>`, 'w-full h-full object-contain')}</div>
+                    <div class="min-w-0">
+                      <div class="text-xs font-bold truncate">${j.fishName} <span class="text-[10px] text-[#93a3ad]">(${j.dishType === 'sashimi' ? '회' : '구이'})</span></div>
+                      <div class="text-[11px] font-bold text-[#e8cf9b]">+${j.reward.toLocaleString()}G</div>
+                    </div>
+                  </div>
+                  ${rem <= 0 ? `<button onclick="window._collect(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn-gold px-2.5 py-1 text-[11px] shrink-0">수령</button>` : `<span class="font-mono text-xs text-[#7dd3fc] shrink-0">${Math.ceil(rem / 1000)}s</span>`}
                 </div>
                 <div class="w-full h-1.5 bg-[#091015] rounded-full overflow-hidden"><div class="h-full ${rem <= 0 ? 'bg-[#2f9e73]' : 'bg-[#b59867]'}" style="width:${pct}%"></div></div>
               </div>`;
@@ -3877,7 +4308,7 @@
           const rec = state.dex[f.id], gi = GRADE_INFO[f.grade];
           return `<div class="dredge-card p-2 text-center cursor-pointer" ${rec ? `onclick="window._dexInfo('${f.id}')"` : ''}>
             <div class="text-[9px] font-bold" style="color:${gi.color}">${f.grade}</div>
-            <div class="h-10 my-1 flex items-center justify-center ${rec ? '' : 'grayscale opacity-20'}">${assets.renderImgOrFallback(f.img, `<span class="text-2xl">${f.icon}</span>`, 'max-h-9 object-contain')}</div>
+            <div class="h-12 my-1 flex items-center justify-center ${rec ? '' : 'grayscale opacity-20'}">${assets.renderImgOrFallback(f.img, `<span class="text-2xl">${f.icon}</span>`, 'max-h-11 w-full object-contain')}</div>
             <div class="text-[11px] font-bold truncate">${rec ? f.name : '???'}</div>
             <div class="text-[9px] text-[#93a3ad]">${rec ? `${rec.maxCm}cm` : `힘 ${f.reqPower}`}</div>
           </div>`;
@@ -3890,7 +4321,17 @@
     function dexDetail() {
       const f = FISH_DB.find(x => x.id === dexSel), r = f && state.dex[f.id];
       if (!r || f.map !== activeDexMap) return '';
-      return `<div class="dredge-card p-3 mb-3 text-xs"><b class="text-sm">${f.icon} ${f.name}</b> <span style="color:${GRADE_INFO[f.grade].color}">${f.grade}</span><div class="my-1 text-[#e8cf9b]">최대 ${r.maxCm}cm, 포획 ${r.count || 1}마리</div><p class="leading-relaxed">${f.desc}</p></div>`;
+      return `<div class="dredge-card p-3 mb-3 flex items-center gap-3 text-xs">
+        <div class="w-20 h-20 bg-[#0d141a] border border-[#8f7447]/60 rounded-lg flex items-center justify-center shrink-0 p-1.5">${assets.renderImgOrFallback(f.img, `<span class="text-4xl">${f.icon}</span>`, 'w-full h-full object-contain')}</div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <b class="text-sm text-[#f0e7d5]">${f.name}</b>
+            <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#0d141a]" style="color:${GRADE_INFO[f.grade].color}">${f.grade}</span>
+          </div>
+          <div class="my-1 text-[#e8cf9b] font-semibold">최대 ${r.maxCm}cm · 포획 ${r.count || 1}마리</div>
+          <p class="leading-relaxed text-[#cbd5e1]">${f.desc}</p>
+        </div>
+      </div>`;
     }
     window._dexInfo = (id) => { dexSel = id; renderModalBody(); };
     // Window callbacks for modal actions
@@ -3942,7 +4383,7 @@
       const gi = GRADE_INFO[c.grade];
       const dur = Math.round((type === 'sashimi' ? 18 : 48) * gi.cookMult * rest.timeMult * 1000);
       const reward = Math.round(c.price * (type === 'sashimi' ? 1.35 : 1.85) * getCaptain().goldMult);
-      state.cookingJobs.push({ uid: c.uid, fishName: c.name, icon: c.icon, dishType: type, reward, startTime: Date.now(), durationMs: dur });
+      state.cookingJobs.push({ uid: c.uid, fishId: c.id, img: resolveFishImg(c), fishName: c.name, icon: c.icon, dishType: type, reward, startTime: Date.now(), durationMs: dur });
       audio.playBite(); saveState(); updateHUD(); renderModalBody();
     };
     window._upBistro = () => {
@@ -3989,7 +4430,9 @@
       document.getElementById('sail-sea-name').textContent = m.name;
       document.getElementById('sail-zone-dot').style.background = m.dot;
       const b = BAITS.find(x => x.id === state.equippedBait) || BAITS[0];
-      document.getElementById('sail-bait-pill').textContent = `${b.name} ${b.infinite ? '∞' : (state.baits[b.id] || 0)}`;
+      document.getElementById('sail-bait-pill').textContent = b.name;
+      const baitCntEl = document.getElementById('sail-bait-count');
+      if (baitCntEl) baitCntEl.textContent = b.infinite ? '∞' : String(state.baits[b.id] || 0);
       document.getElementById('folder-power-text').textContent = `장비력 ${getGearPower()}`;
       document.getElementById('folder-cargo-cnt').textContent = `${state.cargo.length}/${maxC}`;
       updateReadyBadges();
@@ -4236,8 +4679,10 @@
         for (const sp of fishingSpots) { const d = Math.hypot(boat.x - sp.x, boat.z - sp.z); if (d < minD) { minD = d; nearestSpot = sp; } }
 
         document.getElementById('sail-act-label').textContent = nearestSpot ? '포인트!' : '낚시';
-        document.getElementById('sail-act-sub').textContent = nearestSpot ? '희귀·대물 ↑' : `${dPct}% 수심`;
-        document.getElementById('minimap-status').textContent = nearestSpot ? `포인트 (${nearestSpot.depthPct}%)` : `${dz.label} ${dPct}%`;
+        const actSubEl = document.getElementById('sail-act-sub');
+        actSubEl.textContent = '희귀 ↑';
+        actSubEl.classList.toggle('is-hidden-sub', !nearestSpot);
+        document.getElementById('minimap-status').textContent = nearestSpot ? `포인트 · ${nearestSpot.depthPct}%` : `${dz.label} · ${dPct}%`;
       } else {
         audio.updateMotor(0);
       }
