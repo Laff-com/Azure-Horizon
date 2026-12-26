@@ -1071,11 +1071,11 @@
       padding: 0 11px !important;
     }
 
-    /* Warm Wood Fish HP Bar (904x143 transparent inner slot overlay) */
+    /* Warm Wood Fish HP Bar (1024x259 transparent inner slot overlay) */
     body.ui-frame-hp #battle-hp-wrap {
       height: auto !important;
-      aspect-ratio: 904 / 143 !important;
-      max-height: 62px !important;
+      aspect-ratio: 1024 / 259 !important;
+      max-height: 64px !important;
       background: none !important;
       filter: drop-shadow(0 4px 10px rgba(34, 20, 8, 0.34));
     }
@@ -1113,7 +1113,7 @@
       z-index: 6 !important;
     }
 
-    /* Warm Wood Vertical Tension Bar (84x374 transparent inner slot overlay) */
+    /* Warm Wood Vertical Tension Bar (225x1024 transparent inner slot overlay) */
     #battle-hud #vertical-tension-wrap {
       right: 16px !important;
       bottom: 168px !important;
@@ -1130,7 +1130,7 @@
     body.ui-frame-tension #tension-bar-shell {
       width: 58px !important;
       height: auto !important;
-      aspect-ratio: 84 / 374 !important;
+      aspect-ratio: 225 / 1024 !important;
       background: none !important;
       filter: drop-shadow(0 6px 14px rgba(34, 20, 8, 0.36));
     }
@@ -1163,11 +1163,11 @@
       background-size: 100% 100% !important;
       z-index: 5 !important;
     }
-    /* Gold Teardrop Pointer gliding smoothly on top of the right rail */
+    /* Gold Teardrop Pointer (ui_tension_pointer_v2.png 256x135) gliding smoothly on top of the right rail */
     body.ui-frame-tension-pointer #tension-needle {
       left: auto !important;
-      right: -21px !important;
-      width: 32px !important;
+      right: -24px !important;
+      width: 38px !important;
       height: 20px !important;
       margin-bottom: -10px !important;
       background: transparent var(--ui-frame-tension-pointer) center / contain no-repeat !important;
@@ -1611,6 +1611,7 @@
       frames: {},
       mapThumbs: {},
       reelHud: {},
+      reelBezelImg: null,
       bobberImg: null
     };
 
@@ -1792,6 +1793,12 @@
       tasks.push(probeFirstImageMeta(['./assets/ui/ui_bobber.png', './assets/ui/bobber.png', './assets/ui/icon_bobber.png']).then(meta => {
         if (meta && meta.img) {
           uiAssets.bobberImg = meta.img;
+        }
+      }));
+      // 낚시 모드 릴 베젤 프레임(ui_reel_bezel.png, 512x512) 로드
+      tasks.push(probeFirstImageMeta(['./assets/ui/ui_reel_bezel.png', './assets/reels/ui_reel_bezel.png', './ui_reel_bezel.png']).then(meta => {
+        if (meta && meta.img) {
+          uiAssets.reelBezelImg = meta.img;
         }
       }));
       // 낚시 모드 우측 하단 회전용 릴 스프라이트(reel_hud_1~10.png) 로드
@@ -2017,7 +2024,7 @@
         const reqPower = Math.round(MAPS[tier].recPower * (0.7 + slot * 0.08 + (slot === 10 ? 0.15 : 0)));
         const price = Math.round(Math.pow(reqPower, 1.5) * 0.9 + 8);
         const maxCm = Math.round((28 + slot * 16) * (1 + tier * 0.55) * (slot === 10 ? 1.8 : 1));
-        return { id: `fish_${i + 1}`, img: `./assets/fish/fish_${String(i + 1).padStart(2, '0')}.png`,
+        return { id: `fish_${i + 1}`, img: `./assets/fish/fish_${tier + 1}_${slot + 1}.png`,
           map, name, icon, category, grade, prefDepth, gimmick, desc, reqPower, price, maxCm,
           minCm: Math.round(maxCm * 0.55), stamina: Math.round(reqPower * 5.3 + 20), xp: Math.round(price * 0.32 + 14),
           speed: 0.68 + slot * 0.04 + tier * 0.09, startDist: 20 + tier * 18 + slot * 2 };
@@ -2819,7 +2826,7 @@
     const GLB_CFG = {
       boatYaw: -Math.PI / 2,
       captainYaw: Math.PI, captainHeight: 3.0, captainPos: [0, 0.4, -0.6],
-      rodLength: 4.8, rodPos: [0.34, -1.62, -1.90], rodPitch: -0.66, rodYaw: 0
+      rodLength: 5.8, rodPos: [0.30, -1.56, -2.02], rodPitch: -0.58, rodYaw: 0
     };
 
     // 1인칭 3D 낚싯대 GLB 리그 (카메라에 부착되어 낚시 모드에서만 표시)
@@ -2884,8 +2891,8 @@
         dim = box.getSize(new THREE.Vector3());
         const center = box.getCenter(new THREE.Vector3());
         const k = GLB_CFG.rodLength / Math.max(0.001, dim.y);
-        m.scale.setScalar(k);
-        m.position.set(-center.x * k, -box.min.y * k, -center.z * k);
+        m.scale.set(k * 0.65, k, k * 0.65);
+        m.position.set(-center.x * k * 0.65, -box.min.y * k, -center.z * k * 0.65);
 
         m.traverse(o => {
           if (o.isMesh && o.geometry) {
@@ -3533,7 +3540,7 @@
           if (Math.random() < dt * 10) {
             const sx = fishCanvas.width * 0.5 + fishing.shadowX * (fishCanvas.width * 0.38);
             const dn = Math.max(0, Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance)));
-            spawnSplash(sx, fishCanvas.height * (0.76 - dn * 0.26), 2);
+            spawnSplash(sx, fishCanvas.height * (0.58 - dn * 0.22), 2);
           }
           setBattleAlert(`잠수! 손을 떼세요! (${Math.max(0, fishing.diveTimer).toFixed(1)}s · 거리 고정)`, true, 'dive');
           if (fishing.diveTimer <= 0) {
@@ -3776,9 +3783,9 @@
       const trackW = w * 0.78;
       const toX = (nx) => w * 0.5 + nx * (trackW * 0.5);
 
-      // Clamp Fish Shadow Y strictly within lower water surface (48% ~ 78%) so it NEVER flies into the sky!
+      // Clamp Fish Shadow Y comfortably in the upper-middle water surface (36% ~ 58%)
       const distNorm = Math.max(0, Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance)));
-      const fishY = h * (0.76 - distNorm * 0.26); // close -> 76% h, far -> 50% h
+      const fishY = h * (0.58 - distNorm * 0.22); // close -> 58% h, far -> 36% h
       const sX = toX(fishing.shadowX);
       const rX = toX(fishing.rodX);
       const aimW = fishing.aimHalf * trackW;
@@ -3790,21 +3797,21 @@
         const bobSize = Math.min(72, Math.max(54, w * 0.14));
 
         let bobX = w * 0.5;
-        let bobY = h * 0.62;
+        let bobY = h * 0.50;
         let bobTilt = Math.sin(t * 1.9) * 0.08;
         let bobScale = 1.0;
 
         if (fishing.phase === 'CASTING') {
           const prog = Math.max(0, Math.min(1, 1 - fishing.phaseTimer / 0.55));
           bobX = w * 0.5;
-          bobY = h * (0.88 - prog * 0.26) - Math.sin(prog * Math.PI) * (h * 0.16);
+          bobY = h * (0.82 - prog * 0.32) - Math.sin(prog * Math.PI) * (h * 0.16);
           bobScale = 1.15 - prog * 0.15;
           bobTilt = (1 - prog) * 0.45;
         } else if (fishing.phase === 'WAITING') {
-          bobY = h * 0.62 + Math.sin(t * 2.4) * 4.5;
+          bobY = h * 0.50 + Math.sin(t * 2.4) * 4.5;
         } else if (fishing.phase === 'BITE') {
           bobX = w * 0.5 + Math.sin(t * 26) * 5.5;
-          bobY = h * 0.62 + 12 + Math.abs(Math.sin(t * 18)) * 7;
+          bobY = h * 0.50 + 12 + Math.abs(Math.sin(t * 18)) * 7;
           bobTilt = Math.sin(t * 24) * 0.26;
         }
 
@@ -3813,7 +3820,7 @@
           const rPhase = (t * 0.55) % 1;
           fCtx.save();
           fCtx.beginPath();
-          fCtx.ellipse(w * 0.5, h * 0.62 + 8, 16 + rPhase * 34, 6 + rPhase * 11, 0, 0, Math.PI * 2);
+          fCtx.ellipse(w * 0.5, h * 0.50 + 8, 16 + rPhase * 34, 6 + rPhase * 11, 0, 0, Math.PI * 2);
           fCtx.strokeStyle = `rgba(224, 247, 250, ${(1 - rPhase) * 0.48})`;
           fCtx.lineWidth = 2;
           fCtx.stroke();
@@ -3936,12 +3943,12 @@
         // Bending Fishing Rod & Taut Line (3D GLB 우선, 없으면 rod_1~10.png / 벡터 폴백)
         const eqRod = getEquipped('rods');
         const tip3d = getRodGlbTip2D(w, h);
-        const bend = (fishing.tension / 100) * 115;
+        const bend = (fishing.tension / 100) * 105;
         const sx = fishing.tension > 84 ? (Math.random() - 0.5) * 6 : 0;
-        const baseX = w * 0.5 - fishing.rodX * 28, baseY = h * 1.08;
-        const tipX = tip3d ? tip3d.x : (w * 0.5 + fishing.rodX * (trackW * 0.36) + sx);
-        const tipY = tip3d ? tip3d.y : (h * 0.42 + bend * 0.48);
-        const ctrlX = baseX * 0.38 + tipX * 0.62, ctrlY = h * 0.56;
+        const baseX = w * 0.5 - fishing.rodX * 24, baseY = h * 1.04;
+        const tipX = tip3d ? tip3d.x : (w * 0.5 + fishing.rodX * (trackW * 0.38) + sx);
+        const tipY = tip3d ? tip3d.y : (h * 0.26 + bend * 0.44);
+        const ctrlX = baseX * 0.35 + tipX * 0.65, ctrlY = h * 0.46;
 
         fCtx.beginPath(); fCtx.moveTo(tipX, tipY); fCtx.lineTo(sX, fishY);
         fCtx.strokeStyle = fishing.tension > 84 ? '#ff7b72' : 'rgba(240,231,213,0.88)';
@@ -3951,11 +3958,11 @@
           const rodImg = assets.getPlayImage(eqRod.img);
           if (rodImg && rodImg._horizStrip) {
             const strip = rodImg._horizStrip;
-            const segs = 18;
-            const T = Math.min(96, w * 0.22);
+            const segs = 22;
+            const T = Math.min(34, w * 0.082);
             for (let i = 0; i < segs; i++) {
               const t0 = i / segs, t1 = (i + 1) / segs;
-              const thickness = T * (1.15 - 0.53 * t0);
+              const thickness = T * (1.0 - 0.72 * t0);
               const px0 = (1 - t0) * (1 - t0) * baseX + 2 * (1 - t0) * t0 * ctrlX + t0 * t0 * tipX;
               const py0 = (1 - t0) * (1 - t0) * baseY + 2 * (1 - t0) * t0 * ctrlY + t0 * t0 * tipY;
               const px1 = (1 - t1) * (1 - t1) * baseX + 2 * (1 - t1) * t1 * ctrlX + t1 * t1 * tipX;
@@ -4005,15 +4012,29 @@
       const img = hudImg || assets.getPlayImage(eqReel.img);
       const inCrit = fishing.tension >= 68 && fishing.tension <= 86, inDanger = fishing.tension > 86;
 
+      // 고정 베젤 프레임 (ui_reel_bezel.png)
+      if (uiAssets.reelBezelImg) {
+        rCtx.save();
+        rCtx.translate(cx, cy);
+        rCtx.globalAlpha = fishing.reeling ? 0.98 : 0.82;
+        if (inCrit) { rCtx.shadowColor = '#facc15'; rCtx.shadowBlur = 14; }
+        else if (inDanger) { rCtx.shadowColor = '#ef4444'; rCtx.shadowBlur = 16; }
+        const bSz = 136;
+        rCtx.drawImage(uiAssets.reelBezelImg, -bSz / 2, -bSz / 2, bSz, bSz);
+        rCtx.restore();
+      }
+
       rCtx.save();
       rCtx.translate(cx, cy);
       rCtx.globalAlpha = fishing.reeling ? 0.96 : 0.76;
-      if (inCrit) { rCtx.shadowColor = '#facc15'; rCtx.shadowBlur = 16; }
-      else if (inDanger) { rCtx.shadowColor = '#ef4444'; rCtx.shadowBlur = 18; }
+      if (!uiAssets.reelBezelImg) {
+        if (inCrit) { rCtx.shadowColor = '#facc15'; rCtx.shadowBlur = 16; }
+        else if (inDanger) { rCtx.shadowColor = '#ef4444'; rCtx.shadowBlur = 18; }
+      }
       rCtx.rotate(fishing.reelAngle);
 
       if (img) {
-        const sz = hudImg ? 120 : 112;
+        const sz = hudImg ? 118 : 110;
         rCtx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
       } else {
         rCtx.beginPath(); rCtx.arc(0, 0, 54, 0, Math.PI * 2);
