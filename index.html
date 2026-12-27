@@ -1668,14 +1668,13 @@ body #dock-status-panel{padding:16px 22px!important}
 
 
     <!-- ===================================================================== -->
-    <!-- FORGE MODE: 3D WORKSHOP ENHANCEMENT OVERLAY                           -->
+    <!-- FORGE MODE: 2D WORKSHOP ENHANCEMENT OVERLAY (PNG ROD + 2D AURA)       -->
     <!-- ===================================================================== -->
     <div id="forge-hud" class="hidden absolute inset-0 z-30 flex flex-col justify-between bg-[#090d13]">
       <canvas id="forge-canvas" class="absolute inset-0 w-full h-full z-0 block"></canvas>
-      <div id="forge-bg-img" class="hidden absolute inset-0 z-[-1] bg-cover bg-center opacity-50 pointer-events-none"></div>
 
       <!-- Forge Top Header -->
-      <div class="safe-top px-3 pt-2 pb-2 z-10 flex items-center justify-between gap-2 bg-gradient-to-b from-[#080d14]/90 to-transparent">
+      <div id="forge-top-bar" class="safe-top px-3 pt-2 pb-2 z-10 flex items-center justify-between gap-2 bg-gradient-to-b from-[#080d14]/92 to-transparent">
         <div class="flex items-center gap-2 min-w-0">
           <button id="btn-forge-close" class="dredge-btn px-2.5 py-1.5 text-xs font-bold shrink-0">← 부두</button>
           <div class="min-w-0">
@@ -1690,14 +1689,14 @@ body #dock-status-panel{padding:16px 22px!important}
       </div>
 
       <!-- Center Floating Result Banner -->
-      <div id="forge-result-banner" class="hidden absolute top-[26%] inset-x-0 z-20 flex flex-col items-center pointer-events-none">
+      <div id="forge-result-banner" class="hidden absolute top-[16%] inset-x-0 z-20 flex flex-col items-center pointer-events-none">
         <div id="forge-result-icon" class="w-14 h-14 flex items-center justify-center text-4xl drop-shadow"></div>
         <div id="forge-result-text" class="font-black text-2xl text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)] tracking-wide"></div>
         <div id="forge-result-sub" class="text-xs font-bold text-[#f3dfb3] drop-shadow mt-0.5"></div>
       </div>
 
       <!-- Forge Bottom Control Panel -->
-      <div class="z-10 px-3 pb-4 pt-3 bg-gradient-to-t from-[#080c12] via-[#0c141d]/95 to-transparent flex flex-col gap-2">
+      <div id="forge-bottom-panel" class="z-10 px-3 pb-4 pt-3 bg-gradient-to-t from-[#080c12] via-[#0c141d]/95 to-transparent flex flex-col gap-2">
         <!-- Future-proof Equipment Category Tabs -->
         <div class="grid grid-cols-3 gap-1">
           <button class="dredge-btn-gold py-1 text-[11px] font-extrabold">낚싯대</button>
@@ -1866,6 +1865,7 @@ body #dock-status-panel{padding:16px 22px!important}
       reelBezelImg: null,
       bobberImg: null,
       forgeBgUrl: null,
+      forgeImgs: {},
       forgeVfx: {},
       forgeUi: {},
       forgeIcons: {}
@@ -2095,13 +2095,14 @@ body #dock-status-panel{padding:16px 22px!important}
         }));
       });
       // Forge mode optional 2D textures & UI images (fallback to default procedural graphics if missing)
-      tasks.push(probeFirstImage(['./assets/forge/forge_bg.png', './assets/ui/forge_bg.png', './forge_bg.png']).then(url => {
-        if (url) {
-          uiAssets.forgeBgUrl = url;
-          const el = document.getElementById('forge-bg-img');
-          if (el) { el.style.backgroundImage = `url("${url}")`; el.classList.remove('hidden'); }
-        }
-      }));
+      [['bg', 'forge_bg.png'], ['workbench', 'forge_workbench.png'], ['furnace', 'forge_furnace.png'], ['hammer', 'forge_hammer.png'], ['lantern', 'forge_lantern.png']].forEach(([k, fn]) => {
+        tasks.push(probeFirstImageMeta([`./assets/forge/${fn}`, `./assets/ui/${fn}`, `./${fn}`]).then(meta => {
+          if (meta && meta.img) {
+            uiAssets.forgeImgs[k] = meta.img;
+            if (k === 'bg') uiAssets.forgeBgUrl = meta.url;
+          }
+        }));
+      });
       ['spark', 'impact_ring', 'crack_smoke', 'aura_glow'].forEach(k => {
         tasks.push(probeFirstImageMeta([`./assets/forge/vfx_${k}.png`, `./assets/ui/vfx_${k}.png`, `./vfx_${k}.png`]).then(meta => {
           if (meta && meta.img) uiAssets.forgeVfx[k] = meta.img;
@@ -2438,15 +2439,15 @@ body #dock-status-panel{padding:16px 22px!important}
     function getCurMap() { return MAPS.find(m => m.id === state.currentMapId) || MAPS[0]; }
     const MAX_ENHANCE = 16;
     const ENHANCE_TIERS = [
-      { name: '기본', color: '#94a3b8', glow: 0x94a3b8 },
-      { name: '동색', color: '#b46e3d', glow: 0xb46e3d },
-      { name: '은색', color: '#cbd5e1', glow: 0xcbd5e1 },
-      { name: '금색', color: '#facc15', glow: 0xfacc15 },
-      { name: '백금', color: '#38bdf8', glow: 0x22d3ee },
-      { name: '다이아', color: '#60a5fa', glow: 0x3b82f6 },
-      { name: '에픽', color: '#c084fc', glow: 0xa855f7 },
-      { name: '유니크', color: '#f87171', glow: 0xef4444 },
-      { name: '마스터', color: '#5eead4', glow: 0x2dd4bf, aurora: true }
+      { name: '기본', color: '#94a3b8', primary: '#94a3b8', deep: '#475569', highlight: '#e2e8f0', rgb: '148,163,184' },
+      { name: '동색', color: '#d98a4e', primary: '#cd7f46', deep: '#7c3f18', highlight: '#ffd0a6', rgb: '205,127,70' },
+      { name: '은색', color: '#cbd5e1', primary: '#cbd5e1', deep: '#64748b', highlight: '#ffffff', rgb: '203,213,225' },
+      { name: '금색', color: '#facc15', primary: '#f5b82e', deep: '#a16207', highlight: '#fef08a', rgb: '250,204,21' },
+      { name: '백금', color: '#2dd4bf', primary: '#22d3ee', deep: '#0e7490', highlight: '#cffafe', rgb: '34,211,238' },
+      { name: '다이아', color: '#60a5fa', primary: '#4f86f7', deep: '#1d4ed8', highlight: '#dbeafe', rgb: '96,165,250' },
+      { name: '에픽', color: '#c084fc', primary: '#a855f7', deep: '#6b21a8', highlight: '#f3e8ff', rgb: '192,132,252' },
+      { name: '유니크', color: '#f87171', primary: '#ef4444', deep: '#991b1b', highlight: '#fecaca', rgb: '248,113,113' },
+      { name: '마스터', color: '#5eead4', primary: '#38bdf8', deep: '#9333ea', highlight: '#fef08a', rgb: '94,234,212', aurora: true }
     ];
     function getEnhanceLv(cat, id) { return (state.enhancements && state.enhancements[cat] && state.enhancements[cat][id]) || 0; }
     function isBroken(cat, id) { return !!(state.broken && state.broken[cat] && state.broken[cat][id]); }
@@ -5023,7 +5024,7 @@ body #dock-status-panel{padding:16px 22px!important}
     document.getElementById('btn-dev-toggle').addEventListener('click', () => {
       const p = document.getElementById('dev-panel'); p.classList.toggle('hidden'); p.classList.toggle('flex');
     });
-    document.getElementById('dev-gold').addEventListener('click', () => { state.gold += 100000; audio.playCoin(); saveState(); updateHUD(); if (isModalOpen) renderModalBody(); });
+    document.getElementById('dev-gold').addEventListener('click', () => { state.gold += 100000; audio.playCoin(); saveState(); updateHUD(); if (isModalOpen) renderModalBody(); if (forgeActive) renderForgeUI(); });
     document.getElementById('dev-lv').addEventListener('click', () => { state.level += 3; saveState(); updateHUD(); showToast(`🛠️ Lv.${state.level} 상승!`, 'brass'); });
     document.getElementById('dev-legend').addEventListener('click', () => { if (!fishing.active) startFishing(null, true); });
     document.getElementById('dev-cook').addEventListener('click', () => { state.cookingJobs.forEach(j => j.startTime = Date.now() - j.durationMs - 1000); saveState(); updateReadyBadges(); showToast('🛠️ 요리 즉시 완료!', 'brass'); });
@@ -5354,158 +5355,124 @@ body #dock-status-panel{padding:16px 22px!important}
         fishingRodRig.rotation.set(-castPitch, -fishing.rodX * 0.24, -fishing.rodX * 0.18);
       }
 
-      if (forgeActive) tickForge3D(dt, elapsed);
+      if (forgeActive) tickForge2D(dt, elapsed);
       else renderer.render(scene, camera);
       if (gameState === 'SAILING') drawMinimap();
     }
 
 
     // =========================================================================
-    // 13. 3D FORGE WORKSHOP ENGINE (ROD ENHANCEMENT +0 ~ +16)
+    // 13. 2D FORGE WORKSHOP ENGINE (PNG ROD + 2D SILHOUETTE AURA + HAMMER)
     // =========================================================================
     let forgeActive = false;
     let forgeSelectedRodId = state.equipped.rods || 'rod_1';
-    let forgeInited = false;
-    let forgeScene, forgeCam, forgeRenderer, forgeRodGroup, forgeHammerGroup, forgeAuraInner, forgeAuraOuter, forgeFlame, forgeParticles = [];
-    let forgeAnim = { swinging: false, t: 0, shake: 0, flash: 0 };
-    let forgeRodLoadedUrl = null;
+    let forgeCanvasEl = null, forgeCtx = null;
+    const forgeRodPngs = {};
+    const forgeRodFallbackCache = {};
+    const forgeSilCanvas = document.createElement('canvas');
+    const forgeSilCtx = forgeSilCanvas.getContext('2d');
+    const forgeParticles = [];
+    const forgeRings = [];
+    const forgeEmbers = [];
+    const forgeAuraMotes = [];
+    let forgeAnim = {
+      swinging: false,
+      t: 0,
+      hitFired: false,
+      shake: 0,
+      flash: 0,
+      flashColor: '#ffffff',
+      recoil: 0
+    };
 
-    function initForge3D() {
-      if (forgeInited) return;
-      forgeInited = true;
-      const canvas = document.getElementById('forge-canvas');
-      forgeScene = new THREE.Scene();
-      forgeScene.fog = new THREE.FogExp2(0x0b1018, 0.045);
-
-      forgeCam = new THREE.PerspectiveCamera(44, appShell.clientWidth / appShell.clientHeight, 0.1, 100);
-      forgeCam.position.set(0, 3.1, 7.6);
-      forgeCam.lookAt(0, 1.35, 0);
-
-      forgeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
-      forgeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      forgeRenderer.setSize(appShell.clientWidth, appShell.clientHeight, false);
-
-      const amb = new THREE.HemisphereLight(0xffe9c2, 0x162230, 0.72);
-      forgeScene.add(amb);
-      const fireLight = new THREE.PointLight(0xff7b29, 4.2, 18);
-      fireLight.position.set(-2.4, 2.2, -1.5);
-      forgeScene.add(fireLight);
-      const rimLight = new THREE.DirectionalLight(0xcbe8ff, 0.9);
-      rimLight.position.set(3, 5, 4);
-      forgeScene.add(rimLight);
-
-      // Floor & Back Stone Wall
-      const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ color: 0x1b222c, roughness: 0.92 }));
-      floor.rotation.x = -Math.PI / 2;
-      forgeScene.add(floor);
-      const backWall = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), new THREE.MeshStandardMaterial({ color: 0x161d26, roughness: 0.95 }));
-      backWall.position.set(0, 5, -4.5);
-      forgeScene.add(backWall);
-
-      // Workbench holder (loads forge_workbench.glb if present, else fallback wood table + iron vise)
-      const wbHolder = new THREE.Group();
-      forgeScene.add(wbHolder);
-      const fbWb = new THREE.Group();
-      const top = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.3, 2.0), new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 }));
-      top.position.y = 1.05; fbWb.add(top);
-      [[-1.8, -0.75], [1.8, -0.75], [-1.8, 0.75], [1.8, 0.75]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.05, 0.26), new THREE.MeshStandardMaterial({ color: 0x3b2414 }));
-        leg.position.set(lx, 0.52, lz); fbWb.add(leg);
+    function preloadForgeRodPng(rodId) {
+      if (forgeRodPngs[rodId] !== undefined) return;
+      forgeRodPngs[rodId] = null; // loading sentinel
+      const rod = SHOP_ITEMS.rods.find(x => x.id === rodId);
+      if (!rod) return;
+      const base = rod.img.split('/').pop();
+      const cands = [rod.img, `./assets/rods/${base}`, `./rods/${base}`, `./assets/${base}`, `./${base}`];
+      probeFirstImageMeta(cands).then(meta => {
+        if (meta && meta.img) {
+          const trimmed = trimTransparentToCanvas(meta);
+          forgeRodPngs[rodId] = trimmed || meta.img;
+        }
       });
-      const vise = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.9), new THREE.MeshStandardMaterial({ color: 0x394450, metalness: 0.6, roughness: 0.35 }));
-      vise.position.set(0, 1.4, 0); fbWb.add(vise);
-      wbHolder.add(fbWb);
-      loadGLB(wbHolder, './assets/forge/forge_workbench.glb', 4.2, false, 0, [0, 0, 0]);
-
-      // Furnace holder (loads forge_furnace.glb if present, else fallback stone hearth + animated flame)
-      const fnHolder = new THREE.Group();
-      fnHolder.position.set(-2.9, 0, -1.9);
-      forgeScene.add(fnHolder);
-      const fbFn = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 1.6), new THREE.MeshStandardMaterial({ color: 0x2d343d, roughness: 0.9 }));
-      fbFn.position.y = 1.2; fnHolder.add(fbFn);
-      forgeFlame = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 6), new THREE.MeshBasicMaterial({ color: 0xff7b29, transparent: true, opacity: 0.9 }));
-      forgeFlame.position.set(0, 1.25, 0.55); fnHolder.add(forgeFlame);
-      loadGLB(fnHolder, './assets/forge/forge_furnace.glb', 2.4, true, 0.45, [0, 0, 0]);
-
-      // Lantern & Barrel optional GLBs
-      const lnHolder = new THREE.Group();
-      lnHolder.position.set(2.8, 2.7, -1.8);
-      forgeScene.add(lnHolder);
-      const fbLn = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
-      lnHolder.add(fbLn);
-      loadGLB(lnHolder, './assets/forge/forge_lantern.glb', 0.9, true, 0, [0, 0, 0]);
-
-      const brHolder = new THREE.Group();
-      brHolder.position.set(2.9, 0, -1.2);
-      forgeScene.add(brHolder);
-      const fbBr = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 1.15, 10), new THREE.MeshStandardMaterial({ color: 0x5c3c22 }));
-      fbBr.position.y = 0.58; brHolder.add(fbBr);
-      loadGLB(brHolder, './assets/forge/forge_barrel.glb', 1.2, true, 0, [0, 0, 0]);
-
-      // Hammer Group (pivoted on right side)
-      forgeHammerGroup = new THREE.Group();
-      forgeHammerGroup.position.set(2.2, 2.0, 0.5);
-      forgeScene.add(forgeHammerGroup);
-      const fbHm = new THREE.Group();
-      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 2.1, 8), new THREE.MeshStandardMaterial({ color: 0x7c4f2b }));
-      handle.position.y = 0.9; fbHm.add(handle);
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.95), new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.75, roughness: 0.25 }));
-      head.position.y = 1.9; fbHm.add(head);
-      forgeHammerGroup.add(fbHm);
-      loadGLB(forgeHammerGroup, './assets/forge/forge_hammer.glb', 2.2, true, -Math.PI / 2, [0, 0, 0]);
-
-      // Rod Display Group + 2-Stage Tier Aura Shells
-      forgeRodGroup = new THREE.Group();
-      forgeRodGroup.position.set(0, 1.85, 0.2);
-      forgeRodGroup.rotation.z = -Math.PI / 2 + 0.16;
-      forgeScene.add(forgeRodGroup);
-
-      const auraGeo = new THREE.CylinderGeometry(0.24, 0.16, 4.4, 14, 1, true);
-      forgeAuraInner = new THREE.Mesh(auraGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-      forgeAuraOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 4.8, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
-      forgeRodGroup.add(forgeAuraInner, forgeAuraOuter);
-
-      loadForgeRodMesh(forgeSelectedRodId);
     }
 
-    function loadForgeRodMesh(rodId) {
-      if (!forgeRodGroup) return;
-      const rod = SHOP_ITEMS.rods.find(x => x.id === rodId) || SHOP_ITEMS.rods[0];
-      const url = rod.img.replace(/\.png$/, '.glb');
-      if (forgeRodLoadedUrl === url) return;
-      forgeRodLoadedUrl = url;
-      const old = forgeRodGroup.getObjectByName('rodModel');
-      if (old) forgeRodGroup.remove(old);
+    function getFallbackRodCanvas(rod) {
+      if (forgeRodFallbackCache[rod.id]) return forgeRodFallbackCache[rod.id];
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const g = c.getContext('2d');
+      g.save();
+      g.translate(256, 256);
+      g.rotate(-Math.PI / 4);
+      const grad = g.createLinearGradient(-210, 0, 210, 0);
+      grad.addColorStop(0, '#5c3a1d');
+      grad.addColorStop(0.26, '#8f6234');
+      grad.addColorStop(0.32, '#d4af5f');
+      grad.addColorStop(0.38, rod.color || '#d6ccb8');
+      grad.addColorStop(1, '#f4efe2');
+      g.beginPath();
+      g.moveTo(-215, -13);
+      g.lineTo(215, -3.5);
+      g.lineTo(215, 3.5);
+      g.lineTo(-215, 13);
+      g.closePath();
+      g.fillStyle = grad;
+      g.fill();
+      g.lineWidth = 3;
+      g.strokeStyle = '#1c140d';
+      g.stroke();
 
-      const holder = new THREE.Group();
-      holder.name = 'rodModel';
-      // Fallback stylized 3D fishing rod
-      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.085, 4.2, 10), new THREE.MeshStandardMaterial({ color: rod.color, metalness: 0.3, roughness: 0.4 }));
-      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0x3b2414 }));
-      grip.position.y = -1.75;
-      holder.add(shaft, grip);
-      forgeRodGroup.add(holder);
+      g.fillStyle = '#c89c49';
+      for (let x = -205; x <= -115; x += 22) {
+        g.fillRect(x, -14, 7, 28);
+      }
+      g.beginPath();
+      g.moveTo(-98, 0); g.lineTo(-86, -8); g.lineTo(-74, 0); g.lineTo(-86, 8); g.closePath();
+      g.fillStyle = '#5eead4'; g.fill();
+      g.strokeStyle = '#fef3c7'; g.lineWidth = 2; g.stroke();
 
-      loadGLB(holder, url, 4.2, true, 0, [0, -2.1, 0]);
+      [-35, 25, 85, 140, 195].forEach((gx, idx) => {
+        const r = 11 - idx * 1.4;
+        g.beginPath();
+        g.arc(gx, 9 + r * 0.55, r * 0.65, 0, Math.PI * 2);
+        g.strokeStyle = '#d4af5f';
+        g.lineWidth = 3;
+        g.stroke();
+      });
+      g.restore();
+      forgeRodFallbackCache[rod.id] = c;
+      return c;
     }
 
-    function spawnForgeSparks(colorHex, count = 24) {
-      if (!forgeScene) return;
-      const mat = uiAssets.forgeVfx.spark
-        ? new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(uiAssets.forgeVfx.spark), color: colorHex, blending: THREE.AdditiveBlending, transparent: true })
-        : new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 });
+    function initForge2D() {
+      forgeCanvasEl = document.getElementById('forge-canvas');
+      forgeCtx = forgeCanvasEl.getContext('2d');
+      SHOP_ITEMS.rods.forEach(r => preloadForgeRodPng(r.id));
+    }
+
+    function spawnForgeSparks(colorHex, count = 28, cx = null, cy = null) {
+      const w = appShell.clientWidth, h = appShell.clientHeight;
+      const sx = cx !== null ? cx : w * 0.5;
+      const sy = cy !== null ? cy : h * 0.30;
       for (let i = 0; i < count; i++) {
-        const mesh = uiAssets.forgeVfx.spark ? new THREE.Sprite(mat.clone()) : new THREE.Mesh(new THREE.OctahedronGeometry(0.09), mat.clone());
-        mesh.position.set(0, 1.85, 0.2);
-        forgeScene.add(mesh);
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 85 + Math.random() * 260;
         forgeParticles.push({
-          mesh,
-          vx: (Math.random() - 0.5) * 6.5,
-          vy: 1.5 + Math.random() * 5.2,
-          vz: (Math.random() - 0.5) * 4.5,
-          life: 0.55 + Math.random() * 0.45
+          x: sx + (Math.random() - 0.5) * 26,
+          y: sy + (Math.random() - 0.5) * 18,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 95,
+          size: 2.5 + Math.random() * 4.5,
+          color: colorHex,
+          life: 0.45 + Math.random() * 0.45,
+          maxLife: 0.9
         });
       }
+      forgeRings.push({ x: sx, y: sy, r: 14, maxR: Math.min(w * 0.42, 165), color: colorHex, life: 0.42, maxLife: 0.42 });
     }
 
     function renderForgeUI() {
@@ -5519,6 +5486,7 @@ body #dock-status-panel{padding:16px 22px!important}
       }).join('');
 
       const rod = SHOP_ITEMS.rods.find(x => x.id === forgeSelectedRodId) || SHOP_ITEMS.rods[0];
+      preloadForgeRodPng(rod.id);
       const lv = getEnhanceLv('rods', rod.id);
       const brk = isBroken('rods', rod.id);
       const tier = getEnhanceTier(lv);
@@ -5537,7 +5505,6 @@ body #dock-status-panel{padding:16px 22px!important}
         ? `최대 강화! 제압력 ${curPow}`
         : `제압력 ${curPow} → ${nextPow} (${(getEnhanceMult(lv)).toFixed(2)}× → ${(getEnhanceMult(lv + 1)).toFixed(2)}×)`;
 
-      // Fever slots
       const fSlots = document.getElementById('forge-fever-slots');
       fSlots.innerHTML = Array.from({ length: 10 }, (_, i) => {
         const on = i < feverCnt;
@@ -5546,7 +5513,6 @@ body #dock-status-panel{padding:16px 22px!important}
       document.getElementById('forge-fever-count').textContent = isFever ? 'FEVER 발동!' : `${feverCnt} / 10`;
       document.getElementById('forge-fever-label').textContent = isFever ? '✨ 황금 텐션 (파괴 면역)' : '황금 텐션 (피버)';
 
-      // Probabilities
       const probs = getEnhanceProbs(lv, isFever);
       const pBar = document.getElementById('forge-prob-bar');
       pBar.innerHTML = [
@@ -5579,7 +5545,6 @@ body #dock-status-panel{padding:16px 22px!important}
         hitBtn.textContent = lv >= MAX_ENHANCE ? '최대 강화 완료 (+16)' : (isFever ? `🔥 피버 강화 (${cost.toLocaleString()} G)` : `강화하기 (${cost.toLocaleString()} G)`);
         hitBtn.disabled = lv >= MAX_ENHANCE || state.gold < cost;
       }
-      loadForgeRodMesh(rod.id);
     }
 
     function showForgeResult(kind, title, sub, color) {
@@ -5599,6 +5564,24 @@ body #dock-status-panel{padding:16px 22px!important}
       window._forgeResTimer = setTimeout(() => b.classList.add('hidden'), 1200);
     }
 
+    function positionDevDockForForge(inForge) {
+      const dd = document.getElementById('dev-dock');
+      if (!dd) return;
+      if (inForge) {
+        dd.style.bottom = 'auto';
+        dd.style.right = 'auto';
+        dd.style.top = '72px';
+        dd.style.left = '12px';
+        dd.style.alignItems = 'flex-start';
+      } else {
+        dd.style.top = '';
+        dd.style.left = '';
+        dd.style.bottom = '';
+        dd.style.right = '';
+        dd.style.alignItems = '';
+      }
+    }
+
     function openForge() {
       audio.init();
       setFolderOpen(false);
@@ -5607,7 +5590,8 @@ body #dock-status-panel{padding:16px 22px!important}
       forgeSelectedRodId = state.equipped.rods || 'rod_1';
       document.getElementById('dock-hud').classList.add('hidden');
       document.getElementById('forge-hud').classList.remove('hidden');
-      initForge3D();
+      positionDevDockForForge(true);
+      initForge2D();
       renderForgeUI();
     }
 
@@ -5615,21 +5599,24 @@ body #dock-status-panel{padding:16px 22px!important}
       forgeActive = false;
       document.getElementById('forge-hud').classList.add('hidden');
       document.getElementById('dock-hud').classList.remove('hidden');
+      positionDevDockForForge(false);
       updateHUD();
     }
 
     window._forgeSelectRod = (id) => {
       forgeSelectedRodId = id;
+      preloadForgeRodPng(id);
       renderForgeUI();
     };
 
     document.getElementById('btn-forge-close').addEventListener('click', closeForge);
 
+    let pendingForgeHit = null;
     document.getElementById('btn-forge-hit').addEventListener('click', () => {
       if (forgeAnim.swinging) return;
       const rodId = forgeSelectedRodId;
       if (isBroken('rods', rodId)) return;
-      let lv = getEnhanceLv('rods', rodId);
+      const lv = getEnhanceLv('rods', rodId);
       if (lv >= MAX_ENHANCE) return;
       const cost = getEnhanceCost('rods', rodId);
       if (state.gold < cost) { showToast('골드가 부족합니다!', 'crimson'); return; }
@@ -5637,57 +5624,70 @@ body #dock-status-panel{padding:16px 22px!important}
       state.gold -= cost;
       const feverCnt = state.forgeFever[rodId] || 0;
       const isFever = feverCnt >= 10;
-      const probs = getEnhanceProbs(lv, isFever);
-
+      pendingForgeHit = { rodId, lv, feverCnt, isFever, probs: getEnhanceProbs(lv, isFever) };
       forgeAnim.swinging = true;
       forgeAnim.t = 0;
-
-      setTimeout(() => {
-        const r = Math.random();
-        let outcome = 'hold';
-        if (r < probs.great) outcome = 'great';
-        else if (r < probs.great + probs.success) outcome = 'success';
-        else if (r < probs.great + probs.success + probs.hold) outcome = 'hold';
-        else if (r < probs.great + probs.success + probs.hold + probs.damage) outcome = 'damage';
-        else outcome = 'destroy';
-
-        if (isFever) state.forgeFever[rodId] = 0;
-        else state.forgeFever[rodId] = Math.min(10, feverCnt + 1);
-
-        if (outcome === 'great') {
-          lv = Math.min(MAX_ENHANCE, lv + 2);
-          state.enhancements.rods[rodId] = lv;
-          audio.playPerfect();
-          spawnForgeSparks(0xfacc15, 36);
-          showForgeResult('great', '대성공! +2', `+${lv}강 달성!`, '#facc15');
-        } else if (outcome === 'success') {
-          lv = Math.min(MAX_ENHANCE, lv + 1);
-          state.enhancements.rods[rodId] = lv;
-          audio.playCoin();
-          spawnForgeSparks(0x34d399, 24);
-          showForgeResult('success', '성공! +1', `+${lv}강 달성`, '#34d399');
-        } else if (outcome === 'hold') {
-          audio.tone(360, 0.12, 'triangle', 0.14);
-          spawnForgeSparks(0x60a5fa, 10);
-          showForgeResult('hold', '유지', `강화 단계 변동 없음 (+${lv}강)`, '#93c5fd');
-        } else if (outcome === 'damage') {
-          lv = Math.max(0, lv - 1);
-          state.enhancements.rods[rodId] = lv;
-          audio.tone(220, 0.22, 'sawtooth', 0.14, 140);
-          spawnForgeSparks(0xfb923c, 16);
-          showForgeResult('damage', '손상! -1', `+${lv}강으로 하락`, '#fb923c');
-        } else {
-          state.broken.rods[rodId] = true;
-          audio.playSnap();
-          spawnForgeSparks(0xef4444, 30);
-          showForgeResult('break', '파괴!', '50% 비용으로 복구 가능', '#f87171');
-        }
-        forgeAnim.shake = outcome === 'destroy' ? 0.35 : 0.18;
-        saveState();
-        renderForgeUI();
-        updateHUD();
-      }, 170);
+      forgeAnim.hitFired = false;
+      audio.tone(240, 0.08, 'triangle', 0.08, 360);
+      renderForgeUI();
     });
+
+    function resolvePendingForgeHit(cx, cy) {
+      if (!pendingForgeHit) return;
+      const { rodId, feverCnt, isFever, probs } = pendingForgeHit;
+      let lv = pendingForgeHit.lv;
+      pendingForgeHit = null;
+
+      const r = Math.random();
+      let outcome = 'hold';
+      if (r < probs.great) outcome = 'great';
+      else if (r < probs.great + probs.success) outcome = 'success';
+      else if (r < probs.great + probs.success + probs.hold) outcome = 'hold';
+      else if (r < probs.great + probs.success + probs.hold + probs.damage) outcome = 'damage';
+      else outcome = 'destroy';
+
+      if (isFever) state.forgeFever[rodId] = 0;
+      else state.forgeFever[rodId] = Math.min(10, feverCnt + 1);
+
+      if (outcome === 'great') {
+        lv = Math.min(MAX_ENHANCE, lv + 2);
+        state.enhancements.rods[rodId] = lv;
+        audio.playPerfect();
+        spawnForgeSparks('#facc15', 42, cx, cy);
+        forgeAnim.flash = 0.72; forgeAnim.flashColor = '#fef08a';
+        showForgeResult('great', '대성공! +2', `+${lv}강 달성!`, '#facc15');
+      } else if (outcome === 'success') {
+        lv = Math.min(MAX_ENHANCE, lv + 1);
+        state.enhancements.rods[rodId] = lv;
+        audio.playCoin();
+        spawnForgeSparks('#34d399', 28, cx, cy);
+        forgeAnim.flash = 0.45; forgeAnim.flashColor = '#a7f3d0';
+        showForgeResult('success', '성공! +1', `+${lv}강 달성`, '#34d399');
+      } else if (outcome === 'hold') {
+        audio.tone(360, 0.14, 'triangle', 0.15, 290);
+        spawnForgeSparks('#60a5fa', 14, cx, cy);
+        forgeAnim.flash = 0.25; forgeAnim.flashColor = '#93c5fd';
+        showForgeResult('hold', '유지', `강화 단계 변동 없음 (+${lv}강)`, '#93c5fd');
+      } else if (outcome === 'damage') {
+        lv = Math.max(0, lv - 1);
+        state.enhancements.rods[rodId] = lv;
+        audio.tone(210, 0.24, 'sawtooth', 0.15, 130);
+        spawnForgeSparks('#fb923c', 22, cx, cy);
+        forgeAnim.flash = 0.35; forgeAnim.flashColor = '#fdba74';
+        showForgeResult('damage', '손상! -1', `+${lv}강으로 하락`, '#fb923c');
+      } else {
+        state.broken.rods[rodId] = true;
+        audio.playSnap();
+        spawnForgeSparks('#ef4444', 36, cx, cy);
+        forgeAnim.flash = 0.65; forgeAnim.flashColor = '#fca5a5';
+        showForgeResult('break', '파괴!', '50% 비용으로 복구 가능', '#f87171');
+      }
+      forgeAnim.shake = outcome === 'destroy' ? 0.38 : outcome === 'great' ? 0.28 : 0.18;
+      forgeAnim.recoil = 1.0;
+      saveState();
+      renderForgeUI();
+      updateHUD();
+    }
 
     document.getElementById('btn-forge-repair').addEventListener('click', () => {
       const rodId = forgeSelectedRodId;
@@ -5696,80 +5696,574 @@ body #dock-status-panel{padding:16px 22px!important}
       state.gold -= cost;
       state.broken.rods[rodId] = false;
       audio.playFanfare();
-      spawnForgeSparks(0x5eead4, 24);
+      spawnForgeSparks('#5eead4', 30);
+      forgeAnim.flash = 0.45; forgeAnim.flashColor = '#99f6e4';
       showForgeResult('success', '복구 완료!', `+${getEnhanceLv('rods', rodId)}강 상태 회복`, '#5eead4');
       saveState();
       renderForgeUI();
       updateHUD();
     });
 
-    // Forge render loop integration
-    const _origAnimateRef = animate;
-    function tickForge3D(dt, elapsed) {
-      if (!forgeActive || !forgeRenderer) return;
+    function drawForgeHammer2D(ctx, pivotX, pivotY, angle, scale, isFever) {
+      ctx.save();
+      ctx.translate(pivotX, pivotY);
+      ctx.rotate(angle);
+      ctx.scale(scale, scale);
+
+      if (uiAssets.forgeImgs.hammer) {
+        const hm = uiAssets.forgeImgs.hammer;
+        const hSize = 118;
+        const aspect = (hm.naturalWidth || 1) / Math.max(1, hm.naturalHeight || 1);
+        const hw = aspect >= 1 ? hSize : hSize * aspect;
+        const hh = aspect >= 1 ? hSize / aspect : hSize;
+        if (isFever) {
+          ctx.shadowColor = '#facc15';
+          ctx.shadowBlur = 18;
+        }
+        ctx.drawImage(hm, -hw * 0.78, -hh * 0.85, hw, hh);
+      } else {
+        ctx.shadowColor = isFever ? 'rgba(250, 204, 21, 0.75)' : 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = isFever ? 18 : 10;
+        ctx.shadowOffsetY = 4;
+
+        const hGrad = ctx.createLinearGradient(-12, -96, 12, 8);
+        hGrad.addColorStop(0, '#8b5a2b');
+        hGrad.addColorStop(0.5, '#663c1a');
+        hGrad.addColorStop(1, '#3d210d');
+        ctx.fillStyle = hGrad;
+        ctx.strokeStyle = '#180d06';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.roundRect(-7, -96, 14, 104, 5);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#d4a652';
+        ctx.fillRect(-8, -8, 16, 10);
+        ctx.strokeRect(-8, -8, 16, 10);
+        ctx.fillStyle = '#3a2212';
+        ctx.fillRect(-7.5, -36, 15, 22);
+
+        const headGrad = ctx.createLinearGradient(-46, -118, 46, -74);
+        headGrad.addColorStop(0, '#94a3b8');
+        headGrad.addColorStop(0.45, '#475569');
+        headGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = headGrad;
+        ctx.beginPath();
+        ctx.roundRect(-44, -114, 88, 36, 7);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = isFever ? '#fde047' : '#e2e8f0';
+        ctx.fillRect(-42, -111, 10, 30);
+        ctx.fillStyle = 'rgba(255,255,255,0.22)';
+        ctx.fillRect(-26, -110, 56, 8);
+        ctx.fillStyle = '#c89b49';
+        ctx.fillRect(-11, -79, 22, 7);
+        ctx.strokeRect(-11, -79, 22, 7);
+      }
+      ctx.restore();
+    }
+
+    function tickForge2D(dt, elapsed) {
+      if (!forgeActive || !forgeCanvasEl || !forgeCtx) return;
+      const hud = document.getElementById('forge-hud');
       const w = appShell.clientWidth, h = appShell.clientHeight;
-      if (forgeRenderer.domElement.width !== w * Math.min(window.devicePixelRatio, 2)) {
-        forgeCam.aspect = w / h;
-        forgeCam.updateProjectionMatrix();
-        forgeRenderer.setSize(w, h, false);
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const needW = Math.round(w * dpr), needH = Math.round(h * dpr);
+      if (forgeCanvasEl.width !== needW || forgeCanvasEl.height !== needH) {
+        forgeCanvasEl.width = needW;
+        forgeCanvasEl.height = needH;
       }
 
-      if (forgeFlame) {
-        forgeFlame.scale.y = 0.85 + Math.sin(elapsed * 14) * 0.22;
-        forgeFlame.scale.x = 0.9 + Math.cos(elapsed * 11) * 0.12;
-      }
+      const hudR = hud.getBoundingClientRect();
+      const topEl = document.getElementById('forge-top-bar');
+      const botEl = document.getElementById('forge-bottom-panel');
+      const stageTop = topEl ? Math.max(52, topEl.getBoundingClientRect().bottom - hudR.top) : 64;
+      const stageBottom = botEl ? Math.min(h - 180, botEl.getBoundingClientRect().top - hudR.top) : h * 0.52;
+      const stageH = Math.max(150, stageBottom - stageTop);
+      const stageCX = w * 0.5;
+      const stageCY = stageTop + stageH * 0.50;
 
+      let hammerAngle = 0.28 + Math.sin(elapsed * 2.2) * 0.05;
       if (forgeAnim.swinging) {
         forgeAnim.t += dt;
-        const p = forgeAnim.t / 0.38;
-        if (p < 0.45) forgeHammerGroup.rotation.z = -(p / 0.45) * 1.15;
-        else if (p < 1.0) forgeHammerGroup.rotation.z = -1.15 + ((p - 0.45) / 0.55) * 1.15;
-        else { forgeHammerGroup.rotation.z = 0; forgeAnim.swinging = false; }
-      } else {
-        forgeHammerGroup.rotation.z = Math.sin(elapsed * 1.8) * 0.04;
+        const t = forgeAnim.t;
+        if (t < 0.11) {
+          const p = t / 0.11;
+          hammerAngle = 0.28 + (1 - Math.pow(1 - p, 2)) * 0.56;
+        } else if (t < 0.18) {
+          const p = (t - 0.11) / 0.07;
+          hammerAngle = 0.84 - (p * p) * 1.78;
+        } else {
+          if (!forgeAnim.hitFired) {
+            forgeAnim.hitFired = true;
+            resolvePendingForgeHit(stageCX, stageCY);
+          }
+          const p = Math.min(1, (t - 0.18) / 0.28);
+          const ease = 1 - Math.pow(1 - p, 3);
+          hammerAngle = -0.94 + ease * (0.28 + 0.94);
+          if (p >= 1) forgeAnim.swinging = false;
+        }
+      }
+      if (forgeAnim.shake > 0) forgeAnim.shake = Math.max(0, forgeAnim.shake - dt);
+      if (forgeAnim.flash > 0) forgeAnim.flash = Math.max(0, forgeAnim.flash - dt * 2.4);
+      if (forgeAnim.recoil > 0) forgeAnim.recoil = Math.max(0, forgeAnim.recoil - dt * 4.5);
+
+      const ctx = forgeCtx;
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
+
+      if (forgeAnim.shake > 0) {
+        const mag = forgeAnim.shake * 22;
+        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag * 0.7);
       }
 
-      // 2-Stage LoL Tier Aura Glow on the 3D Rod
-      const lv = getEnhanceLv('rods', forgeSelectedRodId);
-      const brk = isBroken('rods', forgeSelectedRodId);
+      // 1. Workshop Background
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, stageBottom + 40);
+      bgGrad.addColorStop(0, '#0a1017');
+      bgGrad.addColorStop(0.55, '#171d24');
+      bgGrad.addColorStop(1, '#110d0b');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
+
+      if (uiAssets.forgeImgs.bg) {
+        const bg = uiAssets.forgeImgs.bg;
+        const sc = Math.max(w / (bg.naturalWidth || 1), (stageBottom + 30) / (bg.naturalHeight || 1));
+        const bw = bg.naturalWidth * sc, bh = bg.naturalHeight * sc;
+        ctx.save();
+        ctx.globalAlpha = 0.82;
+        ctx.drawImage(bg, (w - bw) * 0.5, Math.min(0, (stageBottom - bh) * 0.45), bw, bh);
+        ctx.restore();
+      } else {
+        ctx.strokeStyle = 'rgba(255, 224, 180, 0.04)';
+        ctx.lineWidth = 1;
+        const rowH = 26, colW = 54;
+        for (let y = stageTop - 20; y < stageBottom; y += rowH) {
+          const offset = (Math.floor(y / rowH) % 2) * (colW * 0.5);
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+          for (let x = -offset; x < w; x += colW) {
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + rowH); ctx.stroke();
+          }
+        }
+      }
+
+      // 2. Left Hearth / Furnace Glow & Flames
+      const furnX = w * 0.14;
+      const furnY = stageBottom - stageH * 0.12;
+      const flicker = 0.88 + Math.sin(elapsed * 11) * 0.08 + Math.cos(elapsed * 17) * 0.05;
+      const fireGlow = ctx.createRadialGradient(furnX, furnY - 24, 8, furnX, furnY - 20, w * 0.55);
+      fireGlow.addColorStop(0, `rgba(255, 128, 36, ${0.34 * flicker})`);
+      fireGlow.addColorStop(0.5, `rgba(220, 72, 18, ${0.14 * flicker})`);
+      fireGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = fireGlow;
+      ctx.fillRect(0, stageTop - 20, w, stageH + 60);
+
+      if (uiAssets.forgeImgs.furnace) {
+        const fn = uiAssets.forgeImgs.furnace;
+        const fh = Math.min(stageH * 0.55, 140);
+        const fw = fh * ((fn.naturalWidth || 1) / Math.max(1, fn.naturalHeight || 1));
+        ctx.drawImage(fn, furnX - fw * 0.45, furnY - fh * 0.85, fw, fh);
+      } else {
+        ctx.fillStyle = '#20262e';
+        ctx.strokeStyle = '#0c1015';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(furnX - 42, furnY - 76, 84, 86, [18, 18, 4, 4]);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#140804';
+        ctx.beginPath();
+        ctx.arc(furnX, furnY - 26, 24, Math.PI, 0);
+        ctx.lineTo(furnX + 24, furnY);
+        ctx.lineTo(furnX - 24, furnY);
+        ctx.closePath();
+        ctx.fill();
+        for (let k = -1; k <= 1; k++) {
+          const fh = (22 + (k === 0 ? 12 : 4)) * (0.85 + Math.sin(elapsed * 15 + k * 2) * 0.2);
+          ctx.fillStyle = k === 0 ? '#fde047' : '#f97316';
+          ctx.beginPath();
+          ctx.moveTo(furnX + k * 10 - 9, furnY - 2);
+          ctx.quadraticCurveTo(furnX + k * 10, furnY - fh - 10, furnX + k * 10 + 9, furnY - 2);
+          ctx.fill();
+        }
+      }
+
+      // 3. Upper-Right Swaying Warm Lantern
+      const lanX = w * 0.86;
+      const lanY = stageTop + stageH * 0.14;
+      const lanSway = Math.sin(elapsed * 1.6) * 0.08;
+      const lanGlow = ctx.createRadialGradient(lanX, lanY + 14, 4, lanX, lanY + 14, 95);
+      lanGlow.addColorStop(0, 'rgba(254, 232, 160, 0.34)');
+      lanGlow.addColorStop(1, 'rgba(254, 232, 160, 0)');
+      ctx.fillStyle = lanGlow;
+      ctx.beginPath(); ctx.arc(lanX, lanY + 14, 95, 0, Math.PI * 2); ctx.fill();
+
+      ctx.save();
+      ctx.translate(lanX, stageTop);
+      ctx.rotate(lanSway);
+      ctx.strokeStyle = '#5a482c';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, lanY - stageTop); ctx.stroke();
+      if (uiAssets.forgeImgs.lantern) {
+        const ln = uiAssets.forgeImgs.lantern;
+        ctx.drawImage(ln, -20, lanY - stageTop - 4, 40, 48);
+      } else {
+        ctx.fillStyle = '#3b2b18';
+        ctx.fillRect(-10, lanY - stageTop, 20, 5);
+        ctx.fillStyle = '#fef08a';
+        ctx.fillRect(-8, lanY - stageTop + 5, 16, 18);
+        ctx.strokeStyle = '#8f7447';
+        ctx.strokeRect(-8, lanY - stageTop + 5, 16, 18);
+        ctx.fillStyle = '#3b2b18';
+        ctx.fillRect(-11, lanY - stageTop + 23, 22, 5);
+      }
+      ctx.restore();
+
+      // Ambient rising embers
+      if (forgeEmbers.length < 18 && Math.random() < dt * 9) {
+        forgeEmbers.push({
+          x: furnX + (Math.random() - 0.5) * 44,
+          y: furnY - 12,
+          vx: 10 + Math.random() * 26,
+          vy: -28 - Math.random() * 44,
+          r: 1.4 + Math.random() * 2.2,
+          life: 1.0 + Math.random() * 1.1
+        });
+      }
+      for (let i = forgeEmbers.length - 1; i >= 0; i--) {
+        const e = forgeEmbers[i];
+        e.life -= dt;
+        if (e.life <= 0) { forgeEmbers.splice(i, 1); continue; }
+        e.x += (e.vx + Math.sin(elapsed * 4 + i) * 14) * dt;
+        e.y += e.vy * dt;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(1, e.life * 0.9);
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      }
+
+      // 4. Center Wooden Workbench & Heavy Iron Anvil
+      const benchY = stageBottom - stageH * 0.11;
+      if (uiAssets.forgeImgs.workbench) {
+        const wb = uiAssets.forgeImgs.workbench;
+        const ww = Math.min(w * 0.78, 320);
+        const wh = ww * ((wb.naturalHeight || 1) / Math.max(1, wb.naturalWidth || 1));
+        ctx.drawImage(wb, stageCX - ww * 0.5, benchY - wh * 0.52, ww, wh);
+      } else {
+        const plankGrad = ctx.createLinearGradient(0, benchY, 0, benchY + 34);
+        plankGrad.addColorStop(0, '#6a4425');
+        plankGrad.addColorStop(1, '#361f0e');
+        ctx.fillStyle = plankGrad;
+        ctx.strokeStyle = '#180d06';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(stageCX - w * 0.42, benchY, w * 0.84, 28, 5);
+        ctx.fill(); ctx.stroke();
+
+        const anvGrad = ctx.createLinearGradient(stageCX, benchY - 38, stageCX, benchY + 2);
+        anvGrad.addColorStop(0, '#64748b');
+        anvGrad.addColorStop(0.35, '#334155');
+        anvGrad.addColorStop(1, '#1e293b');
+        ctx.fillStyle = anvGrad;
+        ctx.beginPath();
+        ctx.moveTo(stageCX - 66, benchY - 34);
+        ctx.lineTo(stageCX + 56, benchY - 34);
+        ctx.lineTo(stageCX + 78, benchY - 22);
+        ctx.lineTo(stageCX + 40, benchY - 16);
+        ctx.lineTo(stageCX + 34, benchY);
+        ctx.lineTo(stageCX - 46, benchY);
+        ctx.lineTo(stageCX - 36, benchY - 16);
+        ctx.lineTo(stageCX - 62, benchY - 22);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.18)';
+        ctx.fillRect(stageCX - 56, benchY - 32, 108, 4);
+      }
+
+      // 5. PNG Fishing Rod & 2D Silhouette-Hugging 2-Stage Aura
+      const rod = SHOP_ITEMS.rods.find(x => x.id === forgeSelectedRodId) || SHOP_ITEMS.rods[0];
+      const lv = getEnhanceLv('rods', rod.id);
+      const brk = isBroken('rods', rod.id);
       const tier = getEnhanceTier(lv);
-      if (brk || lv === 0) {
-        forgeAuraInner.material.opacity = 0;
-        forgeAuraOuter.material.opacity = 0;
-      } else {
-        let col = new THREE.Color(tier.glow);
-        if (tier.aurora) col.setHSL((elapsed * 0.22) % 1, 0.88, 0.62);
-        forgeAuraInner.material.color.copy(col);
-        forgeAuraOuter.material.color.copy(col);
-        const pulse = 0.85 + Math.sin(elapsed * 4.5) * 0.15;
-        forgeAuraInner.material.opacity = (tier.stage === 1 ? 0.26 : 0.48) * pulse;
-        forgeAuraOuter.material.opacity = (tier.stage === 1 ? 0.06 : 0.28) * pulse;
-        forgeAuraOuter.scale.setScalar(tier.stage === 2 ? 1.12 + Math.sin(elapsed * 6) * 0.06 : 0.96);
+      const feverCnt = state.forgeFever[rod.id] || 0;
+      const isFever = feverCnt >= 10 && !brk;
+
+      const rodSrc = forgeRodPngs[rod.id] || getFallbackRodCanvas(rod);
+      const srcW = rodSrc.naturalWidth || rodSrc.width || 512;
+      const srcH = rodSrc.naturalHeight || rodSrc.height || 512;
+      const maxW = Math.min(w * 0.72, 300);
+      const maxH = Math.min(stageH * 0.68, 230);
+      const fitScale = Math.min(maxW / srcW, maxH / srcH);
+      const drawW = Math.max(40, Math.round(srcW * fitScale));
+      const drawH = Math.max(40, Math.round(srcH * fitScale));
+
+      const recoilY = forgeAnim.recoil * 10;
+      const floatY = brk ? 6 : Math.sin(elapsed * 2.4) * 4;
+      const rodCX = stageCX;
+      const rodCY = stageCY - stageH * 0.02 + floatY + recoilY;
+
+      if (isFever) {
+        const fPulse = 0.75 + Math.sin(elapsed * 7) * 0.25;
+        const fg = ctx.createRadialGradient(rodCX, rodCY, 16, rodCX, rodCY, Math.max(drawW, drawH) * 0.72);
+        fg.addColorStop(0, `rgba(250, 204, 21, ${0.30 * fPulse})`);
+        fg.addColorStop(0.55, `rgba(234, 88, 12, ${0.14 * fPulse})`);
+        fg.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.fillStyle = fg;
+        ctx.beginPath(); ctx.arc(rodCX, rodCY, Math.max(drawW, drawH) * 0.72, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
       }
 
-      // Update sparks
+      if (!brk && lv > 0) {
+        const pulse = 0.88 + Math.sin(elapsed * (tier.stage === 2 ? 5.2 : 3.2)) * 0.12;
+        const hue1 = (elapsed * 65) % 360;
+        const hue2 = (hue1 + 120) % 360;
+        const hue3 = (hue1 + 240) % 360;
+        const primaryCol = tier.aurora ? `hsl(${hue1}, 95%, 64%)` : tier.primary;
+        const deepCol = tier.aurora ? `hsl(${hue2}, 90%, 54%)` : tier.deep;
+        const hiCol = tier.aurora ? `hsl(${hue3}, 100%, 82%)` : tier.highlight;
+
+        const bloomR = Math.max(drawW, drawH) * (tier.stage === 2 ? 0.68 : 0.50);
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        if (uiAssets.forgeVfx.aura_glow) {
+          ctx.globalAlpha = (tier.stage === 2 ? 0.45 : 0.22) * pulse;
+          ctx.drawImage(uiAssets.forgeVfx.aura_glow, rodCX - bloomR, rodCY - bloomR, bloomR * 2, bloomR * 2);
+        } else {
+          const ag = ctx.createRadialGradient(rodCX, rodCY, 8, rodCX, rodCY, bloomR);
+          ag.addColorStop(0, tier.aurora ? `hsla(${hue1}, 95%, 65%, ${(tier.stage === 2 ? 0.36 : 0.18) * pulse})` : `rgba(${tier.rgb}, ${(tier.stage === 2 ? 0.34 : 0.16) * pulse})`);
+          ag.addColorStop(0.6, tier.aurora ? `hsla(${hue2}, 90%, 55%, ${(tier.stage === 2 ? 0.16 : 0.05) * pulse})` : `rgba(${tier.rgb}, ${(tier.stage === 2 ? 0.14 : 0.04) * pulse})`);
+          ag.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = ag;
+          ctx.beginPath(); ctx.arc(rodCX, rodCY, bloomR, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+
+        if (forgeSilCanvas.width !== drawW || forgeSilCanvas.height !== drawH) {
+          forgeSilCanvas.width = drawW;
+          forgeSilCanvas.height = drawH;
+        }
+        forgeSilCtx.clearRect(0, 0, drawW, drawH);
+        forgeSilCtx.globalCompositeOperation = 'source-over';
+        forgeSilCtx.drawImage(rodSrc, 0, 0, drawW, drawH);
+        forgeSilCtx.globalCompositeOperation = 'source-in';
+        if (tier.aurora) {
+          const rGrad = forgeSilCtx.createLinearGradient(0, drawH, drawW, 0);
+          rGrad.addColorStop(0, `hsl(${hue1}, 95%, 65%)`);
+          rGrad.addColorStop(0.5, `hsl(${hue2}, 95%, 62%)`);
+          rGrad.addColorStop(1, `hsl(${hue3}, 95%, 68%)`);
+          forgeSilCtx.fillStyle = rGrad;
+        } else {
+          forgeSilCtx.fillStyle = primaryCol;
+        }
+        forgeSilCtx.fillRect(0, 0, drawW, drawH);
+        forgeSilCtx.globalCompositeOperation = 'source-over';
+
+        ctx.save();
+        ctx.translate(rodCX, rodCY);
+        ctx.globalCompositeOperation = 'lighter';
+
+        if (tier.stage === 1) {
+          ctx.shadowColor = primaryCol;
+          ctx.shadowBlur = 14 * pulse;
+          ctx.globalAlpha = 0.56 * pulse;
+          ctx.drawImage(forgeSilCanvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+
+          ctx.shadowColor = hiCol;
+          ctx.shadowBlur = 6;
+          ctx.globalAlpha = 0.42;
+          ctx.drawImage(forgeSilCanvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        } else {
+          const sOut = 1.055;
+          ctx.shadowColor = deepCol;
+          ctx.shadowBlur = 32 * pulse;
+          ctx.globalAlpha = 0.72 * pulse;
+          ctx.drawImage(forgeSilCanvas, -drawW * sOut * 0.5, -drawH * sOut * 0.5, drawW * sOut, drawH * sOut);
+
+          const sMid = 1.03;
+          ctx.shadowColor = primaryCol;
+          ctx.shadowBlur = 20 * pulse;
+          ctx.globalAlpha = 0.78 * pulse;
+          ctx.drawImage(forgeSilCanvas, -drawW * sMid * 0.5, -drawH * sMid * 0.5, drawW * sMid, drawH * sMid);
+
+          ctx.shadowColor = hiCol;
+          ctx.shadowBlur = 9;
+          ctx.globalAlpha = 0.85;
+          ctx.drawImage(forgeSilCanvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        }
+        ctx.restore();
+
+        const moteRate = tier.stage === 2 ? 22 : 7;
+        if (forgeAuraMotes.length < (tier.stage === 2 ? 36 : 12) && Math.random() < dt * moteRate) {
+          const u = (Math.random() - 0.5) * 0.85;
+          forgeAuraMotes.push({
+            x: rodCX + u * drawW * 0.85 + (Math.random() - 0.5) * 20,
+            y: rodCY - u * drawH * 0.85 + (Math.random() - 0.5) * 20,
+            vx: (Math.random() - 0.5) * 18,
+            vy: -22 - Math.random() * (tier.stage === 2 ? 48 : 26),
+            r: (tier.stage === 2 ? 2.2 : 1.5) + Math.random() * 2.2,
+            color: tier.aurora ? `hsl(${(hue1 + Math.random() * 140) % 360}, 95%, 72%)` : (Math.random() < 0.45 ? hiCol : primaryCol),
+            star: tier.stage === 2 && Math.random() < 0.35,
+            life: 0.65 + Math.random() * 0.65
+          });
+        }
+      }
+
+      // 6. Draw Rod PNG (or cracked split halves if broken)
+      ctx.save();
+      ctx.translate(rodCX, rodCY);
+      if (brk) {
+        ctx.save();
+        ctx.translate(-12, 8);
+        ctx.rotate(-0.14);
+        ctx.beginPath(); ctx.rect(-drawW * 0.6, -drawH * 0.6, drawW * 0.62, drawH * 1.2); ctx.clip();
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(rodSrc, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        ctx.restore();
+        ctx.save();
+        ctx.translate(12, 10);
+        ctx.rotate(0.16);
+        ctx.beginPath(); ctx.rect(0, -drawH * 0.6, drawW * 0.62, drawH * 1.2); ctx.clip();
+        ctx.globalAlpha = 0.62;
+        ctx.drawImage(rodSrc, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        ctx.restore();
+        if (Math.random() < dt * 7) {
+          forgeAuraMotes.push({
+            x: rodCX + (Math.random() - 0.5) * 26,
+            y: rodCY + (Math.random() - 0.5) * 16,
+            vx: (Math.random() - 0.5) * 14,
+            vy: -24 - Math.random() * 20,
+            r: 7 + Math.random() * 9,
+            color: 'rgba(148, 163, 184, 0.35)',
+            smoke: true,
+            life: 1.1
+          });
+        }
+      } else {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
+        ctx.shadowBlur = 12;
+        ctx.shadowOffsetY = 6;
+        ctx.drawImage(rodSrc, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        if (lv > 0 && tier.stage === 2) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.16 + Math.sin(elapsed * 5) * 0.06;
+          ctx.drawImage(forgeSilCanvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
+        }
+      }
+      ctx.restore();
+
+      for (let i = forgeAuraMotes.length - 1; i >= 0; i--) {
+        const m = forgeAuraMotes[i];
+        m.life -= dt;
+        if (m.life <= 0) { forgeAuraMotes.splice(i, 1); continue; }
+        m.x += m.vx * dt;
+        m.y += m.vy * dt;
+        ctx.save();
+        if (m.smoke) {
+          m.r += dt * 10;
+          ctx.globalAlpha = Math.max(0, m.life * 0.45);
+          if (uiAssets.forgeVfx.crack_smoke) {
+            ctx.drawImage(uiAssets.forgeVfx.crack_smoke, m.x - m.r, m.y - m.r, m.r * 2, m.r * 2);
+          } else {
+            ctx.fillStyle = m.color;
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+          }
+        } else {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = Math.min(1, m.life * 1.3);
+          ctx.fillStyle = m.color;
+          ctx.shadowColor = m.color;
+          ctx.shadowBlur = 8;
+          if (m.star) {
+            ctx.translate(m.x, m.y);
+            ctx.beginPath();
+            ctx.moveTo(0, -m.r * 2.2); ctx.lineTo(m.r * 0.55, -m.r * 0.55);
+            ctx.lineTo(m.r * 2.2, 0); ctx.lineTo(m.r * 0.55, m.r * 0.55);
+            ctx.lineTo(0, m.r * 2.2); ctx.lineTo(-m.r * 0.55, m.r * 0.55);
+            ctx.lineTo(-m.r * 2.2, 0); ctx.lineTo(-m.r * 0.55, -m.r * 0.55);
+            ctx.closePath();
+            ctx.fill();
+          } else {
+            ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        ctx.restore();
+      }
+
+      // 7. Always-Visible Blacksmith Hammer
+      const hmScale = Math.min(1.0, Math.max(0.76, stageH / 260));
+      const hmPivotX = Math.min(w - 42, stageCX + Math.min(w * 0.28, 118));
+      const hmPivotY = stageCY + stageH * 0.08;
+      drawForgeHammer2D(ctx, hmPivotX, hmPivotY, hammerAngle, hmScale, isFever);
+
+      // 8. Impact Shockwave Rings
+      for (let i = forgeRings.length - 1; i >= 0; i--) {
+        const rg = forgeRings[i];
+        rg.life -= dt;
+        if (rg.life <= 0) { forgeRings.splice(i, 1); continue; }
+        const prog = 1 - rg.life / rg.maxLife;
+        const curR = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - prog, 2.4));
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = (1 - prog) * 0.85;
+        if (uiAssets.forgeVfx.impact_ring) {
+          ctx.drawImage(uiAssets.forgeVfx.impact_ring, rg.x - curR, rg.y - curR, curR * 2, curR * 2);
+        } else {
+          ctx.strokeStyle = rg.color;
+          ctx.lineWidth = Math.max(1.5, (1 - prog) * 7);
+          ctx.shadowColor = rg.color;
+          ctx.shadowBlur = 16;
+          ctx.beginPath(); ctx.arc(rg.x, rg.y, curR, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 9. Impact Sparks
       for (let i = forgeParticles.length - 1; i >= 0; i--) {
         const pt = forgeParticles[i];
         pt.life -= dt;
-        if (pt.life <= 0) { forgeScene.remove(pt.mesh); forgeParticles.splice(i, 1); continue; }
-        pt.vy -= 9.5 * dt;
-        pt.mesh.position.x += pt.vx * dt;
-        pt.mesh.position.y += pt.vy * dt;
-        pt.mesh.position.z += pt.vz * dt;
-        pt.mesh.material.opacity = Math.max(0, pt.life);
+        if (pt.life <= 0) { forgeParticles.splice(i, 1); continue; }
+        pt.vy += 420 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+        if (uiAssets.forgeVfx.spark) {
+          const s = pt.size * 4;
+          ctx.drawImage(uiAssets.forgeVfx.spark, pt.x - s * 0.5, pt.y - s * 0.5, s, s);
+        } else {
+          ctx.strokeStyle = pt.color;
+          ctx.lineWidth = Math.max(1.5, pt.size * 0.65);
+          ctx.lineCap = 'round';
+          ctx.shadowColor = pt.color;
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(pt.x, pt.y);
+          ctx.lineTo(pt.x - pt.vx * 0.032, pt.y - pt.vy * 0.032);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
 
-      if (forgeAnim.shake > 0) {
-        forgeAnim.shake = Math.max(0, forgeAnim.shake - dt);
-        forgeCam.position.x = (Math.random() - 0.5) * 0.35;
-        forgeCam.position.y = 3.1 + (Math.random() - 0.5) * 0.25;
-      } else {
-        forgeCam.position.x = 0;
-        forgeCam.position.y = 3.1;
+      // 10. Impact Flash Overlay
+      if (forgeAnim.flash > 0.01) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = forgeAnim.flash * 0.42;
+        ctx.fillStyle = forgeAnim.flashColor;
+        ctx.fillRect(0, stageTop, w, stageH);
+        ctx.restore();
       }
 
-      forgeRodGroup.position.y = 1.85 + Math.sin(elapsed * 2.1) * 0.05;
-      forgeRenderer.render(forgeScene, forgeCam);
+      ctx.restore();
     }
 
     window.onload = async () => {
