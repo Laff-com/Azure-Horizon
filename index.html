@@ -1362,6 +1362,427 @@ body #dock-status-panel{padding:16px 22px!important}
 /* 중단 버튼 */
 #btn-cancel-cast,#btn-cancel-battle,body.ui-frame-btn-small #btn-cancel-cast,body.ui-frame-btn-small #btn-cancel-battle{height:44px!important;min-width:88px;padding:0 16px!important;display:inline-flex;align-items:center;justify-content:center;font-size:17px!important;line-height:1}
 </style>
+
+<style id="pc-desktop-1080p-styles">
+/* ========================================================================= */
+/* PC DESKTOP (1920x1080 / 16:9) FULL LAYOUT REDESIGN + JOYSTICK HIDDEN      */
+/* ========================================================================= */
+html, body {
+  background: #04080c !important;
+}
+
+#app-shell {
+  width: 100vw !important;
+  max-width: 100vw !important;
+  height: 100dvh !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+#app-shell.ratio-16-9 {
+  width: min(100vw, calc(100dvh * 16 / 9)) !important;
+  height: min(100dvh, calc(100vw * 9 / 16)) !important;
+  max-width: 1920px !important;
+  max-height: 1080px !important;
+  border: 1px solid var(--brass-dark) !important;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.92) !important;
+}
+
+/* Completely hide mobile virtual joystick on PC */
+#joystick-zone,
+#joystick-base,
+#joystick-knob {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* PC Keyboard Hint Pill (Bottom-Left in Sailing HUD) */
+#pc-key-hints {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  border-radius: 9999px;
+  background: var(--glass-bg);
+  border: 1px solid var(--glass-border);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: var(--glass-shadow);
+  color: #e2e8f0;
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+#pc-key-hints kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 7px;
+  margin-right: 4px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  color: #fde68a;
+  font-family: Pretendard, monospace !important;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+/* ---------------- DOCK HUD (PC 1920x1080) ---------------- */
+#dock-hud > div:first-child {
+  padding: 20px 28px 0 28px !important;
+  align-items: flex-start !important;
+}
+#dock-status-panel {
+  flex: none !important;
+  width: 450px !important;
+  max-width: 48vw !important;
+  padding: 16px 22px !important;
+}
+body.ui-frame-slot #btn-dock-cap-portrait,
+#btn-dock-cap-portrait {
+  width: 56px !important;
+  height: 56px !important;
+}
+#dock-hud > div:first-child > div:last-child {
+  flex-direction: row !important;
+  gap: 10px !important;
+}
+body.ui-frame-btn-circle #btn-dock-audio,
+body.ui-frame-btn-circle #btn-dock-time,
+#btn-dock-audio,
+#btn-dock-time {
+  width: 48px !important;
+  height: 48px !important;
+}
+
+#dock-bottom-bar {
+  padding: 0 28px 26px 28px !important;
+  width: 100%;
+  max-width: 1220px;
+  margin: 0 auto;
+  flex-direction: row !important;
+  align-items: stretch !important;
+  gap: 16px !important;
+}
+#dock-nav-grid {
+  order: 1;
+  flex: 1 1 auto;
+  display: grid !important;
+  grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+}
+#dock-hud .dock-nav-btn {
+  padding: 12px 8px !important;
+  gap: 5px !important;
+  min-height: 86px;
+  justify-content: center;
+}
+#dock-hud .dock-nav-btn .dock-icon-slot {
+  width: 34px !important;
+  height: 34px !important;
+}
+#dock-hud .dock-nav-btn > span:nth-of-type(2) {
+  font-size: 14px !important;
+}
+#dock-hud .dock-nav-btn > span:nth-of-type(3) {
+  font-size: 12px !important;
+}
+#btn-set-sail {
+  order: 2;
+  width: 280px !important;
+  min-height: 86px !important;
+  height: auto !important;
+  flex-shrink: 0;
+  font-size: 17px !important;
+  padding: 0 24px !important;
+}
+
+/* ---------------- SAILING HUD (PC 1920x1080) ---------------- */
+#sail-hud > div:first-child {
+  padding: 18px 28px 0 28px !important;
+}
+#sail-hud #btn-dev-trigger-sail {
+  height: 40px !important;
+  padding: 0 14px !important;
+}
+#sail-hud #sail-lv-pill {
+  font-size: 13px !important;
+}
+#sail-hud #sail-gold-wrap {
+  height: 40px !important;
+  padding: 0 16px 0 12px !important;
+  font-size: 15px !important;
+}
+#sail-hud #btn-top-dock,
+#sail-hud #btn-folder-menu {
+  height: 40px !important;
+  padding: 0 16px !important;
+  font-size: 14px !important;
+}
+#sail-hud #sail-sea-pill {
+  height: 36px !important;
+  padding: 0 16px !important;
+  font-size: 13.5px !important;
+  max-width: 420px !important;
+}
+#sail-hud #minimap-ring-box {
+  width: 136px !important;
+  height: 136px !important;
+}
+#sail-hud #minimap-status {
+  font-size: 12px !important;
+  padding: 3px 12px !important;
+  max-width: 164px !important;
+}
+#folder-drawer {
+  top: 68px !important;
+  right: 28px !important;
+  width: 284px !important;
+  padding: 14px !important;
+}
+#sail-action-cluster {
+  bottom: 28px !important;
+  right: 32px !important;
+  gap: 18px !important;
+}
+#sail-hud .sail-bait-circle {
+  width: 60px !important;
+  height: 60px !important;
+}
+#sail-hud #sail-bait-pill {
+  font-size: 12.5px !important;
+}
+#sail-hud #btn-sail-action {
+  width: 98px !important;
+  height: 98px !important;
+}
+#sail-hud #sail-act-icon {
+  width: 32px !important;
+  height: 32px !important;
+}
+#sail-hud #sail-act-label {
+  font-size: 15.5px !important;
+}
+#sail-hud #sail-act-sub {
+  font-size: 11px !important;
+}
+
+/* ---------------- CASTING & BATTLE HUD (PC 1920x1080) ---------------- */
+#casting-hud > div:first-child {
+  padding: 20px 28px 0 28px !important;
+}
+#cast-wait-card {
+  padding: 22px 44px !important;
+}
+#cast-wait-title {
+  font-size: 26px !important;
+}
+#cast-wait-sub {
+  font-size: 14px !important;
+}
+#battle-hud > div.safe-top {
+  padding: 18px 28px 0 28px !important;
+  align-items: center !important;
+}
+#battle-hud #battle-top-panel {
+  width: 100% !important;
+  max-width: 600px !important;
+  padding: 12px 18px 14px 18px !important;
+}
+#battle-fish-name {
+  font-size: 18px !important;
+}
+#battle-hud #battle-alert-strip {
+  max-width: 560px !important;
+  font-size: 15px !important;
+}
+#battle-hud #vertical-tension-wrap {
+  right: 36px !important;
+  bottom: 232px !important;
+  gap: 8px !important;
+}
+#battle-hud #vertical-tension-wrap > div:first-child {
+  min-width: 64px !important;
+  padding: 5px 10px !important;
+}
+#tension-pct-text {
+  font-size: 15px !important;
+}
+#tension-status-badge {
+  font-size: 12px !important;
+}
+#vertical-tension-casing {
+  width: 30px !important;
+  height: 270px !important;
+}
+body.ui-frame-tension #tension-bar-shell {
+  width: 72px !important;
+}
+#reel-canvas {
+  right: 28px !important;
+  bottom: 28px !important;
+  width: 180px !important;
+  height: 180px !important;
+}
+#fx-combo {
+  left: 36px !important;
+  top: 120px !important;
+  font-size: 36px !important;
+}
+
+/* ---------------- FORGE MODE (PC 1920x1080 SPLIT LAYOUT) ---------------- */
+#forge-top-bar {
+  padding: 16px 28px !important;
+}
+#forge-bottom-panel {
+  position: absolute !important;
+  top: 68px !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  width: 450px !important;
+  max-width: 42vw !important;
+  padding: 18px 22px 24px 22px !important;
+  background: linear-gradient(180deg, rgba(11, 18, 26, 0.94) 0%, rgba(8, 12, 18, 0.98) 100%) !important;
+  border-left: 1px solid var(--brass-dark) !important;
+  overflow-y: auto !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+}
+#forge-rod-select-strip {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  overflow-x: visible !important;
+  max-height: 176px !important;
+  overflow-y: auto !important;
+  gap: 6px !important;
+  padding-bottom: 2px !important;
+}
+#forge-result-banner {
+  top: 15% !important;
+  left: 0 !important;
+  right: 450px !important;
+  width: auto !important;
+}
+#btn-forge-hit,
+#btn-forge-repair {
+  padding: 15px 16px !important;
+  font-size: 16px !important;
+}
+
+/* ---------------- MODALS & CATCH SHOWCASE (PC 1920x1080) ---------------- */
+#menu-modal {
+  align-items: center !important;
+  padding: 28px !important;
+}
+body.ui-frame-modal #menu-modal-panel,
+#menu-modal-panel {
+  width: min(1040px, 90vw) !important;
+  max-width: 1040px !important;
+  height: min(820px, 86vh) !important;
+  background: linear-gradient(180deg, rgba(22, 32, 42, 0.97) 0%, rgba(12, 19, 26, 0.98) 100%) !important;
+  background-image: linear-gradient(180deg, rgba(22, 32, 42, 0.97) 0%, rgba(12, 19, 26, 0.98) 100%) !important;
+  border: 2px solid var(--brass-bright) !important;
+  border-radius: 12px !important;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.9), inset 0 0 0 1px rgba(232, 207, 155, 0.16) !important;
+  padding: 0 !important;
+  filter: none !important;
+}
+body.ui-frame-modal #modal-header,
+#modal-header {
+  position: relative !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  padding: 16px 24px !important;
+  background: rgba(11, 18, 25, 0.95) !important;
+  border-bottom: 1px solid var(--brass-dark) !important;
+}
+body.ui-frame-modal #modal-title,
+#modal-title {
+  position: static !important;
+  transform: none !important;
+  font-size: 22px !important;
+  margin: 0 !important;
+  min-height: 0 !important;
+}
+body.ui-frame-modal #modal-header-actions,
+#modal-header-actions {
+  width: auto !important;
+  padding: 0 !important;
+  gap: 12px !important;
+}
+body.ui-frame-modal #btn-close-modal,
+#btn-close-modal {
+  position: static !important;
+  width: 38px !important;
+  height: 38px !important;
+}
+body.ui-frame-modal #modal-body,
+#modal-body {
+  padding: 20px 24px !important;
+}
+
+/* Catch Result Modal PC scaling */
+body #catch-modal #catch-stage {
+  max-width: 720px !important;
+}
+body #catch-modal #catch-art img,
+body #catch-modal #catch-art img.wide {
+  width: auto !important;
+  max-width: 82% !important;
+  max-height: 54vh !important;
+  height: auto !important;
+}
+#catch-banner {
+  max-height: 180px !important;
+}
+body #catch-modal #btn-catch-store {
+  max-width: 420px;
+  margin: 0 auto;
+  display: block;
+}
+
+/* Audio & Reset Modals PC sizing */
+body.ui-frame-modal #audio-modal-panel,
+body.ui-frame-modal #reset-modal-panel,
+#audio-modal-panel,
+#reset-modal-panel {
+  max-width: 420px !important;
+  background: linear-gradient(180deg, rgba(24, 34, 43, 0.98) 0%, rgba(14, 20, 27, 0.98) 100%) !important;
+  background-image: none !important;
+  border: 2px solid var(--brass-bright) !important;
+  border-radius: 12px !important;
+  padding: 24px 26px !important;
+  filter: none !important;
+}
+
+/* Toast notifications centered nicely on PC */
+#toast-container {
+  max-width: 520px !important;
+  top: 22px !important;
+}
+
+/* Dev dock tucked cleanly at top-left below header on PC */
+#dev-dock {
+  bottom: auto !important;
+  right: auto !important;
+  top: 112px !important;
+  left: 28px !important;
+  align-items: flex-start !important;
+}
+
+/* Fallback if opened on a narrow window (< 900px) */
+@media (max-width: 899px) {
+  #dock-bottom-bar { flex-direction: column !important; }
+  #dock-nav-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  #btn-set-sail { width: 100% !important; min-height: 52px !important; order: 0; }
+  #forge-bottom-panel { position: relative !important; top: auto !important; width: 100% !important; max-width: 100% !important; border-left: none !important; }
+  #forge-result-banner { right: 0 !important; }
+}
+</style>
+
 </head>
 <body>
   <div id="app-shell">
@@ -1417,15 +1838,15 @@ body #dock-status-panel{padding:16px 22px!important}
       </div>
 
       <!-- Bottom Dock Facility Menu -->
-      <div class="px-3 pb-4 pt-2 pointer-events-auto flex flex-col gap-2">
+      <div id="dock-bottom-bar" class="px-3 pb-4 pt-2 pointer-events-auto flex flex-col gap-2">
         <!-- Prominent Primary CTA: Set Sail -->
         <button id="btn-set-sail" class="dredge-btn-gold w-full py-3.5 text-sm sm:text-base tracking-wide shadow-2xl animate-brass flex items-center justify-center gap-2">
           <span class="hud-icon-slot w-5 h-5" data-ui-icon="sail"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="5" r="3"></circle><line x1="12" y1="22" x2="12" y2="8"></line><path d="M5 12H2a10 10 0 0 0 20 0h-3"></path></svg></span>
           <span id="btn-set-sail-text">출항하기 (에메랄드 강)</span>
         </button>
 
-        <!-- 2x3 Clean Nautical Facility Grid -->
-        <div class="grid grid-cols-3 gap-1.5">
+        <!-- 6-Button PC Nautical Facility Strip -->
+        <div id="dock-nav-grid" class="grid grid-cols-3 gap-1.5">
           <button data-tab="cargo" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 relative hover:border-[#e8cf9b]">
             <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="cargo"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg></span>
             <span class="text-[11px] font-bold text-[#f0e7d5]">판매</span>
@@ -1509,7 +1930,7 @@ body #dock-status-panel{padding:16px 22px!important}
 
           <div id="minimap-frame-wrap" class="dredge-panel p-1 flex flex-col items-center relative pointer-events-auto shrink-0">
             <div id="minimap-ring-box" class="relative flex items-center justify-center">
-              <canvas id="minimap-canvas" width="100" height="100" class="w-[82px] h-[82px] rounded-[4px] block"></canvas>
+              <canvas id="minimap-canvas" width="160" height="160" class="w-[136px] h-[136px] rounded-[4px] block"></canvas>
               <div id="minimap-frame-overlay" class="ui-frame-overlay rounded-[6px]"></div>
             </div>
             <div id="minimap-status" class="text-[9px] text-[#93a3ad] font-semibold mt-0.5 truncate max-w-[92px]">북쪽 ▲ 심해</div>
@@ -1539,25 +1960,26 @@ body #dock-status-panel{padding:16px 22px!important}
             <span>시간대</span><span id="label-sail-time" class="text-[#e8cf9b]">낮</span>
           </button>
           <div class="grid grid-cols-2 gap-1.5">
-            <button id="btn-viewport-toggle" class="dredge-btn py-1.5 text-[11px] font-bold">세로 모드</button>
+            <button id="btn-viewport-toggle" class="dredge-btn py-1.5 text-[11px] font-bold">16:9 고정</button>
             <button id="btn-sail-audio" class="dredge-btn py-1.5 text-[11px] font-bold flex items-center justify-center gap-1"><span class="hud-icon-slot w-3.5 h-3.5" data-ui-icon="audio">🔊</span><span>사운드</span></button>
           </div>
         </div>
       </div>
 
-      <!-- Bottom-Left: Isolated 360° Virtual Joystick -->
-      <div id="joystick-zone" class="absolute bottom-5 left-4 z-[45] pointer-events-auto" style="touch-action: none;">
-        <div id="joystick-base">
-          <div class="joy-dir-label absolute top-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel font-bold text-[#b59867] pointer-events-none">N</div>
-          <div class="joy-dir-label absolute bottom-1 left-1/2 -translate-x-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">S</div>
-          <div class="joy-dir-label absolute left-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">W</div>
-          <div class="joy-dir-label absolute right-1.5 top-1/2 -translate-y-1/2 text-[9px] font-cinzel text-[#93a3ad]/60 pointer-events-none">E</div>
-          <div id="joystick-knob"></div>
-        </div>
+      <!-- Bottom-Left: Hidden Joystick (kept in DOM for compatibility) + PC Keyboard Controls Guide -->
+      <div id="joystick-zone" class="hidden" style="display:none;">
+        <div id="joystick-base"><div id="joystick-knob"></div></div>
+      </div>
+      <div id="pc-key-hints" class="absolute bottom-7 left-7 z-[40] pointer-events-none">
+        <span><kbd>WASD</kbd><kbd>방향키</kbd>항해</span>
+        <span class="opacity-35">|</span>
+        <span><kbd>SPACE</kbd>낚시 / 릴 감기</span>
+        <span class="opacity-35">|</span>
+        <span><kbd>A</kbd><kbd>D</kbd>대쉬 반격</span>
       </div>
 
       <!-- Bottom-Right: Compact Circular Bait Slot + Clean Cast Button -->
-      <div class="absolute bottom-5 right-4 z-[40] pointer-events-auto flex items-end gap-3">
+      <div id="sail-action-cluster" class="absolute bottom-5 right-4 z-[40] pointer-events-auto flex items-end gap-3">
         <button id="btn-sail-bait" class="dredge-btn" title="미끼 변경">
           <div class="sail-bait-circle">
             <span class="hud-icon-slot w-6 h-6 text-lg" data-ui-icon="bait">🪱</span>
@@ -1591,7 +2013,7 @@ body #dock-status-panel{padding:16px 22px!important}
         </div>
 
         <button id="btn-bite-banner" class="hidden pointer-events-auto px-8 py-4 rounded-2xl border-2 border-[#fff4d4] shadow-[0_0_32px_rgba(226,164,59,0.85)] animate-bounce cursor-pointer" style="background: linear-gradient(180deg, #b83b32 0%, #7a211b 100%);">
-          <div class="text-[26px] font-black text-[#facc15] tracking-wider drop-shadow">⚡ 입질! 지금 터치!</div>
+          <div class="text-[26px] font-black text-[#facc15] tracking-wider drop-shadow">⚡ 입질! SPACE / 클릭!</div>
         </button>
       </div>
       <div class="h-16"></div>
@@ -1663,7 +2085,7 @@ body #dock-status-panel{padding:16px 22px!important}
       </div>
 
       <!-- Bottom-Right 142x142 Translucent Rotating Reel (NO box, NO instruction text) -->
-      <canvas id="reel-canvas" width="142" height="142" class="absolute pointer-events-none transition-opacity duration-150" style="right: 14px; bottom: 20px; width: 142px; height: 142px; opacity: 0.72;"></canvas>
+      <canvas id="reel-canvas" width="180" height="180" class="absolute pointer-events-none transition-opacity duration-150" style="right: 28px; bottom: 28px; width: 180px; height: 180px; opacity: 0.78;"></canvas>
     </div>
 
 
@@ -3178,14 +3600,14 @@ body #dock-status-panel{padding:16px 22px!important}
     boatVisual.add(boatModelHolder, captainHolder);
     let boatSpriteRef = null;
 
-    // GLB 모델 설정: 방향/크기/선장·낚싯대 위치가 어긋나면 여기만 수정
+    // GLB 모델 설정: 방향/크기/선장·낚싯대 위치 (PC 16:9 와이드 기준 최적화)
     const GLB_CFG = {
       boatYaw: -Math.PI / 2,
       captainYaw: Math.PI, captainHeight: 3.0, captainPos: [0, 0.4, -0.6],
-      rodLength: 5.8, rodPos: [0.30, -1.56, -2.02], rodPitch: -0.58, rodYaw: 0
+      rodLength: 5.5, rodPos: [0.34, -1.52, -2.08], rodPitch: -0.58, rodYaw: 0
     };
 
-    // 1인칭 3D 낚싯대 GLB 리그 (카메라에 부착되어 낚시 모드에서만 표시)
+    // 1인칭 3D 낚싯대 GLB 리그 (카메라에 부착되어 낚시 모드에서만 표시 + 강화 2단계 오오라 쉘 포함)
     scene.add(camera);
     const fishingRodRig = new THREE.Group();
     fishingRodRig.visible = false;
@@ -3193,6 +3615,9 @@ body #dock-status-panel{padding:16px 22px!important}
     const rodFillLight = new THREE.PointLight(0xfff5e0, 0.0, 12);
     rodFillLight.position.set(0.9, 0.9, -0.4);
     camera.add(rodFillLight);
+    const rodAuraLight = new THREE.PointLight(0xfacc15, 0.0, 10);
+    rodAuraLight.position.set(0.3, -0.2, -3.2);
+    camera.add(rodAuraLight);
     const rodModelHolder = new THREE.Group();
     fishingRodRig.add(rodModelHolder);
     const rodRigU = { uBend: { value: 0 }, uLateral: { value: 0 }, uShake: { value: 0 }, uT: { value: 0 } };
@@ -3200,17 +3625,27 @@ body #dock-status-panel{padding:16px 22px!important}
     const _rodTipWorld = new THREE.Vector3();
     let rodGlbReady = false;
     let rodWrapRef = null;
+    let rodBaseMats = [];
+    let rodAuraInnerMeshes = [];
+    let rodAuraOuterMeshes = [];
 
-    function rigRod(mesh, minY, spanY) {
+    function rigRod(mesh, minY, spanY, expandAmt = 0.0, centerXZ = null) {
       const mat = mesh.material;
       if (!mat || mat.userData.rodRigged) return;
       mat.userData.rodRigged = true;
       mesh.frustumCulled = false;
       const uMinY = { value: minY }, uSpanY = { value: Math.max(0.001, spanY) };
+      const uExpand = { value: expandAmt };
+      const uCenterXZ = { value: centerXZ || new THREE.Vector2(0, 0) };
       mat.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, rodRigU, { uMinY, uSpanY });
-        sh.vertexShader = 'uniform float uBend, uLateral, uShake, uT, uMinY, uSpanY;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+        Object.assign(sh.uniforms, rodRigU, { uMinY, uSpanY, uExpand, uCenterXZ });
+        sh.vertexShader = 'uniform float uBend, uLateral, uShake, uT, uMinY, uSpanY, uExpand; uniform vec2 uCenterXZ;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
           {
+            if (uExpand > 0.0) {
+              vec2 rad = transformed.xz - uCenterXZ;
+              float rLen = length(rad);
+              if (rLen > 0.0001) transformed.xz += (rad / rLen) * uExpand;
+            }
             float h = clamp((transformed.y - uMinY) / uSpanY, 0.0, 1.0);
             float h2 = h * h;
             transformed.z -= h2 * uBend * uSpanY * 0.22;
@@ -3228,6 +3663,9 @@ body #dock-status-panel{padding:16px 22px!important}
       rodModelHolder.userData.want = url;
       rodGlbReady = false;
       rodWrapRef = null;
+      rodBaseMats = [];
+      rodAuraInnerMeshes = [];
+      rodAuraOuterMeshes = [];
       rodModelHolder.clear();
       glbCache[url] ||= expandCandidates([url]).reduce((prev, u) => prev.then(g => g || gltfLoader.loadAsync(u).catch(() => null)), Promise.resolve(null));
       glbCache[url].then(g => {
@@ -3236,7 +3674,6 @@ body #dock-status-panel{padding:16px 22px!important}
         m.position.set(0, 0, 0); m.rotation.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
         let box = new THREE.Box3().setFromObject(m);
         let dim = box.getSize(new THREE.Vector3());
-        // 가장 긴 축을 Y축(위쪽)으로 자동 정렬
         if (dim.x >= dim.y && dim.x >= dim.z) {
           m.rotation.z = Math.PI / 2;
         } else if (dim.z >= dim.y && dim.z >= dim.x) {
@@ -3250,14 +3687,46 @@ body #dock-status-panel{padding:16px 22px!important}
         m.scale.set(k * 0.65, k, k * 0.65);
         m.position.set(-center.x * k * 0.65, -box.min.y * k, -center.z * k * 0.65);
 
+        const meshesToAugment = [];
         m.traverse(o => {
-          if (o.isMesh && o.geometry) {
-            o.material = Array.isArray(o.material) ? o.material.map(mt => mt.clone()) : o.material.clone();
-            o.geometry.computeBoundingBox();
-            const gbb = o.geometry.boundingBox;
-            const span = Math.max(0.001, gbb.max.y - gbb.min.y);
-            if (!Array.isArray(o.material)) rigRod(o, gbb.min.y, span);
+          if (o.isMesh && o.geometry) meshesToAugment.push(o);
+        });
+
+        meshesToAugment.forEach(o => {
+          o.material = Array.isArray(o.material) ? o.material.map(mt => mt.clone()) : o.material.clone();
+          o.geometry.computeBoundingBox();
+          const gbb = o.geometry.boundingBox;
+          const span = Math.max(0.001, gbb.max.y - gbb.min.y);
+          const gc = gbb.getCenter(new THREE.Vector3());
+          const cXZ = new THREE.Vector2(gc.x, gc.z);
+
+          if (!Array.isArray(o.material)) {
+            rigRod(o, gbb.min.y, span, 0.0, cXZ);
+            rodBaseMats.push(o.material);
+          } else {
+            o.material.forEach(mt => rodBaseMats.push(mt));
           }
+
+          // 1단계/2단계 실루엣 밀착형 오오라 쉘 생성 (낚싯대와 100% 동일하게 휘어짐)
+          const innerMat = new THREE.MeshBasicMaterial({
+            color: 0xfacc15, transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+          });
+          const innerMesh = new THREE.Mesh(o.geometry, innerMat);
+          innerMesh.visible = false;
+          rigRod(innerMesh, gbb.min.y, span, span * 0.011, cXZ);
+          o.add(innerMesh);
+          rodAuraInnerMeshes.push(innerMesh);
+
+          const outerMat = new THREE.MeshBasicMaterial({
+            color: 0xfacc15, transparent: true, opacity: 0,
+            blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+          });
+          const outerMesh = new THREE.Mesh(o.geometry, outerMat);
+          outerMesh.visible = false;
+          rigRod(outerMesh, gbb.min.y, span, span * 0.025, cXZ);
+          o.add(outerMesh);
+          rodAuraOuterMeshes.push(outerMesh);
         });
 
         const wrap = new THREE.Group();
@@ -3574,6 +4043,25 @@ body #dock-status-panel{padding:16px 22px!important}
       audio.init(); keys[e.code] = true;
       if (e.shiftKey && e.code === 'KeyD') { e.preventDefault(); activateDevMode(); return; }
 
+      if (e.code === 'Escape') {
+        const audioM = document.getElementById('audio-modal');
+        if (!audioM.classList.contains('hidden')) { audioM.classList.add('hidden'); audioM.classList.remove('flex'); return; }
+        const resetM = document.getElementById('reset-modal');
+        if (!resetM.classList.contains('hidden')) { resetM.classList.add('hidden'); resetM.classList.remove('flex'); return; }
+        if (isModalOpen) { closeModal(); return; }
+        if (folderOpen) { setFolderOpen(false); return; }
+        if (forgeActive) { closeForge(); return; }
+      }
+
+      if (forgeActive && e.code === 'Space') {
+        e.preventDefault();
+        const repBtn = document.getElementById('btn-forge-repair');
+        const hitBtn = document.getElementById('btn-forge-hit');
+        if (repBtn && !repBtn.classList.contains('hidden') && !repBtn.disabled) repBtn.click();
+        else if (hitBtn && !hitBtn.classList.contains('hidden') && !hitBtn.disabled) hitBtn.click();
+        return;
+      }
+
       if (gameState === 'FISHING') {
         if (e.code === 'Space') { e.preventDefault(); handleFishingActionDown(); }
         if (fishing.dashDir) {
@@ -3626,9 +4114,14 @@ body #dock-status-panel{padding:16px 22px!important}
       touchStartX: null
     };
 
+    function getFishingTrackW(w, h) {
+      return Math.min(w * 0.72, h * 0.98);
+    }
     function pointerToNormX(clientX) {
       const rect = appShell.getBoundingClientRect();
-      return Math.max(-0.90, Math.min(0.90, (((clientX - rect.left) / rect.width) * 2 - 1) * 1.15));
+      const tw = getFishingTrackW(rect.width, rect.height);
+      const nx = (clientX - (rect.left + rect.width * 0.5)) / Math.max(1, tw * 0.5);
+      return Math.max(-0.92, Math.min(0.92, nx));
     }
 
     fishCanvas.addEventListener('pointerdown', (e) => {
@@ -4231,7 +4724,7 @@ body #dock-status-panel{padding:16px 22px!important}
       const w = fishCanvas.width, h = fishCanvas.height;
       fCtx.clearRect(0, 0, w, h);
       const t = performance.now() * 0.005;
-      const trackW = w * 0.78;
+      const trackW = getFishingTrackW(w, h);
       const toX = (nx) => w * 0.5 + nx * (trackW * 0.5);
 
       // Clamp Fish Shadow Y comfortably in the upper-middle water surface (36% ~ 58%)
@@ -4245,7 +4738,7 @@ body #dock-status-panel{padding:16px 22px!important}
         const tip3d = getRodGlbTip2D(w, h);
         const lineStartX = tip3d ? tip3d.x : w * 0.5;
         const lineStartY = tip3d ? tip3d.y : h * 0.92;
-        const bobSize = Math.min(72, Math.max(54, w * 0.14));
+        const bobSize = Math.min(78, Math.max(56, h * 0.085));
 
         let bobX = w * 0.5;
         let bobY = h * 0.50;
@@ -4406,11 +4899,62 @@ body #dock-status-panel{padding:16px 22px!important}
         fCtx.lineWidth = fishing.tension > 84 ? 2.4 : 1.5; fCtx.stroke();
 
         if (!tip3d) {
+          // 2D 낚싯대 강화 2단계 오오라 (낚시 모드에서도 강화 외관 그대로 적용)
+          const rLv = getEnhanceLv('rods', eqRod.id);
+          const rBrk = isBroken('rods', eqRod.id);
+          const rTier = getEnhanceTier(rLv);
+          if (!rBrk && rLv > 0) {
+            const elapsedSec = performance.now() * 0.001;
+            const pulse = 0.88 + Math.sin(elapsedSec * (rTier.stage === 2 ? 5.0 : 3.2)) * 0.12;
+            const hue1 = (elapsedSec * 65) % 360;
+            let strokePrimary = rTier.primary;
+            let strokeDeep = rTier.deep;
+            let strokeHi = rTier.highlight;
+            if (rTier.aurora) {
+              const g1 = fCtx.createLinearGradient(baseX, baseY, tipX, tipY);
+              g1.addColorStop(0, `hsl(${hue1}, 95%, 64%)`);
+              g1.addColorStop(0.5, `hsl(${(hue1 + 120) % 360}, 95%, 62%)`);
+              g1.addColorStop(1, `hsl(${(hue1 + 240) % 360}, 95%, 68%)`);
+              strokePrimary = g1;
+              strokeDeep = `hsl(${(hue1 + 120) % 360}, 90%, 54%)`;
+              strokeHi = `hsl(${(hue1 + 240) % 360}, 100%, 82%)`;
+            }
+            fCtx.save();
+            fCtx.globalCompositeOperation = 'lighter';
+            fCtx.lineCap = 'round';
+            if (rTier.stage === 1) {
+              fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+              fCtx.strokeStyle = strokePrimary;
+              fCtx.shadowColor = rTier.aurora ? `hsl(${hue1}, 95%, 64%)` : rTier.primary;
+              fCtx.shadowBlur = 16 * pulse;
+              fCtx.globalAlpha = 0.52 * pulse;
+              fCtx.lineWidth = 18;
+              fCtx.stroke();
+            } else {
+              fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+              fCtx.strokeStyle = strokeDeep;
+              fCtx.shadowColor = strokeDeep;
+              fCtx.shadowBlur = 32 * pulse;
+              fCtx.globalAlpha = 0.62 * pulse;
+              fCtx.lineWidth = 30;
+              fCtx.stroke();
+
+              fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+              fCtx.strokeStyle = strokePrimary;
+              fCtx.shadowColor = strokeHi;
+              fCtx.shadowBlur = 14 * pulse;
+              fCtx.globalAlpha = 0.78 * pulse;
+              fCtx.lineWidth = 17;
+              fCtx.stroke();
+            }
+            fCtx.restore();
+          }
+
           const rodImg = assets.getPlayImage(eqRod.img);
           if (rodImg && rodImg._horizStrip) {
             const strip = rodImg._horizStrip;
             const segs = 22;
-            const T = Math.min(34, w * 0.082);
+            const T = Math.min(38, Math.max(24, h * 0.042));
             for (let i = 0; i < segs; i++) {
               const t0 = i / segs, t1 = (i + 1) / segs;
               const thickness = T * (1.0 - 0.72 * t0);
@@ -4430,8 +4974,8 @@ body #dock-status-panel{padding:16px 22px!important}
             }
           } else {
             fCtx.beginPath(); fCtx.moveTo(baseX, baseY); fCtx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
-            fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 10; fCtx.lineCap = 'round'; fCtx.stroke();
-            fCtx.strokeStyle = eqRod.color; fCtx.lineWidth = 6.5; fCtx.stroke();
+            fCtx.strokeStyle = '#080e13'; fCtx.lineWidth = 11; fCtx.lineCap = 'round'; fCtx.stroke();
+            fCtx.strokeStyle = eqRod.color; fCtx.lineWidth = 7; fCtx.stroke();
           }
         }
       }
@@ -4470,7 +5014,7 @@ body #dock-status-panel{padding:16px 22px!important}
         rCtx.globalAlpha = fishing.reeling ? 0.98 : 0.82;
         if (inCrit) { rCtx.shadowColor = '#facc15'; rCtx.shadowBlur = 14; }
         else if (inDanger) { rCtx.shadowColor = '#ef4444'; rCtx.shadowBlur = 16; }
-        const bSz = 136;
+        const bSz = w * 0.95;
         rCtx.drawImage(uiAssets.reelBezelImg, -bSz / 2, -bSz / 2, bSz, bSz);
         rCtx.restore();
       }
@@ -4485,19 +5029,20 @@ body #dock-status-panel{padding:16px 22px!important}
       rCtx.rotate(fishing.reelAngle);
 
       if (img) {
-        const sz = hudImg ? 118 : 110;
+        const sz = hudImg ? w * 0.83 : w * 0.78;
         rCtx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
       } else {
-        rCtx.beginPath(); rCtx.arc(0, 0, 54, 0, Math.PI * 2);
+        const rr = w * 0.38;
+        rCtx.beginPath(); rCtx.arc(0, 0, rr, 0, Math.PI * 2);
         rCtx.fillStyle = '#131d25'; rCtx.fill();
-        rCtx.lineWidth = 4.5; rCtx.strokeStyle = eqReel.color; rCtx.stroke();
+        rCtx.lineWidth = 5; rCtx.strokeStyle = eqReel.color; rCtx.stroke();
         for (let i = 0; i < 6; i++) {
           const a = (i / 6) * Math.PI * 2;
-          rCtx.beginPath(); rCtx.moveTo(0, 0); rCtx.lineTo(Math.cos(a) * 46, Math.sin(a) * 46);
-          rCtx.strokeStyle = '#8f7447'; rCtx.lineWidth = 3.2; rCtx.stroke();
+          rCtx.beginPath(); rCtx.moveTo(0, 0); rCtx.lineTo(Math.cos(a) * (rr * 0.85), Math.sin(a) * (rr * 0.85));
+          rCtx.strokeStyle = '#8f7447'; rCtx.lineWidth = 3.5; rCtx.stroke();
         }
-        rCtx.beginPath(); rCtx.arc(0, 0, 16, 0, Math.PI * 2); rCtx.fillStyle = '#b59867'; rCtx.fill();
-        rCtx.beginPath(); rCtx.arc(40, 0, 9, 0, Math.PI * 2); rCtx.fillStyle = '#f0e7d5'; rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(0, 0, rr * 0.30, 0, Math.PI * 2); rCtx.fillStyle = '#b59867'; rCtx.fill();
+        rCtx.beginPath(); rCtx.arc(rr * 0.74, 0, rr * 0.17, 0, Math.PI * 2); rCtx.fillStyle = '#f0e7d5'; rCtx.fill();
       }
       rCtx.restore();
     }
@@ -4585,12 +5130,12 @@ body #dock-status-panel{padding:16px 22px!important}
         <div class="text-[10px] text-[#e8cf9b]">${label ? e.name : (e.on ? '장착 중 · ' : '') + e.sub}</div></button>`;
     }
     function renderGear() {
-      if (!gearPage) return `<div class="text-xs text-center text-[#93a3ad] mb-2">종합 장비력 ${getGearPower()}</div><div class="grid grid-cols-2 gap-2">` +
+      if (!gearPage) return `<div class="text-sm font-bold text-center text-[#e8cf9b] mb-3">종합 장비력 ${getGearPower()}</div><div class="grid grid-cols-2 md:grid-cols-3 gap-3">` +
         Object.entries(GEAR_PAGES).map(([k, t]) => { const l = gearEntries(k); return gearCard(l.find(e => e.on) || l[0], `window._gearPage('${k}')`, `📁 ${t}`); }).join('') + `</div>`;
       const tab = (k, t, gold) => `<button onclick="window._gearPage('${k}')" class="${gold ? 'dredge-btn-gold' : 'dredge-btn'} px-2.5 py-1.5 text-xs font-bold">${t}</button>`;
       return `<div class="sticky -top-3 z-10 -mx-3 -mt-3 mb-2 px-3 py-2 flex flex-wrap gap-1.5 bg-[#10181f] border-b border-[#8f7447]">
         ${tab('', '← 뒤로')}${Object.entries(GEAR_PAGES).map(([k, t]) => tab(k, t, k === gearPage)).join('')}</div>
-        <div class="grid grid-cols-2 gap-2">${gearEntries(gearPage).map(e => gearCard(e, e.act)).join('')}</div>`;
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">${gearEntries(gearPage).map(e => gearCard(e, e.act)).join('')}</div>`;
     }
     window._gearPage = p => { gearPage = p || null; renderModalBody(); document.getElementById('modal-body').scrollTop = 0; };
     window._gearBait = id => { state.equippedBait = id; saveState(); updateHUD(); renderModalBody(); };
@@ -4615,7 +5160,7 @@ body #dock-status-panel{padding:16px 22px!important}
           return scenes[id] || scenes.lake;
         };
 
-        el.innerHTML = `<div class="flex flex-col gap-2">` + MAPS.map((m, idx) => {
+        el.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 gap-3">` + MAPS.map((m, idx) => {
           const unl = state.devMode || state.level >= m.unlockLv;
           const cur = state.currentMapId === m.id;
           const thumbUrl = uiAssets.mapThumbs[m.id];
@@ -4678,7 +5223,7 @@ body #dock-status-panel{padding:16px 22px!important}
               </div>
             </div>`;
           }).join('');
-          el.innerHTML = `<div class="grid grid-cols-5 gap-1 mb-3">${tabs}</div><div class="flex flex-col gap-2">${cards}</div>`;
+          el.innerHTML = `<div class="grid grid-cols-5 gap-2 mb-4">${tabs}</div><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${cards}</div>`;
         } else {
           const fb = { rods: '🎣', reels: '⚙️', lines: '🧵', boats: '⛵' }[activeShopCat];
           const cards = SHOP_ITEMS[activeShopCat].map(it => {
@@ -4698,7 +5243,7 @@ body #dock-status-panel{padding:16px 22px!important}
                 : `<button onclick="window._buyItem('${activeShopCat}','${it.id}')" ${can ? '' : 'disabled'} class="${can ? 'dredge-btn-gold' : 'dredge-btn'} px-3 py-1.5 text-xs shrink-0">${it.price.toLocaleString()}G</button>`}
             </div>`;
           }).join('');
-          el.innerHTML = `<div class="grid grid-cols-5 gap-1 mb-3">${tabs}</div><div class="flex flex-col gap-2">${cards}</div>`;
+          el.innerHTML = `<div class="grid grid-cols-5 gap-2 mb-4">${tabs}</div><div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">${cards}</div>`;
         }
       } else if (activeTab === 'gear') {
         el.innerHTML = renderGear();
@@ -4751,7 +5296,7 @@ body #dock-status-panel{padding:16px 22px!important}
           </div>
           ${jobsHtml}
           ${state.cargo.length === 0 ? `<div class="text-center py-8 text-xs text-[#93a3ad]">어창이 비어 있습니다.</div>`
-            : `<div class="flex flex-col gap-2">` + state.cargo.map((c, idx) => {
+            : `<div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">` + state.cargo.map((c, idx) => {
               const p = Math.round(c.price * cap.goldMult);
               return `<div class="dredge-card p-2.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
@@ -4815,7 +5360,7 @@ body #dock-status-panel{padding:16px 22px!important}
             <div class="text-[9px] text-[#93a3ad]">${rec ? `${rec.maxCm}cm` : `힘 ${f.reqPower}`}</div>
           </div>`;
         }).join('');
-        el.innerHTML = `<div class="text-xs font-bold text-[#e8cf9b] mb-2">어류 도감 진행도: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div>${dexDetail()}<div class="grid grid-cols-3 gap-1.5">${cards}</div>`;
+        el.innerHTML = `<div class="text-xs font-bold text-[#e8cf9b] mb-2">어류 도감 진행도: ${cnt} / ${FISH_DB.length}</div><div class="flex flex-wrap gap-1 mb-3">${mBtns}</div>${dexDetail()}<div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5">${cards}</div>`;
       }
     }
 
@@ -5016,8 +5561,8 @@ body #dock-status-panel{padding:16px 22px!important}
     document.getElementById('btn-catch-store').addEventListener('click', storeCaughtFish);
 
     document.getElementById('btn-viewport-toggle').addEventListener('click', (e) => {
-      const wide = appShell.classList.toggle('wide-mode');
-      e.target.textContent = wide ? '와이드 모드' : '세로 모드';
+      const fixed = appShell.classList.toggle('ratio-16-9');
+      e.target.textContent = fixed ? '전체 화면' : '16:9 고정';
     });
 
     // Dev Panel Buttons
@@ -5324,7 +5869,7 @@ body #dock-status-panel{padding:16px 22px!important}
         camera.lookAt(camLook);
       }
 
-      // 3D 낚싯대 GLB 애니메이션 업데이트
+      // 3D 낚싯대 GLB 애니메이션 & 강화 2단계 외관 오오라 실시간 적용
       const showRod3D = (gameState === 'FISHING' && rodGlbReady);
       fishingRodRig.visible = showRod3D;
       rodFillLight.intensity = showRod3D ? 1.15 : 0.0;
@@ -5348,11 +5893,51 @@ body #dock-status-panel{padding:16px 22px!important}
         rodRigU.uLateral.value += (tgtLat - rodRigU.uLateral.value) * Math.min(1, dt * 14);
         rodRigU.uShake.value = tgtShake;
         fishingRodRig.position.set(
-          GLB_CFG.rodPos[0] + fishing.rodX * 0.32,
+          GLB_CFG.rodPos[0] + fishing.rodX * 0.42,
           GLB_CFG.rodPos[1] - Math.min(0.18, rodRigU.uBend.value * 0.08),
           GLB_CFG.rodPos[2]
         );
         fishingRodRig.rotation.set(-castPitch, -fishing.rodX * 0.24, -fishing.rodX * 0.18);
+
+        // 강화 단계 오오라 적용 (1단계: 얇은 빛 / 2단계: 진한 2겹 빛 / 마스터: 오로라)
+        const eqRodId = state.equipped.rods;
+        const rLv = getEnhanceLv('rods', eqRodId);
+        const rBrk = isBroken('rods', eqRodId);
+        const rTier = getEnhanceTier(rLv);
+        if (!rBrk && rLv > 0) {
+          const pulse = 0.88 + Math.sin(elapsed * (rTier.stage === 2 ? 5.0 : 3.2)) * 0.12;
+          const auraC = new THREE.Color(rTier.primary);
+          const deepC = new THREE.Color(rTier.deep);
+          if (rTier.aurora) {
+            auraC.setHSL((elapsed * 0.20) % 1, 0.92, 0.62);
+            deepC.setHSL((elapsed * 0.20 + 0.33) % 1, 0.90, 0.52);
+          }
+          rodAuraLight.color.copy(auraC);
+          rodAuraLight.intensity = (rTier.stage === 2 ? 2.4 : 1.1) * pulse;
+          rodBaseMats.forEach(mt => {
+            if (mt && mt.emissive) {
+              mt.emissive.copy(auraC);
+              mt.emissiveIntensity = (rTier.stage === 2 ? 0.34 : 0.15) * pulse;
+            }
+          });
+          rodAuraInnerMeshes.forEach(im => {
+            im.visible = true;
+            im.material.color.copy(auraC);
+            im.material.opacity = (rTier.stage === 2 ? 0.46 : 0.26) * pulse;
+          });
+          rodAuraOuterMeshes.forEach(om => {
+            om.visible = rTier.stage === 2;
+            om.material.color.copy(deepC);
+            om.material.opacity = 0.24 * pulse;
+          });
+        } else {
+          rodAuraLight.intensity = 0.0;
+          rodBaseMats.forEach(mt => { if (mt && mt.emissive) mt.emissiveIntensity = 0; });
+          rodAuraInnerMeshes.forEach(im => { im.visible = false; });
+          rodAuraOuterMeshes.forEach(om => { om.visible = false; });
+        }
+      } else {
+        rodAuraLight.intensity = 0.0;
       }
 
       if (forgeActive) tickForge2D(dt, elapsed);
@@ -5362,7 +5947,7 @@ body #dock-status-panel{padding:16px 22px!important}
 
 
     // =========================================================================
-    // 13. 2D FORGE WORKSHOP ENGINE (PNG ROD + 2D SILHOUETTE AURA + HAMMER)
+    // 13. 2D FORGE WORKSHOP ENGINE (PC 1920x1080 SPLIT + CLEAN SILHOUETTE AURA)
     // =========================================================================
     let forgeActive = false;
     let forgeSelectedRodId = state.equipped.rods || 'rod_1';
@@ -5372,9 +5957,7 @@ body #dock-status-panel{padding:16px 22px!important}
     const forgeSilCanvas = document.createElement('canvas');
     const forgeSilCtx = forgeSilCanvas.getContext('2d');
     const forgeParticles = [];
-    const forgeRings = [];
-    const forgeEmbers = [];
-    const forgeAuraMotes = [];
+    const forgeBreakSmoke = [];
     let forgeAnim = {
       swinging: false,
       t: 0,
@@ -5387,7 +5970,7 @@ body #dock-status-panel{padding:16px 22px!important}
 
     function preloadForgeRodPng(rodId) {
       if (forgeRodPngs[rodId] !== undefined) return;
-      forgeRodPngs[rodId] = null; // loading sentinel
+      forgeRodPngs[rodId] = null;
       const rod = SHOP_ITEMS.rods.find(x => x.id === rodId);
       if (!rod) return;
       const base = rod.img.split('/').pop();
@@ -5454,25 +6037,24 @@ body #dock-status-panel{padding:16px 22px!important}
       SHOP_ITEMS.rods.forEach(r => preloadForgeRodPng(r.id));
     }
 
-    function spawnForgeSparks(colorHex, count = 28, cx = null, cy = null) {
+    function spawnForgeSparks(colorHex, count = 26, cx = null, cy = null) {
       const w = appShell.clientWidth, h = appShell.clientHeight;
-      const sx = cx !== null ? cx : w * 0.5;
-      const sy = cy !== null ? cy : h * 0.30;
+      const sx = cx !== null ? cx : (w >= 900 ? (w - 450) * 0.5 : w * 0.5);
+      const sy = cy !== null ? cy : h * 0.45;
       for (let i = 0; i < count; i++) {
         const ang = Math.random() * Math.PI * 2;
-        const spd = 85 + Math.random() * 260;
+        const spd = 120 + Math.random() * 340;
         forgeParticles.push({
-          x: sx + (Math.random() - 0.5) * 26,
-          y: sy + (Math.random() - 0.5) * 18,
+          x: sx + (Math.random() - 0.5) * 32,
+          y: sy + (Math.random() - 0.5) * 20,
           vx: Math.cos(ang) * spd,
-          vy: Math.sin(ang) * spd - 95,
+          vy: Math.sin(ang) * spd - 110,
           size: 2.5 + Math.random() * 4.5,
           color: colorHex,
-          life: 0.45 + Math.random() * 0.45,
-          maxLife: 0.9
+          life: 0.35 + Math.random() * 0.38,
+          maxLife: 0.75
         });
       }
-      forgeRings.push({ x: sx, y: sy, r: 14, maxR: Math.min(w * 0.42, 165), color: colorHex, life: 0.42, maxLife: 0.42 });
     }
 
     function renderForgeUI() {
@@ -5482,7 +6064,8 @@ body #dock-status-panel{padding:16px 22px!important}
         const lv = getEnhanceLv('rods', r.id);
         const brk = isBroken('rods', r.id);
         const sel = r.id === forgeSelectedRodId;
-        return `<button onclick="window._forgeSelectRod('${r.id}')" class="px-2.5 py-1.5 rounded text-[10.5px] font-bold shrink-0 border ${sel ? 'bg-[#2a3b47] border-[#f3dfb3] text-[#f3dfb3]' : 'bg-[#121a22] border-[#5a482c] text-[#93a3ad]'}">${r.name} <span class="${brk ? 'text-[#f87171]' : 'text-[#e8cf9b]'}">${brk ? '파손' : '+' + lv}</span></button>`;
+        const eq = state.equipped.rods === r.id;
+        return `<button onclick="window._forgeSelectRod('${r.id}')" class="px-2.5 py-2 rounded text-left text-[11.5px] font-bold border transition-all ${sel ? 'bg-[#2a3b47] border-[#f3dfb3] text-[#f3dfb3]' : 'bg-[#121a22] border-[#5a482c] text-[#93a3ad] hover:border-[#b59867]'}"><div class="flex items-center justify-between gap-1"><span class="truncate">${eq ? '★ ' : ''}${r.name}</span><span class="${brk ? 'text-[#f87171]' : 'text-[#e8cf9b]'} shrink-0">${brk ? '파손' : '+' + lv}</span></div></button>`;
       }).join('');
 
       const rod = SHOP_ITEMS.rods.find(x => x.id === forgeSelectedRodId) || SHOP_ITEMS.rods[0];
@@ -5508,7 +6091,7 @@ body #dock-status-panel{padding:16px 22px!important}
       const fSlots = document.getElementById('forge-fever-slots');
       fSlots.innerHTML = Array.from({ length: 10 }, (_, i) => {
         const on = i < feverCnt;
-        return `<div class="h-2.5 rounded-sm ${on ? (isFever ? 'bg-gradient-to-r from-[#facc15] via-[#34d399] to-[#a855f7]' : 'bg-[#facc15]') : 'bg-[#1a2530]'}"></div>`;
+        return `<div class="h-3 rounded-sm ${on ? (isFever ? 'bg-gradient-to-r from-[#facc15] via-[#34d399] to-[#a855f7]' : 'bg-[#facc15]') : 'bg-[#1a2530]'}"></div>`;
       }).join('');
       document.getElementById('forge-fever-count').textContent = isFever ? 'FEVER 발동!' : `${feverCnt} / 10`;
       document.getElementById('forge-fever-label').textContent = isFever ? '✨ 황금 텐션 (파괴 면역)' : '황금 텐션 (피버)';
@@ -5536,13 +6119,13 @@ body #dock-status-panel{padding:16px 22px!important}
         hitBtn.classList.add('hidden');
         repBtn.classList.remove('hidden');
         const repCost = getRepairCost('rods', rod.id);
-        repBtn.textContent = `복구하기 (${repCost.toLocaleString()} G · 50%)`;
+        repBtn.textContent = `복구하기 (${repCost.toLocaleString()} G · 50%) [SPACE]`;
         repBtn.disabled = state.gold < repCost;
       } else {
         repBtn.classList.add('hidden');
         hitBtn.classList.remove('hidden');
         const cost = getEnhanceCost('rods', rod.id);
-        hitBtn.textContent = lv >= MAX_ENHANCE ? '최대 강화 완료 (+16)' : (isFever ? `🔥 피버 강화 (${cost.toLocaleString()} G)` : `강화하기 (${cost.toLocaleString()} G)`);
+        hitBtn.textContent = lv >= MAX_ENHANCE ? '최대 강화 완료 (+16)' : (isFever ? `🔥 피버 강화 (${cost.toLocaleString()} G) [SPACE]` : `강화하기 (${cost.toLocaleString()} G) [SPACE]`);
         hitBtn.disabled = lv >= MAX_ENHANCE || state.gold < cost;
       }
     }
@@ -5553,7 +6136,7 @@ body #dock-status-panel{padding:16px 22px!important}
       const tx = document.getElementById('forge-result-text');
       const sb = document.getElementById('forge-result-sub');
       const fallbackEmoji = { great: '🌟', success: '✨', hold: '🛡️', damage: '⚠️', break: '💥' }[kind] || '✨';
-      ic.innerHTML = uiAssets.forgeIcons[kind] ? `<img src="${uiAssets.forgeIcons[kind]}" class="w-12 h-12 object-contain" />` : fallbackEmoji;
+      ic.innerHTML = uiAssets.forgeIcons[kind] ? `<img src="${uiAssets.forgeIcons[kind]}" class="w-14 h-14 object-contain" />` : fallbackEmoji;
       tx.textContent = title;
       tx.style.color = color;
       sb.textContent = sub;
@@ -5564,24 +6147,6 @@ body #dock-status-panel{padding:16px 22px!important}
       window._forgeResTimer = setTimeout(() => b.classList.add('hidden'), 1200);
     }
 
-    function positionDevDockForForge(inForge) {
-      const dd = document.getElementById('dev-dock');
-      if (!dd) return;
-      if (inForge) {
-        dd.style.bottom = 'auto';
-        dd.style.right = 'auto';
-        dd.style.top = '72px';
-        dd.style.left = '12px';
-        dd.style.alignItems = 'flex-start';
-      } else {
-        dd.style.top = '';
-        dd.style.left = '';
-        dd.style.bottom = '';
-        dd.style.right = '';
-        dd.style.alignItems = '';
-      }
-    }
-
     function openForge() {
       audio.init();
       setFolderOpen(false);
@@ -5590,7 +6155,6 @@ body #dock-status-panel{padding:16px 22px!important}
       forgeSelectedRodId = state.equipped.rods || 'rod_1';
       document.getElementById('dock-hud').classList.add('hidden');
       document.getElementById('forge-hud').classList.remove('hidden');
-      positionDevDockForForge(true);
       initForge2D();
       renderForgeUI();
     }
@@ -5599,7 +6163,6 @@ body #dock-status-panel{padding:16px 22px!important}
       forgeActive = false;
       document.getElementById('forge-hud').classList.add('hidden');
       document.getElementById('dock-hud').classList.remove('hidden');
-      positionDevDockForForge(false);
       updateHUD();
     }
 
@@ -5653,36 +6216,36 @@ body #dock-status-panel{padding:16px 22px!important}
         lv = Math.min(MAX_ENHANCE, lv + 2);
         state.enhancements.rods[rodId] = lv;
         audio.playPerfect();
-        spawnForgeSparks('#facc15', 42, cx, cy);
-        forgeAnim.flash = 0.72; forgeAnim.flashColor = '#fef08a';
+        spawnForgeSparks('#facc15', 38, cx, cy);
+        forgeAnim.flash = 0.65; forgeAnim.flashColor = '#fef08a';
         showForgeResult('great', '대성공! +2', `+${lv}강 달성!`, '#facc15');
       } else if (outcome === 'success') {
         lv = Math.min(MAX_ENHANCE, lv + 1);
         state.enhancements.rods[rodId] = lv;
         audio.playCoin();
-        spawnForgeSparks('#34d399', 28, cx, cy);
-        forgeAnim.flash = 0.45; forgeAnim.flashColor = '#a7f3d0';
+        spawnForgeSparks('#34d399', 24, cx, cy);
+        forgeAnim.flash = 0.40; forgeAnim.flashColor = '#a7f3d0';
         showForgeResult('success', '성공! +1', `+${lv}강 달성`, '#34d399');
       } else if (outcome === 'hold') {
         audio.tone(360, 0.14, 'triangle', 0.15, 290);
-        spawnForgeSparks('#60a5fa', 14, cx, cy);
-        forgeAnim.flash = 0.25; forgeAnim.flashColor = '#93c5fd';
+        spawnForgeSparks('#60a5fa', 12, cx, cy);
+        forgeAnim.flash = 0.22; forgeAnim.flashColor = '#93c5fd';
         showForgeResult('hold', '유지', `강화 단계 변동 없음 (+${lv}강)`, '#93c5fd');
       } else if (outcome === 'damage') {
         lv = Math.max(0, lv - 1);
         state.enhancements.rods[rodId] = lv;
         audio.tone(210, 0.24, 'sawtooth', 0.15, 130);
-        spawnForgeSparks('#fb923c', 22, cx, cy);
-        forgeAnim.flash = 0.35; forgeAnim.flashColor = '#fdba74';
+        spawnForgeSparks('#fb923c', 18, cx, cy);
+        forgeAnim.flash = 0.30; forgeAnim.flashColor = '#fdba74';
         showForgeResult('damage', '손상! -1', `+${lv}강으로 하락`, '#fb923c');
       } else {
         state.broken.rods[rodId] = true;
         audio.playSnap();
-        spawnForgeSparks('#ef4444', 36, cx, cy);
-        forgeAnim.flash = 0.65; forgeAnim.flashColor = '#fca5a5';
+        spawnForgeSparks('#ef4444', 32, cx, cy);
+        forgeAnim.flash = 0.55; forgeAnim.flashColor = '#fca5a5';
         showForgeResult('break', '파괴!', '50% 비용으로 복구 가능', '#f87171');
       }
-      forgeAnim.shake = outcome === 'destroy' ? 0.38 : outcome === 'great' ? 0.28 : 0.18;
+      forgeAnim.shake = outcome === 'destroy' ? 0.36 : outcome === 'great' ? 0.26 : 0.16;
       forgeAnim.recoil = 1.0;
       saveState();
       renderForgeUI();
@@ -5696,8 +6259,8 @@ body #dock-status-panel{padding:16px 22px!important}
       state.gold -= cost;
       state.broken.rods[rodId] = false;
       audio.playFanfare();
-      spawnForgeSparks('#5eead4', 30);
-      forgeAnim.flash = 0.45; forgeAnim.flashColor = '#99f6e4';
+      spawnForgeSparks('#5eead4', 24);
+      forgeAnim.flash = 0.38; forgeAnim.flashColor = '#99f6e4';
       showForgeResult('success', '복구 완료!', `+${getEnhanceLv('rods', rodId)}강 상태 회복`, '#5eead4');
       saveState();
       renderForgeUI();
@@ -5712,7 +6275,7 @@ body #dock-status-panel{padding:16px 22px!important}
 
       if (uiAssets.forgeImgs.hammer) {
         const hm = uiAssets.forgeImgs.hammer;
-        const hSize = 118;
+        const hSize = 152;
         const aspect = (hm.naturalWidth || 1) / Math.max(1, hm.naturalHeight || 1);
         const hw = aspect >= 1 ? hSize : hSize * aspect;
         const hh = aspect >= 1 ? hSize / aspect : hSize;
@@ -5722,45 +6285,45 @@ body #dock-status-panel{padding:16px 22px!important}
         }
         ctx.drawImage(hm, -hw * 0.78, -hh * 0.85, hw, hh);
       } else {
-        ctx.shadowColor = isFever ? 'rgba(250, 204, 21, 0.75)' : 'rgba(0, 0, 0, 0.65)';
-        ctx.shadowBlur = isFever ? 18 : 10;
-        ctx.shadowOffsetY = 4;
+        ctx.shadowColor = isFever ? 'rgba(250, 204, 21, 0.72)' : 'rgba(0, 0, 0, 0.65)';
+        ctx.shadowBlur = isFever ? 18 : 12;
+        ctx.shadowOffsetY = 5;
 
-        const hGrad = ctx.createLinearGradient(-12, -96, 12, 8);
+        const hGrad = ctx.createLinearGradient(-14, -124, 14, 10);
         hGrad.addColorStop(0, '#8b5a2b');
         hGrad.addColorStop(0.5, '#663c1a');
         hGrad.addColorStop(1, '#3d210d');
         ctx.fillStyle = hGrad;
         ctx.strokeStyle = '#180d06';
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
-        ctx.roundRect(-7, -96, 14, 104, 5);
+        ctx.roundRect(-8.5, -122, 17, 132, 6);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = '#d4a652';
-        ctx.fillRect(-8, -8, 16, 10);
-        ctx.strokeRect(-8, -8, 16, 10);
+        ctx.fillRect(-10, -10, 20, 12);
+        ctx.strokeRect(-10, -10, 20, 12);
         ctx.fillStyle = '#3a2212';
-        ctx.fillRect(-7.5, -36, 15, 22);
+        ctx.fillRect(-9, -46, 18, 28);
 
-        const headGrad = ctx.createLinearGradient(-46, -118, 46, -74);
+        const headGrad = ctx.createLinearGradient(-58, -150, 58, -94);
         headGrad.addColorStop(0, '#94a3b8');
         headGrad.addColorStop(0.45, '#475569');
         headGrad.addColorStop(1, '#1e293b');
         ctx.fillStyle = headGrad;
         ctx.beginPath();
-        ctx.roundRect(-44, -114, 88, 36, 7);
+        ctx.roundRect(-56, -144, 112, 46, 8);
         ctx.fill();
         ctx.stroke();
 
         ctx.fillStyle = isFever ? '#fde047' : '#e2e8f0';
-        ctx.fillRect(-42, -111, 10, 30);
+        ctx.fillRect(-53, -140, 12, 38);
         ctx.fillStyle = 'rgba(255,255,255,0.22)';
-        ctx.fillRect(-26, -110, 56, 8);
+        ctx.fillRect(-34, -139, 72, 10);
         ctx.fillStyle = '#c89b49';
-        ctx.fillRect(-11, -79, 22, 7);
-        ctx.strokeRect(-11, -79, 22, 7);
+        ctx.fillRect(-14, -100, 28, 9);
+        ctx.strokeRect(-14, -100, 28, 9);
       }
       ctx.restore();
     }
@@ -5779,13 +6342,17 @@ body #dock-status-panel{padding:16px 22px!important}
       const hudR = hud.getBoundingClientRect();
       const topEl = document.getElementById('forge-top-bar');
       const botEl = document.getElementById('forge-bottom-panel');
-      const stageTop = topEl ? Math.max(52, topEl.getBoundingClientRect().bottom - hudR.top) : 64;
-      const stageBottom = botEl ? Math.min(h - 180, botEl.getBoundingClientRect().top - hudR.top) : h * 0.52;
-      const stageH = Math.max(150, stageBottom - stageTop);
-      const stageCX = w * 0.5;
-      const stageCY = stageTop + stageH * 0.50;
+      const isDesktopSplit = w >= 900;
+      const stageLeft = 0;
+      const stageRight = isDesktopSplit && botEl ? Math.max(320, botEl.getBoundingClientRect().left - hudR.left) : w;
+      const stageTop = topEl ? Math.max(56, topEl.getBoundingClientRect().bottom - hudR.top) : 68;
+      const stageBottom = isDesktopSplit ? h : (botEl ? Math.min(h - 180, botEl.getBoundingClientRect().top - hudR.top) : h * 0.52);
+      const stageW = Math.max(280, stageRight - stageLeft);
+      const stageH = Math.max(220, stageBottom - stageTop);
+      const stageCX = stageLeft + stageW * 0.5;
+      const stageCY = stageTop + stageH * 0.48;
 
-      let hammerAngle = 0.28 + Math.sin(elapsed * 2.2) * 0.05;
+      let hammerAngle = 0.28 + Math.sin(elapsed * 2.2) * 0.04;
       if (forgeAnim.swinging) {
         forgeAnim.t += dt;
         const t = forgeAnim.t;
@@ -5820,173 +6387,161 @@ body #dock-status-panel{padding:16px 22px!important}
         ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag * 0.7);
       }
 
-      // 1. Workshop Background
-      const bgGrad = ctx.createLinearGradient(0, 0, 0, stageBottom + 40);
-      bgGrad.addColorStop(0, '#0a1017');
-      bgGrad.addColorStop(0.55, '#171d24');
-      bgGrad.addColorStop(1, '#110d0b');
+      // 1. Workshop Background (fills entire PC left workshop stage)
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, stageBottom);
+      bgGrad.addColorStop(0, '#090f16');
+      bgGrad.addColorStop(0.58, '#161d25');
+      bgGrad.addColorStop(1, '#100c09');
       ctx.fillStyle = bgGrad;
       ctx.fillRect(0, 0, w, h);
 
       if (uiAssets.forgeImgs.bg) {
         const bg = uiAssets.forgeImgs.bg;
-        const sc = Math.max(w / (bg.naturalWidth || 1), (stageBottom + 30) / (bg.naturalHeight || 1));
+        const sc = Math.max(stageW / (bg.naturalWidth || 1), stageBottom / (bg.naturalHeight || 1));
         const bw = bg.naturalWidth * sc, bh = bg.naturalHeight * sc;
         ctx.save();
-        ctx.globalAlpha = 0.82;
-        ctx.drawImage(bg, (w - bw) * 0.5, Math.min(0, (stageBottom - bh) * 0.45), bw, bh);
+        ctx.globalAlpha = 0.85;
+        ctx.drawImage(bg, stageLeft + (stageW - bw) * 0.5, (stageBottom - bh) * 0.5, bw, bh);
         ctx.restore();
       } else {
-        ctx.strokeStyle = 'rgba(255, 224, 180, 0.04)';
+        ctx.strokeStyle = 'rgba(255, 224, 180, 0.045)';
         ctx.lineWidth = 1;
-        const rowH = 26, colW = 54;
+        const rowH = 38, colW = 76;
         for (let y = stageTop - 20; y < stageBottom; y += rowH) {
           const offset = (Math.floor(y / rowH) % 2) * (colW * 0.5);
-          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-          for (let x = -offset; x < w; x += colW) {
+          ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(stageRight, y); ctx.stroke();
+          for (let x = -offset; x < stageRight; x += colW) {
             ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, y + rowH); ctx.stroke();
           }
         }
       }
 
-      // 2. Left Hearth / Furnace Glow & Flames
-      const furnX = w * 0.14;
-      const furnY = stageBottom - stageH * 0.12;
-      const flicker = 0.88 + Math.sin(elapsed * 11) * 0.08 + Math.cos(elapsed * 17) * 0.05;
-      const fireGlow = ctx.createRadialGradient(furnX, furnY - 24, 8, furnX, furnY - 20, w * 0.55);
-      fireGlow.addColorStop(0, `rgba(255, 128, 36, ${0.34 * flicker})`);
-      fireGlow.addColorStop(0.5, `rgba(220, 72, 18, ${0.14 * flicker})`);
+      // 2. Left Hearth / Furnace & Warm Ambient Glow
+      const furnX = stageLeft + stageW * 0.16;
+      const furnY = stageBottom - stageH * 0.14;
+      const flicker = 0.90 + Math.sin(elapsed * 11) * 0.06 + Math.cos(elapsed * 17) * 0.04;
+      const fireGlow = ctx.createRadialGradient(furnX, furnY - 40, 12, furnX, furnY - 30, stageW * 0.45);
+      fireGlow.addColorStop(0, `rgba(255, 128, 36, ${0.30 * flicker})`);
+      fireGlow.addColorStop(0.5, `rgba(220, 72, 18, ${0.11 * flicker})`);
       fireGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = fireGlow;
-      ctx.fillRect(0, stageTop - 20, w, stageH + 60);
+      ctx.fillRect(stageLeft, stageTop - 20, stageW, stageH + 40);
 
       if (uiAssets.forgeImgs.furnace) {
         const fn = uiAssets.forgeImgs.furnace;
-        const fh = Math.min(stageH * 0.55, 140);
+        const fh = Math.min(stageH * 0.46, 300);
         const fw = fh * ((fn.naturalWidth || 1) / Math.max(1, fn.naturalHeight || 1));
-        ctx.drawImage(fn, furnX - fw * 0.45, furnY - fh * 0.85, fw, fh);
+        ctx.drawImage(fn, furnX - fw * 0.5, furnY - fh * 0.86, fw, fh);
       } else {
+        const fScale = Math.min(1.5, Math.max(0.9, stageH / 520));
+        ctx.save();
+        ctx.translate(furnX, furnY);
+        ctx.scale(fScale, fScale);
         ctx.fillStyle = '#20262e';
         ctx.strokeStyle = '#0c1015';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.4;
         ctx.beginPath();
-        ctx.roundRect(furnX - 42, furnY - 76, 84, 86, [18, 18, 4, 4]);
+        ctx.roundRect(-62, -118, 124, 132, [24, 24, 6, 6]);
         ctx.fill(); ctx.stroke();
         ctx.fillStyle = '#140804';
         ctx.beginPath();
-        ctx.arc(furnX, furnY - 26, 24, Math.PI, 0);
-        ctx.lineTo(furnX + 24, furnY);
-        ctx.lineTo(furnX - 24, furnY);
-        ctx.closePath();
+        ctx.arc(0, -38, 36, Math.PI, 0);
+        ctx.lineTo(36, 4); ctx.lineTo(-36, 4); ctx.closePath();
         ctx.fill();
         for (let k = -1; k <= 1; k++) {
-          const fh = (22 + (k === 0 ? 12 : 4)) * (0.85 + Math.sin(elapsed * 15 + k * 2) * 0.2);
+          const fh = (34 + (k === 0 ? 18 : 6)) * (0.85 + Math.sin(elapsed * 15 + k * 2) * 0.18);
           ctx.fillStyle = k === 0 ? '#fde047' : '#f97316';
           ctx.beginPath();
-          ctx.moveTo(furnX + k * 10 - 9, furnY - 2);
-          ctx.quadraticCurveTo(furnX + k * 10, furnY - fh - 10, furnX + k * 10 + 9, furnY - 2);
+          ctx.moveTo(k * 15 - 14, 0);
+          ctx.quadraticCurveTo(k * 15, -fh - 14, k * 15 + 14, 0);
           ctx.fill();
         }
+        ctx.restore();
       }
 
       // 3. Upper-Right Swaying Warm Lantern
-      const lanX = w * 0.86;
-      const lanY = stageTop + stageH * 0.14;
-      const lanSway = Math.sin(elapsed * 1.6) * 0.08;
-      const lanGlow = ctx.createRadialGradient(lanX, lanY + 14, 4, lanX, lanY + 14, 95);
-      lanGlow.addColorStop(0, 'rgba(254, 232, 160, 0.34)');
+      const lanX = stageLeft + stageW * 0.85;
+      const lanY = stageTop + stageH * 0.16;
+      const lanSway = Math.sin(elapsed * 1.6) * 0.06;
+      const lanGlow = ctx.createRadialGradient(lanX, lanY + 18, 6, lanX, lanY + 18, 150);
+      lanGlow.addColorStop(0, 'rgba(254, 232, 160, 0.28)');
       lanGlow.addColorStop(1, 'rgba(254, 232, 160, 0)');
       ctx.fillStyle = lanGlow;
-      ctx.beginPath(); ctx.arc(lanX, lanY + 14, 95, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(lanX, lanY + 18, 150, 0, Math.PI * 2); ctx.fill();
 
       ctx.save();
       ctx.translate(lanX, stageTop);
       ctx.rotate(lanSway);
       ctx.strokeStyle = '#5a482c';
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, lanY - stageTop); ctx.stroke();
       if (uiAssets.forgeImgs.lantern) {
         const ln = uiAssets.forgeImgs.lantern;
-        ctx.drawImage(ln, -20, lanY - stageTop - 4, 40, 48);
+        ctx.drawImage(ln, -28, lanY - stageTop - 4, 56, 68);
       } else {
         ctx.fillStyle = '#3b2b18';
-        ctx.fillRect(-10, lanY - stageTop, 20, 5);
+        ctx.fillRect(-14, lanY - stageTop, 28, 7);
         ctx.fillStyle = '#fef08a';
-        ctx.fillRect(-8, lanY - stageTop + 5, 16, 18);
+        ctx.fillRect(-11, lanY - stageTop + 7, 22, 26);
         ctx.strokeStyle = '#8f7447';
-        ctx.strokeRect(-8, lanY - stageTop + 5, 16, 18);
+        ctx.strokeRect(-11, lanY - stageTop + 7, 22, 26);
         ctx.fillStyle = '#3b2b18';
-        ctx.fillRect(-11, lanY - stageTop + 23, 22, 5);
+        ctx.fillRect(-15, lanY - stageTop + 33, 30, 7);
       }
       ctx.restore();
 
-      // Ambient rising embers
-      if (forgeEmbers.length < 18 && Math.random() < dt * 9) {
-        forgeEmbers.push({
-          x: furnX + (Math.random() - 0.5) * 44,
-          y: furnY - 12,
-          vx: 10 + Math.random() * 26,
-          vy: -28 - Math.random() * 44,
-          r: 1.4 + Math.random() * 2.2,
-          life: 1.0 + Math.random() * 1.1
-        });
-      }
-      for (let i = forgeEmbers.length - 1; i >= 0; i--) {
-        const e = forgeEmbers[i];
-        e.life -= dt;
-        if (e.life <= 0) { forgeEmbers.splice(i, 1); continue; }
-        e.x += (e.vx + Math.sin(elapsed * 4 + i) * 14) * dt;
-        e.y += e.vy * dt;
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = Math.min(1, e.life * 0.9);
-        ctx.fillStyle = '#fb923c';
-        ctx.beginPath(); ctx.arc(e.x, e.y, e.r, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
       // 4. Center Wooden Workbench & Heavy Iron Anvil
-      const benchY = stageBottom - stageH * 0.11;
+      const benchY = stageBottom - stageH * 0.16;
       if (uiAssets.forgeImgs.workbench) {
         const wb = uiAssets.forgeImgs.workbench;
-        const ww = Math.min(w * 0.78, 320);
+        const ww = Math.min(stageW * 0.62, 560);
         const wh = ww * ((wb.naturalHeight || 1) / Math.max(1, wb.naturalWidth || 1));
-        ctx.drawImage(wb, stageCX - ww * 0.5, benchY - wh * 0.52, ww, wh);
+        ctx.drawImage(wb, stageCX - ww * 0.5, benchY - wh * 0.48, ww, wh);
       } else {
-        const plankGrad = ctx.createLinearGradient(0, benchY, 0, benchY + 34);
+        const benchW = Math.min(stageW * 0.68, 660);
+        const plankGrad = ctx.createLinearGradient(0, benchY, 0, benchY + 52);
         plankGrad.addColorStop(0, '#6a4425');
         plankGrad.addColorStop(1, '#361f0e');
         ctx.fillStyle = plankGrad;
         ctx.strokeStyle = '#180d06';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
-        ctx.roundRect(stageCX - w * 0.42, benchY, w * 0.84, 28, 5);
+        ctx.roundRect(stageCX - benchW * 0.5, benchY, benchW, 44, 7);
         ctx.fill(); ctx.stroke();
 
-        const anvGrad = ctx.createLinearGradient(stageCX, benchY - 38, stageCX, benchY + 2);
+        ctx.fillStyle = '#2d190b';
+        ctx.fillRect(stageCX - benchW * 0.42, benchY + 44, 28, stageBottom - benchY);
+        ctx.fillRect(stageCX + benchW * 0.42 - 28, benchY + 44, 28, stageBottom - benchY);
+
+        const anvScale = Math.min(1.55, Math.max(0.95, stageW / 800));
+        ctx.save();
+        ctx.translate(stageCX, benchY);
+        ctx.scale(anvScale, anvScale);
+        const anvGrad = ctx.createLinearGradient(0, -56, 0, 4);
         anvGrad.addColorStop(0, '#64748b');
         anvGrad.addColorStop(0.35, '#334155');
         anvGrad.addColorStop(1, '#1e293b');
         ctx.fillStyle = anvGrad;
         ctx.beginPath();
-        ctx.moveTo(stageCX - 66, benchY - 34);
-        ctx.lineTo(stageCX + 56, benchY - 34);
-        ctx.lineTo(stageCX + 78, benchY - 22);
-        ctx.lineTo(stageCX + 40, benchY - 16);
-        ctx.lineTo(stageCX + 34, benchY);
-        ctx.lineTo(stageCX - 46, benchY);
-        ctx.lineTo(stageCX - 36, benchY - 16);
-        ctx.lineTo(stageCX - 62, benchY - 22);
+        ctx.moveTo(-88, -48);
+        ctx.lineTo(74, -48);
+        ctx.lineTo(104, -32);
+        ctx.lineTo(54, -22);
+        ctx.lineTo(46, 0);
+        ctx.lineTo(-62, 0);
+        ctx.lineTo(-48, -22);
+        ctx.lineTo(-82, -32);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#0f172a';
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.4;
         ctx.stroke();
         ctx.fillStyle = 'rgba(255,255,255,0.18)';
-        ctx.fillRect(stageCX - 56, benchY - 32, 108, 4);
+        ctx.fillRect(-74, -45, 144, 5);
+        ctx.restore();
       }
 
-      // 5. PNG Fishing Rod & 2D Silhouette-Hugging 2-Stage Aura
+      // 5. PNG Fishing Rod & Clean 2-Stage Silhouette-Hugging Aura (NO bubble/sparkle dots!)
       const rod = SHOP_ITEMS.rods.find(x => x.id === forgeSelectedRodId) || SHOP_ITEMS.rods[0];
       const lv = getEnhanceLv('rods', rod.id);
       const brk = isBroken('rods', rod.id);
@@ -5997,54 +6552,25 @@ body #dock-status-panel{padding:16px 22px!important}
       const rodSrc = forgeRodPngs[rod.id] || getFallbackRodCanvas(rod);
       const srcW = rodSrc.naturalWidth || rodSrc.width || 512;
       const srcH = rodSrc.naturalHeight || rodSrc.height || 512;
-      const maxW = Math.min(w * 0.72, 300);
-      const maxH = Math.min(stageH * 0.68, 230);
+      const maxW = Math.min(stageW * 0.56, 520);
+      const maxH = Math.min(stageH * 0.62, 480);
       const fitScale = Math.min(maxW / srcW, maxH / srcH);
-      const drawW = Math.max(40, Math.round(srcW * fitScale));
-      const drawH = Math.max(40, Math.round(srcH * fitScale));
+      const drawW = Math.max(60, Math.round(srcW * fitScale));
+      const drawH = Math.max(60, Math.round(srcH * fitScale));
 
-      const recoilY = forgeAnim.recoil * 10;
-      const floatY = brk ? 6 : Math.sin(elapsed * 2.4) * 4;
+      const recoilY = forgeAnim.recoil * 12;
+      const floatY = brk ? 8 : Math.sin(elapsed * 2.4) * 5;
       const rodCX = stageCX;
       const rodCY = stageCY - stageH * 0.02 + floatY + recoilY;
 
-      if (isFever) {
-        const fPulse = 0.75 + Math.sin(elapsed * 7) * 0.25;
-        const fg = ctx.createRadialGradient(rodCX, rodCY, 16, rodCX, rodCY, Math.max(drawW, drawH) * 0.72);
-        fg.addColorStop(0, `rgba(250, 204, 21, ${0.30 * fPulse})`);
-        fg.addColorStop(0.55, `rgba(234, 88, 12, ${0.14 * fPulse})`);
-        fg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.fillStyle = fg;
-        ctx.beginPath(); ctx.arc(rodCX, rodCY, Math.max(drawW, drawH) * 0.72, 0, Math.PI * 2); ctx.fill();
-        ctx.restore();
-      }
-
       if (!brk && lv > 0) {
-        const pulse = 0.88 + Math.sin(elapsed * (tier.stage === 2 ? 5.2 : 3.2)) * 0.12;
+        const pulse = 0.88 + Math.sin(elapsed * (tier.stage === 2 ? 5.0 : 3.2)) * 0.12;
         const hue1 = (elapsed * 65) % 360;
         const hue2 = (hue1 + 120) % 360;
         const hue3 = (hue1 + 240) % 360;
         const primaryCol = tier.aurora ? `hsl(${hue1}, 95%, 64%)` : tier.primary;
         const deepCol = tier.aurora ? `hsl(${hue2}, 90%, 54%)` : tier.deep;
         const hiCol = tier.aurora ? `hsl(${hue3}, 100%, 82%)` : tier.highlight;
-
-        const bloomR = Math.max(drawW, drawH) * (tier.stage === 2 ? 0.68 : 0.50);
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        if (uiAssets.forgeVfx.aura_glow) {
-          ctx.globalAlpha = (tier.stage === 2 ? 0.45 : 0.22) * pulse;
-          ctx.drawImage(uiAssets.forgeVfx.aura_glow, rodCX - bloomR, rodCY - bloomR, bloomR * 2, bloomR * 2);
-        } else {
-          const ag = ctx.createRadialGradient(rodCX, rodCY, 8, rodCX, rodCY, bloomR);
-          ag.addColorStop(0, tier.aurora ? `hsla(${hue1}, 95%, 65%, ${(tier.stage === 2 ? 0.36 : 0.18) * pulse})` : `rgba(${tier.rgb}, ${(tier.stage === 2 ? 0.34 : 0.16) * pulse})`);
-          ag.addColorStop(0.6, tier.aurora ? `hsla(${hue2}, 90%, 55%, ${(tier.stage === 2 ? 0.16 : 0.05) * pulse})` : `rgba(${tier.rgb}, ${(tier.stage === 2 ? 0.14 : 0.04) * pulse})`);
-          ag.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = ag;
-          ctx.beginPath(); ctx.arc(rodCX, rodCY, bloomR, 0, Math.PI * 2); ctx.fill();
-        }
-        ctx.restore();
 
         if (forgeSilCanvas.width !== drawW || forgeSilCanvas.height !== drawH) {
           forgeSilCanvas.width = drawW;
@@ -6072,48 +6598,33 @@ body #dock-status-panel{padding:16px 22px!important}
 
         if (tier.stage === 1) {
           ctx.shadowColor = primaryCol;
-          ctx.shadowBlur = 14 * pulse;
+          ctx.shadowBlur = 16 * pulse;
           ctx.globalAlpha = 0.56 * pulse;
           ctx.drawImage(forgeSilCanvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
 
           ctx.shadowColor = hiCol;
-          ctx.shadowBlur = 6;
+          ctx.shadowBlur = 7;
           ctx.globalAlpha = 0.42;
           ctx.drawImage(forgeSilCanvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         } else {
           const sOut = 1.055;
           ctx.shadowColor = deepCol;
-          ctx.shadowBlur = 32 * pulse;
-          ctx.globalAlpha = 0.72 * pulse;
+          ctx.shadowBlur = 38 * pulse;
+          ctx.globalAlpha = 0.74 * pulse;
           ctx.drawImage(forgeSilCanvas, -drawW * sOut * 0.5, -drawH * sOut * 0.5, drawW * sOut, drawH * sOut);
 
           const sMid = 1.03;
           ctx.shadowColor = primaryCol;
-          ctx.shadowBlur = 20 * pulse;
-          ctx.globalAlpha = 0.78 * pulse;
+          ctx.shadowBlur = 22 * pulse;
+          ctx.globalAlpha = 0.80 * pulse;
           ctx.drawImage(forgeSilCanvas, -drawW * sMid * 0.5, -drawH * sMid * 0.5, drawW * sMid, drawH * sMid);
 
           ctx.shadowColor = hiCol;
-          ctx.shadowBlur = 9;
-          ctx.globalAlpha = 0.85;
+          ctx.shadowBlur = 10;
+          ctx.globalAlpha = 0.88;
           ctx.drawImage(forgeSilCanvas, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         }
         ctx.restore();
-
-        const moteRate = tier.stage === 2 ? 22 : 7;
-        if (forgeAuraMotes.length < (tier.stage === 2 ? 36 : 12) && Math.random() < dt * moteRate) {
-          const u = (Math.random() - 0.5) * 0.85;
-          forgeAuraMotes.push({
-            x: rodCX + u * drawW * 0.85 + (Math.random() - 0.5) * 20,
-            y: rodCY - u * drawH * 0.85 + (Math.random() - 0.5) * 20,
-            vx: (Math.random() - 0.5) * 18,
-            vy: -22 - Math.random() * (tier.stage === 2 ? 48 : 26),
-            r: (tier.stage === 2 ? 2.2 : 1.5) + Math.random() * 2.2,
-            color: tier.aurora ? `hsl(${(hue1 + Math.random() * 140) % 360}, 95%, 72%)` : (Math.random() < 0.45 ? hiCol : primaryCol),
-            star: tier.stage === 2 && Math.random() < 0.35,
-            life: 0.65 + Math.random() * 0.65
-          });
-        }
       }
 
       // 6. Draw Rod PNG (or cracked split halves if broken)
@@ -6121,35 +6632,33 @@ body #dock-status-panel{padding:16px 22px!important}
       ctx.translate(rodCX, rodCY);
       if (brk) {
         ctx.save();
-        ctx.translate(-12, 8);
+        ctx.translate(-16, 10);
         ctx.rotate(-0.14);
         ctx.beginPath(); ctx.rect(-drawW * 0.6, -drawH * 0.6, drawW * 0.62, drawH * 1.2); ctx.clip();
         ctx.globalAlpha = 0.62;
         ctx.drawImage(rodSrc, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         ctx.restore();
         ctx.save();
-        ctx.translate(12, 10);
+        ctx.translate(16, 12);
         ctx.rotate(0.16);
         ctx.beginPath(); ctx.rect(0, -drawH * 0.6, drawW * 0.62, drawH * 1.2); ctx.clip();
         ctx.globalAlpha = 0.62;
         ctx.drawImage(rodSrc, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         ctx.restore();
-        if (Math.random() < dt * 7) {
-          forgeAuraMotes.push({
-            x: rodCX + (Math.random() - 0.5) * 26,
-            y: rodCY + (Math.random() - 0.5) * 16,
+        if (Math.random() < dt * 6) {
+          forgeBreakSmoke.push({
+            x: rodCX + (Math.random() - 0.5) * 30,
+            y: rodCY + (Math.random() - 0.5) * 18,
             vx: (Math.random() - 0.5) * 14,
-            vy: -24 - Math.random() * 20,
-            r: 7 + Math.random() * 9,
-            color: 'rgba(148, 163, 184, 0.35)',
-            smoke: true,
-            life: 1.1
+            vy: -26 - Math.random() * 20,
+            r: 8 + Math.random() * 10,
+            life: 1.0
           });
         }
       } else {
         ctx.shadowColor = 'rgba(0, 0, 0, 0.55)';
-        ctx.shadowBlur = 12;
-        ctx.shadowOffsetY = 6;
+        ctx.shadowBlur = 14;
+        ctx.shadowOffsetY = 8;
         ctx.drawImage(rodSrc, -drawW * 0.5, -drawH * 0.5, drawW, drawH);
         if (lv > 0 && tier.stage === 2) {
           ctx.globalCompositeOperation = 'lighter';
@@ -6159,78 +6668,34 @@ body #dock-status-panel{padding:16px 22px!important}
       }
       ctx.restore();
 
-      for (let i = forgeAuraMotes.length - 1; i >= 0; i--) {
-        const m = forgeAuraMotes[i];
-        m.life -= dt;
-        if (m.life <= 0) { forgeAuraMotes.splice(i, 1); continue; }
-        m.x += m.vx * dt;
-        m.y += m.vy * dt;
+      for (let i = forgeBreakSmoke.length - 1; i >= 0; i--) {
+        const s = forgeBreakSmoke[i];
+        s.life -= dt;
+        if (s.life <= 0) { forgeBreakSmoke.splice(i, 1); continue; }
+        s.x += s.vx * dt; s.y += s.vy * dt; s.r += dt * 10;
         ctx.save();
-        if (m.smoke) {
-          m.r += dt * 10;
-          ctx.globalAlpha = Math.max(0, m.life * 0.45);
-          if (uiAssets.forgeVfx.crack_smoke) {
-            ctx.drawImage(uiAssets.forgeVfx.crack_smoke, m.x - m.r, m.y - m.r, m.r * 2, m.r * 2);
-          } else {
-            ctx.fillStyle = m.color;
-            ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-          }
+        ctx.globalAlpha = Math.max(0, s.life * 0.42);
+        if (uiAssets.forgeVfx.crack_smoke) {
+          ctx.drawImage(uiAssets.forgeVfx.crack_smoke, s.x - s.r, s.y - s.r, s.r * 2, s.r * 2);
         } else {
-          ctx.globalCompositeOperation = 'lighter';
-          ctx.globalAlpha = Math.min(1, m.life * 1.3);
-          ctx.fillStyle = m.color;
-          ctx.shadowColor = m.color;
-          ctx.shadowBlur = 8;
-          if (m.star) {
-            ctx.translate(m.x, m.y);
-            ctx.beginPath();
-            ctx.moveTo(0, -m.r * 2.2); ctx.lineTo(m.r * 0.55, -m.r * 0.55);
-            ctx.lineTo(m.r * 2.2, 0); ctx.lineTo(m.r * 0.55, m.r * 0.55);
-            ctx.lineTo(0, m.r * 2.2); ctx.lineTo(-m.r * 0.55, m.r * 0.55);
-            ctx.lineTo(-m.r * 2.2, 0); ctx.lineTo(-m.r * 0.55, -m.r * 0.55);
-            ctx.closePath();
-            ctx.fill();
-          } else {
-            ctx.beginPath(); ctx.arc(m.x, m.y, m.r, 0, Math.PI * 2); ctx.fill();
-          }
+          ctx.fillStyle = 'rgba(148, 163, 184, 0.45)';
+          ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
         }
         ctx.restore();
       }
 
       // 7. Always-Visible Blacksmith Hammer
-      const hmScale = Math.min(1.0, Math.max(0.76, stageH / 260));
-      const hmPivotX = Math.min(w - 42, stageCX + Math.min(w * 0.28, 118));
+      const hmScale = Math.min(1.25, Math.max(0.82, stageH / 620));
+      const hmPivotX = Math.min(stageRight - 72, stageCX + Math.min(stageW * 0.24, 220));
       const hmPivotY = stageCY + stageH * 0.08;
       drawForgeHammer2D(ctx, hmPivotX, hmPivotY, hammerAngle, hmScale, isFever);
 
-      // 8. Impact Shockwave Rings
-      for (let i = forgeRings.length - 1; i >= 0; i--) {
-        const rg = forgeRings[i];
-        rg.life -= dt;
-        if (rg.life <= 0) { forgeRings.splice(i, 1); continue; }
-        const prog = 1 - rg.life / rg.maxLife;
-        const curR = rg.r + (rg.maxR - rg.r) * (1 - Math.pow(1 - prog, 2.4));
-        ctx.save();
-        ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = (1 - prog) * 0.85;
-        if (uiAssets.forgeVfx.impact_ring) {
-          ctx.drawImage(uiAssets.forgeVfx.impact_ring, rg.x - curR, rg.y - curR, curR * 2, curR * 2);
-        } else {
-          ctx.strokeStyle = rg.color;
-          ctx.lineWidth = Math.max(1.5, (1 - prog) * 7);
-          ctx.shadowColor = rg.color;
-          ctx.shadowBlur = 16;
-          ctx.beginPath(); ctx.arc(rg.x, rg.y, curR, 0, Math.PI * 2); ctx.stroke();
-        }
-        ctx.restore();
-      }
-
-      // 9. Impact Sparks
+      // 8. Sharp Metallic Impact Sparks (hammer strike only)
       for (let i = forgeParticles.length - 1; i >= 0; i--) {
         const pt = forgeParticles[i];
         pt.life -= dt;
         if (pt.life <= 0) { forgeParticles.splice(i, 1); continue; }
-        pt.vy += 420 * dt;
+        pt.vy += 520 * dt;
         pt.x += pt.vx * dt;
         pt.y += pt.vy * dt;
         ctx.save();
@@ -6241,25 +6706,25 @@ body #dock-status-panel{padding:16px 22px!important}
           ctx.drawImage(uiAssets.forgeVfx.spark, pt.x - s * 0.5, pt.y - s * 0.5, s, s);
         } else {
           ctx.strokeStyle = pt.color;
-          ctx.lineWidth = Math.max(1.5, pt.size * 0.65);
+          ctx.lineWidth = Math.max(1.8, pt.size * 0.72);
           ctx.lineCap = 'round';
           ctx.shadowColor = pt.color;
           ctx.shadowBlur = 10;
           ctx.beginPath();
           ctx.moveTo(pt.x, pt.y);
-          ctx.lineTo(pt.x - pt.vx * 0.032, pt.y - pt.vy * 0.032);
+          ctx.lineTo(pt.x - pt.vx * 0.036, pt.y - pt.vy * 0.036);
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      // 10. Impact Flash Overlay
+      // 9. Crisp Impact Flash Overlay
       if (forgeAnim.flash > 0.01) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
-        ctx.globalAlpha = forgeAnim.flash * 0.42;
+        ctx.globalAlpha = forgeAnim.flash * 0.36;
         ctx.fillStyle = forgeAnim.flashColor;
-        ctx.fillRect(0, stageTop, w, stageH);
+        ctx.fillRect(stageLeft, stageTop, stageW, stageH);
         ctx.restore();
       }
 
