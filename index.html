@@ -182,9 +182,11 @@
     </div>
 
     <div id="audio-modal" class="modal hidden"><div class="box panel">
-      <h3>사운드 설정<button id="btn-close-audio" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
+      <h3>설정<button id="btn-close-audio" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
       <div class="card line"><div><b>배경음악</b><p>부두 · 항해 · 낚시 음악</p></div><button id="btn-toggle-bgm" class="btn gold">ON</button></div>
-      <div class="card line" style="margin:0"><div><b>효과음</b><p>파도 · 엔진 · 낚시 소리</p></div><button id="btn-toggle-sfx" class="btn gold">ON</button></div>
+      <div class="card line"><div><b>효과음</b><p>파도 · 엔진 · 낚시 · 날씨 소리</p></div><button id="btn-toggle-sfx" class="btn gold">ON</button></div>
+      <div class="card line"><div><b>그래픽 품질</b><p>화면이 끊기면 낮추세요</p></div><button id="btn-gfx" class="btn gold">높음</button></div>
+      <div class="card line" style="margin:0"><div><b>번개 번쩍임</b><p>눈이 불편하면 끄세요 (천둥소리는 유지)</p></div><button id="btn-flash" class="btn gold">ON</button></div>
     </div></div>
 
     <div id="nick-modal" class="modal hidden"><form id="nick-form" class="box panel">
@@ -215,6 +217,7 @@
     import { MAPS, GRADE_INFO, RAW_FISH_77 } from "./data.js";
     import { AssetManager, drawBoatDeckForeground } from "./core.js";
     import * as THREE from 'three';
+    import { createWorld, QUALITY } from "./world.js";
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     // =========================================================================
@@ -550,7 +553,7 @@
       loadSfx() {
         this.sfx = {};
         if (!this.canFetchAudio) return;
-        ['dive', 'jump', 'whip', 'dash', 'roar', 'splash'].forEach(async (name) => {
+        ['dive', 'jump', 'whip', 'dash', 'roar', 'splash', 'thunder'].forEach(async (name) => {
           for (const url of assets.getCandidates(`./audio/sfx_${name}.mp3`)) {
             try {
               const res = await fetch(url);
@@ -573,6 +576,22 @@
       }
       playJump() { this.play('jump', 0.85, () => this.tone(180, 0.24, 'triangle', 0.13, 62)); }
       playWhip(hit) { this.play('whip', hit ? 1 : 0.4, () => this.tone(1200, 0.06, 'sawtooth', 0.10, 300)); }
+      playThunder(v = 1) { this.play('thunder', 0.75 * v, () => this.tone(70, 1.1, 'sawtooth', 0.10 * v, 32)); }
+      // 비와 바람: 잡음 하나를 걸러서 세기만 바꿈
+      updateWeather(rain, wind, k = 1) {
+        if (!this.ready || !this.ctx) return;
+        if (!this.wx) {
+          const c = this.ctx, len = c.sampleRate * 3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+          for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+          const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
+          const mk = (type, f, q) => { const fl = c.createBiquadFilter(), g = c.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(c.destination); return { fl, g }; };
+          this.wx = { rain: mk('highpass', 2600, 0.3), wind: mk('bandpass', 420, 1.1) }; src.start();
+        }
+        const now = this.ctx.currentTime, on = this.sfxOn ? k : 0, gust = 0.7 + 0.3 * Math.sin(now * 0.7) * Math.sin(now * 0.31);
+        this.wx.rain.g.gain.setTargetAtTime(0.022 * rain * on, now, 0.4);
+        this.wx.wind.g.gain.setTargetAtTime(0.060 * wind * gust * on, now, 0.4);
+        this.wx.wind.fl.frequency.setTargetAtTime(300 + 320 * gust * wind, now, 0.5);
+      }
       playRoar() { this.play('roar', 0.95, () => this.tone(120, 0.7, 'sawtooth', 0.16, 48)); }
       playCrit() {
         const now = performance.now();
@@ -757,6 +776,7 @@
       sizeVersion: 2,
       tutorialVer: 0,
       legendCaught: 0,
+      gfx: 'high', noFlash: false,
       devMode: false
     };
 
@@ -944,30 +964,7 @@
     scene.add(hemiLight);
     const sunLight = new THREE.DirectionalLight(0xfffbeb, 1.2);
     sunLight.position.set(80, 140, 90);
-    scene.add(sunLight);
-
-    // Scenic Sun / Moon Orb in the Sky
-    const celestialOrb = new THREE.Mesh(
-      new THREE.SphereGeometry(16, 12, 12),
-      new THREE.MeshBasicMaterial({ color: 0xfff7cc, fog: false })
-    );
-    scene.add(celestialOrb);
-
-    // Floating Low-Poly Clouds for Horizon Atmosphere
-    const clouds = [];
-    const cloudMat = new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x555050, transparent: true, opacity: 0.88, fog: false });
-    for (let i = 0; i < 14; i++) {
-      const cg = new THREE.Group();
-      for (let p = 0; p < 3; p++) {
-        const m = new THREE.Mesh(new THREE.IcosahedronGeometry(6 + (p === 1 ? 3 : 0), 2), cloudMat);
-        m.position.set((p - 1) * 6.5, (p % 2) * 1.5, (p % 2) * 2);
-        m.scale.set(1.3, 0.58, 0.95);
-        cg.add(m);
-      }
-      cg.position.set((Math.random() - 0.5) * 650, 72 + Math.random() * 28, -220 - Math.random() * 480);
-      scene.add(cg);
-      clouds.push({ mesh: cg, speed: 1.2 + Math.random() * 1.4 });
-    }
+    scene.add(sunLight, sunLight.target);
 
     const TIME_PRESETS = [
       { label: '낮', icon: '☀️', iconKey: 'time_day', sky: new THREE.Color(0x5299cc), fog: new THREE.Color(0xcdece2), fogD: 0.0017, sunC: new THREE.Color(0xfffbeb), sunI: 1.22, hSky: new THREE.Color(0xe0f7fa), hGnd: new THREE.Color(0x1b6ca8), hI: 0.94, lamp: 0, orbColor: 0xfff7cc, orbY: 112 },
@@ -1034,7 +1031,7 @@
       aurora: {
         skyTop: 0x04081c, skyHor: 0x1a3466, fog: 0x182c57, fogD: 0.0031,
         waterDeep: 0x091338, waterSurf: 0x1b427a,
-        sunC: 0x99f6e4, sunI: 0.54, hSky: 0x3ee0c8, hGnd: 0x0c1330, hI: 0.62,
+        sunC: 0xb9e4ff, sunI: 0.62, hSky: 0x86b6e6, hGnd: 0x1c2a55, hI: 0.66,
         cloudC: 0x1e2952, cloudEm: 0x101c38, cloudOp: 0.65, mtnC: 0x15224a,
         dockBase: 0x9fb8cc, dockTop: 0xd9f0fa, pier: 0x5b4a42,
         orbColor: 0xdff6ff, orbY: 96, timeWeight: 0.14,
@@ -1048,8 +1045,8 @@
 
     let currentTimeIdx = 0;
     let activeSeaVis = getSeaVisual('lake');
-    let stormFlash = 0;
-    let nextLightningIn = 4.5;
+    let blendSnap = true; // 해역이 바뀌면 색을 섞지 않고 바로 맞춤
+    let weather = { flash: 0, rain: 0, wind: 0 };
 
     const timeBlend = {
       sky: new THREE.Color(activeSeaVis.skyTop),
@@ -1073,68 +1070,6 @@
     const _tmpCloudC = new THREE.Color(), _tmpCloudEm = new THREE.Color(), _tmpMtnC = new THREE.Color();
     scene.background = timeBlend.sky.clone();
 
-    // 그라데이션 하늘 + 오로라 커튼 + 화산 노을 + 번개 섬광 + 겹겹의 먼 산 + 해역별 날씨 파티클
-    const R = camera.far * 0.95;
-    const skyMat = new THREE.ShaderMaterial({
-      side: THREE.BackSide, depthWrite: false,
-      uniforms: {
-        hor: { value: new THREE.Color() }, top: { value: new THREE.Color() },
-        sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) },
-        night: { value: 0 }, uTime: { value: 0 }, uAurora: { value: 0 },
-        uVolcano: { value: 0 }, uStorm: { value: 0 }, uFlash: { value: 0 }
-      },
-      vertexShader: 'varying vec3 d; void main(){ d = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
-      fragmentShader: `uniform vec3 hor, top, sunC, sun; uniform float night, uTime, uAurora, uVolcano, uStorm, uFlash; varying vec3 d;
-        void main(){
-          vec3 n = normalize(d);
-          float h = clamp(n.y, 0., 1.);
-          vec3 c = mix(hor, top, pow(clamp(h * 2.1, 0., 1.), 0.68));
-          // 태양/달 글로우
-          float s = max(dot(n, sun), 0.);
-          c += sunC * (pow(s, 7.) * 0.20 + pow(s, 75.) * 0.36) * (1.0 - uStorm * 0.65);
-          // 화산 지평선 용암빛
-          if (uVolcano > 0.01) {
-            float glowBand = exp(-abs(n.y - 0.03) * 6.5) * (0.75 + 0.25 * sin(n.x * 5.0 + uTime * 0.6));
-            c += vec3(0.92, 0.26, 0.07) * glowBand * uVolcano * 0.62;
-          }
-          // 폭풍우 먹구름 밴드 & 번개 섬광
-          if (uStorm > 0.01) {
-            float stormBand = smoothstep(0.05, 0.45, h) * (0.5 + 0.5 * sin(n.x * 9.0 + n.z * 6.0 + uTime * 0.35));
-            c = mix(c, c * 0.58, stormBand * uStorm * 0.55);
-            c += vec3(0.75, 0.88, 1.0) * uFlash * (0.35 + 0.65 * smoothstep(0.0, 0.45, h));
-          }
-          // 별빛
-          vec3 q = floor(n * 260.);
-          c += night * step(0.9970, fract(sin(dot(q, vec3(12.9, 78.2, 37.7))) * 43758.5)) * smoothstep(0.04, 0.22, h);
-          // 오로라 하늘 커튼
-          if (uAurora > 0.01 && h > 0.04) {
-            float ang = atan(n.x, -n.z);
-            float w1 = sin(ang * 3.8 + uTime * 0.42 + sin(ang * 2.0 - uTime * 0.25) * 1.4);
-            float w2 = sin(ang * 6.2 - uTime * 0.58 + cos(ang * 3.1 + uTime * 0.3));
-            float band1 = exp(-pow((h - (0.24 + 0.06 * w1)) * 7.5, 2.0));
-            float band2 = exp(-pow((h - (0.36 + 0.07 * w2)) * 6.5, 2.0));
-            float streaks = 0.6 + 0.4 * sin(ang * 28.0 + uTime * 1.1);
-            vec3 aCol1 = mix(vec3(0.12, 0.92, 0.65), vec3(0.25, 0.68, 1.0), 0.5 + 0.5 * w1);
-            vec3 aCol2 = mix(vec3(0.62, 0.30, 0.98), vec3(0.15, 0.90, 0.78), 0.5 + 0.5 * w2);
-            c += (aCol1 * band1 + aCol2 * band2 * 0.85) * streaks * uAurora * 0.82;
-          }
-          gl_FragColor = vec4(c, 1.);
-          #include <colorspace_fragment>
-        }`
-    });
-    const skyDome = new THREE.Mesh(new THREE.SphereGeometry(R, 32, 20), skyMat);
-    skyDome.renderOrder = -1; scene.add(skyDome);
-
-    const ranges = [0.88, 0.82, 0.76].map((k, i) => {
-      const geo = new THREE.CylinderGeometry(R * k, R * k, 1, 160, 1, true), p = geo.attributes.position;
-      for (let v = 0; v < p.count; v++) {
-        const a = Math.atan2(p.getZ(v), p.getX(v));
-        p.setY(v, p.getY(v) > 0 ? R * k * (0.075 - i * 0.02 + 0.022 * Math.sin(a * (5 + i * 2) + i) + 0.01 * Math.sin(a * 17 + i * 4)) : -8);
-      }
-      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ fog: false, side: THREE.BackSide }));
-      scene.add(m); return m;
-    });
-
     // 일반 부유 파티클 (반딧불 / 화산 불티 / 오로라 별가루)
     const FLY_COUNT = 220;
     const flyGeo = new THREE.BufferGeometry();
@@ -1152,83 +1087,14 @@
     const flies = new THREE.Points(flyGeo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(flyDot), color: 0xffe6a8, size: 0.36, transparent: true, opacity: 0.45, depthWrite: false, blending: THREE.AdditiveBlending }));
     scene.add(flies);
 
-    // 폭풍우 전용 3D 빗줄기 파티클 (카메라/보트 주변을 따라다님)
-    const RAIN_COUNT = 280;
-    const rainGeo = new THREE.BufferGeometry();
-    const rainPos = new Float32Array(RAIN_COUNT * 6);
-    const rainDrops = Array.from({ length: RAIN_COUNT }, () => ({
-      x: (Math.random() - 0.5) * 76,
-      y: Math.random() * 34,
-      z: (Math.random() - 0.5) * 92 - 14,
-      spd: 28 + Math.random() * 14
-    }));
-    rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3));
-    const rainLines = new THREE.LineSegments(
-      rainGeo,
-      new THREE.LineBasicMaterial({ color: 0xbfe0ec, transparent: true, opacity: 0.52, depthWrite: false })
-    );
-    rainLines.visible = false;
-    rainLines.frustumCulled = false;
-    scene.add(rainLines);
-
-    // Animated Ocean (고유 물 색이 선명하게 드러나고 해역 안개 색과 정확히 연결되는 셰이더)
-    const waterGeo = new THREE.PlaneGeometry(1600, 1600, 96, 96);
-    waterGeo.rotateX(-Math.PI / 2);
-    const waterMat = new THREE.ShaderMaterial({
-      uniforms: {
-        amp: { value: 0.22 },
-        deep: { value: new THREE.Color(0x169885) },
-        surf: { value: new THREE.Color(0x45d6bc) },
-        hor: { value: new THREE.Color() },
-        top: { value: new THREE.Color() },
-        sunC: { value: new THREE.Color() },
-        sun: { value: new THREE.Vector3(0, 1, 0) },
-        t: { value: 0 }, dens: { value: 0.0018 },
-        uVolcano: { value: 0 }, uAurora: { value: 0 }, uFlash: { value: 0 }
-      },
-      vertexShader: 'varying vec3 w; void main(){ vec4 p = modelMatrix*vec4(position,1.); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }',
-      fragmentShader: `uniform vec3 deep, surf, hor, top, sunC, sun; uniform float t, dens, amp, uVolcano, uAurora, uFlash; varying vec3 w;
-        void main(){
-          vec2 p = w.xz;
-          vec3 n = normalize(vec3(-.0385*cos(p.x*.07+t*1.7)*amp, 1., .027*sin(p.y*.06+t*1.4)*amp));
-          float ripple = sin(p.x*.53+t*1.3)+sin((p.x+p.y)*.91-t);
-          float ripple2 = cos(p.y*.47+t)+sin((p.x-p.y)*.77+t*1.6);
-          n.xz += .075*exp(-length(cameraPosition-w)*.008)*vec2(ripple, ripple2);
-          n = normalize(n);
-          vec3 v = normalize(cameraPosition - w);
-          float ndv = max(dot(n, v), 0.);
-          float f = pow(1. - ndv, 3.0);
-          // 물 고유의 색(deep/surf)이 정면 시선에서 뚜렷하게 드러나도록 보정
-          float crest = clamp(0.5 + 0.25 * ripple, 0., 1.);
-          vec3 waterBody = mix(deep, surf, clamp(0.22 + 0.52 * ndv * (0.7 + 0.3 * crest), 0., 1.));
-          vec3 skyRefl = mix(hor, top, 0.38);
-          vec3 c = mix(waterBody, skyRefl, clamp(f * 0.62, 0.04, 0.70));
-          // 해역별 특수 수면 반사 (화산 용암빛 / 오로라 반사 / 번개 반사)
-          if (uVolcano > 0.01) c += vec3(0.95, 0.32, 0.08) * pow(crest, 2.2) * (0.20 + 0.45 * f) * uVolcano;
-          if (uAurora > 0.01) {
-            float au = 0.5 + 0.5 * sin(p.x * 0.055 + t * 0.8 + p.y * 0.02);
-            c += mix(vec3(0.10, 0.85, 0.62), vec3(0.52, 0.28, 0.95), au) * (0.14 + 0.38 * f) * uAurora;
-          }
-          c += vec3(0.75, 0.88, 1.0) * uFlash * (0.18 + 0.45 * f);
-          c += sunC * (pow(max(dot(reflect(-v, n), sun), 0.), 110.) * 1.35);
-          float d = length(cameraPosition - w);
-          c = mix(c, hor, 1. - exp(-dens * dens * d * d));
-          gl_FragColor = vec4(c, 1.);
-          #include <colorspace_fragment>
-        }`
-    });
-    const waterMesh = new THREE.Mesh(waterGeo, waterMat);
-    scene.add(waterMesh);
-    const waterBasePos = waterGeo.attributes.position.array.slice();
     let currentWaveAmp = 0.22;
 
-    function getWaveHeight(x, z, t, amp = currentWaveAmp) {
-      return (Math.sin(x * 0.07 + t * 1.7) * 0.55 + Math.cos(z * 0.06 + t * 1.4) * 0.45) * amp;
-    }
+    const world = createWorld({ scene, camera, renderer, assets, getGLB: url => getGLB(url), onThunder: v => audio.playThunder(v) });
+    const getWaveHeight = world.wave;
 
     const mapGroup = new THREE.Group();
     scene.add(mapGroup);
-    let islands = [];
+    let islands = [], solids = []; // solids: 지도에 없는 암초·난파선·범선
     let fishingSpots = [];
     let camYaw = 0; // 항해 카메라가 보는 방향
     let mapBounds = { halfW: 70, southZ: 108, northZ: -108, harborZ: 126 };
@@ -1244,243 +1110,31 @@
     }
 
     const SPOT_R = 17; // 낚시 포인트 반경
-    function createPine(s = 1) {
-      const g = new THREE.Group();
-      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * s, 0.4 * s, 1.8 * s, 5), new THREE.MeshStandardMaterial({ color: 0x6b4423, flatShading: true }));
-      tr.position.y = 0.9 * s; g.add(tr);
-      const lm = new THREE.MeshStandardMaterial({ color: 0x15803d, flatShading: true });
-      for (let i = 0; i < 3; i++) {
-        const c = new THREE.Mesh(new THREE.ConeGeometry((1.6 - i * 0.38) * s, 2.0 * s, 6), lm);
-        c.position.y = (2.1 + i * 1.05) * s; g.add(c);
-      }
-      return g;
-    }
-
-    // 세로(9:16) 카메라 시야 안쪽(부두/출항 직후 전방)과 중간·원거리까지 계층적으로 배치되는 해역 구조물
-    function decorate(id, hw, hh) {
-      const M = (g, c, x, y, z, o = {}) => {
-        const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: c, flatShading: true, ...o }));
-        m.position.set(x, y, z);
-        mapGroup.add(m);
-        return m;
-      };
-      const cyl = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n);
-      const rock = r => new THREE.DodecahedronGeometry(r);
-      const ball = r => new THREE.IcosahedronGeometry(r);
-      const glow = (c, i = 1.15) => ({ emissive: c, emissiveIntensity: i });
-      const now = () => performance.now() / 1000;
-      const move = (m, fn) => { m.frustumCulled = false; m.onBeforeRender = () => fn(m, now()); return m; };
-
-      const southZ = hh - 14;
-      const northZ = -hh + 14;
-      const nearX = Math.min(Math.max(22, hw * 0.36), 34); // 부두/출항 직후 화면 좌우에 바로 잡히는 거리
-      const midX = Math.min(Math.max(30, hw * 0.56), 54);
-      const zNear1 = southZ - 54;
-      const zNear2 = southZ - 84;
-      const zMid = southZ - Math.min(125, hh * 0.85);
-      const zFar = Math.max(northZ - 10, southZ - Math.min(195, hh * 1.55));
-
-      // 1) 항로 양쪽(카메라 시야 안쪽 + 외곽)을 따라 흐르는 해역별 지형·소품
-      for (let i = 0; i < 22; i++) {
-        const side = i % 2 ? 1 : -1;
-        const t = i / 21;
-        const z = southZ - 32 - t * (hh * 1.85);
-        const laneX = side * (nearX + (i % 3) * 9);
-        const outerX = side * Math.min(hw + 4, nearX + 16 + (i % 3) * 11);
-
-        if (id === 'lake') {
-          const lx = side * (11 + (i % 4) * 5.5);
-          M(cyl(1.8, 1.8, 0.14, 10), 0x3da854, lx, 0.24, z);
-          if (i % 2 === 0) M(ball(0.65), 0xf9a8d4, lx, 0.72, z);
-          if (i % 2 === 0) {
-            M(cyl(3.4, 4.4, 1.4, 7), 0x5ea658, outerX, 0.4, z);
-            M(cyl(0.55, 0.85, 4.2), 0x7c5a34, outerX, 2.8, z);
-            M(ball(3.6), 0x67c45e, outerX, 6.4, z).scale.y = 1.25;
-          }
-        }
-        if (id === 'river') {
-          const h = 15 + (i % 4) * 6;
-          M(cyl(4.2, 7.2, h, 5), 0x877e6f, laneX + side * 6, h * 0.44, z);
-          const p = createPine(1.35); p.position.set(laneX + side * 2, 1.5, z + 3); mapGroup.add(p);
-        }
-        if (id === 'coral') {
-          for (let k = 0; k < 3; k++) {
-            M(new THREE.ConeGeometry(0.65, 2.4 + k * 0.9, 5), [0xf43f5e, 0xa855f7, 0xfacc15][k], laneX - side * (4 - k * 1.4), 0.9, z + k * 1.2);
-          }
-          if (i % 3 === 0) {
-            M(cyl(5.2, 6.4, 0.9, 9), 0xfff0c2, outerX, 0.25, z);
-            const trunk = M(cyl(0.32, 0.55, 7.8), 0x8b5a2b, outerX, 4.2, z);
-            trunk.rotation.z = -side * 0.14;
-            M(ball(2.8), 0x22b562, outerX + side * 0.6, 8.2, z).scale.y = 0.42;
-          }
-        }
-        if (id === 'cobalt' && i % 2 === 0) {
-          const bx = side * (16 + (i % 3) * 6);
-          move(M(cyl(0.35, 1.35, 3.8, 7), i % 4 === 0 ? 0xdc2626 : 0xd99a20, bx, 1.2, z), (m, tt) => {
-            m.rotation.z = Math.sin(tt * 1.8 + z * 0.2) * 0.24;
-            m.position.y = 1.1 + Math.sin(tt * 2.1 + z) * 0.28;
-          });
-          M(ball(0.42), 0xfef08a, bx, 3.3, z, glow(0xfacc15, 1.2));
-        }
-        if (id === 'tempest') {
-          const sp = M(new THREE.ConeGeometry(3.6 + (i % 3), 12 + (i % 4) * 5, 5), 0x151e26, laneX + side * 4, 4.8, z);
-          sp.rotation.z = -side * 0.16;
-          sp.rotation.y = i * 0.7;
-        }
-        if (id === 'volcano') {
-          const h = 13 + (i % 4) * 6.5;
-          M(cyl(3.2, 5.0, h, 6), 0x1e1918, laneX + side * 4, h * 0.42, z);
-          M(new THREE.BoxGeometry(0.65, h * 0.78, 0.65), 0xff5a1f, laneX + side * 1.1, h * 0.38, z, glow(0xff3d00, 1.8));
-          if (i % 3 === 0) {
-            M(cyl(2.2, 2.8, 0.35, 7), 0xff4500, laneX - side * 2, 0.2, z, glow(0xff3d00, 1.4));
-          }
-        }
-        if (id === 'aurora') {
-          const cr = M(new THREE.OctahedronGeometry(2.3 + (i % 3) * 0.55), i % 4 === 0 ? 0x38bdf8 : 0x818cf8, laneX + side * 3, 4.2 + (i % 3) * 1.6, z, glow(i % 4 === 0 ? 0x0ea5e9 : 0x6366f1, 1.25));
-          cr.scale.set(0.85, 2.6, 0.85);
-          cr.rotation.z = -side * 0.12;
-        }
-      }
-
-      // 2) 근거리/중거리 시그니처 랜드마크 (부두 화면 + 출항 즉시 화면 정면에 확실히 보임!)
-      if (id === 'lake') {
-        // 가까운 좌측 호반 물레방앗간
-        M(cyl(8.5, 10, 1.8, 8), 0x5ea658, -nearX - 2, 0.4, zNear1);
-        M(new THREE.BoxGeometry(7.2, 5.2, 6.2), 0xa9744f, -nearX - 3, 3.6, zNear1);
-        M(new THREE.ConeGeometry(6.2, 3.6, 4), 0x7c3f24, -nearX - 3, 7.8, zNear1).rotation.y = Math.PI / 4;
-        const wheel = move(M(new THREE.TorusGeometry(3.2, 0.42, 5, 10), 0x6b4423, -nearX + 1.6, 3.2, zNear1), (m, tt) => { m.rotation.z = tt * 0.85; });
-        wheel.rotation.y = Math.PI / 2;
-        // 우측 버드나무 쉼터 섬
-        M(cyl(7, 8.5, 1.5, 8), 0x65b55e, nearX + 3, 0.3, zNear2);
-        M(cyl(0.7, 1.1, 5.5), 0x6e4b2a, nearX + 3, 3.4, zNear2);
-        M(ball(4.8), 0x4fb865, nearX + 3, 7.2, zNear2).scale.y = 1.15;
-      }
-
-      if (id === 'river') {
-        // 중거리 협곡 돌기둥 관문 + 전방 거대 폭포 절벽
-        M(cyl(5.5, 8.5, 22, 6), 0x787165, -nearX - 2, 9, zNear2);
-        M(cyl(5.5, 8.5, 24, 6), 0x787165, nearX + 2, 10, zNear2);
-        M(new THREE.BoxGeometry(44, 42, 9), 0x6b6459, 0, 19, zFar - 6);
-        for (let k = 0; k < 11; k++) {
-          move(M(new THREE.BoxGeometry(1.6, 11, 0.9), 0xf0fbff, (k - 5) * 1.9, 20, zFar - 1, { transparent: true, opacity: 0.82, ...glow(0x7dd3fc, 0.4) }), (m, tt) => {
-            m.position.y = 37 - ((tt * 20 + k * 6.5) % 35);
-          });
-        }
-        for (let k = 0; k < 7; k++) {
-          M(ball(3.6), 0xe8fbff, (k - 3) * 3.8, 1.4, zFar + 2, { transparent: true, opacity: 0.52 });
-        }
-      }
-
-      if (id === 'coral') {
-        // 가까운 우측 빨강/흰색 줄무늬 등대 + 좌측 산호 아치
-        M(cyl(7.5, 9.2, 2.0, 8), 0xf7e3b2, nearX + 1, 0.4, zNear1);
-        for (let k = 0; k < 6; k++) {
-          M(cyl(2.3 - k * 0.2, 2.5 - k * 0.2, 3.0, 9), k % 2 ? 0xdc2626 : 0xffffff, nearX + 1, 2.4 + k * 3.0, zNear1);
-        }
-        M(ball(1.8), 0xfef08a, nearX + 1, 20.6, zNear1, glow(0xfacc15, 1.6));
-        M(new THREE.ConeGeometry(2.1, 2.4, 8), 0xc9443a, nearX + 1, 22.8, zNear1);
-        // 좌측 대형 산호 암초
-        M(new THREE.TorusGeometry(9, 1.7, 6, 12, Math.PI), 0xf472b6, -nearX - 1, 0, zNear2);
-      }
-
-      if (id === 'cobalt') {
-        // 원양 범선 실루엣 (근거리 + 중거리)
-        const makeShip = (sx, sz, sc = 1) => {
-          const hull = M(new THREE.BoxGeometry(16 * sc, 3.2 * sc, 4.6 * sc), 0x3b2a1e, sx, 1.4 * sc, sz);
-          hull.rotation.y = 0.35;
-          const mast = M(cyl(0.32 * sc, 0.42 * sc, 17 * sc), 0x4f3828, sx, 9.5 * sc, sz);
-          const sail = M(new THREE.ConeGeometry(6.8 * sc, 14 * sc, 3), 0xf7f1e3, sx, 10.5 * sc, sz);
-          sail.scale.z = 0.16; sail.rotation.y = 0.35;
-          move(hull, (m, tt) => { m.position.y = 1.4 * sc + Math.sin(tt * 1.4 + sz) * 0.45; });
-          move(mast, (m, tt) => { m.position.y = 9.5 * sc + Math.sin(tt * 1.4 + sz) * 0.45; });
-          move(sail, (m, tt) => { m.position.y = 10.5 * sc + Math.sin(tt * 1.4 + sz) * 0.45; });
-        };
-        makeShip(nearX + 2, zNear2 - 8, 1.05);
-        makeShip(-midX * 0.72, zMid - 12, 1.25);
-      }
-
-      if (id === 'tempest') {
-        // 가까운 좌측 난파선 + 우측 폭풍 등대 + 전방 구름 사이 빛기둥
-        const w = M(new THREE.BoxGeometry(19, 5.5, 7.5), 0x38281e, -nearX - 1, 1.2, zNear1);
-        w.rotation.set(0.22, 0.55, 0.34);
-        const mast = M(cyl(0.4, 0.55, 19), 0x261a12, -nearX + 1, 9.0, zNear1);
-        mast.rotation.z = 0.46;
-        // 우측 암초 위 번쩍이는 폭풍 등대
-        M(cyl(4.5, 7.2, 6, 6), 0x18222a, nearX + 2, 2.2, zNear2);
-        M(cyl(1.8, 2.4, 13, 7), 0x2b363e, nearX + 2, 10.5, zNear2);
-        const beacon = M(ball(2.0), 0xfde68a, nearX + 2, 18.2, zNear2, glow(0xfbbf24, 2.2));
-        move(beacon, (m, tt) => { m.material.emissiveIntensity = 1.4 + Math.sin(tt * 4.2) * 0.9; });
-        // 전방 하늘을 뚫는 황금빛 폭풍 빛기둥
-        M(new THREE.ConeGeometry(13, 76, 8, 1, true), 0xffd978, 0, 34, zMid - 10, { transparent: true, opacity: 0.16, depthWrite: false, ...glow(0xd99a20, 1.1) });
-      }
-
-      if (id === 'volcano') {
-        // 가까운 좌측 거대 해저 괴수 갈비뼈 화석
-        for (let k = 0; k < 7; k++) {
-          const rib = M(new THREE.TorusGeometry(8.5 - Math.abs(k - 3) * 0.95, 0.65, 5, 12, Math.PI), 0xe7dcc3, -nearX - 2, 0.5, zNear1 - 14 + k * 4.2);
-          rib.rotation.y = 0.25;
-        }
-        // 우측 중거리 활화산 봉우리 + 붉게 타오르는 분화구
-        const vPeak = M(new THREE.ConeGeometry(28, 38, 7), 0x221717, nearX + 14, 17, zNear2 - 22);
-        M(cyl(5.2, 7.2, 3.5, 7), 0xff4d00, nearX + 14, 34.5, zNear2 - 22, glow(0xff3d00, 2.4));
-        // 정면 원거리 초대형 화산 + 용암폭포
-        M(new THREE.ConeGeometry(46, 64, 7), 0x1e1314, -6, 28, zFar - 22);
-        M(cyl(8.5, 11.5, 5.5, 8), 0xff5a1f, -6, 58, zFar - 22, glow(0xff3d00, 2.5));
-        M(new THREE.BoxGeometry(3.2, 42, 2.4), 0xff4d00, -6, 28, zFar - 2, glow(0xff3d00, 2.2));
-      }
-
-      if (id === 'aurora') {
-        // 가까운 좌우 고대 룬 석주 관문 (부두/출항 시 즉시 시야에 들어옴)
-        [-nearX, nearX].forEach(px => {
-          M(cyl(2.1, 2.6, 16, 8), 0x8e8aa8, px, 7.5, zNear1);
-          M(rock(1.3), 0x38bdf8, px, 16.8, zNear1, glow(0x38bdf8, 1.8));
-        });
-        // 항로 정면을 가로지르는 거대 고대 룬 아치 (배가 아래로 통과 가능!)
-        M(new THREE.TorusGeometry(17, 2.1, 6, 14, Math.PI), 0x918da8, 0, 0, zNear2 - 10);
-        for (let k = 0; k < 7; k++) {
-          const a = (k + 0.5) / 7 * Math.PI;
-          M(rock(0.95), 0xf6d379, Math.cos(a) * 17, Math.sin(a) * 17, zNear2 - 7.8, glow(0xf59e0b, 1.8));
-        }
-        // 북쪽 원거리 성소 기둥군 + 하늘을 가로지르는 3D 오로라 리본
-        [-28, -20, 20, 28].forEach(px => M(cyl(1.6, 2.0, 18, 8), 0xa8a3b8, px, 8, zFar));
-        [0x34d399, 0xa855f7, 0x38bdf8].forEach((c, k) => {
-          const g = new THREE.PlaneGeometry(Math.max(240, hw * 3), 15, 36, 1);
-          const base = g.attributes.position.array.slice();
-          move(M(g, c, 0, 38 + k * 8, zNear2 - 38 - k * 24, { transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false, ...glow(c, 1.35) }), (m, tt) => {
-            const p = g.attributes.position;
-            for (let v = 0; v < p.count; v++) p.setY(v, base[v * 3 + 1] + Math.sin(base[v * 3] * 0.04 + tt * 0.9 + k * 2.1) * 6.5);
-            p.needsUpdate = true;
-          });
-        });
-      }
-    }
-
     const hasDistinctMapWater = new Set(MAPS.map(m => m.waterColor).filter(v => v != null)).size > 1;
 
-    // 거친 바다 단계가 높을수록 하늘이 어두워지고 비바람과 파도가 거세짐
+    // 거친: 비 없이 잿빛 하늘과 높은 파도 / 폭풍: 어둡고 비바람. 색은 해역 색을 섞어 해역마다 다르게 보임
     function roughenSea(vis, lv) {
       if (!lv) return vis;
-      const storm = lv === 2, k = storm ? 0.85 : 0.42, dark = (hex, to = 0x16212b, m = 1) => new THREE.Color(hex).lerp(new THREE.Color(to), Math.min(0.9, k * m)).getHex();
-      return { ...vis, rough: lv, skyTop: dark(vis.skyTop), skyHor: dark(vis.skyHor, 0x33454f), fog: dark(vis.fog, 0x2c3c46), cloudC: dark(vis.cloudC, 0x3a444c),
-        waterSurf: dark(vis.waterSurf, 0x1d3640, 0.7), fogD: vis.fogD * (storm ? 1.6 : 1.2), sunI: vis.sunI * (storm ? 0.5 : 0.8),
-        storm: storm ? 1 : Math.min(vis.storm, 0.3), waveBoost: (vis.waveBoost || 1) * (storm ? 2.2 : 1.7), lampFloor: Math.max(vis.lampFloor, lv * 1.2) };
+      const storm = lv === 2, k = storm ? 0.74 : 0.40, snow = vis.aurora > 0.5, dark = (hex, to, m = 1) => new THREE.Color(hex).lerp(new THREE.Color(to), Math.min(0.9, k * m)).getHex();
+      return { ...vis, rough: lv, skyTop: dark(vis.skyTop, 0x1a2630), skyHor: dark(vis.skyHor, 0x55656e), fog: dark(vis.fog, storm ? 0x3b4a53 : 0x7d8d96), cloudC: dark(vis.cloudC, storm ? 0x3d4850 : 0x9aa5ab), cloudEm: dark(vis.cloudEm, 0x1a2024),
+        waterSurf: dark(vis.waterSurf, 0x2a4c58, 0.8), fogD: Math.min(storm ? 0.0052 : 0.0042, vis.fogD * (storm ? 1.75 : 1.25)), sunI: vis.sunI * (storm ? 0.42 : 0.72), hI: vis.hI * (storm ? 0.80 : 0.95), timeWeight: vis.timeWeight * (storm ? 0.75 : 0.9),
+        aurora: vis.aurora * (storm ? 0.35 : 0.7), storm: storm ? 1 : Math.max(vis.storm * 0.8, 0.35), lampFloor: Math.max(vis.lampFloor, storm ? 2.6 : snow ? 3 : 0.4), waveBoost: [1, 1.5, 2.1][lv] * (vis.waveBoost || 1) };
     }
     function seaDeepHex(cfg) {
       const hex = hasDistinctMapWater && cfg.waterColor ? cfg.waterColor : activeSeaVis.waterDeep;
-      return activeSeaVis.rough ? new THREE.Color(hex).lerp(new THREE.Color(0x10242e), 0.05 + activeSeaVis.rough * 0.32).getHex() : hex;
+      return activeSeaVis.rough ? new THREE.Color(hex).lerp(new THREE.Color(0x10242e), 0.05 + activeSeaVis.rough * 0.33).getHex() : hex;
     }
-    function setWaveAmp(cfg) { currentWaveAmp = Math.min(Math.max(2, cfg.waveAmp * 1.65), (cfg.waveAmp || 0.22) * (activeSeaVis.waveBoost || 1.0)); }
+    // 단계별 최소 파도를 두어 잔잔한 해역도 거친·폭풍에서는 확실히 출렁이게 함
+    function setWaveAmp(cfg) { currentWaveAmp = Math.min(2.6, Math.max([0, 0.85, 1.7][activeSeaVis.rough || 0], (cfg.waveAmp || 0.22) * (activeSeaVis.waveBoost || 1))); }
     // 해역은 그대로 두고 바다 상태만 바꿈 (색은 게임이 서서히 섞어 줌)
     function applySeaState() { activeSeaVis = roughenSea(getSeaVisual(getCurMap().id), roughLv()); setWaveAmp(getCurMap()); }
     function buildMapEnvironment(mapId) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
-      islands = []; fishingSpots = [];
+      islands = []; fishingSpots = []; blendSnap = true;
 
       const cfg = MAPS.find(m => m.id === mapId) || MAPS[0];
       activeSeaVis = roughenSea(getSeaVisual(cfg.id), roughLv(cfg.id));
       const deepHex = seaDeepHex(cfg);
-      waterMat.uniforms.deep.value.setHex(deepHex);
-      waterMat.uniforms.surf.value.setHex(activeSeaVis.waterSurf);
       setWaveAmp(cfg);
 
       // 해역 전환 시 하늘/안개/조명 색을 즉시 근사치로 동기화해 대기 없이 바로 차별화 체감
@@ -1497,47 +1151,8 @@
 
       const halfW = cfg.width * 0.5, halfH = cfg.height * 0.5;
       mapBounds = { halfW, southZ: halfH - 14, northZ: -halfH + 14, harborZ: halfH + 10 };
-      decorate(cfg.id, halfW, halfH);
 
-      // Southern Harbor Dock (해역 테마에 맞춘 부두 지반/식생)
-      const hGroup = new THREE.Group();
-      hGroup.position.set(0, 0, mapBounds.harborZ);
-      const hBase = new THREE.Mesh(new THREE.CylinderGeometry(16, 19, 3.4, 8), new THREE.MeshStandardMaterial({ color: activeSeaVis.dockBase, flatShading: true }));
-      hBase.position.y = 0.4; hGroup.add(hBase);
-      const hTop = new THREE.Mesh(new THREE.CylinderGeometry(14.5, 15.5, 1.2, 8), new THREE.MeshStandardMaterial({ color: activeSeaVis.dockTop, flatShading: true }));
-      hTop.position.y = 2.1; hGroup.add(hTop);
-      // 부두: 널빤지와 말뚝
-      for (let i = 0; i < 15; i++) {
-        const c = new THREE.Color(activeSeaVis.pier).multiplyScalar(1.15 + ((i * 7) % 5) * 0.09);
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(6.5 + ((i * 3) % 4) * 0.12, 0.3, 0.88), new THREE.MeshStandardMaterial({ color: c }));
-        plank.position.set(0, 1.4, -21 + i); hGroup.add(plank);
-        if (i % 4 === 0) for (const sx of [-3.3, 3.3]) {
-          const post = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 3.4, 8), new THREE.MeshStandardMaterial({ color: new THREE.Color(activeSeaVis.pier).multiplyScalar(0.85) }));
-          post.position.set(sx, 0.9, -21 + i); hGroup.add(post);
-        }
-      }
-      const lh = new THREE.Mesh(new THREE.CylinderGeometry(1.9, 2.7, 9.5, 7), new THREE.MeshStandardMaterial({ color: 0xf8fafc, flatShading: true }));
-      lh.position.set(-5.5, 6.8, -1); hGroup.add(lh);
-      const lhRoof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 2.6, 7), new THREE.MeshStandardMaterial({ color: 0xc9443a, flatShading: true }));
-      lhRoof.position.set(-5.5, 13.4, -1); hGroup.add(lhRoof);
-      const house = new THREE.Mesh(new THREE.BoxGeometry(4.6, 3.0, 3.8), new THREE.MeshStandardMaterial({ color: 0xfef3c7, flatShading: true }));
-      house.position.set(5.0, 3.8, 0.5); hGroup.add(house);
-      const hRoof = new THREE.Mesh(new THREE.ConeGeometry(3.6, 2.1, 4), new THREE.MeshStandardMaterial({ color: 0x9a5b2c, flatShading: true }));
-      hRoof.position.set(5.0, 6.2, 0.5); hRoof.rotation.y = Math.PI / 4; hGroup.add(hRoof);
-      mapGroup.add(hGroup);
       islands.push({ x: 0, z: mapBounds.harborZ, radius: 17 });
-
-      // Distant Horizon Mountain / Volcano / Crystal Silhouettes (north backdrop)
-      for (let m = -2; m <= 2; m++) {
-        const mh = cfg.id === 'volcano' ? 62 : cfg.id === 'tempest' ? 50 : 44;
-        const mw = 48 + Math.abs(m) * 14;
-        const peak = new THREE.Mesh(
-          new THREE.ConeGeometry(mw, mh, 6),
-          new THREE.MeshStandardMaterial({ color: activeSeaVis.mtnC, flatShading: true })
-        );
-        peak.position.set(m * 105, mh * 0.42, mapBounds.northZ - 110 - Math.abs(m) * 24);
-        mapGroup.add(peak);
-      }
 
       // Scaled Islands
       const ratios = [
@@ -1548,20 +1163,6 @@
       ];
       ratios.forEach(ir => {
         const x = ir.rx * halfW, z = ir.rz * halfH, r = ir.r * (0.85 + (cfg.width / 580) * 0.55);
-        const g = new THREE.Group(); g.position.set(x, 0, z);
-        const rockCol = cfg.id === 'coral' ? 0xfde68a : cfg.id === 'aurora' ? 0x2f346e : cfg.id === 'volcano' ? 0x291e1d : cfg.id === 'tempest' ? 0x252f36 : 0x78716c;
-        const rock = new THREE.Mesh(
-          new THREE.CylinderGeometry(r * 0.78, r, 3.2, 7),
-          new THREE.MeshStandardMaterial({ color: rockCol, flatShading: true })
-        );
-        rock.position.y = 0.6; g.add(rock);
-        if (cfg.id === 'river' || cfg.id === 'lake') {
-          const p = createPine(1.2); p.position.y = 2.2; g.add(p);
-        } else if (cfg.id === 'aurora') {
-          const cr = new THREE.Mesh(new THREE.OctahedronGeometry(r * 0.35, 0), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
-          cr.scale.set(0.7, 2.2, 0.7); cr.position.y = r * 0.7; g.add(cr);
-        }
-        mapGroup.add(g);
         islands.push({ x, z, radius: r + 2.0 });
       });
 
@@ -1574,19 +1175,13 @@
       spots.forEach((sr, idx) => {
         const x = sr.rx * halfW, z = sr.rz * halfH;
         const depthPct = getDepthPct(z), dz = getDepthZone(depthPct);
-        const g = new THREE.Group(); g.position.set(x, 0.35, z);
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(SPOT_R - 1, SPOT_R, 64),
-          new THREE.MeshBasicMaterial({ color: dz.id === 'deep' ? 0xe8cf9b : dz.id === 'mid' ? 0x7dd3fc : 0x2f9e73, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
-        );
-        ring.rotation.x = -Math.PI / 2; g.add(ring);
-        const sh = new THREE.Mesh(new THREE.ConeGeometry(1.0, 2.8, 5), new THREE.MeshBasicMaterial({ color: 0x0f172a, transparent: true, opacity: 0.5 }));
-        sh.rotation.x = Math.PI / 2; sh.position.y = -0.35; g.add(sh);
-        mapGroup.add(g);
-        const disc = new THREE.Mesh(new THREE.CircleGeometry(SPOT_R, 48), new THREE.MeshBasicMaterial({ color: ring.material.color, transparent: true, opacity: 0.1, depthWrite: false, side: THREE.DoubleSide }));
-        disc.rotation.x = -Math.PI / 2; g.add(disc);
-        fishingSpots.push({ x, z, depthPct, depthZone: dz.id, phase: idx * 0.85, group: g, ring, shadow: sh });
+        const mark = world.makeSpot(dz.id === 'deep' ? 0xe8cf9b : dz.id === 'mid' ? 0x7dd3fc : 0x5fe0a8);
+        mark.position.set(x, 0, z); mark.scale.set(SPOT_R, 1, SPOT_R); mapGroup.add(mark);
+        fishingSpots.push({ x, z, depthPct, depthZone: dz.id });
       });
+
+      // 섬·부두·암초·배경 그림은 world.js가 해역에 맞게 배치
+      solids = world.build(cfg, mapBounds, islands, fishingSpots, SPOT_R);
 
       boat.x = 0; boat.z = mapBounds.southZ - 24; boat.angle = 0; boat.speed = 0; boat.turnVel = 0; camYaw = 0;
     }
@@ -1820,6 +1415,7 @@
         const box = new THREE.Box3().setFromObject(m), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
         const k = size / (byHeight ? dim.y : Math.max(dim.x, dim.z));
         m.scale.setScalar(k); m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
+        m.traverse(o => { if (o.isMesh) o.castShadow = true; });
         const wrap = new THREE.Group(); wrap.add(m); wrap.rotation.y = yaw; wrap.position.set(...pos);
         holder.clear(); holder.add(wrap); holder.userData.shown = url;
         const clip = g.animations.find(a => /idle/i.test(a.name)) || g.animations[0];
@@ -3782,8 +3378,31 @@
       setFolderOpen(false);
       document.getElementById('btn-toggle-bgm').textContent = audio.bgmOn ? 'ON' : 'OFF';
       document.getElementById('btn-toggle-sfx').textContent = audio.sfxOn ? 'ON' : 'OFF';
+      showGfxLabels();
       const m = document.getElementById('audio-modal');
       m.classList.remove('hidden');
+    }
+
+    // 그래픽 품질: 직접 고르지 않았으면 화면이 계속 끊길 때 한 단계씩 자동으로 낮춤
+    function setGfx(key, manual) {
+      state.gfx = key; if (manual) state.gfxManual = true;
+      world.setQuality(key, sunLight); saveState(); showGfxLabels();
+    }
+    function showGfxLabels() {
+      document.getElementById('btn-gfx').textContent = QUALITY[state.gfx]?.label || QUALITY.high.label;
+      document.getElementById('btn-flash').textContent = state.noFlash ? 'OFF' : 'ON';
+    }
+    let slowTime = 0, watchTime = -6; // 시작 직후 불러오는 동안은 재지 않음
+    let lastTick = 0;
+    function watchSpeed() {
+      const tick = performance.now(), dt = (tick - lastTick) / 1000; lastTick = tick;
+      if (dt > 1.5) return; // 다른 탭에 다녀온 경우
+      if (state.gfxManual || state.gfx === 'low' || document.hidden) return;
+      watchTime += dt; if (watchTime < 0) return;
+      if (dt > 0.034) slowTime += dt;
+      if (watchTime < 6) return;
+      if (slowTime > 4) { const next = state.gfx === 'mid' ? 'low' : 'mid'; setGfx(next); showToast(`화면이 끊겨 그래픽 품질을 '${QUALITY[next].label}'(으)로 낮췄습니다`); watchTime = -3; } else watchTime = 0;
+      slowTime = 0;
     }
 
     // Bindings
@@ -3796,6 +3415,8 @@
     document.getElementById('btn-close-audio').addEventListener('click', () => {
       const m = document.getElementById('audio-modal'); m.classList.add('hidden');
     });
+    document.getElementById('btn-gfx').addEventListener('click', () => { const k = Object.keys(QUALITY); setGfx(k[(k.indexOf(state.gfx) + 1) % k.length], true); });
+    document.getElementById('btn-flash').addEventListener('click', () => { state.noFlash = !state.noFlash; saveState(); showGfxLabels(); });
     document.getElementById('btn-toggle-bgm').addEventListener('click', (e) => { e.target.textContent = audio.toggleBgm() ? 'ON' : 'OFF'; });
     document.getElementById('btn-toggle-sfx').addEventListener('click', (e) => { e.target.textContent = audio.toggleSfx() ? 'ON' : 'OFF'; });
 
@@ -3895,7 +3516,7 @@
       const tgtNight = Math.max(sv.nightFloor, currentTimeIdx === 2 ? 0.92 : 0.0);
       const tgtAurora = Math.max(sv.aurora, currentTimeIdx === 2 ? 0.52 : 0.0);
 
-      const blendK = Math.min(1, dt * 2.4);
+      const blendK = blendSnap ? 1 : Math.min(1, dt * 2.4); blendSnap = false;
       timeBlend.sky.lerp(_tmpSky, blendK);
       timeBlend.hor.lerp(_tmpHor, blendK);
       timeBlend.fog.lerp(_tmpFog, blendK);
@@ -3918,40 +3539,21 @@
       timeBlend.storm += (sv.storm - timeBlend.storm) * blendK;
       timeBlend.cloudOp += (sv.cloudOp - timeBlend.cloudOp) * blendK;
 
-      // 폭풍우 해역 번개 섬광
-      if (timeBlend.storm > 0.5) {
-        nextLightningIn -= dt;
-        if (nextLightningIn <= 0) {
-          stormFlash = 0.85 + Math.random() * 0.25;
-          nextLightningIn = 4.2 + Math.random() * 5.8;
-        }
-      }
-      stormFlash = Math.max(0, stormFlash - dt * 3.8);
+      weather = world.update(dt, elapsed, { cfg: cfgMap, lv: sv.rough || 0, base: getSeaVisual(cfgMap.id), blend: timeBlend, orbC: _tmpOrb, amp: currentWaveAmp, boat, yaw: gameState === 'DOCK' ? -0.45 : camYaw, noFlash: !!state.noFlash, fishing: gameState === 'FISHING', live: !forgeActive });
+      audio.updateWeather(weather.rain, weather.wind, forgeActive ? 0.25 : 1);
 
       scene.background.copy(timeBlend.sky);
       scene.fog.color.copy(timeBlend.fog);
       scene.fog.density = timeBlend.fogD;
       sunLight.color.copy(timeBlend.sunC);
-      sunLight.intensity = timeBlend.sunI + stormFlash * 1.6;
+      sunLight.intensity = timeBlend.sunI + weather.flash * 1.6;
       hemiLight.color.copy(timeBlend.hSky);
       hemiLight.groundColor.copy(timeBlend.hGnd);
-      hemiLight.intensity = timeBlend.hI + stormFlash * 0.9;
+      hemiLight.intensity = timeBlend.hI + weather.flash * 0.9;
       boatLantern.intensity = timeBlend.lamp;
       boatSpot.intensity = timeBlend.lamp * 1.45;
 
-      cloudMat.color.copy(timeBlend.cloudC);
-      cloudMat.emissive.copy(timeBlend.cloudEm);
-      if (stormFlash > 0.02) cloudMat.emissive.lerp(new THREE.Color(0xc8e4ff), stormFlash * 0.6);
-      cloudMat.opacity = timeBlend.cloudOp;
-
-      celestialOrb.material.color.copy(_tmpOrb);
-      celestialOrb.visible = timeBlend.storm < 0.65;
-      celestialOrb.position.set(boat.x + 85, timeBlend.orbY, boat.z - 420);
-
-      for (const c of clouds) {
-        c.mesh.position.x += c.speed * (1 + timeBlend.storm * 2.2) * dt;
-        if (c.mesh.position.x > 340) c.mesh.position.x = -340;
-      }
+      world.aimSun(sunLight, gameState === 'DOCK' ? 0 : boat.x + Math.sin(camYaw) * 14, gameState === 'DOCK' ? mapBounds.southZ : boat.z - Math.cos(camYaw) * 14);
 
       // Boat Sailing Physics
       if (gameState === 'SAILING' && !isModalOpen && !folderOpen && !isOverlayOpen()) {
@@ -3970,7 +3572,7 @@
         boat.x = Math.max(-mapBounds.halfW + 10, Math.min(mapBounds.halfW - 10, boat.x + Math.sin(boat.angle) * boat.speed * dt));
         boat.z = Math.max(mapBounds.northZ, Math.min(mapBounds.southZ, boat.z - Math.cos(boat.angle) * boat.speed * dt));
 
-        for (const isl of islands) {
+        for (const isl of [...islands, ...solids]) {
           const dx = boat.x - isl.x, dz = boat.z - isl.z, d = Math.hypot(dx, dz), minD = isl.radius + 2.4;
           if (d < minD && d > 0.001) { boat.x += (dx / d) * (minD - d); boat.z += (dz / d) * (minD - d); boat.speed *= 0.65; }
         }
@@ -3992,51 +3594,13 @@
         audio.updateMotor(0);
       }
 
-      // 바다가 배를 따라다님 (격자 간격 단위로 이동)
-      const step = 1600 / 96;
-      waterMesh.position.set(Math.round(boat.x / step) * step, 0, Math.round(boat.z / step) * step);
-      waterMat.uniforms.amp.value = currentWaveAmp;
-      waterGeo.boundingSphere = null;
       rigU.uT.value = elapsed;
       rigU.uLean.value = gameState === 'SAILING' ? Math.max(0, boat.speed / getEquipped('boats').speed) : 0;
       const wv = elapsed % 9;
       rigU.uWave.value = (gameState === 'DOCK' || Math.abs(boat.speed) < 2) && wv < 2.4 ? Math.sin(wv / 2.4 * Math.PI) : 0;
 
-      // Water Vertices
-      const pa = waterGeo.attributes.position, arr = pa.array;
-      for (let i = 0; i < arr.length; i += 3) arr[i + 1] = getWaveHeight(waterBasePos[i] + waterMesh.position.x, waterBasePos[i + 2] + waterMesh.position.z, elapsed, currentWaveAmp);
-      pa.needsUpdate = true;
-
       // 하늘·바다·산맥·날씨 파티클 동기화
       for (const h of [boatModelHolder, captainHolder]) h.userData.mixer?.update(dt);
-      const su = skyMat.uniforms, wu = waterMat.uniforms;
-      skyDome.position.copy(camera.position);
-      su.sun.value.copy(celestialOrb.position).sub(camera.position).normalize();
-      su.night.value = timeBlend.night;
-      su.uTime.value = elapsed;
-      su.uAurora.value = timeBlend.aurora;
-      su.uVolcano.value = timeBlend.volcano;
-      su.uStorm.value = timeBlend.storm;
-      su.uFlash.value = stormFlash;
-
-      for (const u of [su, wu]) {
-        u.hor.value.copy(timeBlend.fog);
-        u.top.value.copy(timeBlend.sky);
-        u.sunC.value.copy(timeBlend.sunC);
-      }
-      wu.deep.value.copy(timeBlend.waterDeep);
-      wu.surf.value.copy(timeBlend.waterSurf);
-      wu.sun.value.copy(su.sun.value);
-      wu.t.value = elapsed;
-      wu.dens.value = timeBlend.fogD;
-      wu.uVolcano.value = timeBlend.volcano;
-      wu.uAurora.value = timeBlend.aurora;
-      wu.uFlash.value = stormFlash;
-
-      ranges.forEach((m, i) => {
-        m.position.set(camera.position.x, 0, camera.position.z);
-        m.material.color.copy(timeBlend.mtnC).lerp(timeBlend.fog, 0.25 + (2 - i) * 0.18).multiplyScalar(0.96 - i * 0.10);
-      });
 
       // 부유 파티클 (화산: 상승하는 불티 / 오로라: 별가루 / 일반: 반딧불)
       const fArr = flyGeo.attributes.position.array;
@@ -4044,7 +3608,7 @@
       const isAur = timeBlend.aurora > 0.65;
       flies.material.color.setHex(isVolc ? 0xff6b24 : isAur ? 0x7df9ff : 0xffe6a8);
       flies.material.size = isVolc ? 0.52 : isAur ? 0.44 : 0.26;
-      flies.material.opacity = isVolc ? 0.88 : isAur ? 0.78 : (0.28 + Math.min(0.45, timeBlend.lamp * 0.18));
+      flies.material.opacity = isVolc ? 0.88 : isAur ? 0.78 : Math.min(0.6, timeBlend.lamp * 0.2);
       for (let i = 0; i < FLY_COUNT; i++) {
         if (isVolc) {
           fArr[i * 3 + 1] += (3.2 + (i % 5) * 0.6) * dt;
@@ -4057,29 +3621,15 @@
       flyGeo.attributes.position.needsUpdate = true;
       flies.position.set(boat.x + Math.sin(camYaw) * 12, 1.5, boat.z - Math.cos(camYaw) * 12);
 
-      // 폭풍우 3D 빗줄기 업데이트
-      rainLines.visible = timeBlend.storm > 0.35;
-      if (rainLines.visible) {
-        const rArr = rainGeo.attributes.position.array;
-        const cx = boat.x + Math.sin(camYaw) * 14, cz = boat.z - Math.cos(camYaw) * 14 + 14;
-        for (let i = 0; i < RAIN_COUNT; i++) {
-          const d = rainDrops[i];
-          d.y -= d.spd * dt;
-          d.x -= 6.5 * dt;
-          if (d.y < 0) { d.y = 32 + Math.random() * 6; d.x = (Math.random() - 0.5) * 76; }
-          if (d.x < -42) d.x += 84;
-          const idx = i * 6;
-          rArr[idx] = cx + d.x; rArr[idx + 1] = d.y; rArr[idx + 2] = cz + d.z;
-          rArr[idx + 3] = cx + d.x - 0.45; rArr[idx + 4] = d.y - 2.1; rArr[idx + 5] = cz + d.z;
-        }
-        rainGeo.attributes.position.needsUpdate = true;
-      }
-
       // Boat Bobbing
-      boatGroup.position.set(boat.x, getWaveHeight(boat.x, boat.z, elapsed, currentWaveAmp), boat.z);
+      boatGroup.position.set(boat.x, getWaveHeight(boat.x, boat.z, elapsed), boat.z);
       boatGroup.rotation.y = -boat.angle;
-      boatVisual.rotation.x = boat.speed * 0.008 + Math.sin(elapsed * 2.2) * 0.03;
-      boatVisual.rotation.z = -Math.max(-0.3, Math.min(0.3, boat.turnVel * 0.07)) + Math.cos(elapsed * 1.9) * 0.03;
+      // 뱃머리·꼬리와 좌우의 물 높이 차이만큼 기울고, 거칠수록 더 흔들림
+      const bfx = Math.sin(boat.angle), bfz = -Math.cos(boat.angle), rock = 0.03 * (1 + weather.wind * 1.1);
+      const pitch = (getWaveHeight(boat.x + bfx * 3, boat.z + bfz * 3, elapsed) - getWaveHeight(boat.x - bfx * 3, boat.z - bfz * 3, elapsed)) / 6;
+      const roll = (getWaveHeight(boat.x - bfz * 2, boat.z + bfx * 2, elapsed) - getWaveHeight(boat.x + bfz * 2, boat.z - bfx * 2, elapsed)) / 4;
+      boatVisual.rotation.x = boat.speed * 0.008 + pitch * 1.15 + Math.sin(elapsed * 2.2) * rock;
+      boatVisual.rotation.z = -Math.max(-0.3, Math.min(0.3, boat.turnVel * 0.07)) + roll * 1.15 + Math.cos(elapsed * 1.9) * rock;
       if (boatSpriteRef) {
         const bs = boatSpriteRef.userData.baseScale || 5.6;
         const dirSign = Math.sin(boat.angle) < -0.15 ? -1 : 1;
@@ -4090,16 +3640,11 @@
       for (const p of wakePool) {
         if (p.life > 0) { p.life -= dt * 1.15; p.mesh.position.x += p.vx * dt; p.mesh.position.z += p.vz * dt; p.mesh.scale.addScalar(dt * 1.3); p.mesh.material.opacity = Math.max(0, p.life * 0.65); }
       }
-      for (const sp of fishingSpots) {
-        sp.ring.scale.setScalar(1 + Math.sin(elapsed * 2.4 + sp.phase) * 0.03);
-        sp.group.position.y = currentWaveAmp + 0.1;
-        const sa = elapsed * 1.6 + sp.phase;
-        sp.shadow.position.set(Math.cos(sa) * 1.5, -0.3, Math.sin(sa) * 1.5); sp.shadow.rotation.z = -sa;
-      }
       for (const g of seagulls) {
         g.a += g.s * dt;
         g.group.position.set(g.cx + Math.cos(g.a) * g.r, g.h + Math.sin(elapsed * 2 + g.a) * 0.8, g.cz + Math.sin(g.a) * g.r);
         g.group.rotation.y = -g.a;
+        g.group.visible = weather.wind < 0.8;
         const fl = Math.sin(elapsed * 8 + g.a) * 0.45; g.wL.rotation.z = fl; g.wR.rotation.z = -fl;
       }
 
@@ -4109,9 +3654,9 @@
       // Camera: Scenic Dock View / Water-Focused Fishing View / Horizon-Showing Sailing View
       if (gameState === 'DOCK') {
         const sway = Math.sin(elapsed * 0.35) * 3.5;
-        camTarget.set(14 + sway, 9.5, mapBounds.southZ + 12);
+        camTarget.set(18 + sway * 0.7, 13, mapBounds.southZ + 28);
         camera.position.lerp(camTarget, dt * 3.2);
-        camLook.set(0, 3.2, mapBounds.southZ - 14);
+        camLook.set(-3, 2.2, mapBounds.southZ - 10);
         camera.lookAt(camLook);
       } else if (gameState === 'FISHING') {
         const sx = fishing.camShake > 0 ? (Math.random() - 0.5) * 1.4 : 0;
@@ -4131,6 +3676,8 @@
         camera.lookAt(camLook);
         updateDockMarker();
       }
+      // 거친 바다에서는 시야도 배를 따라 천천히 기울어짐
+      if (weather.wind > 0.05 && gameState !== 'DOCK') camera.rotateZ((Math.sin(elapsed * 0.9) * 0.016 + Math.sin(elapsed * 1.7 + 1) * 0.008) * weather.wind);
 
       // 3D 낚싯대 GLB 애니메이션 & 강화 2단계 외관 오오라 실시간 적용
       const showRod3D = (gameState === 'FISHING' && rodGlbReady);
@@ -4204,7 +3751,7 @@
       }
 
       if (forgeActive) tickForge2D(dt, elapsed);
-      else renderer.render(scene, camera);
+      else { renderer.render(scene, camera); watchSpeed(); }
       if (gameState === 'SAILING') drawMinimap();
     }
 
@@ -5165,6 +4712,7 @@
       rebuildBoatMesh();
       rebuildCaptainOnBoat();
       rebuildRodGLB();
+      world.setQuality(state.gfx, sunLight);
       buildMapEnvironment(state.currentMapId);
       if (state.devMode) {
         document.getElementById('dev-dock').classList.remove('hidden');
