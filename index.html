@@ -1426,40 +1426,40 @@ body #dock-status-panel{padding:16px 22px!important}
 
         <!-- 2x3 Clean Nautical Facility Grid -->
         <div class="grid grid-cols-3 gap-1.5">
-          <button data-tab="cargo" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
+          <button data-tab="cargo" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 relative hover:border-[#e8cf9b]">
             <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="cargo"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path></svg></span>
-            <span class="text-[11px] font-bold text-[#f0e7d5]">어시장</span>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">판매</span>
             <span id="dock-cargo-sub" class="text-[9px] text-[#e8cf9b] font-bold">0 / 8</span>
+            <span id="dock-bistro-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#e2a43b] text-[#080e13] text-[9px] font-black flex items-center justify-center animate-bounce">!</span>
           </button>
 
-          <button data-tab="bistro" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 relative hover:border-[#e8cf9b]">
-            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="bistro"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg></span>
-            <span class="text-[11px] font-bold text-[#f0e7d5]">계약 식당</span>
-            <span id="dock-bistro-sub" class="text-[9px] text-[#93a3ad] font-bold">0 / 2 조리</span>
-            <span id="dock-bistro-badge" class="hidden absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full bg-[#e2a43b] text-[#080e13] text-[9px] font-black flex items-center justify-center animate-bounce">!</span>
+          <button data-tab="forge" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 relative hover:border-[#e8cf9b]">
+            <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#e2a43b]" data-ui-icon="forge"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg></span>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">강화</span>
+            <span id="dock-bistro-sub" class="text-[9px] text-[#e8cf9b] font-bold">+0강</span>
           </button>
 
           <button data-tab="shop" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
             <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="shop"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path><line x1="3" y1="6" x2="21" y2="6"></line></svg></span>
-            <span class="text-[11px] font-bold text-[#f0e7d5]">항구 상점</span>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">상점</span>
             <span class="text-[9px] text-[#93a3ad]">장비 · 미끼</span>
           </button>
 
           <button data-tab="map" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
             <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="map"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"></polygon></svg></span>
-            <span class="text-[11px] font-bold text-[#f0e7d5]">해역 선택</span>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">해역</span>
             <span id="dock-map-sub" class="text-[9px] text-[#6de0b3] font-bold truncate max-w-[90%]">에메랄드 강</span>
           </button>
 
           <button data-tab="gear" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
             <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="gear"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"></path></svg></span>
-            <span class="text-[11px] font-bold text-[#f0e7d5]">장비 &amp; 선장</span>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">장비</span>
             <span id="dock-power-sub" class="text-[9px] text-[#e8cf9b] font-bold">장비력 12</span>
           </button>
 
           <button data-tab="dex" class="dock-nav-btn dredge-panel py-2.5 px-1.5 flex flex-col items-center gap-1 hover:border-[#e8cf9b]">
             <span class="hud-icon-slot dock-icon-slot w-6 h-6 text-[#b59867]" data-ui-icon="dex"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg></span>
-            <span class="text-[11px] font-bold text-[#f0e7d5]">어류 도감</span>
+            <span class="text-[11px] font-bold text-[#f0e7d5]">도감</span>
             <span id="dock-dex-sub" class="text-[9px] text-[#93a3ad] font-bold">0 / 77</span>
           </button>
         </div>
@@ -1666,6 +1666,87 @@ body #dock-status-panel{padding:16px 22px!important}
       <canvas id="reel-canvas" width="142" height="142" class="absolute pointer-events-none transition-opacity duration-150" style="right: 14px; bottom: 20px; width: 142px; height: 142px; opacity: 0.72;"></canvas>
     </div>
 
+
+    <!-- ===================================================================== -->
+    <!-- FORGE MODE: 3D WORKSHOP ENHANCEMENT OVERLAY                           -->
+    <!-- ===================================================================== -->
+    <div id="forge-hud" class="hidden absolute inset-0 z-30 flex flex-col justify-between bg-[#090d13]">
+      <canvas id="forge-canvas" class="absolute inset-0 w-full h-full z-0 block"></canvas>
+      <div id="forge-bg-img" class="hidden absolute inset-0 z-[-1] bg-cover bg-center opacity-50 pointer-events-none"></div>
+
+      <!-- Forge Top Header -->
+      <div class="safe-top px-3 pt-2 pb-2 z-10 flex items-center justify-between gap-2 bg-gradient-to-b from-[#080d14]/90 to-transparent">
+        <div class="flex items-center gap-2 min-w-0">
+          <button id="btn-forge-close" class="dredge-btn px-2.5 py-1.5 text-xs font-bold shrink-0">← 부두</button>
+          <div class="min-w-0">
+            <div class="font-dredge font-extrabold text-sm text-[#f3dfb3] truncate">강화 공방</div>
+            <div class="text-[10px] text-[#93a3ad]">최대 +16강 · 8티어 오오라</div>
+          </div>
+        </div>
+        <div class="gold-bar-pill px-2.5 py-1 bg-[#16212b]/90 border border-[#8f7447] text-[#e8cf9b] text-xs font-extrabold rounded flex items-center gap-1 shrink-0">
+          <span class="gold-bar-prefix">G</span>
+          <span id="forge-gold">0</span>
+        </div>
+      </div>
+
+      <!-- Center Floating Result Banner -->
+      <div id="forge-result-banner" class="hidden absolute top-[26%] inset-x-0 z-20 flex flex-col items-center pointer-events-none">
+        <div id="forge-result-icon" class="w-14 h-14 flex items-center justify-center text-4xl drop-shadow"></div>
+        <div id="forge-result-text" class="font-black text-2xl text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.95)] tracking-wide"></div>
+        <div id="forge-result-sub" class="text-xs font-bold text-[#f3dfb3] drop-shadow mt-0.5"></div>
+      </div>
+
+      <!-- Forge Bottom Control Panel -->
+      <div class="z-10 px-3 pb-4 pt-3 bg-gradient-to-t from-[#080c12] via-[#0c141d]/95 to-transparent flex flex-col gap-2">
+        <!-- Future-proof Equipment Category Tabs -->
+        <div class="grid grid-cols-3 gap-1">
+          <button class="dredge-btn-gold py-1 text-[11px] font-extrabold">낚싯대</button>
+          <button disabled class="dredge-btn py-1 text-[10px] opacity-40">릴 (추후)</button>
+          <button disabled class="dredge-btn py-1 text-[10px] opacity-40">낚싯줄 (추후)</button>
+        </div>
+
+        <!-- Rod Selector Strip -->
+        <div id="forge-rod-select-strip" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+
+        <!-- Rod Info & Tier Badge -->
+        <div class="dredge-card px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+              <span id="forge-rod-tier-badge" class="px-1.5 py-0.5 rounded text-[10px] font-black bg-[#1b2833] text-[#e8cf9b]">기본</span>
+              <span id="forge-rod-name" class="text-xs font-extrabold text-[#f0e7d5] truncate">낡은 대나무대</span>
+            </div>
+            <div id="forge-rod-stats" class="text-[10.5px] text-[#93a3ad] mt-0.5">제압력 12 → 14</div>
+          </div>
+          <div id="forge-rod-lv" class="font-cinzel font-black text-2xl text-[#f3dfb3] shrink-0">+0</div>
+        </div>
+
+        <!-- 10-Slot Fever Gauge (황금 텐션) -->
+        <div id="forge-fever-shell" class="relative px-2 py-1.5 rounded bg-[#0c141c] border border-[#5a482c]">
+          <div class="flex items-center justify-between text-[10px] font-bold mb-1">
+            <span id="forge-fever-label" class="text-[#e8cf9b]">황금 텐션 (피버)</span>
+            <span id="forge-fever-count" class="text-[#93a3ad]">0 / 10</span>
+          </div>
+          <div id="forge-fever-slots" class="grid grid-cols-10 gap-1"></div>
+        </div>
+
+        <!-- Probability Bar -->
+        <div id="forge-prob-shell" class="relative px-2 py-1.5 rounded bg-[#0c141c] border border-[#5a482c]">
+          <div id="forge-prob-bar" class="w-full h-2.5 rounded-full overflow-hidden flex bg-[#16212b] mb-1"></div>
+          <div id="forge-prob-legend" class="flex items-center justify-between text-[9.5px] font-bold"></div>
+        </div>
+
+        <!-- Action Buttons: Enhance or Repair (when broken) -->
+        <div id="forge-action-row" class="flex gap-2">
+          <button id="btn-forge-hit" class="dredge-btn-gold flex-1 py-3 text-sm font-black tracking-wide shadow-xl">
+            강화하기
+          </button>
+          <button id="btn-forge-repair" class="hidden flex-1 py-3 rounded font-black text-sm bg-[#c9443a] border border-[#fca5a5] text-white shadow-xl">
+            복구하기
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- Developer Mode Floating Dock -->
     <div id="dev-dock" class="hidden absolute bottom-44 right-3 z-40 flex-col items-end gap-1.5">
       <button id="btn-dev-toggle" class="dredge-btn-gold px-2.5 py-1 text-[11px] shadow-xl">DEV</button>
@@ -1783,7 +1864,11 @@ body #dock-status-panel{padding:16px 22px!important}
       mapThumbs: {},
       reelHud: {},
       reelBezelImg: null,
-      bobberImg: null
+      bobberImg: null,
+      forgeBgUrl: null,
+      forgeVfx: {},
+      forgeUi: {},
+      forgeIcons: {}
     };
 
     const UI_ICON_CANDIDATES = {
@@ -1803,7 +1888,8 @@ body #dock-status-panel{padding:16px 22px!important}
       dock: ['./assets/ui/icon_dock.png', './assets/ui/icon_anchor.png'],
       menu: ['./assets/ui/icon_menu.png', './assets/ui/icon_folder.png'],
       cargo: ['./assets/ui/icon_cargo.png', './assets/ui/icon_fish.png', './assets/ui/icon_market.png', './assets/ui/icon_box.png'],
-      cast: ['./assets/ui/icon_cast.png', './assets/ui/icon_hook.png', './assets/ui/icon_fishing.png']
+      cast: ['./assets/ui/icon_cast.png', './assets/ui/icon_hook.png', './assets/ui/icon_fishing.png'],
+      forge: ['./assets/forge/icon_forge.png', './assets/ui/icon_forge.png', './assets/ui/icon_hammer.png']
     };
 
     const UI_FRAME_CANDIDATES = {
@@ -2008,6 +2094,41 @@ body #dock-status-panel{padding:16px 22px!important}
           }
         }));
       });
+      // Forge mode optional 2D textures & UI images (fallback to default procedural graphics if missing)
+      tasks.push(probeFirstImage(['./assets/forge/forge_bg.png', './assets/ui/forge_bg.png', './forge_bg.png']).then(url => {
+        if (url) {
+          uiAssets.forgeBgUrl = url;
+          const el = document.getElementById('forge-bg-img');
+          if (el) { el.style.backgroundImage = `url("${url}")`; el.classList.remove('hidden'); }
+        }
+      }));
+      ['spark', 'impact_ring', 'crack_smoke', 'aura_glow'].forEach(k => {
+        tasks.push(probeFirstImageMeta([`./assets/forge/vfx_${k}.png`, `./assets/ui/vfx_${k}.png`, `./vfx_${k}.png`]).then(meta => {
+          if (meta && meta.img) uiAssets.forgeVfx[k] = meta.img;
+        }));
+      });
+      [['hit', 'ui_forge_btn_hit.png'], ['prob', 'ui_prob_bar_frame.png'], ['fever', 'ui_fever_gauge.png']].forEach(([k, fn]) => {
+        tasks.push(probeFirstImage([`./assets/forge/${fn}`, `./assets/ui/${fn}`, `./${fn}`]).then(url => {
+          if (url) {
+            uiAssets.forgeUi[k] = url;
+            if (k === 'hit') {
+              const btn = document.getElementById('btn-forge-hit');
+              if (btn) btn.style.backgroundImage = `url("${url}")`;
+            } else if (k === 'prob') {
+              const ps = document.getElementById('forge-prob-shell');
+              if (ps) { ps.style.backgroundImage = `url("${url}")`; ps.style.backgroundSize = '100% 100%'; }
+            } else if (k === 'fever') {
+              const fs = document.getElementById('forge-fever-shell');
+              if (fs) { fs.style.backgroundImage = `url("${url}")`; fs.style.backgroundSize = '100% 100%'; }
+            }
+          }
+        }));
+      });
+      ['success', 'great', 'hold', 'damage', 'break'].forEach(k => {
+        tasks.push(probeFirstImage([`./assets/forge/icon_result_${k}.png`, `./assets/ui/icon_result_${k}.png`, `./icon_result_${k}.png`]).then(url => {
+          if (url) uiAssets.forgeIcons[k] = url;
+        }));
+      });
       await Promise.allSettled(tasks);
     }
 
@@ -2201,7 +2322,7 @@ body #dock-status-panel{padding:16px 22px!important}
         const maxCm = Math.round((28 + slot * 16) * (1 + tier * 0.55) * (slot === 10 ? 1.8 : 1));
         return { id: `fish_${i + 1}`, img: `./assets/fish/fish_${tier + 1}_${slot + 1}.png`,
           map, name, icon, category, grade, prefDepth, gimmick, desc, reqPower, price, maxCm,
-          minCm: Math.round(maxCm * 0.55), stamina: Math.round(reqPower * 5.3 + 20), xp: Math.round(price * 0.32 + 14),
+          minCm: Math.round(maxCm * 0.55), stamina: Math.round((reqPower * 5.3 + 20) * Math.pow(1.28, Math.max(0, tier - 1))), xp: Math.round(price * 0.32 + 14),
           speed: 0.68 + slot * 0.04 + tier * 0.09, startDist: 20 + tier * 18 + slot * 2 };
       });
     }
@@ -2274,6 +2395,9 @@ body #dock-status-panel{padding:16px 22px!important}
       captainId: 'char_sera',
       owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'] },
       equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1' },
+      enhancements: { rods: {}, reels: {}, lines: {} },
+      broken: { rods: {}, reels: {}, lines: {} },
+      forgeFever: {},
       baits: { basic: 999, rare: 0, epic: 0, unique: 0 },
       equippedBait: 'basic',
       cargo: [],
@@ -2297,6 +2421,9 @@ body #dock-status-panel{padding:16px 22px!important}
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p,
           owned: { ...DEFAULT_STATE.owned, ...(p.owned || {}) },
           equipped: { ...DEFAULT_STATE.equipped, ...(p.equipped || {}) },
+          enhancements: { rods: {}, reels: {}, lines: {}, ...(p.enhancements || {}) },
+          broken: { rods: {}, reels: {}, lines: {}, ...(p.broken || {}) },
+          forgeFever: p.forgeFever || {},
           baits: { ...DEFAULT_STATE.baits, ...(p.baits || {}) },
           dex: p.dex || {}, cookingJobs: p.cookingJobs || []
         };
@@ -2309,9 +2436,62 @@ body #dock-status-panel{padding:16px 22px!important}
     function getCaptain() { return CAPTAINS.find(c => c.id === state.captainId) || CAPTAINS[0]; }
     function getRestaurant() { return RESTAURANTS[state.restaurantTier - 1] || RESTAURANTS[0]; }
     function getCurMap() { return MAPS.find(m => m.id === state.currentMapId) || MAPS[0]; }
+    const MAX_ENHANCE = 16;
+    const ENHANCE_TIERS = [
+      { name: '기본', color: '#94a3b8', glow: 0x94a3b8 },
+      { name: '동색', color: '#b46e3d', glow: 0xb46e3d },
+      { name: '은색', color: '#cbd5e1', glow: 0xcbd5e1 },
+      { name: '금색', color: '#facc15', glow: 0xfacc15 },
+      { name: '백금', color: '#38bdf8', glow: 0x22d3ee },
+      { name: '다이아', color: '#60a5fa', glow: 0x3b82f6 },
+      { name: '에픽', color: '#c084fc', glow: 0xa855f7 },
+      { name: '유니크', color: '#f87171', glow: 0xef4444 },
+      { name: '마스터', color: '#5eead4', glow: 0x2dd4bf, aurora: true }
+    ];
+    function getEnhanceLv(cat, id) { return (state.enhancements && state.enhancements[cat] && state.enhancements[cat][id]) || 0; }
+    function isBroken(cat, id) { return !!(state.broken && state.broken[cat] && state.broken[cat][id]); }
+    function getEnhanceTier(lv) {
+      if (lv <= 0) return { ...ENHANCE_TIERS[0], stage: 0, idx: 0 };
+      const idx = Math.min(8, Math.ceil(lv / 2));
+      const stage = (lv % 2 === 1) ? 1 : 2;
+      return { ...ENHANCE_TIERS[idx], stage, idx };
+    }
+    function getEnhanceMult(lv) { return Math.pow(1.13, lv); }
+    function getRodPowerById(id) {
+      const r = SHOP_ITEMS.rods.find(x => x.id === id) || SHOP_ITEMS.rods[0];
+      const lv = isBroken('rods', r.id) ? 0 : getEnhanceLv('rods', r.id);
+      return Math.round(r.power * getEnhanceMult(lv));
+    }
+    function getEnhanceCost(cat, id) {
+      const item = SHOP_ITEMS[cat].find(x => x.id === id) || SHOP_ITEMS[cat][0];
+      const lv = getEnhanceLv(cat, id);
+      const base = Math.max(50, Math.round(item.price * 0.05));
+      return Math.round(base * Math.pow(1.22, lv));
+    }
+    function getRepairCost(cat, id) {
+      const item = SHOP_ITEMS[cat].find(x => x.id === id) || SHOP_ITEMS[cat][0];
+      return Math.round(item.price * 0.5);
+    }
+    function getEnhanceProbs(lv, isFever = false) {
+      if (lv >= MAX_ENHANCE) return { great: 0, success: 0, hold: 1, damage: 0, destroy: 0 };
+      if (isFever) {
+        const g = Math.max(0.15, 0.45 * Math.pow(0.92, lv));
+        const s = 1 - g;
+        return { great: g, success: s, hold: 0, damage: 0, destroy: 0 };
+      }
+      const totalSucc = Math.max(0.08, 0.85 * Math.pow(0.86, lv));
+      const great = totalSucc * 0.16;
+      const success = totalSucc - great;
+      const destroy = lv < 2 ? 0 : Math.min(0.42, 0.03 * Math.pow(1.22, lv - 2));
+      const damage = lv < 1 ? 0 : Math.min(0.24, 0.05 + lv * 0.011);
+      const hold = Math.max(0.02, 1 - totalSucc - destroy - damage);
+      const sum = great + success + hold + damage + destroy;
+      return { great: great / sum, success: success / sum, hold: hold / sum, damage: damage / sum, destroy: destroy / sum };
+    }
     function getGearPower() {
       const r = getEquipped('rods'), re = getEquipped('reels'), l = getEquipped('lines');
-      return Math.round(r.power * 0.50 + re.stability * 0.28 + l.durability * 0.22);
+      const rPow = getRodPowerById(r.id);
+      return Math.round(rPow * 0.50 + re.stability * 0.28 + l.durability * 0.22);
     }
 
     function gainXp(base) {
@@ -3840,7 +4020,7 @@ body #dock-status-panel{padding:16px 22px!important}
             const alignM = fishing.aligned ? 1.0 : 0.20;
             const zoneM = inCrit ? 1.7 : inSafe ? 1.0 : 0.25;
 
-            const dps = (eqRod.power * 2.4) * gearMult * alignM * zoneM;
+            const dps = (getRodPowerById(eqRod.id) * 2.4) * gearMult * alignM * zoneM;
             fishing.stamina -= dps * dt;
 
             fishing.dmgPopTimer -= dt;
@@ -4358,6 +4538,7 @@ body #dock-status-panel{padding:16px 22px!important}
     let activeTab = 'shop', activeShopCat = 'rods', activeDexMap = 'lake';
 
     function openModal(tab) {
+      if (tab === 'forge') { openForge(); return; }
       setFolderOpen(false);
       isModalOpen = true; activeTab = tab; gearPage = null;
       const m = document.getElementById('menu-modal');
@@ -4371,8 +4552,8 @@ body #dock-status-panel{padding:16px 22px!important}
     }
 
     const TAB_TITLES = {
-      map: '해역 선택', shop: '항구 상점', gear: '장비 & 선장',
-      cargo: '어창 · 어시장', bistro: '계약 식당', dex: '어류 도감 (77종)'
+      map: '해역', shop: '상점', gear: '장비',
+      cargo: '판매', forge: '강화', dex: '도감 (77종)'
     };
 
     let gearPage = null;
@@ -4521,38 +4702,67 @@ body #dock-status-panel{padding:16px 22px!important}
       } else if (activeTab === 'gear') {
         el.innerHTML = renderGear();
       } else if (activeTab === 'cargo') {
-        const cap = getCaptain(), maxC = getEquipped('boats').cargo;
-        const free = getRestaurant().slots - state.cookingJobs.length;
+        const cap = getCaptain(), maxC = getEquipped('boats').cargo, now = Date.now();
+        const ready = state.cookingJobs.filter(j => now >= j.startTime + j.durationMs).length;
         const sum = Math.round(state.cargo.reduce((s, c) => s + c.price, 0) * cap.goldMult);
 
         const dockNotice = !atDock ? `
           <div class="p-3 mb-3 rounded bg-[#3a1a18] border border-[#c9443a] text-center">
-            <div class="text-xs font-bold text-[#ffd4d0] mb-2">⚓ 물고기 판매와 식당 납품은 부두에 입항해야 가능합니다!</div>
+            <div class="text-xs font-bold text-[#ffd4d0] mb-2">⚓ 물고기 판매와 조리는 부두에 입항해야 가능합니다!</div>
             <button onclick="window._returnDock()" class="dredge-btn-gold px-4 py-1.5 text-xs">⚓ 부두로 귀항하기</button>
+          </div>` : '';
+
+        const jobsHtml = state.cookingJobs.length > 0 ? `
+          <div class="dredge-card p-2.5 mb-3 flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <div class="text-xs font-extrabold text-[#e8cf9b]">진행 중인 조리 (${state.cookingJobs.length})</div>
+              ${ready > 0 ? `<button onclick="window._collectAll()" ${!atDock ? 'disabled' : ''} class="dredge-btn-gold px-2.5 py-1 text-[11px]">모두 수령 (${ready})</button>` : ''}
+            </div>
+            ${state.cookingJobs.map((j, idx) => {
+              const rem = Math.max(0, j.startTime + j.durationMs - now);
+              const pct = Math.min(100, Math.round(((j.durationMs - rem) / j.durationMs) * 100));
+              const sec = Math.ceil(rem / 1000);
+              const timeStr = sec >= 60 ? `${Math.floor(sec / 60)}분 ${sec % 60}초` : `${sec}초`;
+              const label = j.dishType === 'sushi' ? '초밥 (+100%)' : '구이 (+20%)';
+              return `<div class="p-2 bg-[#0d141a] rounded border border-[#5a482c]/60">
+                <div class="flex items-center justify-between gap-2 mb-1">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <div class="w-8 h-8 rounded bg-[#16212b] flex items-center justify-center shrink-0 p-0.5">${assets.renderImgOrFallback(resolveFishImg(j), `<span class="text-lg">${j.icon}</span>`, 'w-full h-full object-contain')}</div>
+                    <div class="min-w-0">
+                      <div class="text-[11px] font-bold truncate">${j.fishName} <span class="text-[10px] text-[#93a3ad]">${label}</span></div>
+                      <div class="text-[10.5px] font-bold text-[#e8cf9b]">+${j.reward.toLocaleString()}G</div>
+                    </div>
+                  </div>
+                  ${rem <= 0 ? `<button onclick="window._collect(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn-gold px-2.5 py-1 text-[10.5px] shrink-0">수령</button>` : `<span class="font-mono text-[10.5px] text-[#7dd3fc] shrink-0">${timeStr}</span>`}
+                </div>
+                <div class="w-full h-1.5 bg-[#091015] rounded-full overflow-hidden"><div class="h-full ${rem <= 0 ? 'bg-[#2f9e73]' : 'bg-[#b59867]'}" style="width:${pct}%"></div></div>
+              </div>`;
+            }).join('')}
           </div>` : '';
 
         el.innerHTML = dockNotice + `
           <div class="dredge-card p-3 mb-3 flex items-center justify-between gap-2">
             <div>
-              <div class="text-[11px] text-[#93a3ad]">어창 ${state.cargo.length}/${maxC} · 식당 빈 슬롯 ${free}</div>
-              <div class="text-sm font-black text-[#e8cf9b]">예상 총액 ${sum.toLocaleString()} G</div>
+              <div class="text-[11px] text-[#93a3ad]">어창 ${state.cargo.length}/${maxC} · 일반 즉시 / 구이 1분 / 초밥 10분</div>
+              <div class="text-sm font-black text-[#e8cf9b]">일반 예상 총액 ${sum.toLocaleString()} G</div>
             </div>
             <button onclick="window._sellAll()" ${(!atDock || state.cargo.length === 0) ? 'disabled' : ''} class="dredge-btn-gold px-3 py-2 text-xs">전체 판매</button>
           </div>
-          ${state.cargo.length === 0 ? `<div class="text-center py-10 text-xs text-[#93a3ad]">어창이 비어 있습니다.</div>`
+          ${jobsHtml}
+          ${state.cargo.length === 0 ? `<div class="text-center py-8 text-xs text-[#93a3ad]">어창이 비어 있습니다.</div>`
             : `<div class="flex flex-col gap-2">` + state.cargo.map((c, idx) => {
               const p = Math.round(c.price * cap.goldMult);
               return `<div class="dredge-card p-2.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between">
                   <div class="flex items-center gap-2">
                     <div class="w-10 h-10 bg-[#0d141a] border border-[#5a482c]/60 rounded flex items-center justify-center shrink-0 p-0.5">${assets.renderImgOrFallback(resolveFishImg(c), `<span class="text-2xl">${c.icon}</span>`, 'w-full h-full object-contain')}</div>
-                    <div><div class="text-xs font-bold">${c.name} <span class="text-[10px] text-[#e8cf9b]">${c.grade}</span></div><div class="text-[10px] text-[#93a3ad]">${c.cm}cm · ${p.toLocaleString()}G</div></div>
+                    <div><div class="text-xs font-bold">${c.name} <span class="text-[10px] text-[#e8cf9b]">${c.grade}</span></div><div class="text-[10px] text-[#93a3ad]">${c.cm}cm · 기본 ${p.toLocaleString()}G</div></div>
                   </div>
-                  <button onclick="window._sellOne(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn px-2.5 py-1 text-[11px] font-bold text-[#e8cf9b]">판매</button>
                 </div>
-                <div class="grid grid-cols-2 gap-1.5">
-                  <button onclick="window._cook(${idx},'sashimi')" ${(!atDock || free <= 0) ? 'disabled' : ''} class="dredge-btn py-1 text-[11px] font-bold text-[#7dd3fc]">🍣 회 (1.35×)</button>
-                  <button onclick="window._cook(${idx},'grilled')" ${(!atDock || free <= 0) ? 'disabled' : ''} class="dredge-btn py-1 text-[11px] font-bold text-[#e08b4f]">🔥 구이 (1.85×)</button>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button onclick="window._sellOne(${idx})" ${!atDock ? 'disabled' : ''} class="dredge-btn py-1.5 text-[10.5px] font-bold text-[#e8cf9b]">일반 판매<br><span class="text-[9px] text-[#93a3ad]">${p.toLocaleString()}G</span></button>
+                  <button onclick="window._cook(${idx},'grilled')" ${!atDock ? 'disabled' : ''} class="dredge-btn py-1.5 text-[10.5px] font-bold text-[#e08b4f]">🔥 구이 (1분)<br><span class="text-[9px]">+20%</span></button>
+                  <button onclick="window._cook(${idx},'sushi')" ${!atDock ? 'disabled' : ''} class="dredge-btn py-1.5 text-[10.5px] font-bold text-[#7dd3fc]">🍣 초밥 (10분)<br><span class="text-[9px]">+100%</span></button>
                 </div>
               </div>`;
             }).join('') + `</div>`}
@@ -4669,11 +4879,10 @@ body #dock-status-panel{padding:16px 22px!important}
     };
     window._cook = (i, type) => {
       if (gameState !== 'DOCK') return;
-      const rest = getRestaurant(); if (state.cookingJobs.length >= rest.slots) return;
       const c = state.cargo.splice(i, 1)[0]; if (!c) return;
-      const gi = GRADE_INFO[c.grade];
-      const dur = Math.round((type === 'sashimi' ? 18 : 48) * gi.cookMult * rest.timeMult * 1000);
-      const reward = Math.round(c.price * (type === 'sashimi' ? 1.35 : 1.85) * getCaptain().goldMult);
+      const dur = type === 'sushi' ? 600000 : 60000;
+      const mult = type === 'sushi' ? 2.0 : 1.2;
+      const reward = Math.round(c.price * mult * getCaptain().goldMult);
       state.cookingJobs.push({ uid: c.uid, fishId: c.id, img: resolveFishImg(c), fishName: c.name, icon: c.icon, dishType: type, reward, startTime: Date.now(), durationMs: dur });
       audio.playBite(); saveState(); updateHUD(); renderModalBody();
     };
@@ -4710,7 +4919,7 @@ body #dock-status-panel{padding:16px 22px!important}
       document.getElementById('dock-gold').textContent = state.gold.toLocaleString();
       document.getElementById('btn-set-sail-text').textContent = `출항하기 (${m.name})`;
       document.getElementById('dock-cargo-sub').textContent = `${state.cargo.length} / ${maxC}`;
-      document.getElementById('dock-bistro-sub').textContent = `${state.cookingJobs.length} / ${getRestaurant().slots} 조리`;
+      const eqRodLv = getEnhanceLv('rods', state.equipped.rods); const eqRodBrk = isBroken('rods', state.equipped.rods); document.getElementById('dock-bistro-sub').textContent = eqRodBrk ? '파손!' : `+${eqRodLv}강`;
       document.getElementById('dock-map-sub').textContent = m.name;
       document.getElementById('dock-power-sub').textContent = `장비력 ${getGearPower()}`;
       document.getElementById('dock-dex-sub').textContent = `${Object.keys(state.dex).length} / ${FISH_DB.length}`;
@@ -4743,7 +4952,7 @@ body #dock-status-panel{padding:16px 22px!important}
         fb.classList.add('hidden');
       }
     }
-    setInterval(() => { updateReadyBadges(); if (isModalOpen && activeTab === 'bistro') renderModalBody(); }, 1000);
+    setInterval(() => { updateReadyBadges(); if (isModalOpen && (activeTab === 'cargo' || activeTab === 'bistro')) renderModalBody(); }, 1000);
 
     function showToast(msg, tone = 'brass') {
       const c = document.getElementById('toast-container');
@@ -5145,8 +5354,422 @@ body #dock-status-panel{padding:16px 22px!important}
         fishingRodRig.rotation.set(-castPitch, -fishing.rodX * 0.24, -fishing.rodX * 0.18);
       }
 
-      renderer.render(scene, camera);
+      if (forgeActive) tickForge3D(dt, elapsed);
+      else renderer.render(scene, camera);
       if (gameState === 'SAILING') drawMinimap();
+    }
+
+
+    // =========================================================================
+    // 13. 3D FORGE WORKSHOP ENGINE (ROD ENHANCEMENT +0 ~ +16)
+    // =========================================================================
+    let forgeActive = false;
+    let forgeSelectedRodId = state.equipped.rods || 'rod_1';
+    let forgeInited = false;
+    let forgeScene, forgeCam, forgeRenderer, forgeRodGroup, forgeHammerGroup, forgeAuraInner, forgeAuraOuter, forgeFlame, forgeParticles = [];
+    let forgeAnim = { swinging: false, t: 0, shake: 0, flash: 0 };
+    let forgeRodLoadedUrl = null;
+
+    function initForge3D() {
+      if (forgeInited) return;
+      forgeInited = true;
+      const canvas = document.getElementById('forge-canvas');
+      forgeScene = new THREE.Scene();
+      forgeScene.fog = new THREE.FogExp2(0x0b1018, 0.045);
+
+      forgeCam = new THREE.PerspectiveCamera(44, appShell.clientWidth / appShell.clientHeight, 0.1, 100);
+      forgeCam.position.set(0, 3.1, 7.6);
+      forgeCam.lookAt(0, 1.35, 0);
+
+      forgeRenderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+      forgeRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      forgeRenderer.setSize(appShell.clientWidth, appShell.clientHeight, false);
+
+      const amb = new THREE.HemisphereLight(0xffe9c2, 0x162230, 0.72);
+      forgeScene.add(amb);
+      const fireLight = new THREE.PointLight(0xff7b29, 4.2, 18);
+      fireLight.position.set(-2.4, 2.2, -1.5);
+      forgeScene.add(fireLight);
+      const rimLight = new THREE.DirectionalLight(0xcbe8ff, 0.9);
+      rimLight.position.set(3, 5, 4);
+      forgeScene.add(rimLight);
+
+      // Floor & Back Stone Wall
+      const floor = new THREE.Mesh(new THREE.PlaneGeometry(24, 24), new THREE.MeshStandardMaterial({ color: 0x1b222c, roughness: 0.92 }));
+      floor.rotation.x = -Math.PI / 2;
+      forgeScene.add(floor);
+      const backWall = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), new THREE.MeshStandardMaterial({ color: 0x161d26, roughness: 0.95 }));
+      backWall.position.set(0, 5, -4.5);
+      forgeScene.add(backWall);
+
+      // Workbench holder (loads forge_workbench.glb if present, else fallback wood table + iron vise)
+      const wbHolder = new THREE.Group();
+      forgeScene.add(wbHolder);
+      const fbWb = new THREE.Group();
+      const top = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.3, 2.0), new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.85 }));
+      top.position.y = 1.05; fbWb.add(top);
+      [[-1.8, -0.75], [1.8, -0.75], [-1.8, 0.75], [1.8, 0.75]].forEach(([lx, lz]) => {
+        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.26, 1.05, 0.26), new THREE.MeshStandardMaterial({ color: 0x3b2414 }));
+        leg.position.set(lx, 0.52, lz); fbWb.add(leg);
+      });
+      const vise = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.45, 0.9), new THREE.MeshStandardMaterial({ color: 0x394450, metalness: 0.6, roughness: 0.35 }));
+      vise.position.set(0, 1.4, 0); fbWb.add(vise);
+      wbHolder.add(fbWb);
+      loadGLB(wbHolder, './assets/forge/forge_workbench.glb', 4.2, false, 0, [0, 0, 0]);
+
+      // Furnace holder (loads forge_furnace.glb if present, else fallback stone hearth + animated flame)
+      const fnHolder = new THREE.Group();
+      fnHolder.position.set(-2.9, 0, -1.9);
+      forgeScene.add(fnHolder);
+      const fbFn = new THREE.Mesh(new THREE.BoxGeometry(1.8, 2.4, 1.6), new THREE.MeshStandardMaterial({ color: 0x2d343d, roughness: 0.9 }));
+      fbFn.position.y = 1.2; fnHolder.add(fbFn);
+      forgeFlame = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.0, 6), new THREE.MeshBasicMaterial({ color: 0xff7b29, transparent: true, opacity: 0.9 }));
+      forgeFlame.position.set(0, 1.25, 0.55); fnHolder.add(forgeFlame);
+      loadGLB(fnHolder, './assets/forge/forge_furnace.glb', 2.4, true, 0.45, [0, 0, 0]);
+
+      // Lantern & Barrel optional GLBs
+      const lnHolder = new THREE.Group();
+      lnHolder.position.set(2.8, 2.7, -1.8);
+      forgeScene.add(lnHolder);
+      const fbLn = new THREE.Mesh(new THREE.OctahedronGeometry(0.28), new THREE.MeshBasicMaterial({ color: 0xfde68a }));
+      lnHolder.add(fbLn);
+      loadGLB(lnHolder, './assets/forge/forge_lantern.glb', 0.9, true, 0, [0, 0, 0]);
+
+      const brHolder = new THREE.Group();
+      brHolder.position.set(2.9, 0, -1.2);
+      forgeScene.add(brHolder);
+      const fbBr = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.62, 1.15, 10), new THREE.MeshStandardMaterial({ color: 0x5c3c22 }));
+      fbBr.position.y = 0.58; brHolder.add(fbBr);
+      loadGLB(brHolder, './assets/forge/forge_barrel.glb', 1.2, true, 0, [0, 0, 0]);
+
+      // Hammer Group (pivoted on right side)
+      forgeHammerGroup = new THREE.Group();
+      forgeHammerGroup.position.set(2.2, 2.0, 0.5);
+      forgeScene.add(forgeHammerGroup);
+      const fbHm = new THREE.Group();
+      const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.10, 2.1, 8), new THREE.MeshStandardMaterial({ color: 0x7c4f2b }));
+      handle.position.y = 0.9; fbHm.add(handle);
+      const head = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.45, 0.95), new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.75, roughness: 0.25 }));
+      head.position.y = 1.9; fbHm.add(head);
+      forgeHammerGroup.add(fbHm);
+      loadGLB(forgeHammerGroup, './assets/forge/forge_hammer.glb', 2.2, true, -Math.PI / 2, [0, 0, 0]);
+
+      // Rod Display Group + 2-Stage Tier Aura Shells
+      forgeRodGroup = new THREE.Group();
+      forgeRodGroup.position.set(0, 1.85, 0.2);
+      forgeRodGroup.rotation.z = -Math.PI / 2 + 0.16;
+      forgeScene.add(forgeRodGroup);
+
+      const auraGeo = new THREE.CylinderGeometry(0.24, 0.16, 4.4, 14, 1, true);
+      forgeAuraInner = new THREE.Mesh(auraGeo, new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      forgeAuraOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.28, 4.8, 14, 1, true), new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false }));
+      forgeRodGroup.add(forgeAuraInner, forgeAuraOuter);
+
+      loadForgeRodMesh(forgeSelectedRodId);
+    }
+
+    function loadForgeRodMesh(rodId) {
+      if (!forgeRodGroup) return;
+      const rod = SHOP_ITEMS.rods.find(x => x.id === rodId) || SHOP_ITEMS.rods[0];
+      const url = rod.img.replace(/\.png$/, '.glb');
+      if (forgeRodLoadedUrl === url) return;
+      forgeRodLoadedUrl = url;
+      const old = forgeRodGroup.getObjectByName('rodModel');
+      if (old) forgeRodGroup.remove(old);
+
+      const holder = new THREE.Group();
+      holder.name = 'rodModel';
+      // Fallback stylized 3D fishing rod
+      const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.085, 4.2, 10), new THREE.MeshStandardMaterial({ color: rod.color, metalness: 0.3, roughness: 0.4 }));
+      const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0x3b2414 }));
+      grip.position.y = -1.75;
+      holder.add(shaft, grip);
+      forgeRodGroup.add(holder);
+
+      loadGLB(holder, url, 4.2, true, 0, [0, -2.1, 0]);
+    }
+
+    function spawnForgeSparks(colorHex, count = 24) {
+      if (!forgeScene) return;
+      const mat = uiAssets.forgeVfx.spark
+        ? new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(uiAssets.forgeVfx.spark), color: colorHex, blending: THREE.AdditiveBlending, transparent: true })
+        : new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 });
+      for (let i = 0; i < count; i++) {
+        const mesh = uiAssets.forgeVfx.spark ? new THREE.Sprite(mat.clone()) : new THREE.Mesh(new THREE.OctahedronGeometry(0.09), mat.clone());
+        mesh.position.set(0, 1.85, 0.2);
+        forgeScene.add(mesh);
+        forgeParticles.push({
+          mesh,
+          vx: (Math.random() - 0.5) * 6.5,
+          vy: 1.5 + Math.random() * 5.2,
+          vz: (Math.random() - 0.5) * 4.5,
+          life: 0.55 + Math.random() * 0.45
+        });
+      }
+    }
+
+    function renderForgeUI() {
+      document.getElementById('forge-gold').textContent = state.gold.toLocaleString();
+      const strip = document.getElementById('forge-rod-select-strip');
+      strip.innerHTML = SHOP_ITEMS.rods.filter(r => state.owned.rods.includes(r.id)).map(r => {
+        const lv = getEnhanceLv('rods', r.id);
+        const brk = isBroken('rods', r.id);
+        const sel = r.id === forgeSelectedRodId;
+        return `<button onclick="window._forgeSelectRod('${r.id}')" class="px-2.5 py-1.5 rounded text-[10.5px] font-bold shrink-0 border ${sel ? 'bg-[#2a3b47] border-[#f3dfb3] text-[#f3dfb3]' : 'bg-[#121a22] border-[#5a482c] text-[#93a3ad]'}">${r.name} <span class="${brk ? 'text-[#f87171]' : 'text-[#e8cf9b]'}">${brk ? '파손' : '+' + lv}</span></button>`;
+      }).join('');
+
+      const rod = SHOP_ITEMS.rods.find(x => x.id === forgeSelectedRodId) || SHOP_ITEMS.rods[0];
+      const lv = getEnhanceLv('rods', rod.id);
+      const brk = isBroken('rods', rod.id);
+      const tier = getEnhanceTier(lv);
+      const feverCnt = state.forgeFever[rod.id] || 0;
+      const isFever = feverCnt >= 10 && !brk;
+      const curPow = Math.round(rod.power * getEnhanceMult(lv));
+      const nextPow = Math.round(rod.power * getEnhanceMult(Math.min(MAX_ENHANCE, lv + 1)));
+
+      const tb = document.getElementById('forge-rod-tier-badge');
+      tb.textContent = brk ? '파손됨' : (lv === 0 ? '기본' : `${tier.name} ${tier.stage}단계`);
+      tb.style.color = brk ? '#fca5a5' : tier.color;
+      document.getElementById('forge-rod-name').textContent = rod.name;
+      document.getElementById('forge-rod-lv').textContent = `+${lv}`;
+      document.getElementById('forge-rod-lv').style.color = brk ? '#f87171' : tier.color;
+      document.getElementById('forge-rod-stats').textContent = lv >= MAX_ENHANCE
+        ? `최대 강화! 제압력 ${curPow}`
+        : `제압력 ${curPow} → ${nextPow} (${(getEnhanceMult(lv)).toFixed(2)}× → ${(getEnhanceMult(lv + 1)).toFixed(2)}×)`;
+
+      // Fever slots
+      const fSlots = document.getElementById('forge-fever-slots');
+      fSlots.innerHTML = Array.from({ length: 10 }, (_, i) => {
+        const on = i < feverCnt;
+        return `<div class="h-2.5 rounded-sm ${on ? (isFever ? 'bg-gradient-to-r from-[#facc15] via-[#34d399] to-[#a855f7]' : 'bg-[#facc15]') : 'bg-[#1a2530]'}"></div>`;
+      }).join('');
+      document.getElementById('forge-fever-count').textContent = isFever ? 'FEVER 발동!' : `${feverCnt} / 10`;
+      document.getElementById('forge-fever-label').textContent = isFever ? '✨ 황금 텐션 (파괴 면역)' : '황금 텐션 (피버)';
+
+      // Probabilities
+      const probs = getEnhanceProbs(lv, isFever);
+      const pBar = document.getElementById('forge-prob-bar');
+      pBar.innerHTML = [
+        { k: '대성공', v: probs.great, c: '#facc15' },
+        { k: '성공', v: probs.success, c: '#34d399' },
+        { k: '유지', v: probs.hold, c: '#60a5fa' },
+        { k: '손상', v: probs.damage, c: '#fb923c' },
+        { k: '파괴', v: probs.destroy, c: '#ef4444' }
+      ].map(s => `<div style="width:${(s.v * 100).toFixed(1)}%;background:${s.c}"></div>`).join('');
+      document.getElementById('forge-prob-legend').innerHTML = [
+        { k: '대성공', v: probs.great, c: '#facc15' },
+        { k: '성공', v: probs.success, c: '#34d399' },
+        { k: '유지', v: probs.hold, c: '#60a5fa' },
+        { k: '손상', v: probs.damage, c: '#fb923c' },
+        { k: '파괴', v: probs.destroy, c: '#ef4444' }
+      ].map(s => `<span style="color:${s.c}">${s.k} ${Math.round(s.v * 100)}%</span>`).join('');
+
+      const hitBtn = document.getElementById('btn-forge-hit');
+      const repBtn = document.getElementById('btn-forge-repair');
+      if (brk) {
+        hitBtn.classList.add('hidden');
+        repBtn.classList.remove('hidden');
+        const repCost = getRepairCost('rods', rod.id);
+        repBtn.textContent = `복구하기 (${repCost.toLocaleString()} G · 50%)`;
+        repBtn.disabled = state.gold < repCost;
+      } else {
+        repBtn.classList.add('hidden');
+        hitBtn.classList.remove('hidden');
+        const cost = getEnhanceCost('rods', rod.id);
+        hitBtn.textContent = lv >= MAX_ENHANCE ? '최대 강화 완료 (+16)' : (isFever ? `🔥 피버 강화 (${cost.toLocaleString()} G)` : `강화하기 (${cost.toLocaleString()} G)`);
+        hitBtn.disabled = lv >= MAX_ENHANCE || state.gold < cost;
+      }
+      loadForgeRodMesh(rod.id);
+    }
+
+    function showForgeResult(kind, title, sub, color) {
+      const b = document.getElementById('forge-result-banner');
+      const ic = document.getElementById('forge-result-icon');
+      const tx = document.getElementById('forge-result-text');
+      const sb = document.getElementById('forge-result-sub');
+      const fallbackEmoji = { great: '🌟', success: '✨', hold: '🛡️', damage: '⚠️', break: '💥' }[kind] || '✨';
+      ic.innerHTML = uiAssets.forgeIcons[kind] ? `<img src="${uiAssets.forgeIcons[kind]}" class="w-12 h-12 object-contain" />` : fallbackEmoji;
+      tx.textContent = title;
+      tx.style.color = color;
+      sb.textContent = sub;
+      b.classList.remove('hidden', 'animate-pop');
+      void b.offsetWidth;
+      b.classList.add('animate-pop');
+      clearTimeout(window._forgeResTimer);
+      window._forgeResTimer = setTimeout(() => b.classList.add('hidden'), 1200);
+    }
+
+    function openForge() {
+      audio.init();
+      setFolderOpen(false);
+      closeModal();
+      forgeActive = true;
+      forgeSelectedRodId = state.equipped.rods || 'rod_1';
+      document.getElementById('dock-hud').classList.add('hidden');
+      document.getElementById('forge-hud').classList.remove('hidden');
+      initForge3D();
+      renderForgeUI();
+    }
+
+    function closeForge() {
+      forgeActive = false;
+      document.getElementById('forge-hud').classList.add('hidden');
+      document.getElementById('dock-hud').classList.remove('hidden');
+      updateHUD();
+    }
+
+    window._forgeSelectRod = (id) => {
+      forgeSelectedRodId = id;
+      renderForgeUI();
+    };
+
+    document.getElementById('btn-forge-close').addEventListener('click', closeForge);
+
+    document.getElementById('btn-forge-hit').addEventListener('click', () => {
+      if (forgeAnim.swinging) return;
+      const rodId = forgeSelectedRodId;
+      if (isBroken('rods', rodId)) return;
+      let lv = getEnhanceLv('rods', rodId);
+      if (lv >= MAX_ENHANCE) return;
+      const cost = getEnhanceCost('rods', rodId);
+      if (state.gold < cost) { showToast('골드가 부족합니다!', 'crimson'); return; }
+
+      state.gold -= cost;
+      const feverCnt = state.forgeFever[rodId] || 0;
+      const isFever = feverCnt >= 10;
+      const probs = getEnhanceProbs(lv, isFever);
+
+      forgeAnim.swinging = true;
+      forgeAnim.t = 0;
+
+      setTimeout(() => {
+        const r = Math.random();
+        let outcome = 'hold';
+        if (r < probs.great) outcome = 'great';
+        else if (r < probs.great + probs.success) outcome = 'success';
+        else if (r < probs.great + probs.success + probs.hold) outcome = 'hold';
+        else if (r < probs.great + probs.success + probs.hold + probs.damage) outcome = 'damage';
+        else outcome = 'destroy';
+
+        if (isFever) state.forgeFever[rodId] = 0;
+        else state.forgeFever[rodId] = Math.min(10, feverCnt + 1);
+
+        if (outcome === 'great') {
+          lv = Math.min(MAX_ENHANCE, lv + 2);
+          state.enhancements.rods[rodId] = lv;
+          audio.playPerfect();
+          spawnForgeSparks(0xfacc15, 36);
+          showForgeResult('great', '대성공! +2', `+${lv}강 달성!`, '#facc15');
+        } else if (outcome === 'success') {
+          lv = Math.min(MAX_ENHANCE, lv + 1);
+          state.enhancements.rods[rodId] = lv;
+          audio.playCoin();
+          spawnForgeSparks(0x34d399, 24);
+          showForgeResult('success', '성공! +1', `+${lv}강 달성`, '#34d399');
+        } else if (outcome === 'hold') {
+          audio.tone(360, 0.12, 'triangle', 0.14);
+          spawnForgeSparks(0x60a5fa, 10);
+          showForgeResult('hold', '유지', `강화 단계 변동 없음 (+${lv}강)`, '#93c5fd');
+        } else if (outcome === 'damage') {
+          lv = Math.max(0, lv - 1);
+          state.enhancements.rods[rodId] = lv;
+          audio.tone(220, 0.22, 'sawtooth', 0.14, 140);
+          spawnForgeSparks(0xfb923c, 16);
+          showForgeResult('damage', '손상! -1', `+${lv}강으로 하락`, '#fb923c');
+        } else {
+          state.broken.rods[rodId] = true;
+          audio.playSnap();
+          spawnForgeSparks(0xef4444, 30);
+          showForgeResult('break', '파괴!', '50% 비용으로 복구 가능', '#f87171');
+        }
+        forgeAnim.shake = outcome === 'destroy' ? 0.35 : 0.18;
+        saveState();
+        renderForgeUI();
+        updateHUD();
+      }, 170);
+    });
+
+    document.getElementById('btn-forge-repair').addEventListener('click', () => {
+      const rodId = forgeSelectedRodId;
+      const cost = getRepairCost('rods', rodId);
+      if (state.gold < cost) { showToast('복구 골드가 부족합니다!', 'crimson'); return; }
+      state.gold -= cost;
+      state.broken.rods[rodId] = false;
+      audio.playFanfare();
+      spawnForgeSparks(0x5eead4, 24);
+      showForgeResult('success', '복구 완료!', `+${getEnhanceLv('rods', rodId)}강 상태 회복`, '#5eead4');
+      saveState();
+      renderForgeUI();
+      updateHUD();
+    });
+
+    // Forge render loop integration
+    const _origAnimateRef = animate;
+    function tickForge3D(dt, elapsed) {
+      if (!forgeActive || !forgeRenderer) return;
+      const w = appShell.clientWidth, h = appShell.clientHeight;
+      if (forgeRenderer.domElement.width !== w * Math.min(window.devicePixelRatio, 2)) {
+        forgeCam.aspect = w / h;
+        forgeCam.updateProjectionMatrix();
+        forgeRenderer.setSize(w, h, false);
+      }
+
+      if (forgeFlame) {
+        forgeFlame.scale.y = 0.85 + Math.sin(elapsed * 14) * 0.22;
+        forgeFlame.scale.x = 0.9 + Math.cos(elapsed * 11) * 0.12;
+      }
+
+      if (forgeAnim.swinging) {
+        forgeAnim.t += dt;
+        const p = forgeAnim.t / 0.38;
+        if (p < 0.45) forgeHammerGroup.rotation.z = -(p / 0.45) * 1.15;
+        else if (p < 1.0) forgeHammerGroup.rotation.z = -1.15 + ((p - 0.45) / 0.55) * 1.15;
+        else { forgeHammerGroup.rotation.z = 0; forgeAnim.swinging = false; }
+      } else {
+        forgeHammerGroup.rotation.z = Math.sin(elapsed * 1.8) * 0.04;
+      }
+
+      // 2-Stage LoL Tier Aura Glow on the 3D Rod
+      const lv = getEnhanceLv('rods', forgeSelectedRodId);
+      const brk = isBroken('rods', forgeSelectedRodId);
+      const tier = getEnhanceTier(lv);
+      if (brk || lv === 0) {
+        forgeAuraInner.material.opacity = 0;
+        forgeAuraOuter.material.opacity = 0;
+      } else {
+        let col = new THREE.Color(tier.glow);
+        if (tier.aurora) col.setHSL((elapsed * 0.22) % 1, 0.88, 0.62);
+        forgeAuraInner.material.color.copy(col);
+        forgeAuraOuter.material.color.copy(col);
+        const pulse = 0.85 + Math.sin(elapsed * 4.5) * 0.15;
+        forgeAuraInner.material.opacity = (tier.stage === 1 ? 0.26 : 0.48) * pulse;
+        forgeAuraOuter.material.opacity = (tier.stage === 1 ? 0.06 : 0.28) * pulse;
+        forgeAuraOuter.scale.setScalar(tier.stage === 2 ? 1.12 + Math.sin(elapsed * 6) * 0.06 : 0.96);
+      }
+
+      // Update sparks
+      for (let i = forgeParticles.length - 1; i >= 0; i--) {
+        const pt = forgeParticles[i];
+        pt.life -= dt;
+        if (pt.life <= 0) { forgeScene.remove(pt.mesh); forgeParticles.splice(i, 1); continue; }
+        pt.vy -= 9.5 * dt;
+        pt.mesh.position.x += pt.vx * dt;
+        pt.mesh.position.y += pt.vy * dt;
+        pt.mesh.position.z += pt.vz * dt;
+        pt.mesh.material.opacity = Math.max(0, pt.life);
+      }
+
+      if (forgeAnim.shake > 0) {
+        forgeAnim.shake = Math.max(0, forgeAnim.shake - dt);
+        forgeCam.position.x = (Math.random() - 0.5) * 0.35;
+        forgeCam.position.y = 3.1 + (Math.random() - 0.5) * 0.25;
+      } else {
+        forgeCam.position.x = 0;
+        forgeCam.position.y = 3.1;
+      }
+
+      forgeRodGroup.position.y = 1.85 + Math.sin(elapsed * 2.1) * 0.05;
+      forgeRenderer.render(forgeScene, forgeCam);
     }
 
     window.onload = async () => {
