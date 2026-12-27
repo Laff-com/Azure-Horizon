@@ -376,8 +376,8 @@
         }));
       });
       // Forge mode optional 2D textures & UI images (fallback to default procedural graphics if missing)
-      [['bg', 'forge_bg.png'], ['workbench', 'forge_workbench.png'], ['furnace', 'forge_furnace.png'], ['hammer', 'forge_hammer.png'], ['lantern', 'forge_lantern.png']].forEach(([k, fn]) => {
-        tasks.push(probeFirstImageMeta([`./assets/forge/${fn}`, `./assets/ui/${fn}`, `./${fn}`]).then(meta => {
+      [['bg', 'forge_bg.jpg'], ['workbench', 'forge_workbench.png'], ['furnace', 'forge_furnace.png'], ['hammer', 'forge_hammer.png'], ['lantern', 'forge_lantern.png']].forEach(([k, fn]) => {
+        tasks.push(probeFirstImageMeta([`./forge/${fn}`, `./forge/${fn.replace('.jpg', '.png')}`]).then(meta => {
           if (meta && meta.img) {
             uiAssets.forgeImgs[k] = meta.img;
             if (k === 'bg') uiAssets.forgeBgUrl = meta.url;
@@ -1782,6 +1782,7 @@
       rebuildRodGLB();
       updateHUD();
       if (isModalOpen) renderModalBody();
+      if (forgeActive) renderForgeUI();
       if (typeof fishing !== 'undefined' && fishing.active && fishing.phase === 'FIGHTING' && fishing.fish) {
         renderBattleFishHeader(fishing.fish);
       }
@@ -4142,7 +4143,7 @@
 
       if (uiAssets.forgeImgs.hammer) {
         const hm = uiAssets.forgeImgs.hammer;
-        const hSize = 152;
+        const hSize = 250;
         const aspect = (hm.naturalWidth || 1) / Math.max(1, hm.naturalHeight || 1);
         const hw = aspect >= 1 ? hSize : hSize * aspect;
         const hh = aspect >= 1 ? hSize / aspect : hSize;
@@ -4150,7 +4151,7 @@
           ctx.shadowColor = '#facc15';
           ctx.shadowBlur = 18;
         }
-        ctx.drawImage(hm, -hw * 0.78, -hh * 0.85, hw, hh);
+        ctx.drawImage(hm, -hw * 0.84, -hh * 0.84, hw, hh); // 손잡이 끝을 축으로 회전
       } else {
         ctx.shadowColor = isFever ? 'rgba(250, 204, 21, 0.72)' : 'rgba(0, 0, 0, 0.65)';
         ctx.shadowBlur = isFever ? 18 : 12;
@@ -4284,7 +4285,7 @@
       }
 
       // 2. Left Hearth / Furnace & Warm Ambient Glow
-      const furnX = stageLeft + stageW * 0.16;
+      const furnX = stageLeft + stageW * (uiAssets.forgeImgs.furnace ? 0.15 : 0.16);
       const furnY = stageBottom - stageH * 0.14;
       const flicker = 0.90 + Math.sin(elapsed * 11) * 0.06 + Math.cos(elapsed * 17) * 0.04;
       const fireGlow = ctx.createRadialGradient(furnX, furnY - 40, 12, furnX, furnY - 30, stageW * 0.45);
@@ -4296,7 +4297,7 @@
 
       if (uiAssets.forgeImgs.furnace) {
         const fn = uiAssets.forgeImgs.furnace;
-        const fh = Math.min(stageH * 0.46, 300);
+        const fh = stageH * 0.47;
         const fw = fh * ((fn.naturalWidth || 1) / Math.max(1, fn.naturalHeight || 1));
         ctx.drawImage(fn, furnX - fw * 0.5, furnY - fh * 0.86, fw, fh);
       } else {
@@ -4326,6 +4327,8 @@
         ctx.restore();
       }
 
+      const paintedBg = !!uiAssets.forgeImgs.bg; // 배경 그림이 있으면 코드로 그린 등불·작업대는 생략
+      if (!paintedBg || uiAssets.forgeImgs.lantern) {
       // 3. Upper-Right Swaying Warm Lantern
       const lanX = stageLeft + stageW * 0.85;
       const lanY = stageTop + stageH * 0.16;
@@ -4356,7 +4359,9 @@
         ctx.fillRect(-15, lanY - stageTop + 33, 30, 7);
       }
       ctx.restore();
+      }
 
+      if (!paintedBg || uiAssets.forgeImgs.workbench) {
       // 4. Center Wooden Workbench & Heavy Iron Anvil
       const benchY = stageBottom - stageH * 0.16;
       if (uiAssets.forgeImgs.workbench) {
@@ -4406,6 +4411,7 @@
         ctx.fillStyle = 'rgba(255,255,255,0.18)';
         ctx.fillRect(-74, -45, 144, 5);
         ctx.restore();
+      }
       }
 
       // 5. PNG Fishing Rod & Clean 2-Stage Silhouette-Hugging Aura (NO bubble/sparkle dots!)
@@ -4553,9 +4559,12 @@
 
       // 7. Always-Visible Blacksmith Hammer
       const hmScale = Math.min(1.25, Math.max(0.82, stageH / 620));
-      const hmPivotX = Math.min(stageRight - 72, stageCX + Math.min(stageW * 0.24, 220));
-      const hmPivotY = stageCY + stageH * 0.08;
-      drawForgeHammer2D(ctx, hmPivotX, hmPivotY, hammerAngle, hmScale, isFever);
+      if (uiAssets.forgeImgs.hammer) {
+        // 망치 그림: 평소에는 낚싯대 오른쪽에 세워 두고, 내리칠 때 머리가 낚싯대 한가운데에 닿게 함
+        drawForgeHammer2D(ctx, stageCX + 256 * hmScale, stageCY - stageH * 0.02 - 18 * hmScale, -0.94 + (hammerAngle + 0.94) * 1.43, hmScale, isFever);
+      } else {
+        drawForgeHammer2D(ctx, Math.min(stageRight - 72, stageCX + Math.min(stageW * 0.24, 220)), stageCY + stageH * 0.08, hammerAngle, hmScale, isFever);
+      }
 
       // 8. Sharp Metallic Impact Sparks (hammer strike only)
       for (let i = forgeParticles.length - 1; i >= 0; i--) {

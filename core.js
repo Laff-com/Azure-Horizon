@@ -43,7 +43,7 @@ export class AssetManager {
     if (f.startsWith('line_')) return ['./line/'];
     if (fish) return [`./fish/${fish[1]}map/`];
     if (f.startsWith('reel_hud_')) return ['./reel_hud/'];
-    return ['ui', 'icon', 'map', 'bait', 'reel', 'rod', 'boat', 'char'].includes(kind) ? [`./${kind}/`] : [];
+    return ['ui', 'icon', 'map', 'bait', 'reel', 'rod', 'boat', 'char', 'forge'].includes(kind) ? [`./${kind}/`] : [];
   }
   getCandidates(path, play = false) {
     if (!path) return [];
