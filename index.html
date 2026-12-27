@@ -102,14 +102,16 @@
     <!-- 낚시: 파이팅 -->
     <div id="battle-hud" class="hud hidden">
       <div id="fx-flash"></div><div id="fx-combo"></div>
-      <div id="battle-top-panel" class="panel">
-        <div class="row"><span id="battle-fish-thumb"></span><span id="battle-rarity" class="badge"></span><span id="battle-fish-name" class="ellip"></span><span id="battle-hp-text"></span></div>
-        <div id="battle-hp-wrap"><div id="battle-hp-track"><div id="battle-hp-fill"></div></div><div id="battle-hp-frame"></div></div>
+      <div id="battle-top-panel">
+        <div id="battle-hp-track"><div id="battle-hp-trail"></div><div id="battle-hp-fill"></div></div>
+        <span id="battle-hp-text"></span><span id="battle-hp-layers"></span>
       </div>
+      <div id="battle-status"></div>
+      <div id="slack-warning" class="hidden"></div>
       <button id="btn-cancel-battle" class="btn">낚시 중단</button>
       <div id="battle-alert-strip" class="hidden"></div>
       <div id="reaction-callout" class="hidden"><div id="reaction-title"></div><div id="reaction-sub"></div></div>
-      <div id="battle-key-hints" class="keyhint panel"><span><kbd>왼쪽 마우스 누름</kbd>감기 · 공격</span><span><kbd>뗌</kbd>줄 풀기</span><span><kbd>마우스 이동</kbd>조준</span></div>
+      <div id="battle-key-hints" class="keyhint panel"><span><kbd>좌클릭 유지</kbd>감기</span><span><kbd>누른 채 휘두르기</kbd>대쉬 반격</span><span><kbd>우클릭 유지</kbd>잠수 방어</span></div>
       <div id="vertical-tension-wrap">
         <div id="tension-info" class="panel"><div class="sub" style="font-size:1.1rem;font-weight:700">텐션</div><div id="tension-pct-text">32%</div><div id="tension-status-badge">안정</div><div id="line-dur-text">줄 100%</div></div>
         <div id="tension-bar-shell">
@@ -135,6 +137,7 @@
           <div style="min-width:0"><span id="forge-rod-tier-badge" class="badge"></span><span id="forge-rod-name" class="ellip"></span><div id="forge-rod-stats"></div></div>
           <div id="forge-rod-lv">+0</div>
         </div>
+        <div id="forge-fx" class="card"></div>
         <div class="card fsec"><div class="row"><span id="forge-fever-label"></span><span id="forge-fever-count" class="sub"></span></div><div id="forge-fever-slots"></div></div>
         <div class="card fsec"><div id="forge-prob-bar"></div><div id="forge-prob-legend"></div></div>
         <div id="forge-action-row"><button id="btn-forge-hit" class="btn gold">강화하기</button><button id="btn-forge-repair" class="btn red hidden">복구하기</button></div>
@@ -190,11 +193,12 @@
     <div id="tutorial-modal" class="modal hidden"><div id="tutorial-panel" class="box panel">
       <h3>낚시 방법</h3>
       <div class="how">
-        <div class="card"><svg viewBox="0 0 80 80"><rect x="22" y="8" width="36" height="58" rx="18" fill="#0a1219" stroke="#c9a566" stroke-width="3"/><path d="M40 9.5V32H23.5V26A16.5 16.5 0 0 1 40 9.5Z" fill="#ffd479"/><path d="M40 10v22M23 32h34" stroke="#c9a566" stroke-width="3"/></svg><div><b>감기 · 공격</b>왼쪽 마우스를 누르고 있으면 줄을 감으며 피해를 줍니다. 떼면 줄이 풀리고 텐션이 내려갑니다.</div></div>
-        <div class="card"><svg viewBox="0 0 80 80"><rect x="30" y="6" width="20" height="68" rx="6" fill="#0a1016" stroke="#c9a566" stroke-width="3"/><path d="M32 9h16v8H32z" fill="#dc3a2f"/><path d="M32 17h16v13H32z" fill="#ffce3d"/><path d="M32 30h16v26H32z" fill="#35a893"/><path d="M32 56h16v15H32z" fill="#5b7893"/><path d="M52 23l14-7v14z" fill="#fff"/></svg><div><b>텐션</b>노란 구간은 피해 1.7배, 빨간 구간은 줄이 상합니다. 줄이 0%가 되거나 100%를 넘기면 끊어집니다.</div></div>
-        <div class="card"><svg viewBox="0 0 80 80"><ellipse cx="40" cy="44" rx="34" ry="13" fill="#35a89344" stroke="#6fe0bf" stroke-width="3"/><path d="M24 44q14-13 30 0q-16 13-30 0zM54 44l11-8v16z" fill="#f7efdf"/></svg><div><b>조준</b>마우스를 움직여 원을 물고기에 맞추세요. 벗어나면 피해가 1/5로 줄어듭니다.</div></div>
-        <div class="card"><svg viewBox="0 0 80 80"><path d="M70 52C58 22 34 18 14 36" fill="none" stroke="#ffd479" stroke-width="7" stroke-linecap="round"/><path d="M6 44l6-22 17 15z" fill="#ffd479"/></svg><div><b>대쉬</b>누른 채로 표시된 방향으로 마우스를 빠르게 휘두르세요. 성공하면 큰 피해와 기절.</div></div>
-        <div class="card" style="grid-column:1/-1"><svg viewBox="0 0 80 80"><path d="M40 8v38M24 32l16 18 16-18" fill="none" stroke="#8fe9ff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M8 64q8-8 16 0t16 0 16 0 16 0" fill="none" stroke="#8fd0ff" stroke-width="5" stroke-linecap="round"/></svg><div><b>잠수</b>잠수하면 바로 마우스를 떼세요. 계속 누르고 있으면 텐션이 급격히 올라 줄이 끊어집니다.</div></div>
+        <div class="card"><svg viewBox="0 0 80 80"><rect x="22" y="8" width="36" height="58" rx="18" fill="#0a1219" stroke="#c9a566" stroke-width="3"/><path d="M40 9.5V32H23.5V26A16.5 16.5 0 0 1 40 9.5Z" fill="#ffd479"/><path d="M40 10v22M23 32h34" stroke="#c9a566" stroke-width="3"/></svg><div><b>감기 · 조준</b>좌클릭을 누르고 있으면 감으며 피해를 줍니다. 마우스를 움직여 원을 물고기에 맞추세요.</div></div>
+        <div class="card"><svg viewBox="0 0 80 80"><rect x="30" y="6" width="20" height="68" rx="6" fill="#0a1016" stroke="#c9a566" stroke-width="3"/><path d="M32 9h16v8H32z" fill="#dc3a2f"/><path d="M32 17h16v13H32z" fill="#ffce3d"/><path d="M32 30h16v26H32z" fill="#35a893"/><path d="M32 56h16v15H32z" fill="#5b7893"/><path d="M52 23l14-7v14z" fill="#fff"/></svg><div><b>텐션</b>노란 구간은 피해 1.7배, 빨간 구간은 줄이 상합니다. 너무 느슨하게 두면 물고기가 도망갑니다.</div></div>
+        <div class="card"><svg viewBox="0 0 80 80"><path d="M70 52C58 22 34 18 14 36" fill="none" stroke="#ffd479" stroke-width="7" stroke-linecap="round"/><path d="M6 44l6-22 17 15z" fill="#ffd479"/></svg><div><b>대쉬</b>좌클릭한 채 표시된 방향으로 빠르게 휘두르세요. 놓치면 줄이 상하고 텐션이 불안정해집니다.</div></div>
+        <div class="card"><svg viewBox="0 0 80 80"><rect x="22" y="8" width="36" height="58" rx="18" fill="#0a1219" stroke="#8fd0ff" stroke-width="3"/><path d="M40 9.5V32H56.5V26A16.5 16.5 0 0 0 40 9.5Z" fill="#8fe9ff"/><path d="M40 10v22M23 32h34" stroke="#8fd0ff" stroke-width="3"/></svg><div><b>잠수</b>3초 동안 체력을 회복합니다. 우클릭을 누르고 버티면 회복을 막습니다. 계속 감으면 텐션이 급격히 오릅니다.</div></div>
+        <div class="card"><svg viewBox="0 0 80 80"><path d="M10 60C22 14 52 12 68 50" fill="none" stroke="#b8f0c8" stroke-width="7" stroke-linecap="round" stroke-dasharray="3 12"/><path d="M76 42l-6 22-16-14z" fill="#b8f0c8"/></svg><div><b>점프</b>막을 수 없습니다. 그만큼 멀리 도망가니 줄 길이에 여유를 두세요.</div></div>
+        <div class="card"><svg viewBox="0 0 80 80"><path d="M40 8c4 14 20 20 20 40a20 20 0 0 1-40 0c0-9 5-13 8-20 4 5 6 7 7 11 5-8 6-18 5-31z" fill="#ff5a3c"/><path d="M40 40c3 7 9 9 9 17a9 9 0 0 1-18 0c0-6 5-9 9-17z" fill="#ffd479"/></svg><div><b>분노</b>보스만 사용하고 막을 수 없습니다. 5초 동안 피해가 줄고 텐션과 도주가 빨라집니다.</div></div>
       </div>
       <button id="btn-tutorial-close" class="btn gold" style="width:100%;min-height:4.4rem;font-size:1.5rem">확인</button>
     </div></div>
@@ -206,7 +210,7 @@
   </div>
 
   <script type="module">
-    import { ENABLE_SPECIAL_GIMMICKS, MAPS, GRADE_INFO, RAW_FISH_77 } from "./data.js";
+    import { MAPS, GRADE_INFO, RAW_FISH_77 } from "./data.js";
     import { AssetManager, drawBoatDeckForeground } from "./core.js";
     import * as THREE from 'three';
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -581,7 +585,7 @@
     ];
 
     // 해역 추천 장비력으로 잘 싸웠을 때의 목표 전투 시간(초). 전투가 길거나 짧으면 이 숫자만 바꾸면 됨
-    const FIGHT_SEC = { '일반': 9, '고급': 12, '희귀': 16, '영웅': 22, '전설': 28, '보스': 34 };
+    const FIGHT_SEC = { '일반': 9, '고급': 12, '희귀': 16, '영웅': 22, '전설': 32, '보스': 52 };
     const FIGHT_EFF = 0.66; // 릴을 놓는 시간·조준 이탈·스킬 대응을 뺀 실제 피해 효율
 
     function buildSpeciesDB() {
@@ -598,8 +602,8 @@
       });
     }
     const fmtCm = (cm) => cm >= 300 ? `${(cm / 100).toFixed(1)} m` : `${cm} cm`;
-    const HABITS = { DASH: '연속 대쉬', DIVE: '깊은 잠수', JUMP: '점프', SHAKE: '몸부림' };
-    const getHabits = (f) => (f.gimmick === 'ALL' ? Object.keys(HABITS) : (f.gimmick || '').split('+')).filter(k => HABITS[k] && (ENABLE_SPECIAL_GIMMICKS || k === 'DASH' || k === 'DIVE'));
+    const HABITS = { DASH: '대쉬', DIVE: '잠수', JUMP: '점프' };
+    const getHabits = (f) => (f.gimmick === 'ALL' ? Object.keys(HABITS) : (f.gimmick || '').split('+')).filter(k => HABITS[k]);
     const FISH_DB = buildSpeciesDB();
 
     const SHOP_ITEMS = {
@@ -681,7 +685,7 @@
       cookingJobs: [],
       dex: {},
       sizeVersion: 2,
-      tutorialSeen: false,
+      tutorialVer: 0,
       legendCaught: 0,
       devMode: false
     };
@@ -1766,16 +1770,6 @@
       return found ? found.img : null;
     }
 
-    function renderBattleFishHeader(f) {
-      if (!f) return;
-      const thumbEl = document.getElementById('battle-fish-thumb');
-      if (thumbEl) {
-        thumbEl.innerHTML = assets.renderImgOrFallback(f.img, f.icon, '');
-      }
-      const nameEl = document.getElementById('battle-fish-name');
-      if (nameEl) nameEl.textContent = f.name;
-    }
-
     assets.onLoad(() => {
       rebuildBoatMesh();
       rebuildCaptainOnBoat();
@@ -1783,9 +1777,6 @@
       updateHUD();
       if (isModalOpen) renderModalBody();
       if (forgeActive) renderForgeUI();
-      if (typeof fishing !== 'undefined' && fishing.active && fishing.phase === 'FIGHTING' && fishing.fish) {
-        renderBattleFishHeader(fishing.fish);
-      }
       if (typeof lastCatch !== 'undefined' && lastCatch && !document.getElementById('catch-modal').classList.contains('hidden')) {
         document.getElementById('catch-art').innerHTML = assets.renderImgOrFallback(resolveFishImg(lastCatch), `<span class="emo">${lastCatch.icon}</span>`, '');
       }
@@ -1977,7 +1968,7 @@
     // 창 전환·알림창 등으로 keyup / pointerup 을 못 받았을 때 입력이 눌린 채 남지 않도록 초기화
     function releaseAllInput() {
       Object.keys(keys).forEach(k => { keys[k] = false; });
-      fishing.reeling = false;
+      fishing.reeling = false; fishing.guard = false; fishing.leftDown = false;
       resetJoy();
     }
     window.addEventListener('blur', releaseAllInput);
@@ -2045,6 +2036,33 @@
     const dmgTexts = [];
     let lastCatch = null;
 
+    // ===== 전투 밸런스 (숫자만 바꾸면 됨) =====
+    const BAL = {
+      layers: { '일반': 2, '고급': 3, '희귀': 5, '영웅': 8, '전설': 12, '보스': 20 },          // 체력바 겹 수
+      slack: { below: 12, time: 1.8 },                                                      // 텐션이 이 값 밑으로 이만큼(초) 유지되면 도망
+      dash: { time: 1.65, durability: 12, badTime: 4, badMult: 1.6, flee: 0.03,             // 실패: 줄 내구도 감소, 텐션이 빠르게 오르는 시간·배율, 도주 거리(줄 길이 비율)
+        chain: { '영웅': [0.40, 2], '전설': [0.50, 3], '보스': [0.55, 3] },                   // [연속 사용 확률, 최대 연속 횟수]
+        counter: { '일반': 0.06, '고급': 0.06, '희귀': 0.05, '영웅': 0.035, '전설': 0.025, '보스': 0.012 } }, // 반격 피해(최대 체력 비율)
+      dive: { time: 3, tick: 0.5, heal: { '일반': 0.015, '고급': 0.015, '희귀': 0.018, '영웅': 0.02, '전설': 0.02, '보스': 0.010 } }, // tick초마다 최대 체력의 heal만큼 회복
+      jump: { time: 0.95, flee: { '일반': 0.06, '고급': 0.06, '희귀': 0.07, '영웅': 0.08, '전설': 0.08, '보스': 0.05 } },             // 도주 거리(줄 길이 비율)
+      rage: { time: 5, cooldown: 18, below: 0.8, damage: 0.5, tension: 1.3, flee: 1.5 }     // 보스 전용: 받는 피해·텐션 상승·도주 속도 배율, 체력이 below 이하일 때부터
+    };
+    // 낚싯대 강화 특수효과
+    const STATUS = { freeze: { name: '빙결', time: 2.5, slow: 0.4, col: '#7fdcff' }, silence: { name: '침묵', time: 4, col: '#d3a2ff' }, stun: { name: '기절', time: 1.2, col: '#ffe066' } };
+    const STATUS_REST = 5, BOSS_RESIST = 0.6; // 같은 효과가 다시 걸리기까지의 시간(초), 보스에게 걸리는 시간 배율
+    function getRodFx(rodId) {
+      const lv = isBroken('rods', rodId) ? 0 : getEnhanceLv('rods', rodId);
+      return {
+        lv, critRate: 0.05 + (lv >= 4 ? 0.10 + (lv - 4) * 0.0125 : 0), critDmg: lv >= 8 ? 2.0 : 1.5, cast: lv >= 12 ? 2 : 1, all: lv >= 16 ? 1.25 : 1,
+        freeze: lv >= 8 ? 0.05 : 0, silence: lv >= 12 ? 0.04 : 0, stun: lv >= 16 ? 0.03 : 0
+      };
+    }
+    const ROD_FX_TEXT = [
+      [4, '치명타 확률 상승', '기본 5% → 15~30%'], [8, '치명타 피해 상승 · 빙결', '1.5배 → 2배, 공격마다 5%로 물고기 속도 저하'],
+      [12, '캐스팅 피해 상승 · 침묵', '챔질 피해 2배, 공격마다 4%로 스킬 금지'], [16, '모든 피해 상승 · 기절', '피해 +25%, 공격마다 3%로 모든 행동 정지']
+    ];
+    const rodFxHtml = (lv, detail) => ROD_FX_TEXT.map(([n, t, d]) => `<div class="fxrow ${lv >= n ? 'on' : ''}"><b>+${n}</b><span>${t}${detail ? `<small>${d}</small>` : ''}</span></div>`).join('');
+
     const fishing = {
       active: false, phase: 'IDLE', // CASTING, WAITING, BITE, FIGHTING
       fish: null, cm: 0,
@@ -2056,11 +2074,11 @@
       rodX: 0, aimHalf: 0.23, aligned: true,
       powerRatio: 1.0, reelAngle: 0,
       skillTimer: 2.3, dashDir: null, dashTimer: 0, dashMaxTimer: 1.65,
-      dashGrace: 0,
+
       overheatTimer: 0, stunTimer: 0, hitTimer: 0, diveHold: 0, swing: [],
-      isDiving: false, diveTimer: 0,
-      jumpTimer: 0, jumpMax: 1.15, shakeTimer: 0, nextDash: null,
-      surgeTimer: 0, nextSurgeIn: 5.5,
+      isDiving: false, diveTimer: 0, diveTick: 0, guardTicks: 0, guard: false, leftDown: false,
+      jumpTimer: 0, jumpFlee: 0, nextDash: null, dashChain: 0,
+      rageTimer: 0, rageRest: 0, slackTimer: 0, freezeTimer: 0, silenceTimer: 0, rest: {}, hpTrail: 0,
       camShake: 0
     };
 
@@ -2075,17 +2093,32 @@
       return Math.max(-0.92, Math.min(0.92, nx));
     }
 
-    // 낚시 조작은 왼쪽 마우스(터치) 전용: 누름 = 감기, 뗌 = 풀기, 이동 = 조준, 누른 채 빠르게 이동 = 대쉬 반격
+    // 왼쪽 버튼: 누름 = 감기, 뗌 = 풀기, 누른 채 빠르게 이동 = 대쉬 반격 / 오른쪽 버튼 유지 = 잠수 방어 / 이동 = 조준
     function fishPointerDown(e) {
-      if (!fishing.active || e.button !== 0) return;
+      if (!fishing.active) return;
+      if (e.pointerType === 'touch' && e.isPrimary === false) { fishing.guard = true; return; } // 터치: 두 번째 손가락 = 방어
+      if (e.button !== 0) return;
       e.preventDefault(); audio.init();
+      fishing.leftDown = true;
       fishing.rodX = pointerToNormX(e.clientX);
       fishing.swing.length = 0; fishing.lastX = e.clientX;
       handleFishingActionDown();
     }
     const SWING_MS = 220, SWING_DIST = 0.075; // 0.22초 안에 화면 너비의 7.5% 이상 움직이면 스윙
+    // 한 버튼을 누른 채 다른 버튼을 누르거나 떼면 브라우저는 pointermove로 알려 주므로 buttons 값으로 확인
+    function syncMouseButtons(e) {
+      if (e.pointerType === 'touch') return;
+      const left = !!(e.buttons & 1);
+      fishing.guard = !!(e.buttons & 2);
+      if (!left) { fishing.reeling = false; fishing.leftDown = false; }
+      else if (!fishing.leftDown && fishing.active && (e.target === fishCanvas || e.target?.closest?.('#btn-bite-banner'))) {
+        fishing.leftDown = true; fishing.lastX = e.clientX;
+        handleFishingActionDown();
+      }
+    }
     function fishPointerMove(e) {
-      if (!fishing.active) return;
+      if (!fishing.active || (e.pointerType === 'touch' && e.isPrimary === false)) return;
+      syncMouseButtons(e);
       fishing.rodX = pointerToNormX(e.clientX);
       const prevX = fishing.lastX ?? e.clientX, sw = fishing.swing;
       fishing.lastX = e.clientX;
@@ -2100,7 +2133,8 @@
     }
     fishCanvas.addEventListener('pointerdown', fishPointerDown);
     window.addEventListener('pointermove', fishPointerMove);
-    fishCanvas.addEventListener('contextmenu', (e) => e.preventDefault());
+    fishCanvas.addEventListener('pointerdown', syncMouseButtons);
+    appShell.addEventListener('contextmenu', (e) => e.preventDefault());
 
     function pickFish(depthZoneId, forceLegend = false, inSpot = false) {
       const pool = FISH_DB.filter(f => f.map === state.currentMapId);
@@ -2136,7 +2170,7 @@
       const m = document.getElementById('tutorial-modal'), next = tutorialNext;
       m.classList.add('hidden');
       tutorialNext = null;
-      if (!state.tutorialSeen) { state.tutorialSeen = true; saveState(); }
+      if (state.tutorialVer !== 2) { state.tutorialVer = 2; saveState(); }
       if (next) next();
     }
 
@@ -2145,7 +2179,7 @@
         showToast('어창이 가득 찼습니다! 부두로 귀항해 판매하세요.', 'crimson');
         return;
       }
-      if (!state.tutorialSeen) { openTutorial(() => startFishing(spot, forceLegend)); return; }
+      if (state.tutorialVer !== 2) { openTutorial(() => startFishing(spot, forceLegend)); return; }
       setFolderOpen(false);
       gameState = 'FISHING';
       boatGroup.visible = false; // Hide boat so it never blocks fishing view
@@ -2171,11 +2205,12 @@
       fishing.shadowX = 0; fishing.shadowTargetX = (Math.random() - 0.5) * 1.0; fishing.shadowTimer = 0.85;
       fishing.rodX = 0; fishing.powerRatio = ratio;
       fishing.aimHalf = ratio < 0.85 ? 0.18 : 0.23;
-      fishing.skillTimer = 2.1 + Math.random() * 0.9; fishing.dashDir = null; fishing.dashTimer = 0; fishing.dashGrace = 0;
+      fishing.skillTimer = 2.1 + Math.random() * 0.9; fishing.dashDir = null; fishing.dashTimer = 0;
       fishing.overheatTimer = 0; fishing.stunTimer = 0; fishing.hitTimer = 0; fishing.swing.length = 0;
       fishing.isDiving = false; fishing.diveTimer = 0;
-      fishing.jumpTimer = 0; fishing.shakeTimer = 0; fishing.nextDash = null;
-      fishing.surgeTimer = 0; fishing.nextSurgeIn = 4.8 + Math.random() * 2.4;
+      fishing.jumpTimer = 0; fishing.nextDash = null; fishing.dashChain = 0;
+      fishing.rageTimer = 0; fishing.rageRest = 0; fishing.slackTimer = 0; fishing.freezeTimer = 0; fishing.silenceTimer = 0; fishing.rest = {};
+      fishing.hpTrail = fishing.maxStamina;
       fishing.camShake = 0;
       dmgTexts.length = 0; splashes.length = 0;
 
@@ -2237,13 +2272,16 @@
     function handleFishingActionDown() {
       if (fishing.phase === 'BITE') {
         const dtSec = (performance.now() - fishing.biteTime) / 1000;
-        let pct = 0, ttl = 'GOOD', sub = '', col = '#f0e7d5';
-        if (dtSec <= 0.38) { pct = 0.10; ttl = 'PERFECT!'; sub = '시작 피해 10%'; col = '#facc15'; audio.playPerfect(); }
-        else if (dtSec <= 0.72) { pct = 0.05; ttl = 'GREAT!'; sub = '시작 피해 5%'; col = '#6de0b3'; audio.playCounter(); }
+        const castMult = getRodFx(getEquipped('rods').id).cast;
+        let pct = 0.02, ttl = 'GOOD', col = '#f0e7d5';
+        if (dtSec <= 0.38) { pct = 0.08; ttl = 'PERFECT!'; col = '#facc15'; audio.playPerfect(); }
+        else if (dtSec <= 0.72) { pct = 0.04; ttl = 'GREAT!'; col = '#6de0b3'; audio.playCounter(); }
         else audio.playSplash();
 
         consumeBait();
         fishing.phase = 'FIGHTING';
+        pct *= castMult;
+        const sub = `캐스팅 피해 ${Math.round(pct * 100)}%`;
         const openDmg = Math.round(fishing.maxStamina * pct);
         if (openDmg > 0) {
           fishing.stamina = Math.max(1, fishing.stamina - openDmg);
@@ -2256,45 +2294,38 @@
         fx.clear(); if (pct > 0) fx.hit(pct * 15, col);
         spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.60, 22);
 
-        const f = fishing.fish, gi = GRADE_INFO[f.grade];
-        const rb = document.getElementById('battle-rarity');
-        rb.textContent = f.grade; rb.style.color = gi.color; 
-        renderBattleFishHeader(f);
         setBattleAlert('', false);
-        if (fishing.powerRatio < 0.85) {
-          setBattleAlert(`장비력 부족 (필요 ${f.reqPower} / 현재 ${getGearPower()}) 텐션이 빠르게 오릅니다`, true);
-        }
+        if (fishing.powerRatio < 0.85) setBattleAlert('장비력이 부족합니다! 텐션이 빠르게 오릅니다', true);
         fishing.reeling = true;
       } else if (fishing.phase === 'FIGHTING') {
         fishing.reeling = true;
       }
     }
 
-    const isSkillActive = () => !!fishing.dashDir || fishing.isDiving || fishing.jumpTimer > 0 || fishing.shakeTimer > 0;
-    const getAimHalf = () => fishing.aimHalf * (fishing.shakeTimer > 0 ? 0.8 : 1);
+    const isSkillActive = () => !!fishing.dashDir || fishing.isDiving || fishing.jumpTimer > 0;
+    const gradeOf = (table) => table[fishing.fish.grade];
     const dashAlert = () => {
-      const left = fishing.dashDir === 'left', sec = Math.max(0, fishing.dashTimer).toFixed(1);
-      setBattleAlert(left ? `누른 채 왼쪽으로 휘두르세요! ${sec}` : `누른 채 오른쪽으로 휘두르세요! ${sec}`, true, left ? 'dash_left' : 'dash_right');
+      const left = fishing.dashDir === 'left', sec = Math.max(0, fishing.dashTimer).toFixed(1), n = fishing.dashChain > 1 ? `${fishing.dashChain}연속 ` : '';
+      setBattleAlert(`${n}대쉬! 누른 채 ${left ? '왼쪽' : '오른쪽'}으로 휘두르세요  ${sec}`, true, left ? 'dash_left' : 'dash_right');
     };
 
-    // 어종 습성에 따라 스킬 선택. 고유 습성(gimmick)이 있으면 그 스킬을 더 자주 사용
+    // 스킬 선택: 어종 습성(gimmick)에 있는 스킬을 더 자주 사용. 분노는 보스 전용
     function pickFishSkill(f) {
+      if (f.grade === '보스' && fishing.rageRest <= 0 && fishing.stamina < fishing.maxStamina * BAL.rage.below && Math.random() < 0.6) return 'RAGE';
       const bottom = /갑각|파충|거북|두족|수장룡|신수/.test(f.category);
-      const w = { DASH: bottom ? 1 : 2, DIVE: bottom ? 2 : 1, JUMP: 0, SHAKE: 0 };
-      getHabits(f).forEach(k => { w[k] += 3; });
-      let r = Math.random() * (w.DASH + w.DIVE + w.JUMP + w.SHAKE);
+      const w = { DASH: bottom ? 1 : 3, DIVE: bottom ? 3 : 2, JUMP: bottom ? 0 : 1 };
+      getHabits(f).forEach(k => { w[k] += 2; });
+      let r = Math.random() * (w.DASH + w.DIVE + w.JUMP);
       for (const k of Object.keys(w)) { r -= w[k]; if (r < 0) return k; }
       return 'DASH';
     }
     function startFishSkill(type, dir = null) {
-      const sx = trackX(fishing.shadowX), sy = fishCanvas.height * 0.62;
-      const deep = getHabits(fishing.fish).includes('DIVE');
-      fishing.surgeTimer = 0;
+      const sx = trackX(fishing.shadowX), sy = fishCanvas.height * 0.52;
       if (type === 'DASH') {
+        fishing.dashChain = dir && fishing.nextDash ? fishing.dashChain + 1 : 1;
+        fishing.nextDash = null;
         fishing.dashDir = dir || (Math.random() < 0.5 ? 'left' : 'right');
-        fishing.dashMaxTimer = 1.65;
-        fishing.dashTimer = fishing.dashMaxTimer;
-        fishing.dashGrace = 0.25;
+        fishing.dashTimer = fishing.dashMaxTimer = BAL.dash.time;
         fishing.swing.length = 0;
         fishing.shadowTargetX = fishing.dashDir === 'left' ? -0.84 : 0.84;
         audio.playDash();
@@ -2302,77 +2333,81 @@
         dashAlert();
       } else if (type === 'DIVE') {
         fishing.isDiving = true;
-        fishing.diveHold = 0;
-        fishing.diveTimer = (deep ? 2.8 : 2.0) + Math.random() * 0.7;
+        fishing.diveTimer = BAL.dive.time; fishing.diveTick = 0; fishing.guardTicks = 0; fishing.diveHold = 0;
         audio.playDive();
         spawnSplash(sx, sy, 16);
       } else if (type === 'JUMP') {
-        fishing.jumpTimer = fishing.jumpMax;
+        fishing.jumpTimer = BAL.jump.time;
+        fishing.jumpFlee = fishing.maxDistance * gradeOf(BAL.jump.flee);
         audio.playSplash();
-        spawnSplash(sx, sy, 20);
-      } else {
-        fishing.shakeTimer = 2.4;
-        fishing.shadowTimer = 0;
-        audio.playDash();
-        spawnSplash(sx, sy, 14);
+        spawnSplash(sx, sy, 22);
+        setBattleAlert(`점프! ${Math.round(fishing.jumpFlee)}m 도주합니다`, true, 'jump');
+      } else if (type === 'RAGE') {
+        fishing.rageTimer = BAL.rage.time;
+        fishing.rageRest = BAL.rage.time + BAL.rage.cooldown;
+        fishing.camShake = 0.5; fx.hit(1.6, '#ff2a1a');
+        audio.tone(120, 0.7, 'sawtooth', 0.16, 48);
+        spawnSplash(sx, sy, 34);
+        setBattleAlert('분노! 피해가 줄고 더 빠르게 도망칩니다', true, 'rage');
       }
     }
-    // 점프한 물고기가 수면에 떨어지는 순간: 릴을 놓고 있으면 성공, 감고 있으면 줄에 충격
-    function landFishJump() {
-      const sx = trackX(fishing.shadowX);
-      fishing.jumpTimer = 0;
+    // 진행 중인 스킬을 끊음 (기절)
+    function cancelFishSkill() {
+      fishing.dashDir = null; fishing.dashTimer = 0; fishing.nextDash = null;
+      fishing.isDiving = false; fishing.jumpTimer = 0;
       setBattleAlert('', false);
-      spawnSplash(sx, fishCanvas.height * 0.62, 22);
-      if (fishing.reeling) {
-        fishing.tension = Math.min(100, fishing.tension + 24);
-        fishing.durability -= 12;
-        fishing.camShake = 0.25; fx.hit(1.1, '#ff3b30');
-        audio.playSnap();
-        showReaction('충격!', '착수 순간에는 릴을 놓으세요', '#ff7b72');
-      } else {
-        const dmg = Math.round(fishing.maxStamina * 0.05);
-        fishing.stamina = Math.max(0, fishing.stamina - dmg);
-        fishing.stunTimer = 0.6;
+    }
+    function endDive() {
+      fishing.isDiving = false;
+      setBattleAlert('', false);
+      spawnSplash(trackX(fishing.shadowX), fishCanvas.height * 0.52, 14);
+      if (fishing.guardTicks >= 4) {
+        fishing.stunTimer = Math.max(fishing.stunTimer, 0.8);
         audio.playCounter();
-        showReaction('NICE!', `점프 대응 -${dmg} HP!`, '#6de0b3');
-        spawnDmg(`-${dmg}!`, sx, fishCanvas.height * 0.54, '#6de0b3', true);
+        showReaction('방어 성공!', '회복을 막았습니다', '#8fe9ff');
       }
+    }
+    // 강화 특수효과: 조준이 맞은 공격마다 확률로 발동
+    function applyStatus(kind) {
+      if (fishing.rest[kind] > 0) return;
+      const st = STATUS[kind], t = st.time * (fishing.fish.grade === '보스' ? BOSS_RESIST : 1);
+      fishing.rest[kind] = t + STATUS_REST;
+      if (kind === 'freeze') fishing.freezeTimer = t;
+      else if (kind === 'silence') { fishing.silenceTimer = t; fishing.nextDash = null; }
+      else { fishing.stunTimer = Math.max(fishing.stunTimer, t); cancelFishSkill(); fx.hit(1, st.col); }
+      audio.tone(kind === 'freeze' ? 1400 : kind === 'silence' ? 330 : 220, 0.25, 'triangle', 0.13, kind === 'freeze' ? 700 : 160);
+      spawnDmg(`${st.name}!`, trackX(fishing.shadowX), fishCanvas.height * 0.40, st.col, true);
     }
 
     function handleDashCounter(dir) {
-      if (!fishing.active || fishing.phase !== 'FIGHTING' || !fishing.dashDir) return;
-      if (dir === fishing.dashDir) {
-        const grade = fishing.fish.grade, big = grade === '영웅' || grade === '전설' || grade === '보스';
-        const dmg = Math.round(fishing.maxStamina * (big ? 0.04 : 0.08));
-        fishing.stamina = Math.max(0, fishing.stamina - dmg);
-        fishing.distance = Math.max(2, fishing.distance - 4.0);
-        fishing.tension = Math.max(26, fishing.tension - 12);
-        fishing.stunTimer = 1.05;
-        fishing.dashDir = null; fishing.dashTimer = 0;
-        // '연속 대쉬' 습성: 반격당하면 곧바로 반대쪽으로 한 번 더 대쉬
-        if (fishing.nextDash) fishing.nextDash = null;
-        else if (getHabits(fishing.fish).includes('DASH') && Math.random() < 0.45) {
-          fishing.nextDash = dir === 'left' ? 'right' : 'left';
-          fishing.stunTimer = 0.45; fishing.skillTimer = 0;
-        }
-        audio.playCounter();
-        showReaction('COUNTER!', `대쉬 반격 -${dmg}`, '#facc15');
-        fishing.hitStop = 0.11; fx.hit(1.5, '#facc15');
-        spawnDmg(`-${dmg}!`, fishCanvas.width * 0.5, fishCanvas.height * 0.52, '#facc15', true);
-        spawnSplash(trackX(fishing.shadowX), fishCanvas.height * 0.62, 18);
-        setBattleAlert('', false);
-      } else {
-        failDash();
+      if (!fishing.active || fishing.phase !== 'FIGHTING' || dir !== fishing.dashDir) return;
+      const f = fishing.fish, dmg = Math.round(fishing.maxStamina * gradeOf(BAL.dash.counter));
+      fishing.stamina = Math.max(0, fishing.stamina - dmg);
+      fishing.distance = Math.max(2, fishing.distance - 4.0);
+      fishing.tension = Math.max(30, fishing.tension - 12);
+      fishing.stunTimer = Math.max(fishing.stunTimer, 1.05);
+      fishing.dashDir = null; fishing.dashTimer = 0;
+      // 상위 어종은 반격당해도 곧바로 반대쪽으로 연속 대쉬
+      const [p, max] = BAL.dash.chain[f.grade] || [0, 1];
+      if (fishing.dashChain < max && fishing.silenceTimer <= 0 && Math.random() < p) {
+        fishing.nextDash = dir === 'left' ? 'right' : 'left';
+        fishing.stunTimer = 0.4; fishing.skillTimer = 0;
       }
+      audio.playCounter();
+      showReaction('COUNTER!', `대쉬 반격 -${dmg.toLocaleString()}`, '#facc15');
+      fishing.hitStop = 0.11; fx.hit(1.5, '#facc15');
+      spawnSplash(trackX(fishing.shadowX), fishCanvas.height * 0.52, 18);
+      setBattleAlert('', false);
     }
 
     function failDash() {
       fishing.dashDir = null; fishing.dashTimer = 0; fishing.nextDash = null;
-      fishing.overheatTimer = 3.5;
-      fishing.distance += 5.0;
+      fishing.overheatTimer = BAL.dash.badTime;
+      fishing.durability -= BAL.dash.durability;
+      fishing.distance += fishing.maxDistance * BAL.dash.flee;
       fishing.camShake = 0.25; fx.hit(1.2, '#ff3b30');
       audio.playSnap();
-      setBattleAlert('대쉬를 놓쳤습니다! 3.5초간 텐션이 빠르게 오릅니다', true, 'warn');
+      setBattleAlert(`대쉬를 놓쳤습니다! 줄 -${BAL.dash.durability}%, 텐션이 빠르게 오릅니다`, true, 'warn');
     }
 
     function spawnSplash(x, y, c = 10) {
@@ -2407,6 +2442,31 @@
       clear() { this.n = 0; this.el('fx-combo').textContent = ''; }
     };
 
+    // 여러 겹 체력바: 한 겹이 닳으면 아래 겹 색이 드러남. 맨 아래(마지막) 겹은 빨강
+    const HP_COLORS = ['#e2402f', '#f08a2c', '#e8c22f', '#4fb857', '#3a9bdc', '#8f63d9', '#d9579c'];
+    function renderHpLayers(dt) {
+      const n = gradeOf(BAL.layers), per = fishing.maxStamina / n, hp = Math.max(0, fishing.stamina);
+      fishing.hpTrail = fishing.hpTrail < hp ? hp : Math.max(hp, fishing.hpTrail - Math.max(per * 0.5, (fishing.hpTrail - hp) * 3) * dt);
+      const cur = Math.max(1, Math.ceil(hp / per - 1e-9)), base = (cur - 1) * per, el = (id) => document.getElementById(id);
+      const col = (i) => i < 1 ? '#1a1012' : HP_COLORS[(i - 1) % HP_COLORS.length];
+      el('battle-hp-track').style.backgroundColor = col(cur - 1);
+      el('battle-hp-trail').style.width = `${Math.min(1, (fishing.hpTrail - base) / per) * 100}%`;
+      el('battle-hp-fill').style.width = `${(hp - base) / per * 100}%`;
+      el('battle-hp-fill').style.backgroundColor = col(cur);
+      el('battle-hp-text').textContent = `${Math.round(hp).toLocaleString()} / ${fishing.maxStamina.toLocaleString()}`;
+      el('battle-hp-layers').textContent = `x${cur}`;
+    }
+    function renderBattleStatus(raging) {
+      const list = [];
+      if (raging) list.push(['분노', fishing.rageTimer, '#ff6a55']);
+      if (fishing.freezeTimer > 0) list.push([STATUS.freeze.name, fishing.freezeTimer, STATUS.freeze.col]);
+      if (fishing.silenceTimer > 0) list.push([STATUS.silence.name, fishing.silenceTimer, STATUS.silence.col]);
+      if (fishing.stunTimer > 0) list.push([STATUS.stun.name, fishing.stunTimer, STATUS.stun.col]);
+      if (fishing.overheatTimer > 0) list.push(['텐션 불안정', fishing.overheatTimer, '#ffb35c']);
+      document.getElementById('battle-status').innerHTML = list.map(([t, sec, c]) => `<span class="badge" style="color:${c}">${t} ${Math.max(0, sec).toFixed(1)}</span>`).join('');
+      document.getElementById('battle-top-panel').classList.toggle('rage', raging);
+    }
+
     function updateFishing(dt) {
       if (!fishing.active) return;
       if (fishing.hitStop > 0) { fishing.hitStop -= dt; return; }
@@ -2438,59 +2498,49 @@
       } else if (fishing.phase === 'FIGHTING') {
         const eqRod = getEquipped('rods');
         const f = fishing.fish, gi = GRADE_INFO[f.grade];
-
-        if (fishing.stunTimer > 0) fishing.stunTimer -= dt;
+        const rodFx = getRodFx(eqRod.id), guard = fishing.guard, reeling = fishing.reeling && !guard;
+        for (const k of ['stunTimer', 'freezeTimer', 'silenceTimer', 'rageRest']) if (fishing[k] > 0) fishing[k] -= dt;
+        for (const k in fishing.rest) fishing.rest[k] -= dt;
+        const stunned = fishing.stunTimer > 0, raging = fishing.rageTimer > 0, slow = fishing.freezeTimer > 0 ? STATUS.freeze.slow : 1;
+        if (raging) {
+          fishing.rageTimer -= dt;
+          if (fishing.rageTimer < BAL.rage.time - 1.6 && document.getElementById('battle-alert-strip').dataset.alertType === 'rage') setBattleAlert('', false);
+        }
         if (fishing.overheatTimer > 0) {
           fishing.overheatTimer -= dt;
-          if (fishing.overheatTimer <= 0 && !isSkillActive() && fishing.surgeTimer <= 0) setBattleAlert('', false);
+          if (fishing.overheatTimer <= 0 && !isSkillActive()) setBattleAlert('', false);
         }
 
         if (fishing.dashDir) {
-          fishing.dashGrace = Math.max(0, fishing.dashGrace - dt);
           fishing.dashTimer -= dt;
           dashAlert();
           if (fishing.dashTimer <= 0) failDash();
         }
         if (fishing.isDiving) {
-          fishing.diveTimer -= dt;
-          if (Math.random() < dt * 10) {
-            const sx = trackX(fishing.shadowX);
-            const dn = Math.max(0, Math.min(1, fishing.distance / Math.max(1, fishing.maxDistance)));
-            spawnSplash(sx, fishCanvas.height * (0.58 - dn * 0.22), 2);
+          fishing.diveTimer -= dt; fishing.diveTick += dt;
+          if (Math.random() < dt * 10) spawnSplash(trackX(fishing.shadowX), fishCanvas.height * (0.58 - 0.22 * Math.min(1, fishing.distance / fishing.maxDistance)), 2);
+          if (fishing.diveTick >= BAL.dive.tick - 1e-6) {
+            fishing.diveTick -= BAL.dive.tick;
+            if (guard) fishing.guardTicks++;
+            else {
+              const heal = Math.min(fishing.maxStamina - fishing.stamina, Math.round(fishing.maxStamina * gradeOf(BAL.dive.heal)));
+              fishing.stamina += heal;
+              if (heal > 0) spawnDmg(`+${heal.toLocaleString()}`, trackX(fishing.shadowX), fishCanvas.height * 0.44, '#6df0a0', false);
+            }
           }
-          setBattleAlert(`잠수! 마우스를 떼세요! ${Math.max(0, fishing.diveTimer).toFixed(1)}`, true, 'dive');
-          if (fishing.diveTimer <= 0) {
-            fishing.isDiving = false;
-            setBattleAlert('', false);
-            spawnSplash(trackX(fishing.shadowX), fishCanvas.height * 0.62, 12);
-          }
+          const sec = Math.max(0, fishing.diveTimer).toFixed(1);
+          setBattleAlert(guard ? `방어 중! 우클릭을 유지하세요  ${sec}` : `잠수 회복 중! 우클릭을 누르고 버티세요  ${sec}`, true, 'dive');
+          if (fishing.diveTimer <= 0) endDive();
         }
         if (fishing.jumpTimer > 0) {
+          const step = Math.min(dt, fishing.jumpTimer);
           fishing.jumpTimer -= dt;
-          if (fishing.jumpTimer <= 0) landFishJump();
-          else setBattleAlert(`🐟 점프! 물에 떨어지기 전에 손을 떼세요! (${fishing.jumpTimer.toFixed(1)}s)`, true, 'warn');
-        }
-        if (fishing.shakeTimer > 0) {
-          fishing.shakeTimer -= dt;
-          if (fishing.shakeTimer <= 0) setBattleAlert('', false);
-          else setBattleAlert(`💢 몸부림! 벗어나면 텐션 급등! 조준을 따라가세요 (${fishing.shakeTimer.toFixed(1)}s)`, true, 'warn');
-        }
-
-        if (fishing.surgeTimer > 0) {
-          fishing.surgeTimer -= dt;
-          if (fishing.surgeTimer <= 0 && !isSkillActive()) setBattleAlert('', false);
-        } else if (!isSkillActive() && fishing.stunTimer <= 0) {
-          fishing.nextSurgeIn -= dt;
-          if (fishing.nextSurgeIn <= 0) {
-            fishing.surgeTimer = 1.4 + Math.random() * 0.5;
-            fishing.nextSurgeIn = 6.2 + Math.random() * 2.8;
-            audio.playSplash();
-            setBattleAlert('물고기가 강하게 당깁니다!', true, 'warn');
-          }
+          fishing.distance += fishing.jumpFlee * step / BAL.jump.time * slow;
+          if (fishing.jumpTimer <= 0) { setBattleAlert('', false); spawnSplash(trackX(fishing.shadowX), fishCanvas.height * 0.52, 24); audio.playSplash(); }
         }
 
         // 물고기 스킬: 확률은 등급(GRADE_INFO.skillChance), 종류는 어종 습성을 따름
-        if (!isSkillActive() && fishing.stunTimer <= 0) {
+        if (!isSkillActive() && !stunned && fishing.silenceTimer <= 0) {
           fishing.skillTimer -= dt;
           if (fishing.skillTimer <= 0) {
             fishing.skillTimer = 2.6 + Math.random() * 1.5;
@@ -2500,14 +2550,14 @@
         }
 
         // Shadow Lateral Movement
-        if (fishing.stunTimer <= 0) {
+        if (!stunned) {
           fishing.shadowTimer -= dt;
           if (fishing.shadowTimer <= 0 && !fishing.dashDir) {
             fishing.shadowTargetX = (Math.random() * 1.56) - 0.78;
-            fishing.shadowTimer = fishing.shakeTimer > 0 ? 0.42 : Math.max(0.45, 1.3 - f.speed * 0.28);
+            fishing.shadowTimer = Math.max(0.45, 1.3 - f.speed * 0.28);
           }
           const diffX = fishing.shadowTargetX - fishing.shadowX;
-          const spd = f.speed * (fishing.dashDir ? 2.15 : fishing.shakeTimer > 0 ? 1.35 : fishing.surgeTimer > 0 ? 1.55 : 1.10);
+          const spd = f.speed * slow * (fishing.dashDir ? 2.15 : raging ? 1.4 : 1.10);
           if (Math.abs(diffX) > 0.02) {
             fishing.shadowDir = Math.sign(diffX);
             fishing.shadowX += Math.sign(diffX) * Math.min(Math.abs(diffX), spd * dt);
@@ -2515,60 +2565,68 @@
         }
 
         // Alignment Check
-        fishing.aligned = Math.abs(fishing.rodX - fishing.shadowX) <= getAimHalf();
+        fishing.aligned = Math.abs(fishing.rodX - fishing.shadowX) <= fishing.aimHalf;
 
-        // Balanced Escape Speed & Tension Math
+        // 도주 속도와 텐션
         const reelRate = eqReel.aspd / 1.5; // 첫 릴 대비 감는 속도
         // 낚싯줄 '텐션' 능력치: 안정 구간(25~68%)에서만 게이지가 천천히 움직임
         const calm = fishing.tension >= 25 && fishing.tension < 68 ? 1 - getEquipped('lines').tension / 100 : 1;
         const underGearEsc = fishing.powerRatio < 1 ? (1 + (1 - fishing.powerRatio) * 0.75) : 1.0;
-        const surgeMult = fishing.surgeTimer > 0 ? 1.45 : 1.0;
-        const overheatMult = fishing.overheatTimer > 0 ? 1.65 : 1.0;
-        const escapeSpeed = gi.escapeBase * underGearEsc * surgeMult;
+        const control = (fishing.overheatTimer > 0 ? BAL.dash.badMult : 1) * (raging ? BAL.rage.tension : 1); // 텐션 컨트롤 감소
+        const escapeSpeed = stunned ? 0 : gi.escapeBase * underGearEsc * slow * (raging ? BAL.rage.flee : 1);
 
-        if (fishing.reeling) {
+        if (reeling) {
           fishing.reelAngle += 6.8 * reelRate * dt;
           if (fishing.isDiving) {
-            // 잠수 중 계속 누르고 있으면 잠깐의 여유 뒤 텐션 급상승
+            // 잠수 중 계속 감고 있으면 잠깐의 여유 뒤 텐션 급상승
             fishing.diveHold += dt;
-            fishing.tension += (fishing.diveHold < 0.35 ? 15 : 125) * dt;
+            fishing.tension += (fishing.diveHold < 0.45 ? 12 : 110) * dt;
             fishing.camShake = 0.14;
           } else {
-            fishing.tension += (20 + (15 / Math.max(0.45, fishing.powerRatio))) * overheatMult * (fishing.surgeTimer > 0 ? 1.18 : 1.0) * (fishing.dashDir ? 0.25 : 1) * calm * dt;
-            if (fishing.shakeTimer > 0 && !fishing.aligned) fishing.tension += 20 * dt;
-            const inCrit = fishing.tension >= 68 && fishing.tension <= 86;
+            fishing.tension += (20 + (15 / Math.max(0.45, fishing.powerRatio))) * control * (fishing.dashDir ? 0.25 : 1) * calm * dt;
+            const inGold = fishing.tension >= 68 && fishing.tension <= 86;
             const inSafe = fishing.tension >= 25 && fishing.tension < 68;
             const alignM = fishing.aligned ? 1.0 : 0.20;
-            const zoneM = inCrit ? 1.7 : inSafe ? 1.0 : 0.25;
+            const zoneM = inGold ? 1.7 : inSafe ? 1.0 : 0.25;
 
             // 공격속도(초당 횟수)마다 공격력만큼 피해
             fishing.hitTimer += dt * eqReel.aspd;
             while (fishing.hitTimer >= 1) {
               fishing.hitTimer -= 1;
-              const crit = inCrit && fishing.aligned, dmg = Math.max(1, Math.round(getRodPowerById(eqRod.id) * alignM * zoneM));
+              const crit = fishing.aligned && Math.random() < rodFx.critRate, gold = inGold && fishing.aligned;
+              const dmg = Math.max(1, Math.round(getRodPowerById(eqRod.id) * alignM * zoneM * (crit ? rodFx.critDmg : 1) * rodFx.all * (raging ? BAL.rage.damage : 1)));
               fishing.stamina -= dmg;
               fx.combo(fishing.aligned, crit);
-              spawnDmg(crit ? `-${dmg}!` : `-${dmg}`, trackX(fishing.shadowX), fishCanvas.height * (0.50 - 0.22 * Math.min(1, fishing.distance / fishing.maxDistance)), crit ? '#facc15' : fishing.aligned ? '#fff4dc' : '#9fb0bc', crit);
+              spawnDmg(crit ? `치명타 -${dmg.toLocaleString()}!` : `-${dmg.toLocaleString()}`, trackX(fishing.shadowX), fishCanvas.height * (0.50 - 0.22 * Math.min(1, fishing.distance / fishing.maxDistance)), crit ? '#ff9a3c' : gold ? '#facc15' : fishing.aligned ? '#fff4dc' : '#9fb0bc', crit);
+              if (fishing.aligned) for (const k of ['freeze', 'silence', 'stun']) if (rodFx[k] && Math.random() < rodFx[k]) applyStatus(k);
             }
 
             if (fishing.tension < 25) {
               fishing.distance += (escapeSpeed * 0.35) * dt;
             } else if (fishing.aligned) {
-              const pullIn = (8.6 * reelRate * (inCrit ? 1.42 : 1.0)) * Math.min(1.25, fishing.powerRatio);
-              fishing.distance -= (pullIn - (fishing.surgeTimer > 0 ? escapeSpeed * 0.28 : 0)) * dt;
+              const pullIn = (8.6 * reelRate * (inGold ? 1.42 : 1.0)) * Math.min(1.25, fishing.powerRatio);
+              fishing.distance -= pullIn * (raging ? 1 / BAL.rage.flee : 1) * dt;
             } else {
               fishing.distance += (escapeSpeed * 0.32) * dt;
             }
           }
           audio.playReel(fishing.tension);
         } else {
-          fishing.reelAngle -= 1.8 * dt;
           fishing.diveHold = 0;
-          fishing.tension -= 34 * Math.min(1.45, reelRate) * calm * dt;
-          if (!fishing.isDiving) {
-            fishing.distance += escapeSpeed * 0.75 * dt;
+          if (fishing.isDiving && guard) fishing.tension += (45 - fishing.tension) * Math.min(1, dt * 1.6); // 버티는 동안 텐션 유지
+          else {
+            fishing.reelAngle -= 1.8 * dt;
+            fishing.tension -= 34 * Math.min(1.45, reelRate) * calm * dt;
           }
+          if (!fishing.isDiving) fishing.distance += escapeSpeed * 0.75 * dt;
         }
+
+        // 줄이 너무 느슨하면 바늘이 빠져 도망
+        const loose = fishing.tension < BAL.slack.below && !stunned && !fishing.isDiving;
+        fishing.slackTimer = loose ? fishing.slackTimer + dt : Math.max(0, fishing.slackTimer - dt * 3);
+        const slackEl = document.getElementById('slack-warning'), slackLeft = Math.max(0, BAL.slack.time - fishing.slackTimer);
+        slackEl.classList.toggle('hidden', !loose);
+        if (loose) slackEl.textContent = `줄이 느슨합니다! 감으세요 ${slackLeft.toFixed(1)}`;
 
         fishing.tension = Math.max(4, Math.min(100, fishing.tension));
         fishing.distance = Math.max(2, fishing.distance); // 배 앞까지 끌어와도 체력을 다 깎아야 포획
@@ -2600,7 +2658,8 @@
         document.getElementById('tension-needle').style.bottom = `${fishing.tension}%`;
         document.getElementById('tension-pct-text').textContent = `${Math.round(fishing.tension)}%`;
         const sb = document.getElementById('tension-status-badge');
-        if (fishing.tension < 25) { sb.textContent = '느슨'; sb.style.color = '#93a3ad'; }
+        if (loose) { sb.textContent = '도망 직전!'; sb.style.color = '#ff7b72'; }
+        else if (fishing.tension < 25) { sb.textContent = '느슨'; sb.style.color = '#93a3ad'; }
         else if (fishing.tension < 68) { sb.textContent = '안정'; sb.style.color = '#6de0b3'; }
         else if (fishing.tension <= 86) { sb.textContent = '피해 1.7배'; sb.style.color = '#facc15'; }
         else { sb.textContent = '위험!'; sb.style.color = '#ff7b72'; }
@@ -2609,11 +2668,10 @@
         durEl.textContent = `줄 ${dur}%`; durEl.style.color = dur < 35 ? '#ff7b72' : dur < 70 ? '#facc15' : '#93a3ad';
 
         fx.frame(fishing, dt);
+        renderBattleStatus(raging);
 
         // Update Top HP Bar
-        const hpPct = Math.max(0, Math.round((fishing.stamina / fishing.maxStamina) * 100));
-        document.getElementById('battle-hp-fill').style.width = `${hpPct}%`;
-        document.getElementById('battle-hp-text').textContent = `${Math.max(0, Math.round(fishing.stamina)).toLocaleString()} / ${fishing.maxStamina.toLocaleString()}`;
+        renderHpLayers(dt);
 
         if (fishing.snapGrace >= 0.45 || fishing.durability <= 0) {
           audio.playSnap(); endFishing(false, '텐션이 한계를 넘어 낚싯줄이 끊어졌습니다!');
@@ -2621,6 +2679,8 @@
           audio.playSnap(); endFishing(false, '물고기가 최대 사거리를 벗어나 도망쳤습니다!');
         } else if (fishing.stamina <= 0) {
           endFishing(true);
+        } else if (fishing.slackTimer >= BAL.slack.time) {
+          audio.playSnap(); endFishing(false, '줄이 느슨해져 물고기가 바늘을 털고 도망쳤습니다!');
         }
       }
 
@@ -2785,8 +2845,8 @@
       const fishY = h * (0.58 - distNorm * 0.22); // close -> 58% h, far -> 36% h
       const sX = toX(fishing.shadowX);
       const rX = toX(fishing.rodX);
-      const aimW = getAimHalf() * trackW;
-      const jumpY = fishing.jumpTimer > 0 ? Math.sin((1 - fishing.jumpTimer / fishing.jumpMax) * Math.PI) * h * 0.13 : 0;
+      const aimW = fishing.aimHalf * trackW;
+      const jumpY = fishing.jumpTimer > 0 ? Math.sin((1 - fishing.jumpTimer / BAL.jump.time) * Math.PI) * h * 0.13 : 0;
 
       if (fishing.phase === 'CASTING' || fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
         drawBoatDeckForeground(fCtx, w, h, SHOP_ITEMS.boats.indexOf(getEquipped('boats')) + 1, performance.now() / 1000);
@@ -2911,7 +2971,9 @@
         fCtx.translate(sX, fishY - jumpY + (fishing.isDiving ? 10 : 0));
         const fs = 1.7 * h / 1080; fCtx.scale(fishing.shadowDir >= 0 ? fs : -fs, fs);
         fCtx.globalAlpha = fishing.isDiving ? 0.35 : 0.85;
-        fCtx.fillStyle = '#071320';
+        const hue = fishing.rageTimer > 0 ? ['#5e0d10', '#ff3a22'] : fishing.freezeTimer > 0 ? ['#2a7fb0', '#9beaff'] : null;
+        if (hue) { fCtx.shadowColor = hue[1]; fCtx.shadowBlur = 26; }
+        fCtx.fillStyle = hue ? hue[0] : '#071320';
         fCtx.beginPath(); fCtx.ellipse(0, 0, 24, 9, 0, 0, Math.PI * 2); fCtx.fill();
         fCtx.beginPath(); fCtx.moveTo(-20, 0); fCtx.lineTo(-36, -9 + wag); fCtx.lineTo(-36, 9 + wag); fCtx.closePath(); fCtx.fill();
         fCtx.restore();
@@ -2921,6 +2983,27 @@
         fCtx.beginPath(); fCtx.moveTo(tip.x, tip.y); fCtx.lineTo(sX, fishY - jumpY);
         fCtx.strokeStyle = fishing.tension > 84 ? '#ff7b72' : 'rgba(240,231,213,0.88)';
         fCtx.lineWidth = (fishing.tension > 84 ? 3 : 2) * h / 1080; fCtx.stroke();
+
+        // 상태 표시: 분노 파동, 기절 별, 잠수 방어 고리
+        {
+          const U = h / 1080, y = fishY - jumpY;
+          fCtx.save();
+          if (fishing.rageTimer > 0) for (let i = 0; i < 2; i++) {
+            const k = (t * 0.5 + i * 0.5) % 1;
+            fCtx.beginPath(); fCtx.ellipse(sX, y, (50 + k * 90) * U, (18 + k * 32) * U, 0, 0, Math.PI * 2);
+            fCtx.strokeStyle = `rgba(255,70,40,${0.8 * (1 - k)})`; fCtx.lineWidth = 5 * U; fCtx.stroke();
+          }
+          if (fishing.stunTimer > 0) for (let i = 0; i < 3; i++) {
+            const a = t * 0.9 + i * 2.09;
+            fCtx.fillStyle = '#ffe066'; fCtx.font = `900 ${Math.round(30 * U)}px sans-serif`; fCtx.textAlign = 'center';
+            fCtx.fillText('★', sX + Math.cos(a) * 52 * U, y - 6 * U + Math.sin(a) * 14 * U);
+          }
+          if (fishing.isDiving && fishing.guard) {
+            fCtx.beginPath(); fCtx.ellipse(sX, y + 8 * U, 74 * U, 30 * U, 0, 0, Math.PI * 2);
+            fCtx.strokeStyle = '#9beaff'; fCtx.lineWidth = 7 * U; fCtx.shadowColor = '#4fd0ff'; fCtx.shadowBlur = 20; fCtx.stroke();
+          }
+          fCtx.restore();
+        }
 
         // Floating Distance Label directly beside the Fish Shadow (e.g. 42/120m)
         const distLabel = `${Math.round(fishing.distance)}/${fishing.maxDistance}m`;
@@ -3091,15 +3174,15 @@
       return SHOP_ITEMS[cat].map(it => ({ thumb: itemThumb(cat, it), name: it.name + plusTag(cat, it.id), stats: statsHtml(itemStats(cat, it)), own: state.owned[cat].includes(it.id), on: state.equipped[cat] === it.id, act: `window._eqItem('${cat}','${it.id}')` }));
     }
     function renderGear() {
-      const line = getEquipped('lines'), reel = getEquipped('reels');
+      const line = getEquipped('lines'), reel = getEquipped('reels'), fxr = getRodFx(getEquipped('rods').id);
       const side = Object.entries(GEAR_PAGES).map(([k, t]) => {
         const e = gearEntries(k).find(x => x.on) || gearEntries(k)[0];
         return `<button class="slot card ${k === gearPage ? 'sel' : ''}" onclick="window._gearPage('${k}')">${e.thumb}<div style="min-width:0"><div class="t">${t}</div><div class="n ellip">${e.name}</div></div></button>`;
       }).join('');
-      const sum = [['공격력', getRodPowerById(getEquipped('rods').id).toLocaleString()], ['공격속도', `초당 ${reel.aspd}회`], ['장비력', getGearPower().toLocaleString()], ['텐션', `${line.tension}%`], ['줄 길이', `${line.maxDist}m`]];
+      const sum = [['공격력', getRodPowerById(getEquipped('rods').id).toLocaleString()], ['공격속도', `초당 ${reel.aspd}회`], ['장비력', getGearPower().toLocaleString()], ['치명타', `${+(fxr.critRate * 100).toFixed(1)}% · ${fxr.critDmg}배`], ['텐션', `${line.tension}%`], ['줄 길이', `${line.maxDist}m`]];
       const cards = gearEntries(gearPage).map(e => `<button class="gcard card ${e.on ? 'sel' : ''}" ${e.own ? `onclick="${e.act}"` : 'disabled'}>${e.thumb}
         ${e.on ? '<span class="tag">장착 중</span>' : e.own ? '' : '<span class="tag lock">미보유</span>'}<div class="nm">${e.name}</div>${e.stats}</button>`).join('');
-      return `<div class="gear"><div class="gear-side">${side}</div><div class="gear-main"><div class="card sumbar">${sum.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div><div class="gear-grid">${cards}</div></div></div>`;
+      return `<div class="gear"><div class="gear-side">${side}</div><div class="gear-main"><div class="card sumbar">${sum.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div><div class="gear-grid">${cards}</div>${gearPage === 'rods' ? `<div class="card fxbox"><div class="sec">장착한 낚싯대의 강화 특수효과</div><div class="fxgrid">${rodFxHtml(fxr.lv, true)}</div></div>` : ''}</div></div>`;
     }
     window._gearPage = p => { gearPage = p; renderModalBody(); };
     window._gearBait = id => { state.equippedBait = id; saveState(); updateHUD(); renderModalBody(); };
@@ -3374,9 +3457,10 @@
     let pointerHeld = false;
     window.addEventListener('pointerdown', () => { pointerHeld = true; }, true);
     ['pointerup', 'pointercancel'].forEach(ev => window.addEventListener(ev, (e) => {
-      if (ev === 'pointerup' && e.button !== 0) return;
+      if (e.pointerType === 'touch') { fishing.guard = false; if (e.isPrimary === false) return; fishing.reeling = false; fishing.leftDown = false; }
+      else if (ev === 'pointercancel') { fishing.guard = false; fishing.reeling = false; fishing.leftDown = false; }
+      else syncMouseButtons(e);
       pointerHeld = false;
-      fishing.reeling = false;
       fishing.swing.length = 0;
     }, true));
     document.getElementById('btn-cancel-cast').addEventListener('click', () => endFishing(false, '낚시를 중단했습니다.'));
@@ -3964,6 +4048,7 @@
       document.getElementById('forge-fever-count').textContent = isFever ? '발동!' : `${feverCnt} / 10`;
       document.getElementById('forge-fever-label').textContent = isFever ? '피버: 이번 강화는 무조건 성공' : '피버 게이지';
 
+      document.getElementById('forge-fx').innerHTML = rodFxHtml(brk ? 0 : lv, false);
       const probs = getEnhanceProbs(lv, isFever);
       const pBar = document.getElementById('forge-prob-bar');
       pBar.innerHTML = [
@@ -4366,9 +4451,10 @@
       const benchY = stageBottom - stageH * 0.16;
       if (uiAssets.forgeImgs.workbench) {
         const wb = uiAssets.forgeImgs.workbench;
-        const ww = Math.min(stageW * 0.62, 560);
+        const ww = Math.min(stageW * 0.5, stageH * 0.72);
         const wh = ww * ((wb.naturalHeight || 1) / Math.max(1, wb.naturalWidth || 1));
-        ctx.drawImage(wb, stageCX - ww * 0.5, benchY - wh * 0.48, ww, wh);
+        ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(stageCX, stageBottom - stageH * 0.045, ww * 0.47, stageH * 0.028, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.drawImage(wb, stageCX - ww * 0.5, stageBottom - stageH * 0.035 - wh, ww, wh);
       } else {
         const benchW = Math.min(stageW * 0.68, 660);
         const plankGrad = ctx.createLinearGradient(0, benchY, 0, benchY + 52);
