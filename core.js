@@ -40,6 +40,7 @@ export class AssetManager {
     const f = name.toLowerCase(), kind = f.split('_')[0], fish = f.match(/^fish_(\d+)_\d+\./);
     if (/\.(glb|gltf)$/.test(f)) return ['./', './char/', './boat/'];
     if (/\.(mp3|wav|ogg)$/.test(f)) return ['./audio/'];
+    if (f.startsWith('line_')) return ['./line/'];
     if (fish) return [`./fish/${fish[1]}map/`];
     if (f.startsWith('reel_hud_')) return ['./reel_hud/'];
     return ['ui', 'icon', 'map', 'bait', 'reel', 'rod', 'boat', 'char'].includes(kind) ? [`./${kind}/`] : [];
@@ -116,7 +117,7 @@ export class AssetManager {
     this.probe(path);
     return this.manifestByFile ? this.getCandidates(path)[0] || null : null;
   }
-  renderImgOrFallback(path, fallback, cls = 'w-10 h-10 object-contain') {
+  renderImgOrFallback(path, fallback, cls = '') {
     if (!this.canFetch || !path) return fallback;
     const rec = this.cache.get(`shop:${path}`);
     if (rec?.status === 'ok') return `<img src="${rec.resolvedUrl}" class="${cls}" alt="" />`;
@@ -125,13 +126,26 @@ export class AssetManager {
   }
 }
 export function drawBoatDeckForeground(ctx, w, h, tier, t) {
-  const y = h * 0.885 + Math.sin(t * 1.4) * 3.5;
-  const [wood, dark, trim] = ['6b4423,4a2e16,b59867', '2a7f74,1d574f,e8dfc8', '8f342c,5c201b,d8c5a0', '1d7894,134e61,eef4f7',
-    '264c7d,183152,d9a441', '572727,361818,94a3b8', '593822,382214,38bdf8', 'dcd3be,9c8f73,e8cf9b'][Math.max(0, Math.min(7, (tier || 1) - 1))].split(',').map(c => '#' + c);
-  const curve = (end, mid) => { ctx.beginPath(); ctx.moveTo(0, y + end); ctx.quadraticCurveTo(w * 0.5, y + mid, w, y + end); };
+  const u = h / 1080, y = h * 0.885 + Math.sin(t * 1.4) * 3.5 * u;
+  const [wood, dark, trim] = ['7a5230,3a2412,c9a566', '3a8f83,14403a,efe6d0', '9a4034,45161a,e0cda8', '2a87a5,0f4152,f4f8fa',
+    '30588c,12253f,e0ad4c', '6b3030,2a1212,a3b1c2', '6b4629,2c1a0d,5cc4f5', 'e4dcc8,8f8268,f0d8a4'][Math.max(0, Math.min(7, (tier || 1) - 1))].split(',').map(c => '#' + c);
+  const curve = (end, mid) => { ctx.beginPath(); ctx.moveTo(0, y + end * u); ctx.quadraticCurveTo(w * 0.5, y + mid * u, w, y + end * u); };
   ctx.save();
-  curve(14, -12); ctx.lineTo(w, h + 20); ctx.lineTo(0, h + 20); ctx.closePath(); ctx.fillStyle = dark; ctx.fill();
-  curve(18, -14); ctx.lineWidth = 22; ctx.strokeStyle = wood; ctx.stroke();
-  curve(8, -24); ctx.lineWidth = 3; ctx.strokeStyle = trim; ctx.stroke();
+  // 갑판: 소실점으로 모이는 널빤지
+  curve(14, -12); ctx.lineTo(w, h + 20); ctx.lineTo(0, h + 20); ctx.closePath();
+  const g = ctx.createLinearGradient(0, y, 0, h); g.addColorStop(0, dark); g.addColorStop(0.35, wood); g.addColorStop(1, dark);
+  ctx.fillStyle = g; ctx.fill();
+  ctx.save(); ctx.clip();
+  for (let i = -14; i <= 14; i++) {
+    const a = w * 0.5 + i * w * 0.042, b = w * 0.5 + i * w * 0.075;
+    ctx.beginPath(); ctx.moveTo(a, y - 20 * u); ctx.lineTo(b, h + 10); ctx.strokeStyle = 'rgba(0,0,0,.42)'; ctx.lineWidth = 3 * u; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(a + 3 * u, y - 20 * u); ctx.lineTo(b + 4 * u, h + 10); ctx.strokeStyle = 'rgba(255,255,255,.09)'; ctx.lineWidth = 2 * u; ctx.stroke();
+  }
+  ctx.restore();
+  // 뱃전 난간
+  curve(20, -10); ctx.lineWidth = 40 * u; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.stroke();
+  curve(8, -24); ctx.lineWidth = 34 * u; ctx.strokeStyle = dark; ctx.stroke();
+  curve(5, -27); ctx.lineWidth = 24 * u; ctx.strokeStyle = wood; ctx.stroke();
+  curve(-6, -38); ctx.lineWidth = 5 * u; ctx.strokeStyle = trim; ctx.stroke();
   ctx.restore();
 }

@@ -1,22 +1,22 @@
-// 어종별 고유 기믹(JUMP 점프, SHAKE 몸부림, DASH 연속 대쉬, DIVE 깊은 잠수) 사용 여부
-export const ENABLE_SPECIAL_GIMMICKS = true;
-// id|이름|영문|해금Lv|권장힘|너비|길이|물색|파고|점색|설명
-export const MAPS = `lake|비취빛 고요 호수|Jade Mirror Lake|1|14|140|220|26b59a|0.14|#34d399|아침 햇살이 비치는 맑은 비취색 호수와 수련밭.
-river|에메랄드 협곡 강|Emerald Canyon River|3|38|190|320|16a38a|0.28|#10b981|바위 협곡과 시원한 폭포가 어우러진 에메랄드 강.
-coral|산호초 햇살 연안|Sunlit Coral Coast|5|78|250|420|0ea5c6|0.42|#38bdf8|형형색색 산호초와 하얀 모래톱이 반짝이는 연안.
-cobalt|코발트 수평선 외해|Cobalt Horizon Open Sea|8|155|340|560|1552a8|0.68|#60a5fa|끝없이 펼쳐진 짙은 코발트빛 대양과 원양 어종.
-tempest|폭풍우 심연 해역|Tempest Abyssal Sea|12|280|430|700|163b4d|0.92|#f59e0b|거친 파도와 황금빛 햇살이 교차하는 맹수들의 바다.
-volcano|태고의 화산 해구|Primordial Volcanic Trench|16|480|520|840|47232c|0.85|#f97316|흑요석 절벽과 용암 틈새에 고대 생물이 잠든 해구.
-aurora|오로라 신화 성역|Aurora Mythical Sanctuary|20|760|620|980|252463|0.55|#e8cf9b|거울 같은 수면에 오로라가 비치는 전설의 최상위 성역.`.split('\n').map((l, i) => {
-  const [id, name, en, unlockLv, recPower, width, height, water, waveAmp, dot, desc] = l.split('|');
-  return { id, theme: id, img: `./assets/maps/map_${i + 1}.png`, name, en, unlockLv: +unlockLv, recPower: +recPower,
+// 대쉬(DASH)·잠수(DIVE) 외의 추가 기믹(JUMP 점프, SHAKE 몸부림) 사용 여부
+export const ENABLE_SPECIAL_GIMMICKS = false;
+// id|이름|영문|해금Lv|추천 장비력(공격력x공격속도)|어획물 가치 기준|너비|길이|물색|파고|점색|설명
+export const MAPS = `lake|비취빛 고요 호수|Jade Mirror Lake|1|24|14|140|220|26b59a|0.14|#34d399|아침 햇살이 비치는 맑은 비취색 호수와 수련밭.
+river|에메랄드 협곡 강|Emerald Canyon River|3|72|38|190|320|16a38a|0.28|#10b981|바위 협곡과 시원한 폭포가 어우러진 에메랄드 강.
+coral|산호초 햇살 연안|Sunlit Coral Coast|5|160|78|250|420|0ea5c6|0.42|#38bdf8|형형색색 산호초와 하얀 모래톱이 반짝이는 연안.
+cobalt|코발트 수평선 외해|Cobalt Horizon Open Sea|8|355|155|340|560|1552a8|0.68|#60a5fa|끝없이 펼쳐진 짙은 코발트빛 대양과 원양 어종.
+tempest|폭풍우 심연 해역|Tempest Abyssal Sea|12|690|280|430|700|163b4d|0.92|#f59e0b|거친 파도와 황금빛 햇살이 교차하는 맹수들의 바다.
+volcano|태고의 화산 해구|Primordial Volcanic Trench|16|1340|480|520|840|47232c|0.85|#f97316|흑요석 절벽과 용암 틈새에 고대 생물이 잠든 해구.
+aurora|오로라 신화 성역|Aurora Mythical Sanctuary|20|2270|760|620|980|252463|0.55|#e8cf9b|거울 같은 수면에 오로라가 비치는 전설의 최상위 성역.`.split('\n').map((l, i) => {
+  const [id, name, en, unlockLv, recPower, worth, width, height, water, waveAmp, dot, desc] = l.split('|');
+  return { id, theme: id, img: `./assets/maps/map_${i + 1}.png`, name, en, unlockLv: +unlockLv, recPower: +recPower, worth: +worth,
     width: +width, height: +height, waterColor: parseInt(water, 16), waveAmp: +waveAmp, dot, desc };
 });
 const G = (color, bg, skillChance, cookMult, escapeBase) => ({ color, bg, skillChance, cookMult, escapeBase });
 export const GRADE_INFO = {
   '일반': G('#cbd5e1', 'rgba(148,163,184,0.18)', 0.4, 1, 3.8), '고급': G('#6de0b3', 'rgba(47,158,115,0.22)', 0.5, 1.15, 4.5),
   '희귀': G('#6cb4d4', 'rgba(72,168,199,0.24)', 0.6, 1.35, 5.4), '영웅': G('#c084fc', 'rgba(156,110,209,0.26)', 0.7, 1.6, 6.4),
-  '전설': G('#fb923c', 'rgba(224,122,63,0.28)', 0.8, 1.9, 7.4), '보스': G('#facc15', 'rgba(234,179,8,0.34)', 0.9, 2.3, 8.6)
+  '전설': G('#fb923c', 'rgba(224,122,63,0.28)', 0.8, 1.9, 6.6), '보스': G('#facc15', 'rgba(234,179,8,0.34)', 0.9, 2.3, 6.6)
 };
 // 이름,아이콘,분류,등급(1~6),수심(s/m/d),기믹
 const FISH = {
