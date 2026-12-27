@@ -149,7 +149,7 @@ body.is-touch #pc-key-hints{display:none}
 #reaction-callout{position:absolute;left:0;right:0;top:36%;text-align:center}
 #reaction-title{font:900 5rem/1.1 var(--body);-webkit-text-stroke:.7rem #1a0a04;paint-order:stroke fill}
 #reaction-sub{font-size:1.9rem;font-weight:800;text-shadow:0 .15rem .4rem #000,0 0 .3rem #000}
-#fx-combo{position:absolute;left:3rem;top:20rem;font:900 2.8rem var(--body);color:#ffb52e;-webkit-text-stroke:.45rem #1a0a04;paint-order:stroke fill}
+#fx-combo{position:absolute;left:4rem;top:24rem;transform-origin:left center;font:italic 900 4.4rem var(--body);color:var(--c,#fff);-webkit-text-stroke:.45rem #1a0a04;paint-order:stroke fill}
 #vertical-tension-wrap{position:absolute;right:2.6rem;bottom:19.5rem;display:flex;align-items:center;gap:1rem}
 #tension-info{width:10rem;padding:.8rem;text-align:center;display:flex;flex-direction:column;gap:.15rem}
 #tension-pct-text{font-size:2.3rem;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -318,9 +318,10 @@ div.card>.item{padding:0}
 #catch-card{position:absolute;left:calc(50% + 25.5rem);top:50%;width:30rem;transform:translateY(-50%);animation:rise .4s 1.2s both;background:#0b1620e8;border-color:var(--g);padding:2.2rem;display:flex;flex-direction:column;gap:1.1rem}
 #catch-tags{display:flex;flex-wrap:wrap;gap:.6rem}
 #catch-name{font:700 2.9rem/1.25 var(--title);word-break:keep-all}
-#catch-size{display:flex;align-items:center;justify-content:space-between;border-block:.06rem solid #3c5061;padding:.8rem 0}
+#catch-size{display:flex;align-items:center;justify-content:space-between;gap:1rem;border-block:.06rem solid #3c5061;padding:.8rem 0}
+#catch-size small{display:block;font-size:1.2rem;font-weight:700;color:var(--sub);white-space:nowrap}#catch-size .rk{text-align:center;flex:none}#catch-size .rk span{display:block}
 #catch-cm{font-size:3.6rem;font-weight:900;color:#ffe08a;line-height:1.2;white-space:nowrap}
-#catch-rank{font:900 6rem/1 var(--body);color:var(--g);-webkit-text-stroke:.5rem #101820;paint-order:stroke fill;animation:stamp .4s 1.5s both}
+#catch-rank{font:900 6rem/1 var(--body);-webkit-text-stroke:.5rem #101820;paint-order:stroke fill;animation:stamp .4s 1.5s both}
 #catch-card .kv{display:flex;align-items:center;justify-content:space-between;font-size:1.35rem;font-weight:700;color:var(--sub)}
 #catch-card .kv b{font-size:1.8rem;color:var(--gold);font-weight:900}#catch-xp{color:var(--teal)!important}
 #catch-card .kv small{color:var(--teal);font-size:1.1rem;margin-left:.6rem}
@@ -349,3 +350,24 @@ div.card>.item{padding:0}
 /* 개발자 패널 */
 #dev-dock{position:absolute;right:2rem;top:42%;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:.6rem}
 #dev-panel{width:20rem;padding:1rem;display:flex;flex-direction:column;gap:.6rem}
+
+/* 크기 등급과 랭킹 */
+#catch-rank[data-k=SS],#catch-rank[data-k=SSS]{font-size:4.8rem;letter-spacing:-.02em}
+#catch-rank[data-k=SSS]{filter:drop-shadow(0 0 1rem #ff5f8f)}
+.rkb{display:inline-block;min-width:3.2rem;padding:.05rem .5rem;border-radius:.4rem;border:.12rem solid var(--c);background:#0a1219;color:var(--c);font:900 1.3rem/1.5 var(--body);text-align:center}
+.rkb[data-k=SSS]{background:linear-gradient(120deg,#5c1033,#7a3a10);box-shadow:0 0 .8rem #ff5f8f99;color:#fff}
+.dex{position:relative}.dex>.rkb{position:absolute;right:.6rem;top:.6rem;z-index:1}
+.dextabs{gap:.5rem}.dextabs .btn{padding-inline:.4rem}
+.dexinfo .nxt{margin-top:.5rem;font-size:1.25rem;font-weight:700}
+.records{list-style:none;flex:none;width:31rem;margin:0;padding:0 0 0 1.6rem;border-left:.08rem solid var(--line,#3c5061)}
+.records .sec{margin-bottom:.4rem}
+.records li{display:grid;grid-template-columns:1.6rem 4.4rem 1fr auto;align-items:center;gap:.8rem;font-size:1.3rem;font-weight:700;line-height:2.1}
+.records li b{color:var(--gold)}.records li small{font-size:1.15rem;color:var(--sub);font-weight:500}.records li.none{color:var(--sub);font-weight:500}.records li.none span{grid-column:2/-1}
+.famesum{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-bottom:1.2rem}
+.famesum .card{display:flex;align-items:center;justify-content:center;gap:1rem;padding:.8rem;font-size:1.4rem}
+.fame{display:grid;grid-template-columns:1fr 1fr;gap:.8rem 1.1rem}
+.fame button{display:flex;align-items:center;gap:1.1rem;padding:.6rem 1.2rem;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.fame .no{width:3.2rem;text-align:center;font-size:1.7rem;color:var(--sub);flex:none}.fame .t1{color:#ffd447}.fame .t2{color:#dbe6ee}.fame .t3{color:#e79a5f}
+.fame .thumb{width:6.4rem;height:4.4rem;flex:none}.fame .nm{flex:1;min-width:0;font-size:1.4rem;font-weight:800}
+.fame small{display:block;font-size:1.15rem;font-weight:500;color:var(--sub)}.fame .cm{width:9rem;text-align:right;font-size:1.4rem;font-weight:800;flex:none}
+#forge-risk{margin-top:.6rem;text-align:center;font-size:1.2rem;font-weight:700;color:var(--sub)}
