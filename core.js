@@ -35,15 +35,34 @@ export class AssetManager {
     const base = d(...({ ui: ['ui/frames', 'ui'], icon: ['ui/icons', 'ui'], map: ['maps'], bait: ['baits'], fish: ['fish'], reel: ['reels'], line: ['lines'] }[kind] || []));
     return kind === 'fish' ? [...base, './fish/'] : base;
   }
+  // 저장소의 실제 폴더 구조 (asset-map.json 없이 내 컴퓨터에서 열 때 사용)
+  getRepoDirs(name) {
+    const f = name.toLowerCase(), kind = f.split('_')[0], fish = f.match(/^fish_(\d+)_\d+\./);
+    if (/\.(glb|gltf)$/.test(f)) return ['./', './char/', './boat/'];
+    if (/\.(mp3|wav|ogg)$/.test(f)) return ['./audio/'];
+    if (fish) return [`./fish/${fish[1]}map/`];
+    if (f.startsWith('reel_hud_')) return ['./reel_hud/'];
+    return ['ui', 'icon', 'map', 'bait', 'reel', 'rod', 'boat', 'char'].includes(kind) ? [`./${kind}/`] : [];
+  }
   getCandidates(path, play = false) {
     if (!path) return [];
+    // 배포판: 전체 파일 목록이 있으므로 목록에 있는 파일만 요청 (불필요한 404 요청 제거)
+    if (this.manifestByFile) {
+      const hits = [];
+      for (const nm of this.expandAliases(path.split('/').pop())) {
+        for (const n of play && nm.lastIndexOf('.') > 0 ? [nm.replace(/(\.[^.]+)$/, '_play$1'), nm] : [nm]) {
+          const hit = this.manifestByFile[n.toLowerCase()];
+          if (hit) hits.push(hit);
+        }
+      }
+      return [...new Set(hits)];
+    }
     const dir = path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '';
     const list = [];
     for (const nm of this.expandAliases(path.split('/').pop())) {
       const names = play && nm.lastIndexOf('.') > 0 ? [nm.replace(/(\.[^.]+)$/, '_play$1'), nm] : [nm];
       for (const n of names) {
-        if (this.manifestByFile) { const hit = this.manifestByFile[n.toLowerCase()]; if (hit) list.push(hit); }
-        list.push(...this.getFallbackDirs(nm).map(x => x + n), ...(dir ? [dir + n] : []), `./assets/${n}`, `./${n}`);
+        list.push(...this.getRepoDirs(nm).map(x => x + n), ...this.getFallbackDirs(nm).map(x => x + n), ...(dir ? [dir + n] : []), `./assets/${n}`, `./${n}`);
       }
     }
     return [...new Set(list)];
