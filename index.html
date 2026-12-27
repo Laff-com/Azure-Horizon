@@ -2978,7 +2978,7 @@
       }
       const reelLv = isBroken('reels', eqReel.id) ? 0 : getEnhanceLv('reels', eqReel.id);
       const prismTh = performance.now() / 900;
-      if (reelLv >= 15 && img) { const g = hudImg ? w * 0.83 : w * 0.78; paintPrismGlow(rCtx, img, -g / 2, -g / 2, g, g, reelLv, prismTh, w / 900); }
+      if (reelLv >= 15 && img) { const g = hudImg ? w * 0.83 : w * 0.78; paintPrismGlow(rCtx, img, -g / 2, -g / 2, g, g, reelLv, prismTh, 1, 'reel'); }
       else if (reelLv) { const rt = getEnhanceTier(reelLv); rCtx.shadowColor = rt.primary; rCtx.shadowBlur = rt.stage === 2 ? 26 : 15; }
       rCtx.rotate(fishing.reelAngle);
 
@@ -2986,7 +2986,7 @@
         const sz = hudImg ? w * 0.83 : w * 0.78;
         rCtx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
         if (reelLv >= 15) paintPrismBody(rCtx, img, -sz / 2, -sz / 2, sz, sz, reelLv, prismTh);
-        if (reelLv >= 16) paintPrismStars(rCtx, -sz / 2, -sz / 2, sz, sz, prismTh, w / 420, 8);
+        if (reelLv >= 16) paintPrismStars(rCtx, -sz / 2, -sz / 2, sz, sz, prismTh, w / 420, 6);
       } else {
         const rr = w * 0.38;
         rCtx.beginPath(); rCtx.arc(0, 0, rr, 0, Math.PI * 2);
@@ -3719,8 +3719,8 @@
           const auraC = new THREE.Color(rTier.primary);
           const deepC = new THREE.Color(rTier.deep);
           if (rTier.aurora) {
-            auraC.setHSL((elapsed * 0.20) % 1, 0.92, 0.62);
-            deepC.setHSL((elapsed * 0.20 + 0.33) % 1, 0.90, 0.52);
+            auraC.setHSL((elapsed * 0.20) % 1, 0.70, 0.80);
+            deepC.setHSL((elapsed * 0.20 + 0.33) % 1, 0.60, 0.74);
           }
           rodAuraLight.color.copy(auraC);
           rodAuraLight.intensity = (rTier.stage === 2 ? 2.4 : 1.1) * pulse;
@@ -3780,8 +3780,9 @@
     };
 
     // ---------- +15 오로라 / +16 무지개: 여러 색이 장비 위에 동시에 흐르는 무늬 ----------
-    const PRISM = { 15: ['#2bff9e', '#2fe6ff', '#5f8bff', '#b06bff', '#3dffb8'], 16: ['#ff4d5e', '#ff9a3c', '#ffe14d', '#4dff88', '#3cd7ff', '#5b7bff', '#d65cff'] };
-    const _prismLut = {}, _prT = document.createElement('canvas'), _prS = document.createElement('canvas'), _prG = document.createElement('canvas'), _prB = document.createElement('canvas');
+    const PRISM = { 15: ['#a8f0d0', '#a9e4f5', '#b4c8fb', '#d3bdf8', '#b2f0dc'], 16: ['#ffb9c4', '#ffd2ae', '#fdeeb0', '#bdf2c9', '#b0e4fa', '#bfc9fd', '#e6c2fa'] }; // 파스텔 톤
+    const PRISM_SOFT = 0.62; // 번지는 빛의 진하기 (1이면 짝수 단계와 같은 진하기)
+    const _prismLut = {}, _prT = document.createElement('canvas'), _prG = document.createElement('canvas'), _prB = document.createElement('canvas');
     const PRISM_N = 72;
     function prismLut(lv) {
       if (_prismLut[lv]) return _prismLut[lv];
@@ -3798,28 +3799,25 @@
         const u = x / N, v = y / N;
         const wave = 0.10 * Math.sin(v * 7 + th) + 0.06 * Math.sin((u - v) * 9 - th * 2);
         const p = (rainbow ? u * 0.62 + (1 - v) * 0.5 : u * 1.0 + v * 0.25) + wave + 4;
-        const lit = rainbow ? 0.92 + 0.08 * Math.sin((u + v) * 14 - th * 2) : 0.70 + 0.30 * Math.sin(u * 16 + 2.2 * Math.sin(v * 4 + th) + th);
+        const lit = rainbow ? 0.96 + 0.04 * Math.sin((u + v) * 14 - th * 2) : 0.90 + 0.10 * Math.sin(u * 16 + 2.2 * Math.sin(v * 4 + th) + th);
         const i = ((p % 1) * 256 | 0) * 3;
         d[o] = lut[i] * lit; d[o + 1] = lut[i + 1] * lit; d[o + 2] = lut[i + 2] * lit; d[o + 3] = 255;
       }
       g.putImageData(im, 0, 0);
       return _prT;
     }
-    // 그림 모양을 따라 번지는 여러 색의 빛
-    function paintPrismGlow(ctx, src, x, y, w, h, lv, th, k) {
-      const q = 0.25, pad = 46 * k, sw = Math.max(2, Math.round(w * q)), sh = Math.max(2, Math.round(h * q));
-      _prS.width = sw; _prS.height = sh; _prS.getContext('2d').drawImage(src, 0, 0, sw, sh);
+    // 그림 모양을 따라 번지는 여러 색의 빛. 굵기는 짝수 강화 단계의 빛과 같은 값([크기, 번짐, 진하기])을 그대로 씀
+    const GLOW_LAYERS = { aura: [[1, 38, 0.8], [1, 24, 0.85], [1, 12, 0.85], [1, 6, 0.8]], forge: [[1.055, 38, 0.74], [1.03, 22, 0.80], [1, 10, 0.88]], reel: [[1, 26, 1]] };
+    function paintPrismGlow(ctx, src, x, y, w, h, lv, th, k = 1, kind = 'aura') {
+      const q = 0.5, pad = Math.ceil(44 * k + Math.max(w, h) * 0.03), sw = Math.max(1, w * q), sh = Math.max(1, h * q);
       _prG.width = Math.ceil((w + pad * 2) * q); _prG.height = Math.ceil((h + pad * 2) * q);
-      const g = _prG.getContext('2d'), o = pad * q;
-      for (const [rad, al, n] of [[0.18, 0.5, 8], [0.42, 0.22, 12], [0.70, 0.11, 16], [0.92, 0.05, 16]]) {
-        g.globalAlpha = al;
-        for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; g.drawImage(_prS, o + Math.cos(a) * o * rad, o + Math.sin(a) * o * rad); }
-      }
+      const g = _prG.getContext('2d'), cx = _prG.width / 2, cy = _prG.height / 2;
+      g.shadowColor = '#fff';
+      for (const [z, blur, al] of GLOW_LAYERS[kind]) { g.shadowBlur = blur * k * q; g.globalAlpha = al * PRISM_SOFT; g.drawImage(src, cx - sw * z / 2, cy - sh * z / 2, sw * z, sh * z); }
+      g.shadowColor = 'transparent'; g.shadowBlur = 0;
       g.globalAlpha = 1; g.globalCompositeOperation = 'source-in'; g.imageSmoothingEnabled = true;
       g.drawImage(prismTexture(lv, th), 0, 0, _prG.width, _prG.height);
-      ctx.save(); ctx.imageSmoothingEnabled = true;
-      ctx.drawImage(_prG, x - pad, y - pad, w + pad * 2, h + pad * 2);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = lv >= 16 ? 0.5 : 0.3;
+      ctx.save(); ctx.imageSmoothingEnabled = true; if (kind === 'forge') ctx.globalCompositeOperation = 'lighter';
       ctx.drawImage(_prG, x - pad, y - pad, w + pad * 2, h + pad * 2);
       ctx.restore();
     }
@@ -3829,8 +3827,8 @@
       const g = _prB.getContext('2d');
       g.drawImage(src, 0, 0, _prB.width, _prB.height); g.globalCompositeOperation = 'source-in'; g.drawImage(prismTexture(lv, th), 0, 0, _prB.width, _prB.height);
       ctx.save();
-      ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = lv >= 16 ? 0.8 : 0.65; ctx.drawImage(_prB, x, y, w, h);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = lv >= 16 ? 0.2 : 0.13; ctx.drawImage(_prB, x, y, w, h);
+      ctx.globalCompositeOperation = 'overlay'; ctx.globalAlpha = 0.42; ctx.drawImage(_prB, x, y, w, h);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.10; ctx.drawImage(_prB, x, y, w, h);
       ctx.restore();
     }
     // +16 전용: 반짝이는 별빛
@@ -3839,24 +3837,12 @@
       ctx.save(); ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < n; i++) {
         const a = Math.max(0, Math.sin(th + i * 2.4)) ** 3; if (a < 0.03) continue;
-        const px = x + w * ((i * 0.618 + 0.13) % 1 * 1.16 - 0.08), py = y + h * ((i * 0.377 + 0.31) % 1 * 1.16 - 0.08), s = (13 + (i * 7) % 12) * k * (0.5 + a * 0.5), c = (i * 47 % 256) * 3;
-        ctx.globalAlpha = a; ctx.fillStyle = `rgb(${lut[c] / 2 + 128 | 0},${lut[c + 1] / 2 + 128 | 0},${lut[c + 2] / 2 + 128 | 0})`;
+        const px = x + w * ((i * 0.618 + 0.13) % 1 * 1.16 - 0.08), py = y + h * ((i * 0.377 + 0.31) % 1 * 1.16 - 0.08), s = (8 + (i * 7) % 6) * k * (0.5 + a * 0.5), c = (i * 47 % 256) * 3;
+        ctx.globalAlpha = a * 0.65; ctx.fillStyle = `rgb(${lut[c] / 2 + 128 | 0},${lut[c + 1] / 2 + 128 | 0},${lut[c + 2] / 2 + 128 | 0})`;
         ctx.beginPath(); for (let j = 0; j < 8; j++) { const r0 = j % 2 ? s * 0.16 : s, b = j * Math.PI / 4; ctx.lineTo(px + Math.cos(b) * r0, py + Math.sin(b) * r0); } ctx.closePath(); ctx.fill();
       }
       ctx.restore();
     }
-    // 공방 전용: 장비 뒤에 드리우는 빛의 커튼
-    const _prC = document.createElement('canvas');
-    function paintPrismCurtain(ctx, cx, top, bottom, w, lv, th) {
-      _prC.width = 96; _prC.height = 96;
-      const g = _prC.getContext('2d'); g.drawImage(prismTexture(lv, th), 0, 0, 96, 96);
-      for (const [x1, y1, stops] of [[96, 0, [[0, 0], [0.3, 1], [0.7, 1], [1, 0]]], [0, 96, [[0, 0], [0.35, 0.8], [0.85, 1], [1, 0]]]]) {
-        const m = g.createLinearGradient(0, 0, x1, y1); stops.forEach(([p, a]) => m.addColorStop(p, `rgba(0,0,0,${a})`));
-        g.globalCompositeOperation = 'destination-in'; g.fillStyle = m; g.fillRect(0, 0, 96, 96);
-      }
-      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = lv >= 16 ? 0.42 : 0.26; ctx.drawImage(_prC, cx - w / 2, top, w, bottom - top); ctx.restore();
-    }
-
     // 강화 단계의 색과 빛을 낚싯대 그림 모양대로 입힘. 강화 공방에서 보이는 모습과 같은 방식
     const _silC = document.createElement('canvas'), _silX = _silC.getContext('2d');
     function paintAura(ctx, src, x, y, w, h, lv, k) {
@@ -4536,8 +4522,7 @@
 
       const prism = !brk && lv >= 15, prismTh = elapsed * 0.9;
       if (prism) {
-        paintPrismCurtain(ctx, rodCX, rodCY - stageH * 0.52, rodCY + drawH * 0.5, drawW * 1.9, lv, prismTh);
-        paintPrismGlow(ctx, rodSrc, rodCX - drawW / 2, rodCY - drawH / 2, drawW, drawH, lv, prismTh, drawH / 420);
+        paintPrismGlow(ctx, rodSrc, rodCX - drawW / 2, rodCY - drawH / 2, drawW, drawH, lv, prismTh, 0.88 + Math.sin(elapsed * 5) * 0.12, 'forge');
       } else if (!brk && lv > 0) {
         const pulse = 0.88 + Math.sin(elapsed * (tier.stage === 2 ? 5.0 : 3.2)) * 0.12;
         const primaryCol = tier.primary, deepCol = tier.deep, hiCol = tier.highlight;
@@ -4625,7 +4610,7 @@
         if (prism) {
           ctx.shadowColor = 'transparent'; ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
           paintPrismBody(ctx, rodSrc, -drawW / 2, -drawH / 2, drawW, drawH, lv, prismTh);
-          if (lv >= 16) paintPrismStars(ctx, -drawW / 2, -drawH / 2, drawW, drawH, prismTh * 1.4, drawH / 300, 14);
+          if (lv >= 16) paintPrismStars(ctx, -drawW / 2, -drawH / 2, drawW, drawH, prismTh * 1.4, drawH / 300, 9);
         } else if (lv > 0 && tier.stage === 2) {
           ctx.globalCompositeOperation = 'lighter';
           ctx.globalAlpha = 0.16 + Math.sin(elapsed * 5) * 0.06;

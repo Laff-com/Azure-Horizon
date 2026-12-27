@@ -5,6 +5,7 @@ import * as THREE from 'three';
 // ---------------------------------------------------------------------------
 // 해역별 설정
 //   pics: 먼 섬 그림(a)  n=개수 w=너비   landmark: 랜드마크 그림(b) w=너비 x=좌우 far=북쪽 끝에서의 거리
+//   painted: 그림 질감 모델 사용. stone=바위 물들임 turf=풀 물들임
 //   cloud: 잔잔할 때 구름 양 (0~1)       weather: [잔잔, 거친, 폭풍] 날씨
 // ---------------------------------------------------------------------------
 const RAIN = (n, bolt = 0, tint) => ({ kind: 'rain', n, bolt, tint });
@@ -13,7 +14,7 @@ const REGIONS = {
   lake: { no: 1, pics: { n: 9, w: 420 }, landmark: { w: 92, x: -34, far: 62 }, cloud: 0.42, rock: 0x9d9683, top: 0x74b551, weather: [CALM, SPRAY, RAIN(1, 1)] },
   river: { no: 2, pics: { n: 9, w: 400 }, landmark: { w: 128, x: 0, far: 84 }, cloud: 0.48, rock: 0xa38d70, top: 0x639c49, weather: [CALM, SPRAY, RAIN(1, 1)] },
   coral: { no: 3, pics: { n: 6, w: 430 }, landmark: { w: 150, x: 62, far: 105 }, cloud: 0.4, rock: 0xd9bd8c, top: 0xf2dca6, weather: [CALM, SPRAY, RAIN(1, 1)] },
-  cobalt: { no: 4, pics: { n: 5, w: 470 }, landmark: { w: 165, x: -78, far: 150 }, cloud: 0.44, rock: 0x8b95a0, top: 0x7e9c68, weather: [CALM, SPRAY, RAIN(1, 1)] },
+  cobalt: { no: 4, painted: true, pics: { n: 5, w: 470 }, landmark: { w: 165, x: -78, far: 150 }, cloud: 0.44, rock: 0x8b95a0, top: 0x7e9c68, stone: 0xffffff, turf: 0xd5e0a8, weather: [CALM, SPRAY, RAIN(1, 1)] },
   tempest: { no: 5, pics: { n: 7, w: 520 }, dim: 0.62, landmark: { w: 215, x: 70, far: 160 }, cloud: 0.74, rock: 0x4c565e, top: 0x4d5a50, weather: [RAIN(0.16), RAIN(0.5, 0.45), RAIN(1, 1.4)] },
   volcano: { no: 6, pics: { n: 7, w: 560 }, landmark: { w: 520, x: -40, far: 210 }, cloud: 0.66, rock: 0x4a3d3a, top: 0x3a3130, weather: [CALM, { kind: 'ash', n: 0.8 }, { kind: 'ember', n: 1, bolt: 1.1, tint: 0xff5a3c }] },
   aurora: { no: 7, pics: { n: 8, w: 600 }, landmark: { w: 210, x: 0, far: 150 }, cloud: 0.3, rock: 0x7f8fb8, top: 0xe4f3ff, weather: [CALM, { kind: 'snow', n: 0.7 }, { kind: 'blizzard', n: 1 }] }
@@ -246,10 +247,52 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   // ---------------- 가까운 3D 모델 ----------------
   // world.glb 안의 모델을 이름으로 꺼내 씀. 같은 모델은 한 번에 그려서(인스턴스) 가볍게 처리
   const GLOW = { pier_lamp: 0xffd68a, lighthouse_lamp: 0xffe9a8, hut_light: 0xffcf7a, buoy_lamp: 0xffe27a, basalt_lava: 0xff5a1f, pillar_rune: 0x6af0ff };
+  const ROCKY = /^(cliff|shelf|isle_top2|rock)/;
   const TWO_SIDED = /sail|wreck|palm|pine|lily|ship|reed/;
   const paint = {}; const paintOf = name => paint[name] ||= GLOW[name] ? new THREE.MeshBasicMaterial({ color: GLOW[name] })
     : name === 'crystal' ? new THREE.MeshPhongMaterial({ vertexColors: true, shininess: 90, specular: 0x9fd8ff, emissive: 0x2b7fb8, emissiveIntensity: 0.55 })
     : new THREE.MeshLambertMaterial({ vertexColors: true, side: TWO_SIDED.test(name) ? THREE.DoubleSide : THREE.FrontSide });
+  // 배경 그림에서 뽑은 무늬(tex 폴더)를 입힌 재질. 모델의 꼭짓점 알파값이 표면 종류를 알려 줌
+  const TEX = {}; const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); blank.needsUpdate = true;
+  let paintedMat = null;
+  function paintedMaterial() {
+    if (paintedMat) return paintedMat;
+    for (const n of ['rock', 'grass', 'leaf', 'wood']) { TEX[n] = { value: blank }; loadTexture(`./tex/tex_${n}.jpg`, t => { if (!t) return; t.premultiplyAlpha = false; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; TEX[n].value = t; }); }
+    paintedMat = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    paintedMat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, { tRock: TEX.rock, tGrass: TEX.grass, tLeaf: TEX.leaf, tWood: TEX.wood, turf: { value: new THREE.Color(0xffffff) }, dayTint: U.tint, pHor: U.hor });
+      paintedMat.userData.turf = sh.uniforms.turf; sh.uniforms.turf.value.setHex(REGIONS[curId].turf || 0xffffff);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vW, vWN, vL, vLN;')
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          vec4 pw = vec4(transformed, 1.); vec3 pn = objectNormal; vL = transformed; vLN = objectNormal;
+          #ifdef USE_INSTANCING
+            pw = instanceMatrix*pw; pn = mat3(instanceMatrix)*pn;
+          #endif
+          vW = (modelMatrix*pw).xyz; vWN = normalize(mat3(modelMatrix)*pn);`);
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+          varying vec3 vW, vWN, vL, vLN; uniform sampler2D tRock, tGrass, tLeaf, tWood; uniform vec3 turf, dayTint;
+          vec3 tri(sampler2D m, vec3 p, vec3 n, float s){ vec3 a = pow(abs(n), vec3(5.)); a /= a.x+a.y+a.z; p *= s; return texture2D(m, vec2(p.z,p.y)).rgb*a.x + texture2D(m, vec2(p.x,p.y)).rgb*a.z + texture2D(m, p.xz).rgb*a.y; }`)
+        .replace('#include <color_fragment>', `
+          vec3 base = vColor.rgb, N = normalize(vWN); float kd = vColor.a, flatK = 0.;
+          if (kd < .17) {                       // 바위: 옆은 절벽 결, 위는 풀
+            vec3 r1 = tri(tRock, vW, N, .052), r2 = tri(tRock, vW.zyx+7.3, N.zyx, .021);
+            vec3 rk = mix(r1, r2*(.5+r1/.078*.5), .35)*vec3(4.25,4.05,3.85); rk = rk/(1.+rk*.35);
+            float l = dot(rk, vec3(.33))*.62; vec3 gr = texture2D(tGrass, vW.xz*.085).rgb*mix(.72, 1.18, texture2D(tGrass, vW.zx*.021+.4).g/.30)*turf;
+            float g = kd > .05 ? .82 + .18*smoothstep(.02,.2,l) : smoothstep(.62, .82, N.y + (l-.20)*.55 + (texture2D(tLeaf, vW.xz*.06).g-.09)*1.6) ;
+            if (kd < .05) g *= smoothstep(1.3, 2.3, vW.y + (l-.2)*3.);
+            float wet = 1.-smoothstep(.1, 1.5, vW.y + (l-.2)*2.2);
+            rk = mix(rk, rk*vec3(.42,.50,.47), wet);
+            diffuseColor.rgb = mix(rk*base*1.25, gr*(.55+.45*base), g); flatK = .42;
+          } else if (kd < .3) { vec3 lf = mix(tri(tLeaf, vL, normalize(vLN), .34), tri(tLeaf, vL.yzx+3., normalize(vLN.yzx), .15), .4); diffuseColor.rgb = base*(lf/vec3(.107,.094,.05))*vec3(.80,.74,.70); flatK = .35; }
+          else if (kd < .9) {                  // 나무: 결 방향을 따라
+            vec2 q = kd > .7 ? vec2(vL.x, vL.z+vL.y) : kd > .5 ? vec2(vL.y, vL.x+vL.z) : vec2(vL.z, vL.x+vL.y);
+            vec3 wd = texture2D(tWood, q*vec2(.27,.55)).rgb/vec3(.095,.042,.022); diffuseColor.rgb = base*mix(vec3(.80), wd, .62)*vec3(.95,.90,.84); flatK = .30; }
+          else { float d1 = dot(tri(tRock, vL.zxy, normalize(vLN.zxy), .11), vec3(4.2)); diffuseColor.rgb = base*mix(1., d1, .30-.18*smoothstep(.5,1.,base.g)); flatK = .30; }`)
+        // 그림처럼: 그늘을 너무 어둡게 하지 않고 푸른 기를 섞음
+        .replace('#include <opaque_fragment>', `outgoingLight = mix(outgoingLight, diffuseColor.rgb*dayTint*vec3(.62,.70,.82), flatK);\n#include <opaque_fragment>`);
+    };
+    return paintedMat;
+  }
   const near = new THREE.Group(); scene.add(near); let models = null, buildId = 0, movers = [], foamList = [], beams = [];
   let ready = null; const loadModels = () => ready ||= getGLB('./models/world.glb').then(g => { models = {}; if (g) g.scene.traverse(o => { if (o.isMesh) models[o.name] = o.geometry; });
     else console.warn('models/world.glb를 찾지 못해 단순한 모양으로 대신합니다.'); });
@@ -259,12 +302,12 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     lighthouse: () => new THREE.CylinderGeometry(1.6, 2.6, 12, 10).translate(0, 6, 0), hut: () => new THREE.BoxGeometry(4.6, 4, 3.8).translate(0, 2, 0), buoy: () => new THREE.ConeGeometry(1.4, 4, 8).translate(0, 1.5, 0), ship: () => new THREE.BoxGeometry(16, 3, 4.6).translate(0, 1.4, 0) };
   const geoOf = name => { if (models[name]) return models[name]; if (!plain[name]) return null; const p0 = plain[name](), g = p0.index ? p0.toNonIndexed() : p0; g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 3).fill(0.8), 3)); return models[name] = g; };
   const _o = new THREE.Object3D(), _c = new THREE.Color();
-  function place(items) {
+  function place(items, painted) {
     const by = {}; for (const it of items) (by[it.name] ||= []).push(it);
     for (const [name, list] of Object.entries(by)) {
       const geo = geoOf(name); if (!geo) continue;
-      const m = new THREE.InstancedMesh(geo, paintOf(name), list.length); m.castShadow = m.receiveShadow = !GLOW[name];
-      list.forEach((it, i) => { setMatrix(m, i, it, 0); m.setColorAt(i, _c.set(GLOW[name] ? 0xffffff : it.tint ?? 0xffffff).multiplyScalar(GLOW[name] ? 1 : 1.6)); if (it.float) movers.push([m, i, it]); });
+      const m = new THREE.InstancedMesh(geo, painted && !GLOW[name] ? paintedMaterial() : paintOf(name), list.length); m.castShadow = m.receiveShadow = !GLOW[name];
+      list.forEach((it, i) => { setMatrix(m, i, it, 0); m.setColorAt(i, _c.set(GLOW[name] ? 0xffffff : it.tint ?? 0xffffff).multiplyScalar(GLOW[name] ? 1 : ROCKY.test(name) && painted ? 1 : 1.6)); if (it.float) movers.push([m, i, it]); });
       if (list.some(it => it.float)) m.frustumCulled = false;
       m.instanceColor.needsUpdate = true; near.add(m);
     }
@@ -287,16 +330,16 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     // 비어 있는 자리인지: 포인트 · 섬 · 부두 앞 · 가운데 뱃길은 비워 둠
     const free = (x, z, r) => Math.abs(x) > r + 7 && Math.abs(x) < hw + 40 && spots.every(s => Math.hypot(s.x - x, s.z - z) > spotR + r + 2) && islands.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && solids.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && Math.hypot(x, z - bounds.southZ + 14) > r + 26;
     const solid = (x, z, r) => { solids.push({ x, z, radius: r }); foamList.push([x, z, r]); };
-    const rockTint = () => _c.set(R.rock).multiplyScalar(R2(0.88, 1.12)).getHex();
-    const isle = (x, z, r, h = r * 0.62, top = R.top) => { const ry = R2(0, 6.28); put('isle_rock', x, z, { s: r * 0.98, sy: h * 1.15, ry, tint: rockTint(), y: -0.1 }); put('isle_top', x, z, { s: r * 0.98, sy: h * 1.15, ry, tint: top, y: -0.1 }); foamList.push([x, z, r]); };
-    const topY = h => h * 1.15 * 0.27;
+    const P = R.painted, rockTint = () => P ? _c.set(R.stone).multiplyScalar(R2(0.86, 1.06)).getHex() : _c.set(R.rock).multiplyScalar(R2(0.88, 1.12)).getHex();
+    const isle = (x, z, r, h = r * 0.62, top = R.top) => { if (P) { const ry = R2(0, 6.28), sh = rnd() < 0.5 ? 'shelf_a' : 'shelf_b', o = { s: r * 0.98, sy: h * 0.95, ry, y: -0.1 }; put(sh, x, z, { ...o, tint: rockTint() }); put('isle_top2', x, z, { ...o, tint: 0xffffff }); foamList.push([x, z, r]); return; } const ry = R2(0, 6.28); put('isle_rock', x, z, { s: r * 0.98, sy: h * 1.15, ry, tint: rockTint(), y: -0.1 }); put('isle_top', x, z, { s: r * 0.98, sy: h * 1.15, ry, tint: top, y: -0.1 }); foamList.push([x, z, r]); };
+    const topY = h => P ? h * 0.95 * 0.33 : h * 1.15 * 0.27;
     const grow = (x, z, r, h, n) => {   // 섬 위에 해역에 맞는 것들을 심음
       for (let i = 0; i < n; i++) {
         const a = R2(0, 6.28), q = Math.sqrt(rnd()) * r * 0.56, px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q, y = topY(h) - 0.35, ry = R2(0, 6.28), s = R2(0.8, 1.25);
         if (cfg.id === 'lake') put(rnd() < 0.6 ? 'tree' : 'pine', px, pz, { y, ry, s, tint: [0xffffff, 0xe6ffd0, 0xfff0c8][i % 3] });
         else if (cfg.id === 'river') put('pine', px, pz, { y, ry, s: s * 1.25 });
         else if (cfg.id === 'coral') put('palm', px, pz, { y, ry, s: s * 1.1 });
-        else if (cfg.id === 'cobalt') rnd() < 0.55 ? put('rock_b', px, pz, { y: y - 1, ry, s: s * r * 0.06, tint: rockTint() }) : put('tree', px, pz, { y, ry, s: s * 0.75, tint: 0xd8e6c0 });
+        else if (cfg.id === 'cobalt') rnd() < 0.62 ? put(P ? ['cliff_a', 'cliff_b', 'cliff_c'][i % 3] : 'rock_b', px, pz, { y: y - 1, ry, s: s * r * 0.075, tint: rockTint() }) : put('tree', px, pz, { y, ry, s: s * 0.75, tint: P ? 0x9db080 : 0xd8e6c0 });
         else if (cfg.id === 'tempest') put('rock_b', px, pz, { y: y - 1, ry, s: s * r * 0.085, tint: rockTint(), rz: R2(-0.15, 0.15) });
         else if (cfg.id === 'volcano') put('basalt', px, pz, { y: y - 1, ry, s: s * r * 0.065, tint: 0x6d5a55 });
         else rnd() < 0.6 ? put('crystal', px, pz, { y: y - 0.3, ry, s: s * r * 0.085, tint: [0x7fe0ff, 0xa79bff, 0x8fffe6][i % 3] }) : put('pine', px, pz, { y, ry, s, tint: 0xbfe0f5 });
@@ -304,19 +347,19 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     };
 
     // 부두가 있는 항구 (남쪽)
-    { const z = bounds.harborZ; put('isle_harbor', 0, z, { s: 17.5, sy: 9.5, tint: R.rock, y: -0.3 }); put('isle_top', 0, z, { s: 17.5, sy: 9.5, tint: R.top, y: -0.3 }); foamList.push([0, z, 17.5]);
+    { const z = bounds.harborZ; if (P) { put('shelf_harbor', 0, z, { s: 17.5, sy: 6.6, tint: rockTint(), y: -0.3 }); put('isle_top2', 0, z, { s: 17.5, sy: 6.6, tint: 0xffffff, y: -0.3 }); } else { put('isle_harbor', 0, z, { s: 17.5, sy: 9.5, tint: R.rock, y: -0.3 }); put('isle_top', 0, z, { s: 17.5, sy: 9.5, tint: R.top, y: -0.3 }); } foamList.push([0, z, 17.5]);
       put('pier', 0, z, { tint: { volcano: 0x9c8478, tempest: 0xa9a196, aurora: 0xbcc6dc }[cfg.id] }); put('pier_props', 0, z);
       put('lighthouse', -7.2, z + 1, { y: 2, s: 0.92 }); put('hut', 6.2, z - 0.5, { y: 1.95, ry: Math.PI - 0.25, s: 0.95 }); beams.push([-7.2, 12.2, z + 1]);
       const deco = { lake: 'tree', river: 'pine', coral: 'palm', cobalt: 'tree', tempest: 'rock_a', volcano: 'rock_a', aurora: 'pine' }[cfg.id];
-      [[1.5, 8, 0.8], [-11.5, -4.5, 0.62], [11.5, 5, 0.75], [-4, 9.5, 0.7]].forEach(([x, dz, s], i) => put(deco, x, z + dz, { y: deco === 'rock_a' ? 1.6 : 1.9, s: deco === 'rock_a' ? s * 0.8 : s, ry: i * 1.7, tint: deco === 'rock_a' ? R.rock : cfg.id === 'aurora' ? 0xbfe0f5 : undefined })); }
+      [[1.5, 8, 0.8], [-11.5, -4.5, 0.62], [11.5, 5, 0.75], [-4, 9.5, 0.7]].forEach(([x, dz, s], i) => put(deco, x, z + dz, { y: deco === 'rock_a' ? 1.6 : 1.9, s: deco === 'rock_a' ? s * 0.8 : s, ry: i * 1.7, tint: P ? 0xa9bb8a : deco === 'rock_a' ? R.rock : cfg.id === 'aurora' ? 0xbfe0f5 : undefined })); }
 
     // 항로의 섬들
     islands.slice(1).forEach((s, i) => { const r = s.radius - 2, h = r * R2(0.42, 0.62); isle(s.x, s.z, r, h); grow(s.x, s.z, r, h, r > 12 ? 6 : 3);
-      for (let k = 0; k < 2; k++) { const a = R2(0, 6.28); put('rock_a', s.x + Math.cos(a) * r * 0.97, s.z + Math.sin(a) * r * 0.97, { s: r * R2(0.09, 0.15), ry: a, y: 0.2, tint: rockTint() }); } });
+      for (let k = 0; k < 2; k++) { const a = R2(0, 6.28); put(P ? 'cliff_c' : 'rock_a', s.x + Math.cos(a) * r * 0.97, s.z + Math.sin(a) * r * 0.97, { s: r * R2(0.09, 0.15), ry: a, y: 0.2, tint: rockTint() }); } });
 
     // 물 위의 소품과 암초
     const scatter = (n, r, fn, inner = 0) => { for (let i = 0, tries = 0; i < n && tries < n * 14; tries++) { const x = R2(-hw - 10, hw + 10), z = R2(-hh, bounds.southZ - 26), side = Math.sign(x) || 1; if (Math.abs(x) < inner || !free(x, z, r)) continue; fn(x, z, side, i); i++; } };
-    const area = hw * hh / 1000, reef = (n, lo, hi, name = 'rock_b') => scatter(n, hi * 3.2, (x, z) => { const s = R2(lo, hi); put(name, x, z, { s, ry: R2(0, 6.28), rz: R2(-0.08, 0.08), y: -0.8 * s, tint: rockTint() }); solid(x, z, s * 3.1); });
+    const area = hw * hh / 1000, reef = (n, lo, hi, name = 'rock_b') => scatter(n, hi * 3.2, (x, z) => { const s = R2(lo, hi), pick = P ? (name === 'rock_a' ? 'cliff_c' : rnd() < 0.5 ? 'cliff_a' : 'cliff_b') : name; put(pick, x, z, { s, ry: R2(0, 6.28), rz: R2(-0.08, 0.08), y: -0.8 * s, tint: rockTint() }); solid(x, z, s * 3.1); });
     if (cfg.id === 'lake') { scatter(16, 3, (x, z) => put('lily', x, z, { y: 0.22, s: R2(0.8, 1.5), ry: R2(0, 6), float: 0.4 })); scatter(12, 2, (x, z) => put('reed', x, z, { s: R2(1, 1.5), ry: R2(0, 6) }), hw * 0.55); reef(4, 0.7, 1.1, 'rock_a'); }
     if (cfg.id === 'river') { reef(9, 1.0, 1.9); reef(6, 0.8, 1.3, 'rock_a'); scatter(8, 2, (x, z) => put('reed', x, z, { s: R2(1, 1.5), ry: R2(0, 6) }), hw * 0.6); }
     if (cfg.id === 'coral') { scatter(26, 4, (x, z, sd, i) => put('coral', x, z, { y: -1.4, s: R2(0.9, 1.7), ry: R2(0, 6), tint: [0xff6f8a, 0xb884ff, 0xffc44d, 0xff8f5c][i % 4] })); reef(5, 0.8, 1.2, 'rock_a'); scatter(4, 3, (x, z, sd, i) => put('buoy', x, z, { float: 1, s: 0.9, tint: i % 2 ? 0xffc23d : 0xe0523f })); }
@@ -327,7 +370,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     if (cfg.id === 'aurora') { reef(9, 1.0, 1.9, 'crystal'); reef(8, 1.0, 1.8); for (let i = 0; i < 10; i++) { const sd = i % 2 ? 1 : -1, z = bounds.southZ - 46 - Math.floor(i / 2) * (hh * 0.36), x = sd * 25; if (free(x, z, 4)) { put('pillar', x, z, { s: 1.15, y: -0.2, ry: i, rz: i === 5 ? 0.18 : 0 }); solid(x, z, 3.6); } } scatter(5, 5, (x, z) => { put('pillar', x, z, { s: 1.1, y: -5.5 * rnd(), ry: rnd() * 6, rz: R2(-0.25, 0.25) }); solid(x, z, 3.6); }); }
     items.forEach(it => { if (it.name === 'crystal' && !(it.tint > 0x7f0000)) it.tint = [0x7fe0ff, 0xa79bff, 0x8fffe6][Math.floor(rnd() * 3)]; });
 
-    loadModels().then(() => { if (token !== buildId) return; place(items);
+    loadModels().then(() => { if (token !== buildId) return; place(items, R.painted); if (R.painted && paintedMat?.userData.turf) paintedMat.userData.turf.value.setHex(R.turf);
       const fm = new THREE.InstancedMesh(ringGeo, foamMat, foamList.length); foamList.forEach(([x, z, r], i) => { _o.position.set(x, 0, z); _o.rotation.set(0, 0, 0); _o.scale.set(r * 1.55, 1, r * 1.55); _o.updateMatrix(); fm.setMatrixAt(i, _o.matrix); });
       fm.frustumCulled = false; fm.renderOrder = 1; near.add(fm); });
     return solids;

@@ -383,8 +383,8 @@ div.card>.item{padding:0}
 
 /* 여러 색이 한꺼번에 보이는 강화 글자 */
 .plus.p15,.plus.p16{color:transparent!important;-webkit-background-clip:text;background-clip:text}
-.plus.p15{background-image:linear-gradient(90deg,#2bff9e,#2fe6ff,#7f8bff,#c78bff)}
-.plus.p16{background-image:linear-gradient(90deg,#ff5d6c,#ff9a3c,#ffe14d,#4dff88,#3cd7ff,#8b8bff,#e07cff)}
+.plus.p15{background-image:linear-gradient(90deg,#a8f0d0,#a9e4f5,#b4c8fb,#d3bdf8)}
+.plus.p16{background-image:linear-gradient(90deg,#ffb9c4,#ffd2ae,#fdeeb0,#bdf2c9,#b0e4fa,#bfc9fd,#e6c2fa)}
 /* 항해 중 부두 방향 */
 #dock-marker{position:absolute;top:27rem;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;padding:.4rem 1.1rem;border-radius:.8rem;background:rgba(10,18,25,.78);border:.08rem solid #b59867;font-size:1.25rem;font-weight:800;color:#ffe2a0;white-space:nowrap;pointer-events:none}
 #dock-marker i{order:2;font-style:normal;line-height:1}
