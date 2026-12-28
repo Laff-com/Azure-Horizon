@@ -32,12 +32,12 @@
             <span id="dock-lv-pill" class="badge">Lv.1</span>
           </div>
           <div class="bar"><div id="dock-xp-bar"></div></div>
-          <div class="row"><span class="goldtxt"><span class="coin">G</span><span id="dock-gold">0</span></span><span id="dock-xp-text" class="sub" style="margin-left:auto;font-weight:600"></span></div>
+          <div class="row"><span class="goldtxt"><span class="coin"></span><span id="dock-gold">0</span></span><span id="dock-xp-text" class="sub" style="margin-left:auto;font-weight:600"></span></div>
         </div>
       </div>
       <div class="corner">
-        <button id="btn-dock-audio" class="btn sq" title="사운드 설정"><i data-ic="sound"></i></button>
-        <button id="btn-dock-time" class="btn sq" title="시간대 변경"><i id="dock-time-icon" data-ic="sun"></i></button>
+        <button id="btn-dock-audio" class="btn sq" title="설정"><i data-ic="settings"></i></button>
+        <button id="btn-dock-time" class="btn" title="시간대 변경"><i id="dock-time-icon" data-ic="time"></i><span id="dock-time-label">낮</span></button>
       </div>
       <div id="dock-bottom-bar">
         <div id="dock-nav-grid">
@@ -48,7 +48,7 @@
           <button data-tab="gear" class="dock-nav-btn panel"><img src="./reel/reel_5.png" alt=""><b>장비</b><span id="dock-power-sub" class="s ellip"></span></button>
           <button data-tab="dex" class="dock-nav-btn panel"><img src="./icon/icon_book.png" alt=""><b>도감</b><span id="dock-dex-sub" class="s ellip"></span></button>
         </div>
-        <button id="btn-set-sail" class="btn gold"><b>출항하기</b><span id="btn-set-sail-text"></span></button>
+        <button id="btn-set-sail"><b><i data-ic="helm"></i>출항하기</b><span id="btn-set-sail-text"></span></button>
       </div>
     </div>
 
@@ -56,7 +56,7 @@
     <div id="sail-hud" class="hud hidden">
       <div id="sail-info" class="panel">
         <div class="row"><button id="btn-sail-lv" tabindex="-1"><span id="sail-lv-pill" class="badge">Lv.1</span></button><div class="bar"><div id="sail-xp-bar"></div></div></div>
-        <div class="row"><span class="goldtxt"><span class="coin">G</span><span id="sail-gold">0</span></span><span class="sub" style="margin-left:auto;font-weight:700">어창 <span id="sail-cargo"></span></span></div>
+        <div class="row"><span class="goldtxt"><span class="coin"></span><span id="sail-gold">0</span></span><span class="sub" style="margin-left:auto;font-weight:700">어창 <span id="sail-cargo"></span></span></div>
         <div id="sail-sea-pill" class="row"><span id="sail-zone-dot"></span><span id="sail-sea-name" class="ellip"></span><span id="sail-depth-tag"></span></div>
       </div>
       <div id="sail-right">
@@ -85,8 +85,8 @@
           <button data-tab="gear" class="folder-tab-btn btn"><img src="./reel/reel_5.png" alt="">장비</button>
           <button data-tab="dex" class="folder-tab-btn btn"><img src="./icon/icon_book.png" alt="">도감</button>
           <button id="btn-folder-help" class="btn"><i data-ic="help"></i>낚시 방법</button>
-          <button id="btn-sail-audio" class="btn"><i data-ic="sound"></i>사운드</button>
-          <button id="btn-sail-time" class="btn">시간대 · <span id="label-sail-time">낮</span></button>
+          <button id="btn-sail-audio" class="btn"><img src="./icon/icon_settings.png" alt="">설정</button>
+          <button id="btn-sail-time" class="btn"><i data-ic="time"></i>시간대 · <span id="label-sail-time">낮</span></button>
           <button id="btn-viewport-toggle" class="btn">16:9 고정</button>
         </div>
         <button id="btn-folder-return-dock" class="btn gold"><i data-ic="anchor"></i><span id="folder-return-label">부두로 귀항하기</span></button>
@@ -132,7 +132,7 @@
       <div id="forge-top-bar"><button id="btn-forge-close" class="btn"><i data-ic="back"></i>부두로</button><h2>강화 공방</h2></div>
       <div id="forge-result-banner" class="hidden"><div id="forge-result-icon"></div><div id="forge-result-text"></div><div id="forge-result-sub"></div></div>
       <div id="forge-bottom-panel">
-        <div class="sec" style="margin:0;display:flex;justify-content:space-between;align-items:center">장비 선택<span class="goldtxt"><span class="coin">G</span><span id="forge-gold">0</span></span></div>
+        <div class="sec" style="margin:0;display:flex;justify-content:space-between;align-items:center">장비 선택<span class="goldtxt"><span class="coin"></span><span id="forge-gold">0</span></span></div>
         <div id="forge-tabs" class="tabs"></div>
         <div id="forge-rod-select-strip"></div>
         <div id="forge-info" class="card">
@@ -176,15 +176,15 @@
     <!-- 메뉴 창 -->
     <div id="menu-modal" class="modal hidden">
       <div id="menu-modal-panel" class="panel">
-        <div id="modal-header"><h2 id="modal-title"></h2><span class="goldtxt"><span class="coin">G</span><span id="modal-gold">0</span></span><button id="btn-close-modal" class="btn sq" title="닫기"><i data-ic="close"></i></button></div>
+        <div id="modal-header"><h2 id="modal-title"></h2><span class="goldtxt"><span class="coin"></span><span id="modal-gold">0</span></span><button id="btn-close-modal" class="btn sq" title="닫기"><i data-ic="close"></i></button></div>
         <div id="modal-body"></div>
       </div>
     </div>
 
     <div id="audio-modal" class="modal hidden"><div class="box panel">
       <h3>설정<button id="btn-close-audio" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
-      <div class="card line"><div><b>배경음악</b><p>부두 · 항해 · 낚시 음악</p></div><button id="btn-toggle-bgm" class="btn gold">ON</button></div>
-      <div class="card line"><div><b>효과음</b><p>파도 · 엔진 · 낚시 · 날씨 소리</p></div><button id="btn-toggle-sfx" class="btn gold">ON</button></div>
+      <div class="card line"><div><b>배경음악</b><p>부두 · 항해 · 낚시 음악</p><div class="vol"><input type="range" id="vol-bgm" min="0" max="100" step="5" aria-label="배경음악 크기"><span></span></div></div><button id="btn-toggle-bgm" class="btn gold">ON</button></div>
+      <div class="card line"><div><b>효과음</b><p>파도 · 엔진 · 낚시 · 날씨 소리</p><div class="vol"><input type="range" id="vol-sfx" min="0" max="100" step="5" aria-label="효과음 크기"><span></span></div></div><button id="btn-toggle-sfx" class="btn gold">ON</button></div>
       <div class="card line"><div><b>그래픽 품질</b><p>화면이 끊기면 낮추세요</p></div><button id="btn-gfx" class="btn gold">높음</button></div>
       <div class="card line" style="margin:0"><div><b>번개 번쩍임</b><p>눈이 불편하면 끄세요 (천둥소리는 유지)</p></div><button id="btn-flash" class="btn gold">ON</button></div>
       <p style="margin-top:.8rem;font-size:.75em;opacity:.65;text-align:center">범선 · 난파선 · 등대 3D 모델: Created with Meshy (CC BY 4.0), 게임에 맞게 수정</p>
@@ -246,13 +246,12 @@
 
     // 작은 조작 버튼용 선 아이콘. HTML의 <i data-ic="이름"> 자리에 들어감
     const IC = {
-      sound: '<path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/>', pencil: '<path d="M4 20l1-4L16.500 4.500l3 3L8 19z"/>',
-      sun: '<circle cx="12" cy="12" r="4.500"/><path d="M12 2v2.500M12 19.500V22M2 12h2.500M19.500 12H22M5 5l1.700 1.700M17.300 17.300 19 19M5 19l1.700-1.700M17.300 6.700 19 5"/>',
-      sunset: '<path d="M6.500 17a5.500 5.500 0 0 1 11 0M2 17h20M6 21h12M12 3v5M4.500 8.500 6 10M19.500 8.500 18 10"/>', moon: '<path d="M20 14.500A8.500 8.500 0 0 1 9.500 4a8.500 8.500 0 1 0 10.500 10.500z"/>',
-      anchor: '<circle cx="12" cy="5" r="2.500"/><path d="M12 7.500V21M8 11h8M4 13c0 5 4 8 8 8s8-3 8-8"/>', menu: '<path d="M4 6h16M4 12h16M4 18h16"/>', close: '<path d="M5 5l14 14M19 5 5 19"/>',
-      help: '<circle cx="12" cy="12" r="9.500"/><path d="M9 9.500a3 3 0 1 1 4 2.800c-.8.300-1 .8-1 1.700M12 17.200v.1"/>', back: '<path d="M14 5l-7 7 7 7M7 12h13"/>', lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'
+      pencil: '<path d="M4 20l1-4L16.500 4.500l3 3L8 19z"/>',
+      help: '<circle cx="12" cy="12" r="9.500"/><path d="M9 9.500a3 3 0 1 1 4 2.800c-.8.300-1 .8-1 1.700M12 17.200v.1"/>',
+      back: '<path d="M14 5l-7 7 7 7M7 12h13"/>'
     };
-    const ic = (n) => `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
+    const IC_PNG = { anchor: 1, menu: 1, lock: 1, time: 1, helm: 1, close: 1, settings: 1 }; // 그림이 있는 아이콘
+    const ic = (n) => IC_PNG[n] ? `<img class="ic" src="./icon/icon_${n}.png" alt="">` : `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
     document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
 
     function expandCandidates(paths) {
@@ -420,6 +419,7 @@
         this.ready = false;
         this.bgmOn = true;
         this.sfxOn = true;
+        this.bgmVol = this.sfxVol = 70; // 설정 창의 소리 크기 (0~100). 70이 기본 크기
         this.oceanGain = null;
         this.motorOsc = null;
         this.motorGain = null;
@@ -439,6 +439,7 @@
           const AC = window.AudioContext || window.webkitAudioContext;
           this.ctx = new AC();
           this.ready = true;
+          this.out = this.ctx.createGain(); this.out.gain.value = this.sfxVol / 70; this.out.connect(this.ctx.destination); // 효과음 전체의 크기
           this.setupAmbience();
           this.setupBgmTracks();
           this.loadSfx();
@@ -459,7 +460,7 @@
         lp.type = 'lowpass'; lp.frequency.value = 310;
         this.oceanGain = this.ctx.createGain();
         this.oceanGain.gain.value = this.sfxOn ? 0.036 : 0;
-        noise.connect(lp); lp.connect(this.oceanGain); this.oceanGain.connect(this.ctx.destination);
+        noise.connect(lp); lp.connect(this.oceanGain); this.oceanGain.connect(this.out);
         noise.start();
 
         // Boat Motor Hum
@@ -470,7 +471,7 @@
         mf.type = 'lowpass'; mf.frequency.value = 145;
         this.motorGain = this.ctx.createGain();
         this.motorGain.gain.value = 0;
-        this.motorOsc.connect(mf); mf.connect(this.motorGain); this.motorGain.connect(this.ctx.destination);
+        this.motorOsc.connect(mf); mf.connect(this.motorGain); this.motorGain.connect(this.out);
         this.motorOsc.start();
       }
 
@@ -503,13 +504,20 @@
         Object.entries(this.bgmTracks).forEach(([k, track]) => {
           if (!track || track._unavailable) return;
           if (k === key && this.bgmOn) {
-            track.volume = 0.38;
+            track.volume = 0.38 * this.bgmVol / 70;
             track.play().catch(() => {});
           } else {
             track.pause();
             track.volume = 0;
           }
         });
+      }
+
+      setVol(bgm, sfx) {
+        this.bgmVol = bgm; this.sfxVol = sfx;
+        const t = this.bgmTracks[this.currentBgmKey];
+        if (t && !t.paused) t.volume = 0.38 * bgm / 70;
+        if (this.out) this.out.gain.setTargetAtTime(sfx / 70, this.ctx.currentTime, 0.03);
       }
 
       toggleBgm() {
@@ -547,7 +555,7 @@
         o.type = type; o.frequency.setValueAtTime(f, now);
         if (slide) o.frequency.exponentialRampToValueAtTime(slide, now + dur);
         g.gain.setValueAtTime(vol, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-        o.connect(g); g.connect(this.ctx.destination);
+        o.connect(g); g.connect(this.out);
         o.start(now); o.stop(now + dur);
       }
       // 스킬 효과음: audio 폴더의 sfx_이름.mp3. 같은 이름의 파일로 바꾸면 소리가 교체됨
@@ -573,11 +581,11 @@
         const src = this.ctx.createBufferSource(), g = this.ctx.createGain();
         src.buffer = buf; src.playbackRate.value = 0.95 + Math.random() * 0.1;
         g.gain.value = vol;
-        src.connect(g); g.connect(this.ctx.destination); src.start();
+        src.connect(g); g.connect(this.out); src.start();
       }
       playJump() { this.play('jump', 0.85, () => this.tone(180, 0.24, 'triangle', 0.13, 62)); }
       playWhip(hit) { this.play('whip', hit ? 1 : 0.4, () => this.tone(1200, 0.06, 'sawtooth', 0.10, 300)); }
-      playThunder(v = 1) { this.play('thunder', 0.75 * v, () => this.tone(70, 1.1, 'sawtooth', 0.10 * v, 32)); }
+      playThunder(v = 1) { this.play('thunder', 0.26 * v, () => this.tone(70, 1.1, 'sawtooth', 0.04 * v, 32)); }
       // 비와 바람: 잡음 하나를 걸러서 세기만 바꿈
       updateWeather(rain, wind, k = 1) {
         if (!this.ready || !this.ctx) return;
@@ -585,7 +593,7 @@
           const c = this.ctx, len = c.sampleRate * 3, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
           for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
           const src = c.createBufferSource(); src.buffer = buf; src.loop = true;
-          const mk = (type, f, q) => { const fl = c.createBiquadFilter(), g = c.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(c.destination); return { fl, g }; };
+          const mk = (type, f, q) => { const fl = c.createBiquadFilter(), g = c.createGain(); fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = 0; src.connect(fl); fl.connect(g); g.connect(this.out); return { fl, g }; };
           this.wx = { rain: mk('highpass', 2600, 0.3), wind: mk('bandpass', 420, 1.1) }; src.start();
         }
         const now = this.ctx.currentTime, on = this.sfxOn ? k : 0, gust = 0.7 + 0.3 * Math.sin(now * 0.7) * Math.sin(now * 0.31);
@@ -593,7 +601,7 @@
         this.wx.wind.g.gain.setTargetAtTime(0.060 * wind * gust * on, now, 0.4);
         this.wx.wind.fl.frequency.setTargetAtTime(300 + 320 * gust * wind, now, 0.5);
       }
-      playRoar() { this.play('roar', 0.95, () => this.tone(120, 0.7, 'sawtooth', 0.16, 48)); }
+      playRoar() { this.play('roar', 0.36, () => this.tone(120, 0.7, 'sawtooth', 0.06, 48)); }
       playCrit() {
         const now = performance.now();
         if (now - (this.lastCrit || 0) < 110) return;
@@ -777,7 +785,7 @@
       sizeVersion: 2,
       tutorialVer: 0,
       legendCaught: 0,
-      gfx: 'high', noFlash: false,
+      gfx: 'high', noFlash: false, vol: [70, 70],
       devMode: false
     };
 
@@ -1189,13 +1197,9 @@
 
     // Seagulls
     const seagulls = [];
-    const gullMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-    for (let i = 0; i < 6; i++) {
-      const gg = new THREE.Group();
-      const wL = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.35), gullMat); wL.position.x = -0.55;
-      const wR = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.08, 0.35), gullMat); wR.position.x = 0.55;
-      gg.add(wL, wR); scene.add(gg);
-      seagulls.push({ group: gg, wL, wR, cx: (Math.random() - 0.5) * 120, cz: (Math.random() - 0.5) * 180, r: 18 + Math.random() * 20, h: 16 + Math.random() * 8, a: Math.random() * 6.28, s: 0.5 + Math.random() * 0.3 });
+    for (let i = 0; i < 7; i++) {
+      const gg = world.makeGull(); gg.rotation.order = 'YXZ'; scene.add(gg);
+      seagulls.push({ group: gg, cx: (Math.random() - 0.5) * 120, cz: (Math.random() - 0.5) * 180, r: 20 + Math.random() * 24, h: 14 + Math.random() * 9, a: Math.random() * 6.28, s: 0.26 + Math.random() * 0.16, f: Math.random() * 6.28 });
     }
 
     // 3D Boat + Seated Captain
@@ -3107,7 +3111,7 @@
       }).join('');
       const sum = [['공격력', getRodPowerById(getEquipped('rods').id).toLocaleString()], ['공격속도', `초당 ${reel.aspd}회`], ['감는 힘', reel.pull], ['장비력', getGearPower().toLocaleString()], ['치명타', `${+(fxr.critRate * 100).toFixed(1)}% · ${fxr.critDmg}배`], ['텐션', `${line.tension}%`], ['줄 길이', `${line.maxDist}m`]];
       const cards = gearEntries(gearPage).map(e => `<button class="gcard card ${e.on ? 'sel' : ''}" ${e.own ? `onclick="${e.act}"` : 'disabled'}>${e.thumb}
-        ${e.on ? '<span class="tag">장착 중</span>' : e.own ? '' : '<span class="tag lock">미보유</span>'}<div class="nm">${e.name}</div>${e.stats}</button>`).join('');
+        ${e.on ? '<span class="tag">장착 중</span>' : e.own ? '' : `<span class="tag lock">${ic('lock')}미보유</span>`}<div class="nm">${e.name}</div>${e.stats}</button>`).join('');
       return `<div class="gear"><div class="gear-side">${side}</div><div class="gear-main"><div class="card sumbar">${sum.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div><div class="gear-grid">${cards}</div>${FX_TEXT[gearPage] ? `<div class="card fxbox"><div class="sec">장착한 ${GEAR_PAGES[gearPage]}의 강화 특수효과</div><div class="fxgrid">${gearFxHtml(gearPage, isBroken(gearPage, state.equipped[gearPage]) ? 0 : getEnhanceLv(gearPage, state.equipped[gearPage]), true)}</div></div>` : ''}</div></div>`;
     }
     window._gearPage = p => { gearPage = p; renderModalBody(); };
@@ -3368,8 +3372,7 @@
       audio.init();
       currentTimeIdx = (currentTimeIdx + 1) % TIME_PRESETS.length;
       const tp = TIME_PRESETS[currentTimeIdx];
-      const tSlot = document.getElementById('dock-time-icon');
-      if (tSlot) tSlot.innerHTML = ic(['sun', 'sunset', 'moon'][currentTimeIdx]);
+      document.getElementById('dock-time-label').textContent = tp.label;
       document.getElementById('label-sail-time').textContent = tp.label;
       showToast(`${tp.label} 시간대로 바뀝니다.`);
     }
@@ -3383,6 +3386,19 @@
       const m = document.getElementById('audio-modal');
       m.classList.remove('hidden');
     }
+
+    // 소리 크기 막대: 움직이는 동안 바로 들리고, 놓으면 저장
+    const volBars = ['vol-bgm', 'vol-sfx'].map(id => document.getElementById(id));
+    function showVol() { volBars.forEach(b => { b.style.setProperty('--v', b.value + '%'); b.nextElementSibling.textContent = b.value; }); }
+    function applyVol() {
+      const ok = Array.isArray(state.vol) && state.vol.length === 2 && state.vol.every(v => v >= 0 && v <= 100);
+      if (!ok) state.vol = [70, 70];
+      volBars.forEach((b, i) => { b.value = state.vol[i]; }); showVol(); audio.setVol(...state.vol);
+    }
+    volBars.forEach((b, i) => {
+      b.addEventListener('input', () => { state.vol[i] = +b.value; showVol(); audio.setVol(...state.vol); });
+      b.addEventListener('change', () => { saveState(); if (i) audio.playSplash(); });
+    });
 
     // 그래픽 품질: 직접 고르지 않았으면 화면이 계속 끊길 때 한 단계씩 자동으로 낮춤
     function setGfx(key, manual) {
@@ -3644,9 +3660,11 @@
       for (const g of seagulls) {
         g.a += g.s * dt;
         g.group.position.set(g.cx + Math.cos(g.a) * g.r, g.h + Math.sin(elapsed * 2 + g.a) * 0.8, g.cz + Math.sin(g.a) * g.r);
-        g.group.rotation.y = -g.a;
-        g.group.visible = weather.wind < 0.8;
-        const fl = Math.sin(elapsed * 8 + g.a) * 0.45; g.wL.rotation.z = fl; g.wR.rotation.z = -fl;
+        g.group.rotation.set(0.06, Math.PI - g.a, -0.24); // 도는 안쪽으로 몸을 기울임
+        g.group.visible = weather.wind < 0.8 && world.gullReady();
+        // 몇 번 날갯짓한 뒤 날개를 펴고 미끄러짐
+        const beat = Math.max(0, Math.min(1, Math.sin(elapsed * 0.55 + g.f * 3) * 1.8 + 0.7)); g.f += dt * (2.2 + 5.2 * beat);
+        g.group.material.uniforms.flap.value = g.f; g.group.material.uniforms.beat.value = 0.10 + 0.90 * beat;
       }
 
       updateFishing(dt);
@@ -4698,6 +4716,7 @@
       rebuildBoatMesh();
       rebuildCaptainOnBoat();
       rebuildRodGLB();
+      applyVol();
       world.setQuality(state.gfx, sunLight);
       buildMapEnvironment(state.currentMapId);
       if (state.devMode) {

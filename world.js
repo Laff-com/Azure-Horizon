@@ -22,13 +22,16 @@ const REGIONS = {
 // 무늬별 밝기 맞춤. rock: [배율 r,g,b]  ground: [파일, 배율, 채도, 평균 초록값]
 const ROCK_TEX = { rock: [4.25, 4.05, 3.85], cliff: [4.5, 4.7, 5.2], storm: [4.6, 4.7, 4.9], lava: [5.6, 5.4, 5.4], ice: [1.5, 1.45, 1.42] };
 const GROUND_TEX = { grass: ['grass', 1, 1, 0.30], meadow: ['meadow', 1.75, 1, 0.15], sand: ['sand', 1.4, 1, 0.574], ash: ['sand', 0.8, 0.12, 0.574], snow: ['sand', 1.45, 0, 0.574] };
-// 그림 식물: h=높이  shade=그림자만 드리울 모델  flat=물 위에 눕힘(반지름)
-const PLANTS = { tree: { h: 8.4, shade: 'tree' }, pine: { h: 9.6, shade: 'pine' }, snowpine: { h: 9.2, shade: 'pine' }, palm: { h: 9.4, shade: 'palm' }, reed: { h: 3.6 }, coral: { h: 4.0 }, lily: { flat: 3.4 } };
 // 따로 파일로 둔 모델. k=크기 y=높이 옮김 gain=밝기  tex: 함께 쓰는 그림  glow: 밤에 빛나는 곳
 //   ship·wreck·lighthouse 는 Meshy(CC BY 4.0)로 만든 모델 → 설정 창의 출처 표시를 지우지 말 것
 const EXTRA = {
   lighthouse: { k: 7.4, y: 7.0, gain: 1.9, glow: 1 }, ship: { k: 8.95, y: 4.75, gain: 1.55 }, wreck: { k: 9.6, y: 1.9, gain: 2.2 },
-  hut: { k: 1, y: 0, gain: 1.9, tex: 'harbor', glow: 2 }, buoy: { k: 0.76, y: 0.12, gain: 2.4, tex: 'harbor' }
+  hut: { k: 1, y: 0, gain: 1.9, tex: 'tex/tex_harbor.jpg', glow: 2 }, buoy: { k: 0.76, y: 0.12, gain: 2.4, tex: 'tex/tex_harbor.jpg' },
+  pillar: { k: 1, y: 0, gain: 1.9, tex: 'tex/tex_ruin.jpg', glow: 3 }, pillar_b: { k: 1, y: 0, gain: 1.9, tex: 'tex/tex_ruin.jpg', glow: 3 },
+  // 식물. leaf: 투명한 잎이 있는 모델  sway: 바람에 흔들리는 정도  hues: 색을 돌려 쓸 수 있음
+  tree: { k: 1, y: 0, gain: 2.9, tex: 'plant/plant_tree.png', leaf: 1, sway: 1 }, pine: { k: 1, y: 0, gain: 3.0, tex: 'plant/plant_pine.png', leaf: 1, sway: 0.7 }, snowpine: { k: 1, y: 0, gain: 1.8, tex: 'plant/plant_snowpine.png', leaf: 1, sway: 0.5 },
+  palm: { k: 1.05, y: 0, gain: 2.1, tex: 'plant/plant_palm.png', leaf: 1, sway: 1.6 }, reed: { k: 1, y: 0, gain: 2.1, tex: 'plant/plant_reed.png', leaf: 1, sway: 5 }, coral: { k: 1.25, y: 0, gain: 2.3, tex: 'plant/plant_coral.jpg', hues: 1 },
+  lily: { k: 0.95, y: 0.12, gain: 1.8, tex: 'plant/plant_lily.png', leaf: 1 }
 };
 // 품질 단계: px=화면 해상도 배율 상한, shadow=그림자 지도 크기(0=끔), drops=비·눈 양
 export const QUALITY = {
@@ -257,11 +260,11 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
 
   // ---------------- 가까운 3D 모델 ----------------
   // world.glb 안의 모델을 이름으로 꺼내 씀. 같은 모델은 한 번에 그려서(인스턴스) 가볍게 처리
-  const GLOW = { pier_lamp: 0xffd68a, buoy_lamp: 0xffe27a, pillar_rune: 0x6af0ff };
+  const GLOW = { pier_lamp: 0xffd68a, buoy_lamp: 0xffe27a };
   const ROCKY = /^(cliff|shelf|isle_top|basalt)/;
-  const TWO_SIDED = /palm|pine/;
+
   const paint = {}; const paintOf = name => paint[name] ||= GLOW[name] ? new THREE.MeshBasicMaterial({ color: GLOW[name] })
-    : new THREE.MeshLambertMaterial({ vertexColors: true, side: TWO_SIDED.test(name) ? THREE.DoubleSide : THREE.FrontSide });
+    : new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.FrontSide });
   // 배경 그림에서 뽑은 무늬(tex 폴더)를 입힌 재질. 모델의 꼭짓점 알파값이 표면 종류를 알려 줌
   const TEX = {}, texCache = {}; const blank = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); blank.needsUpdate = true;
   const PU = { rockK: { value: new THREE.Vector3(1, 1, 1) }, groundK: { value: new THREE.Vector3(1, 1, 0.3) }, turf: { value: new THREE.Color(0xffffff) }, shore: { value: 1.3 }, cover: { value: 0 }, lavaK: { value: 0 } };
@@ -321,34 +324,54 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     else console.warn('models/world.glb를 찾지 못해 단순한 모양으로 대신합니다.'); });
   // 모델 파일이 없을 때 쓰는 단순한 모양 (섬과 부두는 꼭 보여야 하므로)
   const shelfGeo = () => new THREE.CylinderGeometry(0.9, 1.02, 0.4, 14).translate(0, 0.1, 0), coneGeo = (r, h) => () => new THREE.ConeGeometry(r, h, 7).translate(0, h / 2 - 1, 0);
-  const plain = { shelf_a: shelfGeo, shelf_b: shelfGeo, shelf_harbor: shelfGeo, cliff_a: coneGeo(3, 12), cliff_b: coneGeo(3.3, 9), cliff_c: coneGeo(3.4, 3.4), basalt: coneGeo(3, 9), pillar: () => new THREE.CylinderGeometry(1.2, 1.5, 13, 12).translate(0, 6.5, 0),
+  const plain = { shelf_a: shelfGeo, shelf_b: shelfGeo, shelf_harbor: shelfGeo, cliff_a: coneGeo(3, 12), cliff_b: coneGeo(3.3, 9), cliff_c: coneGeo(3.4, 3.4), basalt: coneGeo(3, 9), pillar: () => new THREE.CylinderGeometry(1.2, 1.5, 13, 12).translate(0, 6.5, 0), tree: coneGeo(2.6, 8), pine: coneGeo(2.2, 9), snowpine: coneGeo(2.2, 9), palm: coneGeo(1.6, 8), coral: coneGeo(1.2, 2.6),
     pier: () => new THREE.BoxGeometry(6.6, 0.3, 15).translate(0, 1.4, -14),
     lighthouse: () => new THREE.CylinderGeometry(1.6, 2.6, 12, 10).translate(0, 6, 0), hut: () => new THREE.BoxGeometry(4.6, 4, 3.8).translate(0, 2, 0), buoy: () => new THREE.ConeGeometry(1.4, 4, 8).translate(0, 1.5, 0), ship: () => new THREE.BoxGeometry(16, 3, 4.6).translate(0, 1.4, 0), wreck: () => new THREE.BoxGeometry(15, 3, 5).translate(0, 1, 0) };
-  const geoOf = name => { if (models[name]) return models[name]; if (!plain[name]) return null; const p0 = plain[name](), g = p0.index ? p0.toNonIndexed() : p0; g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4).map((_, i) => i % 4 === 3 ? (ROCKY.test(name) ? 0 : 1) : 0.8), 4)); return models[name] = g; };
+  const geoOf = name => { if (models[name]) return models[name]; if (!plain[name]) return null; const p0 = plain[name](), g = p0.index ? p0.toNonIndexed() : p0; g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4).map((_, i) => i % 4 === 3 ? (ROCKY.test(name) ? 0 : 1) : /tree|pine|palm/.test(name) ? [0.10, 0.17, 0.07][i % 4] : name === 'coral' ? [0.7, 0.25, 0.2][i % 4] : 0.8), 4)); return models[name] = g; };
   const _o = new THREE.Object3D(), _c = new THREE.Color();
-  function place(items, token) {
+  function place(items) {
     const by = {}; for (const it of items) (by[it.name] ||= []).push(it);
-    for (const n in PLANTS) if (by[n]) { placePlants(n, by[n], token); delete by[n]; }
     for (const [name, list] of Object.entries(by)) placeMesh(name, list);
   }
   // 그림이 입혀진 모델(EXTRA): 처음 쓸 때 한 번만 불러와 크기를 맞춰 둠. 파일이 없으면 단순한 모양으로 대신
-  const extra = {};
+  const extra = {}, texLoads = {};
+  const HUE = 'vec3 hue(vec3 c, float a){ vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c*o + cross(k,c)*s + k*dot(k,c)*(1.-o), 0.); }';
   function loadExtra(name) {
     const D = EXTRA[name]; if (extra[name]) return extra[name];
-    const pic = D.tex ? new Promise(ok => texCache[D.tex] ? ok(texCache[D.tex]) : loadTexture(`./tex/tex_${D.tex}.jpg`, t => { if (t) { t.premultiplyAlpha = false; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; texCache[D.tex] = t; } ok(t); })) : null;
+    const pic = D.tex ? texLoads[D.tex] ||= new Promise(ok => loadTexture('./' + D.tex, t => { if (t) { t.premultiplyAlpha = false; t.flipY = false; t.colorSpace = THREE.SRGBColorSpace; t.needsUpdate = true; } ok(t); })) : null;
     return extra[name] = Promise.all([getGLB(`./models/${name}.glb`), pic]).then(([g, t]) => {
       let src = null; g?.scene.traverse(o => { if (o.isMesh) src = o; }); const map = t || src?.material.map; if (!src || !map) return null;
       const geo = src.geometry.clone(), p = geo.attributes.position; for (let i = 0; i < p.count; i++) p.setXYZ(i, p.getX(i) * D.k, p.getY(i) * D.k + D.y, p.getZ(i) * D.k); p.needsUpdate = true; geo.boundingBox = geo.boundingSphere = null;
-      map.anisotropy = 4; const mat = new THREE.MeshLambertMaterial({ map, vertexColors: !!geo.attributes.color, side: THREE.DoubleSide }); mat.defines = { GLOWAT: D.glow || 0 };
-      mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { dayTint: U.tint, lampK: U.lampK });
-        sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vL;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvL = transformed;');
-        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vL; uniform vec3 dayTint; uniform float lampK;')
+      map.anisotropy = 4; const mat = new THREE.MeshLambertMaterial({ map, vertexColors: !!geo.attributes.color, side: THREE.DoubleSide, alphaTest: D.leaf ? 0.36 : 0 }); mat.defines = { GLOWAT: D.glow || 0, LEAF: D.leaf || 0, HUES: D.hues || 0 };
+      mat.onBeforeCompile = sh => { Object.assign(sh.uniforms, { dayTint: U.tint, lampK: U.lampK, uT: U.t, uChop: U.chop, sway: { value: D.sway || 0 } });
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+          varying vec3 vL; uniform float uT, uChop, sway; varying float vHue;
+          #if HUES
+            attribute float aHue;
+          #endif`).replace('#include <begin_vertex>', `#include <begin_vertex>
+          vL = transformed; vHue = 0.;
+          #if HUES
+            vHue = aHue;
+          #endif
+          if (sway > 0.) { float hg = max(transformed.y, 0.), ph = 0.;     // 바람: 위로 갈수록 크게, 잎끝은 잘게
+            #ifdef USE_INSTANCING
+              ph = instanceMatrix[3].x*.21 + instanceMatrix[3].z*.17;
+            #endif
+            float g = 1.+1.7*min(uChop,1.6); transformed.xz += sway*g*hg*hg*.00062*vec2(sin(uT*1.25+ph)+.45*min(uChop,1.6), cos(uT*1.05+ph*1.3));
+            transformed += sway*g*.010*min(hg*.4,1.)*vec3(sin(uT*3.1+position.x*2.3+position.z*3.1+ph), sin(uT*2.6+position.z*2.7+ph)*.7, cos(uT*2.9+position.y*2.1+ph)); }`);
+        sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vL; varying float vHue; uniform vec3 dayTint; uniform float lampK, uT; ${HUE}`)
+          .replace('#include <normal_fragment_begin>', '#if LEAF\nvec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;\n#else\n#include <normal_fragment_begin>\n#endif')
           .replace('#include <map_fragment>', `#include <map_fragment>
             vec3 glowV = vec3(0.); float lm = dot(sampledDiffuseColor.rgb, vec3(.3,.6,.1));
             #if GLOWAT == 1                        // 등대: 유리칸
               if (vL.y > ${(0.47 * 7.4 + 7.0).toFixed(2)} && vL.y < ${(0.705 * 7.4 + 7.0).toFixed(2)} && length(vL.xz) < 1.5) glowV = vec3(1.25,.92,.46)*smoothstep(.16,.42,lm)*lampK*1.15;
+            #elif GLOWAT == 3                      // 돌기둥: 새겨진 룬만 청록색으로 숨 쉬듯 빛남
+              float cy = min(sampledDiffuseColor.g, sampledDiffuseColor.b) - sampledDiffuseColor.r; glowV = vec3(.22,1.05,.98)*smoothstep(.13,.36,cy)*(.72+.28*sin(uT*1.3+vL.y*.7));
             #elif GLOWAT == 2                      // 오두막: 창유리
               if (vMapUv.x > .308 && vMapUv.x < .381 && vMapUv.y > .055 && vMapUv.y < .170) glowV = vec3(1.2,.70,.26)*smoothstep(1.0,1.35,sampledDiffuseColor.b/max(sampledDiffuseColor.r,.002))*lampK*1.2;
+            #endif
+            #if HUES
+              diffuseColor.rgb = hue(diffuseColor.rgb, vHue); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(.3,.5,.2))), .55*min(abs(vHue)*1.6, 1.));
             #endif`)
           .replace('#include <opaque_fragment>', 'outgoingLight = mix(outgoingLight, diffuseColor.rgb*dayTint*vec3(.60,.67,.78), .38) + glowV;\n#include <opaque_fragment>'); };
       return { geo, mat };
@@ -360,45 +383,11 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   }
   function addMesh(name, list, geo, own) {
       if (!geo) return;
+      if (own && EXTRA[name].hues) { geo = geo.clone(); geo.setAttribute('aHue', new THREE.InstancedBufferAttribute(Float32Array.from(list, it => it.hue || 0), 1)); }
       const m = new THREE.InstancedMesh(geo, own || (GLOW[name] ? paintOf(name) : paintedMaterial()), list.length); m.castShadow = m.receiveShadow = !GLOW[name];
-      list.forEach((it, i) => { setMatrix(m, i, it, 0); m.setColorAt(i, _c.set(GLOW[name] ? 0xffffff : it.tint ?? 0xffffff).multiplyScalar(GLOW[name] ? 1 : ROCKY.test(name) || name === 'crystal' ? 1 : own ? EXTRA[name].gain : 1.6)); if (it.float) movers.push([m, i, it]); });
+      list.forEach((it, i) => { setMatrix(m, i, it, 0); m.setColorAt(i, _c.set(GLOW[name] ? 0xffffff : it.tint ?? 0xffffff).multiplyScalar(GLOW[name] ? 1 : ROCKY.test(name) || name === 'crystal' ? 1 : (own ? EXTRA[name].gain : 1.6) * (it.lit || 1))); if (it.float) movers.push([m, i, it]); });
       if (list.some(it => it.float)) m.frustumCulled = false;
       m.userData.kind = name; m.instanceColor.needsUpdate = true; near.add(m);
-  }
-  // ---------------- 그림 식물 ----------------
-  // 늘 카메라를 향해 서는 그림. 그림자는 같은 자리의 단순한 3D 나무가 대신 드리움
-  const plantTex = {}, plantGeo = new THREE.PlaneGeometry(1, 1).translate(0, 0.5, 0), casterMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
-  const HUE = 'vec3 hue(vec3 c, float a){ vec3 k = vec3(.57735); float s = sin(a), o = cos(a); return max(c*o + cross(k,c)*s + k*dot(k,c)*(1.-o), 0.); }';
-  function plantMaterial(tex, flat) {
-    const uniforms = { ...U, map: { value: tex } };
-    if (flat) return new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms, vertexShader: decalVS, fragmentShader: `uniform vec3 hor, tint; uniform float dens; uniform sampler2D map; varying vec2 u; varying vec3 w;
-      void main(){ vec4 k = texture2D(map, u*.5+.5); if (k.a < .02) discard; vec3 c = pow(k.rgb/k.a, vec3(2.2))*tint*1.05; vec3 q = cameraPosition-w; gl_FragColor = vec4(mix(hor, c, exp(-dens*dens*dot(q,q))), k.a);
-      #include <colorspace_fragment>
-      }` });
-    return new THREE.ShaderMaterial({ side: THREE.DoubleSide, alphaToCoverage: true, uniforms,
-      vertexShader: `${WAVE} attribute vec4 inf; varying vec2 u; varying vec3 w; varying vec4 vi; void main(){
-        vec3 o = instanceMatrix[3].xyz; vec2 s = vec2(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz)); vec3 d = cameraPosition-o, r = normalize(vec3(d.z, 0., -d.x));
-        float bend = sin(t*1.5+inf.w)*(.012+.030*min(chop,1.6)) + .05*min(chop,1.6);
-        vec3 p = o + r*(position.x*s.x + bend*position.y*position.y*s.y) + vec3(0.,1.,0.)*position.y*s.y; u = vec2(inf.x > 0. ? uv.x : 1.-uv.x, uv.y); vi = inf; w = p; gl_Position = projectionMatrix*viewMatrix*vec4(p,1.); }`,
-      fragmentShader: `uniform vec3 hor, tint, flashC; uniform float dens, uFlash; uniform sampler2D map; varying vec2 u; varying vec3 w; varying vec4 vi; ${HUE}
-        void main(){ vec4 k = texture2D(map, u, -.6); if (k.a < .08) discard; vec3 c = pow(k.rgb/k.a, vec3(2.2));
-          c = mix(c, hue(c, vi.y), smoothstep(.10,.42, (c.r-max(c.g,c.b))/max(c.r,.02))) * tint * vi.z * mix(.98, 1.34, smoothstep(0.,.55,u.y));
-          vec3 q = cameraPosition-w; c = mix(hor, c + flashC*uFlash*.15, exp(-dens*dens*dot(q,q)));
-          gl_FragColor = vec4(c, clamp((k.a-.42)/max(fwidth(k.a),.02)+.5, 0., 1.)); if (gl_FragColor.a < .05) discard;
-          #include <colorspace_fragment>
-        }` });
-  }
-  function placePlants(name, list, token) {
-    const D = PLANTS[name];
-    const build = tex => { if (token !== buildId) return;
-      if (!tex) { if (D.shade && models[D.shade]) placeMesh(D.shade, list); return; }
-      const asp = tex.image.width / tex.image.height, mat = plantMaterial(tex, D.flat), m = new THREE.InstancedMesh(D.flat ? ringGeo : plantGeo.clone(), mat, list.length), inf = new Float32Array(list.length * 4);
-      list.forEach((it, i) => { const s = it.s || 1; _o.position.set(it.x, it.y || 0, it.z); _o.rotation.set(0, D.flat ? it.ry || 0 : 0, 0); D.flat ? _o.scale.set(D.flat * s, 1, D.flat * s) : _o.scale.set(D.h * asp * s, D.h * s, 1); _o.updateMatrix(); m.setMatrixAt(i, _o.matrix);
-        inf.set([Math.sin(it.x * 7 + it.z) > 0 ? 1 : -1, it.hue || 0, it.lit || 1, it.x * 0.7 + it.z], i * 4); });
-      if (!D.flat) m.geometry.setAttribute('inf', new THREE.InstancedBufferAttribute(inf, 4)); else m.renderOrder = 2;
-      m.frustumCulled = false; near.add(m);
-      if (D.shade && models[D.shade]) { const c = new THREE.InstancedMesh(models[D.shade], casterMat, list.length); list.forEach((it, i) => setMatrix(c, i, { ...it, s: (it.s || 1) * 1.05 }, 0)); c.castShadow = true; near.add(c); } };
-    if (plantTex[name]) build(plantTex[name]); else loadTexture(`./plant/plant_${name}.png`, t => { if (t) plantTex[name] = t; build(t); });
   }
   function setMatrix(m, i, it, t) {
     _o.position.set(it.x, it.y || 0, it.z); _o.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ'); _o.scale.set(it.s || 1, it.sy || it.s || 1, it.s || 1);
@@ -413,7 +402,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     near.children.forEach(m => m.isInstancedMesh && m.dispose()); near.clear(); movers = []; foamList = []; beams = [];
     buildBackdrop(cfg.id, R, hw, hh, token); dressRegion(R);
     if (!fishAsked) { fishAsked = true; loadTexture('./fish/fish_shadow.png', t => { fishTex.value = t; }); }
-    const put = (name, x, z, o = {}) => { items.push({ name, x, z, ...o }); const w = { buoy: 'buoy_lamp', pillar: 'pillar_rune', pier_props: 'pier_lamp' }[name]; if (w) items.push({ name: w, x, z, ...o, tint: undefined }); };
+    const put = (name, x, z, o = {}) => { items.push({ name, x, z, ...o }); const w = { buoy: 'buoy_lamp', pier_props: 'pier_lamp' }[name]; if (w) items.push({ name: w, x, z, ...o, tint: undefined }); };
     const R2 = (a, b) => a + rnd() * (b - a);
     // 비어 있는 자리인지: 포인트 · 섬 · 부두 앞 · 가운데 뱃길은 비워 둠
     const free = (x, z, r) => Math.abs(x) > r + 7 && Math.abs(x) < hw + 40 && spots.every(s => Math.hypot(s.x - x, s.z - z) > spotR + r + 2) && islands.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && solids.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && Math.hypot(x, z - bounds.southZ + 14) > r + 26;
@@ -449,17 +438,17 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     // 물 위의 소품과 암초
     const scatter = (n, r, fn, inner = 0) => { for (let i = 0, tries = 0; i < n && tries < n * 14; tries++) { const x = R2(-hw - 10, hw + 10), z = R2(-hh, bounds.southZ - 26), side = Math.sign(x) || 1; if (Math.abs(x) < inner || !free(x, z, r)) continue; fn(x, z, side, i); i++; } };
     const area = hw * hh / 1000, reef = (n, lo, hi, ...names) => scatter(n, hi * 3.2, (x, z) => { const s = R2(lo, hi); put(names.length ? pick(...names) : pick('cliff_a', 'cliff_b'), x, z, { s, ry: R2(0, 6.28), rz: R2(-0.08, 0.08), y: -0.8 * s, tint: rockTint() }); solid(x, z, s * 3.1); });
-    if (cfg.id === 'lake') { scatter(16, 3, (x, z) => put('lily', x, z, { s: R2(0.8, 1.3), ry: R2(0, 6) })); scatter(12, 2, (x, z) => put('reed', x, z, { y: -0.25, s: R2(0.8, 1.35), lit: R2(0.9, 1.1) }), hw * 0.55); reef(4, 0.7, 1.1, 'cliff_c'); }
-    if (cfg.id === 'river') { reef(9, 1.0, 1.9); reef(6, 0.8, 1.3, 'cliff_c'); scatter(8, 2, (x, z) => put('reed', x, z, { y: -0.25, s: R2(0.8, 1.35), lit: R2(0.9, 1.1) }), hw * 0.6); }
-    if (cfg.id === 'coral') { scatter(26, 4, (x, z, sd, i) => put('coral', x, z, { y: -1.1, s: R2(0.8, 1.35), hue: [0, -1.25, 0.75, -0.55][i % 4], lit: R2(0.95, 1.15) })); reef(5, 0.8, 1.2, 'cliff_c'); scatter(4, 3, (x, z, sd, i) => put('buoy', x, z, { float: 1, s: 0.9, tint: i % 2 ? 0xffc23d : 0xe0523f })); }
+    if (cfg.id === 'lake') { scatter(16, 3, (x, z) => put('lily', x, z, { s: R2(0.8, 1.25), ry: R2(0, 6), float: 0.35 })); scatter(12, 2, (x, z) => put('reed', x, z, { y: -0.25, ry: R2(0, 6), s: R2(0.8, 1.35), lit: R2(0.9, 1.1) }), hw * 0.55); reef(4, 0.7, 1.1, 'cliff_c'); }
+    if (cfg.id === 'river') { reef(9, 1.0, 1.9); reef(6, 0.8, 1.3, 'cliff_c'); scatter(8, 2, (x, z) => put('reed', x, z, { y: -0.25, ry: R2(0, 6), s: R2(0.8, 1.35), lit: R2(0.9, 1.1) }), hw * 0.6); }
+    if (cfg.id === 'coral') { scatter(26, 4, (x, z, sd, i) => put('coral', x, z, { y: -1.0, s: R2(0.8, 1.3), ry: R2(0, 6), hue: [0, -0.62, 0.62, -0.28][i % 4], lit: R2(0.95, 1.15) })); reef(5, 0.8, 1.2, 'cliff_c'); scatter(4, 3, (x, z, sd, i) => put('buoy', x, z, { float: 1, s: 0.9, tint: i % 2 ? 0xffc23d : 0xe0523f })); }
     if (cfg.id === 'cobalt') { for (let i = 0; i < 12; i++) { const sd = i % 2 ? 1 : -1, z = bounds.southZ - 40 - Math.floor(i / 2) * (hh * 0.30), x = sd * (15 + (i % 3) * 3); if (free(x, z, 2)) put('buoy', x, z, { float: 1, s: 1.15, tint: sd > 0 ? 0xe04a38 : 0xffc130 }); }
       scatter(4, 14, (x, z, sd, i) => { put('ship', x, z, { float: 0.6, s: R2(1.15, 1.6), ry: R2(-0.6, 0.6) + (i % 2 ? Math.PI : 0) }); solids.push({ x, z, radius: 9 }); }); reef(8, 1.0, 2.1); reef(5, 0.9, 1.4, 'cliff_c'); }
     if (cfg.id === 'tempest') { reef(20, 1.2, 2.7); scatter(4, 12, (x, z) => { put('wreck', x, z, { s: R2(1.1, 1.6), ry: R2(0, 6.28), rx: R2(-0.35, 0.35), rz: R2(-0.2, 0.2), y: 0.3 }); solid(x, z, 9); }); scatter(7, 3, (x, z) => put('buoy', x, z, { float: 1.6, s: 1.15, tint: 0xffb52e })); }
     if (cfg.id === 'volcano') { reef(16, 1.0, 1.9, 'basalt', 'cliff_b'); reef(14, 1.0, 2.0); scatter(3, 20, (x, z) => { put('ribs', x, z, { s: R2(1.0, 1.35), ry: R2(-0.5, 0.5), y: -1.6 }); }); }
-    if (cfg.id === 'aurora') { reef(9, 1.0, 1.9, 'crystal'); reef(8, 1.0, 1.8); for (let i = 0; i < 10; i++) { const sd = i % 2 ? 1 : -1, z = bounds.southZ - 46 - Math.floor(i / 2) * (hh * 0.36), x = sd * 25; if (free(x, z, 4)) { put('pillar', x, z, { s: 1.15, y: -0.2, ry: i, rz: i === 5 ? 0.18 : 0 }); solid(x, z, 3.6); } } scatter(5, 5, (x, z) => { put('pillar', x, z, { s: 1.1, y: -5.5 * rnd(), ry: rnd() * 6, rz: R2(-0.25, 0.25) }); solid(x, z, 3.6); }); }
+    if (cfg.id === 'aurora') { reef(9, 1.0, 1.9, 'crystal'); reef(8, 1.0, 1.8); for (let i = 0; i < 10; i++) { const sd = i % 2 ? 1 : -1, z = bounds.southZ - 46 - Math.floor(i / 2) * (hh * 0.36), x = sd * 25; if (free(x, z, 4)) { put(i % 4 === 3 ? 'pillar_b' : 'pillar', x, z, { s: 1.15, y: -0.35, ry: sd * 0.12 + R2(-0.1, 0.1) }); solid(x, z, 3.6); } } scatter(5, 5, (x, z) => { put('pillar_b', x, z, { s: 1.05, y: -0.5 - 1.2 * rnd(), ry: rnd() * 6, rz: R2(-0.12, 0.12), rx: R2(-0.1, 0.1) }); solid(x, z, 3.6); }); }
     items.forEach(it => { if (it.name === 'crystal') it.tint = pick(0x7fe0ff, 0xa79bff, 0x8fffe6); });
 
-    loadModels().then(() => { if (token !== buildId) return; place(items, token);
+    loadModels().then(() => { if (token !== buildId) return; place(items);
       const fm = new THREE.InstancedMesh(ringGeo, foamMat, foamList.length); foamList.forEach(([x, z, r], i) => { _o.position.set(x, 0, z); _o.rotation.set(0, 0, 0); _o.scale.set(r * 1.55, 1, r * 1.55); _o.updateMatrix(); fm.setMatrixAt(i, _o.matrix); });
       fm.frustumCulled = false; fm.renderOrder = 1; near.add(fm); });
     return solids;
@@ -543,6 +532,27 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   }
   const _c2 = new THREE.Color();
 
+  // ---------------- 갈매기: 위에서 본 그림을 입힌 판을 어깨와 손목에서 접어 날갯짓 ----------------
+  const gullGeo = (() => { const X = [-1, -.8, -.62, -.44, -.28, -.15, -.07, 0, .07, .15, .28, .44, .62, .8, 1], Z = 9, p = [], uv = [], idx = [];
+    for (const under of [0, 1]) { const o = p.length / 3; for (let i = 0; i <= Z; i++) for (const x of X) { const v = i / Z, body = Math.max(0, 1 - Math.abs(x) / .13), len = Math.sin(Math.min(1, v * 1.02) * Math.PI) ** .7; p.push(x, (under ? -.10 : .085) * Math.sqrt(body) * len - (under ? .006 : 0), (v - .5) * 1.09); uv.push(x / 2 + .5, v); }
+      const n = X.length; for (let i = 0; i < Z; i++) for (let j = 0; j < n - 1; j++) { const a = o + i * n + j; under ? idx.push(a, a + 1, a + n + 1, a, a + n + 1, a + n) : idx.push(a, a + n + 1, a + 1, a, a + n, a + n + 1); } }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals(); return g; })();
+  const gullTex = { value: null }; let gullAsked = false;
+  function makeGull() {
+    if (!gullAsked) { gullAsked = true; loadTexture('./plant/gull.png', t => { if (t) t.flipY = false; gullTex.value = t; }); }
+    const m = new THREE.Mesh(gullGeo, new THREE.ShaderMaterial({ side: THREE.DoubleSide, alphaToCoverage: true, uniforms: { ...U, map: gullTex, flap: { value: 0 }, beat: { value: 1 } },
+      vertexShader: `uniform float flap, beat; varying vec2 u; varying vec3 n, w; varying float low; void main(){ u = uv; vec3 p = position, nn = normal; float s = sign(p.x), x = abs(p.x), a = .16 + .62*beat*sin(flap), b = -.18 + .55*beat*sin(flap-1.05);   // 손목은 어깨보다 늦게 따라옴
+          float x1 = clamp(x-.09, 0., .42), x2 = max(x-.51, 0.); vec2 q = vec2(min(x,.09), 0.) + x1*vec2(cos(a), sin(a)) + x2*vec2(cos(a+b), sin(a+b)); p.x = s*q.x; p.y += q.y; float an = x > .51 ? a+b : x > .09 ? a : 0.; nn = normalize(vec3(nn.x*cos(an)-s*sin(an)*nn.y, nn.y*cos(an)+s*sin(an)*nn.x, nn.z));
+          low = normal.y < 0. ? 1. : 0.; vec4 g = modelMatrix*vec4(p,1.); w = g.xyz; n = normalize(mat3(modelMatrix)*nn); gl_Position = projectionMatrix*viewMatrix*g; }`,
+      fragmentShader: `uniform sampler2D map; uniform vec3 hor, tint, sun; uniform float dens; varying vec2 u; varying vec3 n, w; varying float low; void main(){ vec4 k = texture2D(map, u); if (k.a < .1) discard; vec3 c = pow(k.rgb/k.a, vec3(2.2));
+          float dark = 1.-smoothstep(.02,.10,dot(c,vec3(.33))); c = mix(c, mix(vec3(.80,.83,.86), c, dark), low*.85);              // 아랫면은 희고 날개 끝만 검음
+          c *= tint*(low > .5 ? .74 : .98 + .16*n.y); vec3 q = cameraPosition-w; gl_FragColor = vec4(mix(hor, c, exp(-dens*dens*dot(q,q)*.6)), clamp((k.a-.45)/max(fwidth(k.a),.02)+.5, 0., 1.)); if (gl_FragColor.a < .05) discard;
+          #include <colorspace_fragment>
+        }` }));
+    m.onBeforeRender = () => { m.material.uniforms.map.value = gullTex.value; }; m.scale.setScalar(1.5); return m;
+  }
+  const gullReady = () => !!gullTex.value;
+
   // ---------------- 그림자와 품질 ----------------
   function setQuality(key, sunLight) {
     quality = QUALITY[key] || QUALITY.high; skyMat.defines.Q = waterMat.defines.Q = quality.detail; U.noise.value.anisotropy = [1, 2, 4][quality.detail]; U.noise.value.needsUpdate = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.px));
@@ -552,5 +562,5 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   }
   function aimSun(light, x, z) { const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
 
-  return { wave, build, update, makeSpot, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
+  return { wave, build, makeGull, gullReady, update, makeSpot, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
 }
