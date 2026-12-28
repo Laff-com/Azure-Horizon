@@ -33,11 +33,11 @@ const EXTRA = {
   palm: { k: 1.05, y: 0, gain: 2.1, tex: 'plant/plant_palm.png', leaf: 1, sway: 1.6 }, reed: { k: 1, y: 0, gain: 2.1, tex: 'plant/plant_reed.png', leaf: 1, sway: 5 }, coral: { k: 1.25, y: 0, gain: 2.3, tex: 'plant/plant_coral.jpg', hues: 1 },
   lily: { k: 0.95, y: 0.12, gain: 1.8, tex: 'plant/plant_lily.png', leaf: 1 }
 };
-// 품질 단계: px=화면 해상도 배율 상한, shadow=그림자 지도 크기(0=끔), drops=비·눈 양
+// 품질 단계: px=화면 해상도 배율 상한, shadow=그림자 지도 크기(0=끔), drops=비·눈 양, mirror=물에 비친 모습의 해상도 배율(없으면 끔)
 export const QUALITY = {
-  high: { label: '높음', px: 2, detail: 2, shadow: 1536, drops: 1 },
-  mid: { label: '보통', px: 1.25, detail: 1, shadow: 1024, drops: 0.6 },
-  low: { label: '낮음', px: 0.7, detail: 0, shadow: 0, drops: 0.35 }
+  high: { label: '높음', px: 2, detail: 2, shadow: 1536, drops: 1, mirror: 0.4, note: '물에 비친 모습까지 모두 표시 · 끊기면 낮추세요' },
+  mid: { label: '보통', px: 1.25, detail: 1, shadow: 1024, drops: 0.6, note: '물에 비친 모습을 끄고 해상도를 조금 낮춤' },
+  low: { label: '낮음', px: 0.7, detail: 0, shadow: 0, drops: 0.35, note: '그림자도 끄고 가장 가볍게' }
 };
 
 function seeded(seed) { let s = seed * 9301 + 49297; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -74,7 +74,7 @@ function makeNoiseTexture() {
 }
 
 // 물결 높이: 셰이더와 자바스크립트가 같은 식을 써야 배가 물 위에 정확히 떠 있음
-const WAVE = 'uniform float t, amp, chop; float wave(vec2 p){ return (sin(p.x*.07+t*1.7)*.55 + cos(p.y*.06+t*1.4)*.45 + sin((p.x*.8+p.y*.6)*.13+t*2.2)*.30*chop) * amp; }';
+const WAVE = 'uniform float t, amp, chop; uniform vec3 calm; float ck(vec2 p){ return 1.-calm.z*(1.-smoothstep(16.,74.,distance(p,calm.xy))); } float wave(vec2 p){ return (sin(p.x*.07+t*1.7)*.55 + cos(p.y*.06+t*1.4)*.45 + sin((p.x*.8+p.y*.6)*.13+t*2.2)*.30*chop) * amp*ck(p); }';
 
 export const LOBBY_Z = 14; // 로비 갑판의 위치 (남쪽 끝에서 바다 쪽으로)
 export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder }) {
@@ -82,9 +82,10 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     t: { value: 0 }, amp: { value: 0.2 }, chop: { value: 0 }, noise: { value: makeNoiseTexture() },
     hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) },
     dens: { value: 0.002 }, uVolcano: { value: 0 }, uAurora: { value: 0 }, uStorm: { value: 0 }, uFlash: { value: 0 }, flashC: { value: new THREE.Color(0xc8e4ff) },
-    tint: { value: new THREE.Color(1, 1, 1) }, wind: { value: new THREE.Vector2() }, cover: { value: 0.4 }, cloudC: { value: new THREE.Color() }, cloudEm: { value: new THREE.Color() }, foamK: { value: 1 }, lampK: { value: 0 }
+    tint: { value: new THREE.Color(1, 1, 1) }, wind: { value: new THREE.Vector2() }, cover: { value: 0.4 }, cloudC: { value: new THREE.Color() }, cloudEm: { value: new THREE.Color() }, foamK: { value: 1 }, lampK: { value: 0 }, dusk: { value: 1 }, calm: { value: new THREE.Vector3(0, 0, 0) } // calm: 부두 자리(x, z)와 파도를 낮추는 정도
   };
-  const wave = (x, z, t) => (Math.sin(x * 0.07 + t * 1.7) * 0.55 + Math.cos(z * 0.06 + t * 1.4) * 0.45 + Math.sin((x * 0.8 + z * 0.6) * 0.13 + t * 2.2) * 0.30 * U.chop.value) * U.amp.value;
+  const calmAt = (x, z) => { const c = U.calm.value; if (!c.z) return 1; const k = Math.max(0, Math.min(1, (Math.hypot(x - c.x, z - c.y) - 16) / 58)); return 1 - c.z * (1 - k * k * (3 - 2 * k)); };
+  const wave = (x, z, t) => (Math.sin(x * 0.07 + t * 1.7) * 0.55 + Math.cos(z * 0.06 + t * 1.4) * 0.45 + Math.sin((x * 0.8 + z * 0.6) * 0.13 + t * 2.2) * 0.30 * U.chop.value) * U.amp.value * calmAt(x, z);
   let quality = QUALITY.high, now = 0;
 
   // ---------------- 하늘 ----------------
@@ -139,9 +140,10 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   { const p = waterGeo.attributes.position, f = v => Math.sign(v) * (0.10 * Math.abs(v) + 0.90 * Math.pow(Math.abs(v), 2.6)) * WATER; // 가까운 곳은 촘촘하게
     for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); }
   const waterMat = new THREE.ShaderMaterial({
-    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() } },
-    vertexShader: `${WAVE} varying vec3 w; varying float hgt; void main(){ vec4 p = modelMatrix*vec4(position,1.); float d = length(p.xz-cameraPosition.xz); hgt = wave(p.xz); p.y += hgt*(1.-smoothstep(420.,900.,d)); w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
+    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 } },
+    vertexShader: `${WAVE} varying vec3 w; varying float hgt; varying vec4 sp; void main(){ vec4 p = modelMatrix*vec4(position,1.); float d = length(p.xz-cameraPosition.xz); hgt = wave(p.xz); p.y += hgt*(1.-smoothstep(420.,900.,d)); w = p.xyz; sp = projectionMatrix*viewMatrix*vec4(p.x, 0., p.z, 1.); gl_Position = projectionMatrix*viewMatrix*p; }`,
+    fragmentShader: `uniform sampler2D refl; uniform float reflK; varying vec4 sp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
+      float step4(float x, float n, float k){ x = x*n + k; float f = fract(x); return (floor(x) + smoothstep(.36,.64,f))/n; }
       void main(){
         vec2 p = w.xz; float d = length(cameraPosition-w), near = exp(-d*.016), mid = exp(-d*.0045);
         vec4 a = texture2D(noise, p*.0062 + t*vec2(.006,.004)), b = texture2D(noise, p*.021 + t*vec2(-.011,.009)), c3 = texture2D(noise, p*.068 + t*vec2(.026,-.021)), c4 = vec4(.5);
@@ -149,21 +151,30 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         c4 = texture2D(noise, p.yx*.173 + t*vec2(-.045,.038));
         #endif
         vec2 s = (a.xy-.5)*.12 + (b.xy-.5)*.20*mid + (c3.xy-.5)*.30*(.3*mid+.7*near) + (c4.yx-.5)*.36*near; s *= .85 + .50*chop;
-        vec2 big = amp*vec2(.0385*cos(p.x*.07+t*1.7), -.027*sin(p.y*.06+t*1.4)) + amp*.30*chop*.13*cos((p.x*.8+p.y*.6)*.13+t*2.2)*vec2(.8,.6);
+        float A = amp*ck(p); vec2 big = A*vec2(.0385*cos(p.x*.07+t*1.7), -.027*sin(p.y*.06+t*1.4)) + A*.30*chop*.13*cos((p.x*.8+p.y*.6)*.13+t*2.2)*vec2(.8,.6);
         vec3 n = normalize(vec3(-big.x-s.x, 1., -big.y-s.y)), v = normalize(cameraPosition-w);
         float ndv = max(dot(n,v), 0.), f = .03 + .97*pow(1.-ndv, 4.2);
-        float hh = clamp(hgt/max(amp,.05)*.5+.5, 0., 1.);
-        // 물빛: 물결의 앞면과 마루는 밝게, 골은 깊게
+        float hh = clamp(hgt/max(A,.05)*.5+.5, 0., 1.);
+        // 물빛: 물결의 앞면과 마루는 밝게, 골은 깊게. 붓으로 칠한 배경과 어울리게 명암을 몇 단계의 색면으로 나눔
+        float jit = (c3.b-.5)*.20 + (c4.a-.5)*.16*near;
         float body = .16 + .34*hh*(.4+.6*mid) + .9*clamp(dot(n.xz, -normalize(v.xz)), -.2, .35) + (a.a-.5)*.30 + (c4.b-.4)*.16*near;
-        vec3 col = mix(deep, surf, clamp(body, 0., 1.));
+        vec3 col = mix(deep, surf, mix(clamp(body, 0., 1.), step4(clamp(body, 0., 1.), 5., jit), .72*mid + .10));
         vec3 r = reflect(-v, n); r.y = abs(r.y);
-        vec3 sky = mix(hor, top, pow(clamp(r.y*2.1,0.,1.), .62));
-        col = mix(col, sky, clamp(f*.80, 0., .72));
+        float up = pow(clamp(r.y*2.1,0.,1.), .62); vec3 sky = mix(hor, top, mix(up, step4(up, 6., jit), .70*mid));
+        float rk = clamp(f*.80, 0., .72);
+        if (reflK > .5) { vec2 q = sp.xy/sp.w*vec2(.5,-.5)+.5; q += n.xz*vec2(.050,-.085)*(.22+.78*mid); vec4 m = texture2D(refl, clamp(q, .002, .998)); m.rgb /= max(m.a,.001); float mk = m.a*(1.-.55*min(chop,1.)); sky = mix(sky, m.rgb, mk); rk = mix(rk, clamp(rk+.20, 0., .74), mk); }
+        col = mix(col, sky, rk);
+        // 붓 자국: 물결을 따라 얹은 밝은 색면과 어두운 색면
+        #if Q > 0
+        float s1 = texture2D(noise, p*vec2(.030,.052) + (b.xy-.5)*.34 + t*vec2(.010,.012)).a, s2 = texture2D(noise, p*vec2(.085,.15) + (c3.xy-.5)*.20 - t*vec2(.014,.012)).a, sk = s1*.58 + s2*.42 + (hh-.5)*.10*min(chop,1.), sf = .85*near + .30*mid;
+        col = mix(col, mix(surf, hor, .35), smoothstep(.565,.590,sk)*.17*sf); col = mix(col, mix(surf, hor, .62), smoothstep(.635,.655,sk)*.26*sf);
+        col = mix(col, deep*.80, smoothstep(.430,.405,sk)*.26*sf);
+        #endif
         if (uVolcano > .01) col += vec3(.95,.30,.07) * (smoothstep(.45,.02,texture2D(noise, p*.019 + (b.xy-.5)*.10 + (c3.xy-.5)*.05 - t*.004).b)*smoothstep(.42,.72,a.a)*.42*mid + pow(hh,3.)*.10 + .30*f) * uVolcano;
         if (uAurora > .01) col += mix(vec3(.08,.80,.58), vec3(.50,.26,.92), .5+.5*sin(p.x*.02+t*.5+a.a*6.)) * (.022+.36*f) * uAurora;
         // 햇빛 반짝임
         float g = max(dot(r, sun), 0.);
-        col += sunC * (pow(g,520.)*1.1 + pow(g,60.)*.10 + pow(g,10.)*.04) * (1.-uStorm*.85);
+        col += sunC * (smoothstep(.30,.42, pow(g,300.) + jit*.30)*.40 + smoothstep(.34,.44, pow(g,70.) + jit*.7)*.13 + pow(g,10.)*.05) * (1.-uStorm*.85);
         // 흰 물결: 거칠수록 마루에 거품이 일고 바람 방향으로 줄이 생김
         vec2 wp = (b.xy-.5)*.16 + (c3.xy-.5)*.10;
         float web1 = texture2D(noise, p*.034 + wp + t*vec2(.010,.006)).b, web2 = .3;
@@ -207,6 +218,56 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     }`);
   const shadeMat = decal(`void main(){ float r = length(u); gl_FragColor = vec4(0.,.02,.05, .42*smoothstep(1.,.25,r)); }`);
   const boatShade = new THREE.Mesh(ringGeo, shadeMat); boatShade.frustumCulled = false; boatShade.renderOrder = 1; scene.add(boatShade);
+  // 뱃전을 두른 거품: 빠를수록 뱃머리 쪽이 커짐
+  const hullU = { sp: { value: 0 } };
+  const hullFoam = new THREE.Mesh(ringGeo, decal(`uniform float sp; void main(){ float r = length(u); ${HAZE} float bow = smoothstep(.5,-.9,u.y);
+      float nz = texture2D(noise, u*.55 + t*vec2(.02,.05+.12*sp)).a, lc = 1.-smoothstep(.06,.46, texture2D(noise, w.xz*.13 + vec2(0.,t*.03)).b);
+      float e = .80 + (nz-.5)*.22 + .02*sin(t*1.7+u.x*6.), a = smoothstep(e-.13,e,r)*smoothstep(e+.13+.10*sp*bow,e+.02,r);
+      a *= (.34+.66*lc)*(.42 + sp*(.45+.9*bow)); a += smoothstep(1.,.55,r)*lc*sp*bow*.35;
+      gl_FragColor = vec4(mix(hor, vec3(1.), .7)*(1.-.30*uStorm)*dusk, clamp(a,0.,.92)*hz*smoothstep(1.,.9,r));
+      #include <colorspace_fragment>
+    }`.replace('void main', 'uniform float dusk; void main'), hullU)); hullFoam.frustumCulled = false; hullFoam.renderOrder = 3; scene.add(hullFoam);
+  // 지나온 자리에 남는 물거품 띠
+  const WN = 90, wakePts = [], wakeGeo = new THREE.BufferGeometry(), wakeA = new Float32Array(WN * 2 * 3), wakeB = new Float32Array(WN * 2 * 3);
+  { const idx = []; for (let i = 0; i < WN - 1; i++) { const q = i * 2; idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); } wakeGeo.setIndex(idx); wakeGeo.setAttribute('position', new THREE.BufferAttribute(wakeA, 3).setUsage(THREE.DynamicDrawUsage)); wakeGeo.setAttribute('info', new THREE.BufferAttribute(wakeB, 3).setUsage(THREE.DynamicDrawUsage)); wakeGeo.setDrawRange(0, 0); }
+  const wakeMat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { ...U },
+    vertexShader: `${WAVE} attribute vec3 info; varying vec3 w, k; void main(){ k = info; vec4 p = modelMatrix*vec4(position,1.); p.y = wave(p.xz) + .20; w = p.xyz; gl_Position = projectionMatrix*viewMatrix*p; gl_Position.z -= .0006*gl_Position.w; }`,
+    fragmentShader: `uniform vec3 hor; uniform float t, dens, uStorm, dusk; uniform sampler2D noise; varying vec3 w, k; void main(){ ${HAZE} float s = abs(k.x), a = k.y, q = 1.-a;
+      float n1 = texture2D(noise, w.xz*.060 + t*.006).a, lc = 1.-smoothstep(.05,.44, texture2D(noise, w.xz*.105 - t*.005).b), lc2 = 1.-smoothstep(.05,.5, texture2D(noise, w.zx*.23).b);
+      float edge = smoothstep(.58+.10*n1,.84,s)*smoothstep(1.,.90,s)*q*q*1.15, mid = smoothstep(.40+.16*n1,.04,s)*pow(q,2.2)*1.25;
+      float f = edge*(.62+.60*lc) + mid*(.50+.70*max(lc,lc2*.8)); f *= smoothstep(0.,.05,a)*k.z; f = smoothstep(.10,.75,f + (n1-.5)*.35*f);
+      gl_FragColor = vec4(mix(hor, vec3(1.), .68)*(1.-.30*uStorm)*dusk, f*.88*hz);
+      #include <colorspace_fragment>
+    }` });
+  const wakeMesh = new THREE.Mesh(wakeGeo, wakeMat); wakeMesh.frustumCulled = false; wakeMesh.renderOrder = 2; scene.add(wakeMesh); let wakeT = 0;
+  function updateWake(dt, bt, on) {
+    const len = bt.len || 6; hullU.sp.value += (Math.min(1, Math.abs(bt.speed) / 26) - hullU.sp.value) * Math.min(1, dt * 3);
+    hullFoam.position.set(bt.x, 0, bt.z); hullFoam.rotation.y = -bt.angle; hullFoam.scale.set(len * 0.30, 1, len * 0.60); hullFoam.visible = on;
+    if (!on) { wakePts.length = 0; wakeGeo.setDrawRange(0, 0); return; }
+    for (const p of wakePts) p.age += dt / 3.4;
+    while (wakePts.length && wakePts[wakePts.length - 1].age >= 1) wakePts.pop();
+    wakeT += dt; const sx = bt.x - Math.sin(bt.angle) * len * 0.36, sz = bt.z + Math.cos(bt.angle) * len * 0.36, k = Math.min(1, Math.max(0, (Math.abs(bt.speed) - 1.2) / 12));
+    if (wakeT > 0.045 && (k > 0 || wakePts.length)) { wakeT = 0; const h = wakePts[0]; if (!h || Math.hypot(h.x - sx, h.z - sz) > 0.35) { wakePts.unshift({ x: sx, z: sz, a: bt.angle, age: 0, k }); if (wakePts.length > WN) wakePts.pop(); } }
+    const n = wakePts.length; for (let i = 0; i < n; i++) { const p = wakePts[i], W2 = len * 0.15 + p.age * (1.6 + 4.6 * p.k), cx = Math.cos(p.a) * W2, cz = Math.sin(p.a) * W2, o = i * 6;
+      wakeA[o] = p.x - cx; wakeA[o + 2] = p.z - cz; wakeA[o + 3] = p.x + cx; wakeA[o + 5] = p.z + cz; wakeB[o] = -1; wakeB[o + 3] = 1; wakeB[o + 1] = wakeB[o + 4] = p.age; wakeB[o + 2] = wakeB[o + 5] = p.k; }
+    wakeGeo.setDrawRange(0, Math.max(0, n - 1) * 6); wakeGeo.attributes.position.needsUpdate = wakeGeo.attributes.info.needsUpdate = true;
+  }
+
+  // 물에 비친 모습 ('높음' 품질): 섬·배·먼 산을 물 위아래로 뒤집어 작은 화면에 그려 두고, 물이 그것을 일렁이며 비춤
+  const REFL = 1, mirror = new THREE.PerspectiveCamera(); let mirrorRT = null; mirror.layers.set(REFL);
+  const _mq = new THREE.Vector4(), _mp = new THREE.Plane(), _mc = new THREE.Vector4(), flipY = new THREE.Matrix4().makeScale(1, -1, 1);
+  const reflect = o => { o.traverse(q => { if (!q.userData.ink) q.layers.enable(REFL); }); return o; };
+  function renderMirror() {
+    const on = quality.mirror && camera.position.y > 0.5; waterMat.uniforms.reflK.value = on ? 1 : 0; if (!on) return;
+    const cv = renderer.domElement, W = Math.max(256, Math.round(cv.width * quality.mirror)), H = Math.max(144, Math.round(cv.height * quality.mirror));
+    if (!mirrorRT) { mirrorRT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 0 }); waterMat.uniforms.refl.value = mirrorRT.texture; } else if (mirrorRT.width !== W || mirrorRT.height !== H) mirrorRT.setSize(W, H);
+    camera.updateMatrixWorld(); mirror.matrixAutoUpdate = false; mirror.matrixWorld.copy(camera.matrixWorld).premultiply(flipY).multiply(flipY); mirror.matrixWorldInverse.copy(mirror.matrixWorld).invert(); mirror.matrix.copy(mirror.matrixWorld);
+    // 위아래로 뒤집은 카메라. 화면의 위아래도 뒤집힌 채 나오므로 물 셰이더에서 되돌려 읽음
+    mirror.projectionMatrix.copy(camera.projectionMatrix); _mp.setComponents(0, 1, 0, -0.02).applyMatrix4(mirror.matrixWorldInverse); _mc.set(_mp.normal.x, _mp.normal.y, _mp.normal.z, _mp.constant);
+    const e = mirror.projectionMatrix.elements; _mq.set((Math.sign(_mc.x) + e[8]) / e[0], (Math.sign(_mc.y) + e[9]) / e[5], -1, (1 + e[10]) / e[14]); _mc.multiplyScalar(2 / _mc.dot(_mq)); e[2] = _mc.x; e[6] = _mc.y; e[10] = _mc.z + 1; e[14] = _mc.w; mirror.projectionMatrixInverse.copy(mirror.projectionMatrix).invert();
+    const bg = scene.background, au = renderer.shadowMap.autoUpdate, rt = renderer.getRenderTarget(), al = renderer.getClearAlpha(); renderer.getClearColor(_c); const cc = _c.clone(); scene.background = null; renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(mirrorRT); renderer.clear(); mirror.matrixWorldAutoUpdate = false; renderer.render(scene, mirror);
+    renderer.setRenderTarget(rt); scene.background = bg; renderer.shadowMap.autoUpdate = au; renderer.setClearColor(cc, al);
+  }
   const fishTex = { value: null };
   function makeSpot(color) {   // 낚시 포인트: 물결을 따라 출렁이는 원 + 안쪽에서 도는 물고기 그림자
     const m = new THREE.Mesh(ringGeo, decal(`uniform vec3 col; uniform float ph; uniform sampler2D fish; uniform float hasFish;
@@ -245,7 +306,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
           gl_FragColor = vec4(c, k.a*smoothstep(0.,.012,u.y));
           #include <colorspace_fragment>
         }` }));
-    m.scale.set(w, w * tex.image.height / tex.image.width, 1); m.renderOrder = -2; m.userData.flat = flat; far.add(m); return m;
+    m.scale.set(w, w * tex.image.height / tex.image.width, 1); m.renderOrder = -2; m.userData.flat = flat; reflect(m); far.add(m); return m;
   }
   function buildBackdrop(id, R, hw, hh, token) {
     far.clear(); farList = []; curId = id;
@@ -379,6 +440,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     });
   }
   let lobbyOn = true; // 로비 갑판은 로비에서만 보임
+  function calmPier(z, on) { U.calm.value.set(0, z, on ? Math.max(0, 1 - 0.46 / Math.max(0.01, U.amp.value)) : 0); }
   function showLobby(on) { lobbyOn = on; near.children.forEach(m => { if (/^lobby/.test(m.userData.kind)) m.visible = on; }); }
   function placeMesh(name, list) {
     if (!EXTRA[name]) return addMesh(name, list, geoOf(name));
@@ -390,7 +452,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
       const m = new THREE.InstancedMesh(geo, own || (GLOW[name] ? paintOf(name) : paintedMaterial()), list.length); m.castShadow = m.receiveShadow = !GLOW[name];
       list.forEach((it, i) => { setMatrix(m, i, it, 0); m.setColorAt(i, _c.set(GLOW[name] ? 0xffffff : it.tint ?? 0xffffff).multiplyScalar(GLOW[name] ? 1 : ROCKY.test(name) || name === 'crystal' ? 1 : (own ? EXTRA[name].gain : 1.6) * (it.lit || 1))); if (it.float) movers.push([m, i, it]); });
       if (list.some(it => it.float)) m.frustumCulled = false;
-      m.userData.kind = name; if (/^lobby/.test(name)) m.visible = lobbyOn; m.instanceColor.needsUpdate = true; near.add(m);
+      m.userData.kind = name; if (/^lobby/.test(name)) m.visible = lobbyOn; m.instanceColor.needsUpdate = true; reflect(m); near.add(m);
   }
   function setMatrix(m, i, it, t) {
     _o.position.set(it.x, it.y || 0, it.z); _o.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ'); _o.scale.set(it.s || 1, it.sy || it.s || 1, it.s || 1);
@@ -465,7 +527,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
 
   // ---------------- 비 · 눈 · 재 · 불씨 · 물보라 ----------------
   const BOX = [80, 38, 80];
-  const fall = (geo, mat) => { const m = geo.isLine ? new THREE.LineSegments(geo.g, mat) : new THREE.Points(geo.g, mat); m.frustumCulled = false; m.visible = false; m.renderOrder = 5; scene.add(m); return m; };
+  const fall = (geo, mat) => { const m = geo.isLine ? new THREE.LineSegments(geo.g, mat) : new THREE.Points(geo.g, mat); m.frustumCulled = false; m.visible = false; m.renderOrder = 40; scene.add(m); return m; };
   const dropU = () => ({ t: U.t, off: { value: new THREE.Vector3() }, mid: { value: new THREE.Vector3() }, vel: { value: new THREE.Vector3() }, col: { value: new THREE.Color() }, alpha: { value: 0 }, size: { value: 1 }, sway: { value: 0 }, px: { value: 1 } });
   const WRAP = `uniform float t, size, sway, px; uniform vec3 off, mid, vel; vec3 spot(vec3 s){ vec3 b = vec3(${BOX.map(v => v + '.').join(',')}); vec3 p = mod(s*b + off - mid, b) - b*.5; p += mid; p.xz += sway*vec2(sin(t*1.3+s.x*40.), cos(t*1.1+s.z*40.)); return p; }`;
   const rainN = 3600, rg = new THREE.BufferGeometry(), rp = new Float32Array(rainN * 6), re = new Float32Array(rainN * 2);
@@ -514,7 +576,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     const el = Math.max(0.10, Math.min(0.42, B.orbY / 330)); U.sun.value.set(0.52, el, -0.84).normalize();
     skyMat.uniforms.orbC.value.copy(S.orbC); skyMat.uniforms.orb.value = Math.max(0, 1 - B.storm * 1.5); skyMat.uniforms.night.value = B.night;
     waterMat.uniforms.deep.value.copy(B.waterDeep); waterMat.uniforms.surf.value.copy(B.waterSurf);
-    waterMat.uniforms.deep.value.multiplyScalar(dusk); waterMat.uniforms.surf.value.multiplyScalar(dusk);
+    U.dusk.value = 0.25 + 0.75 * dusk; waterMat.uniforms.deep.value.multiplyScalar(dusk); waterMat.uniforms.surf.value.multiplyScalar(dusk);
     // 배경 그림은 그 해역의 평소 밝기를 1로 두고 시간·날씨에 따라 물듦
     const vis = S.base, lum = (c1, i1, c2, i2, key) => c1[key] * i1 * 0.6 + c2[key] * i2 * 0.5; for (const ch of ['r', 'g', 'b']) {
       const a = lum(B.hSky, B.hI, B.sunC, B.sunI, ch), b = lum(_c.set(vis.hSky), vis.hI, _c2.set(vis.sunC), vis.sunI, ch); U.tint.value[ch] = Math.max(0.10, Math.min(1.35, a / Math.max(0.02, b))); }
@@ -522,7 +584,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     sky.position.copy(camera.position); water.position.set(Math.round(camera.position.x / 4) * 4, 0, Math.round(camera.position.z / 4) * 4);
     for (const m of farList) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
     const touched = new Set(); for (const [m, i, it] of movers) { setMatrix(m, i, it, elapsed); touched.add(m); } touched.forEach(m => { m.instanceMatrix.needsUpdate = true; });
-    boatShade.position.set(S.boat.x, 0, S.boat.z); boatShade.rotation.y = -S.boat.angle; boatShade.scale.set(3.1, 1, 5.2); boatShade.visible = S.boatOn !== false;
+    boatShade.position.set(S.boat.x, 0, S.boat.z); boatShade.rotation.y = -S.boat.angle; { const L = S.boat.len || 6; boatShade.scale.set(L * 0.42, 1, L * 0.74); } boatShade.visible = S.boatOn !== false; updateWake(dt, S.boat, !S.fishing);
     const lampOn = Math.min(1, Math.max(0, B.lamp - 0.6)); U.lampK.value = 0.12 + 0.88 * lampOn; beam.visible = lampOn > 0.02 && beams.length > 0; if (beam.visible) { beam.position.set(...beams[0]); beam.rotation.y = elapsed * 0.55; beam.material.uniforms.k.value = lampOn; }
 
     // 내리는 것들
@@ -561,10 +623,14 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   function setQuality(key, sunLight) {
     quality = QUALITY[key] || QUALITY.high; skyMat.defines.Q = waterMat.defines.Q = quality.detail; U.noise.value.anisotropy = [1, 2, 4][quality.detail]; U.noise.value.needsUpdate = true; renderer.setPixelRatio(Math.min(window.devicePixelRatio, quality.px));
     const on = quality.shadow > 0; renderer.shadowMap.enabled = on; renderer.shadowMap.type = THREE.PCFSoftShadowMap; sunLight.castShadow = on;
-    if (on) { const s = sunLight.shadow, c = s.camera; s.mapSize.set(quality.shadow, quality.shadow); c.left = c.bottom = -62; c.right = c.top = 62; c.near = 10; c.far = 330; c.updateProjectionMatrix(); s.bias = -0.0006; s.normalBias = 0.12; s.map?.dispose(); s.map = null; }
+    if (on) { const s = sunLight.shadow, c = s.camera; s.mapSize.set(quality.shadow, quality.shadow); c.left = c.bottom = -62; c.right = c.top = 62; c.near = 10; c.far = 330; c.updateProjectionMatrix(); sunNear = null; s.bias = -0.0006; s.normalBias = 0.12; s.map?.dispose(); s.map = null; }
     scene.traverse(o => { if (o.material) for (const mt of [].concat(o.material)) mt.needsUpdate = true; });
   }
-  function aimSun(light, x, z) { const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
+  let sunNear = null;
+  function aimSun(light, x, z, lobby = false) {
+    if (sunNear !== lobby && light.shadow) { sunNear = lobby; const c = light.shadow.camera, r = lobby ? 15 : 62; c.left = c.bottom = -r; c.right = c.top = r; c.updateProjectionMatrix(); light.shadow.normalBias = lobby ? 0.02 : 0.12; light.shadow.radius = lobby ? 5 : 1; }
+    if (lobby) { light.position.set(x - 62, 120, z + 66); light.target.position.set(x, 0, z); light.target.updateMatrixWorld(); return; } // 부두에서는 왼쪽 앞에서 비춰 그림의 빛 방향과 맞춤
+    const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
 
-  return { wave, build, showLobby, tint: U.tint, makeGull, gullReady, update, makeSpot, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
+  return { wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
 }

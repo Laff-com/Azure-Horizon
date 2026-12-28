@@ -129,7 +129,7 @@ insert into public.rank_fish (id, name, min_cm, max_cm) values
   ('fish_52', '범고래', 500, 900),
   ('fish_53', '백상아리', 350, 600),
   ('fish_54', '향유고래', 1000, 1800),
-  ('fish_55', '심연의 혹등고래', 1300, 1900),
+  ('fish_55', '흰긴수염고래', 2200, 3000),
   ('fish_56', '삼엽충', 5, 70),
   ('fish_57', '암모나이트', 10, 180),
   ('fish_58', '아노말로카리스', 20, 60),
@@ -151,8 +151,11 @@ insert into public.rank_fish (id, name, min_cm, max_cm) values
   ('fish_74', '요르문간드', 5000, 20000),
   ('fish_75', '바하무트', 4000, 12000),
   ('fish_76', '크라켄', 2500, 8000),
-  ('fish_77', '오로라 리바이어던', 10000, 30000)
+  ('fish_77', '리바이어던', 10000, 30000)
 on conflict (id) do update set name = excluded.name, min_cm = excluded.min_cm, max_cm = excluded.max_cm;
 
 -- 관리: 이상한 기록 지우기 (닉네임을 바꿔서 실행)
 --   delete from public.rank_players where nick = '지울닉네임';
+
+-- 흰긴수염고래(fish_55)의 크기 범위가 13~19m에서 22~30m로 바뀜: 예전 기록을 같은 비율의 새 크기로 옮김 (이미 옮긴 기록은 건드리지 않음)
+update public.rank_records set cm = round(2200 + least(1, greatest(0, (cm - 1300) / 600)) * 800, 1) where fish = 'fish_55' and cm < 2200;
