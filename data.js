@@ -117,12 +117,12 @@ export const ACC_GRADES = { '노말': '#cfd8df', '레어': '#6db8ff', '에픽': 
 const PRICE = [60, 150, 300], GRADES = Object.keys(ACC_GRADES);
 const acc = (cat, model, list) => list.map((o, i) => ({ id: `${cat}_${i + 1}`, cat, tier: i + 1, grade: GRADES[i], price: PRICE[i], model: `${model}_${i + 1}`, img: `./acc/${model}_${i + 1}.png`, ...o }));
 export const ACCESSORIES = {
-  // aim: 조준 범위 증가
+  // aim: 공격 범위 증가
   gloves: acc('gloves', 'glove', [
-    { name: '어부의 반장갑', aim: 0.10, fx: ['조준 범위', '+10%'] }, { name: '파도잡이 장갑', aim: 0.20, fx: ['조준 범위', '+20%'] }, { name: '심해룡 장갑', aim: 0.30, fx: ['조준 범위', '+30%'] }]),
+    { name: '어부의 반장갑', aim: 0.10, fx: ['공격 범위', '+10%'] }, { name: '파도잡이 장갑', aim: 0.20, fx: ['공격 범위', '+20%'] }, { name: '심해룡 장갑', aim: 0.30, fx: ['공격 범위', '+30%'] }]),
   // wide: [안정 구간이 아래로, 노란 구간이 위로] 넓어지는 폭
-  shoes: acc('shoes', 'shoes', [
-    { name: '어부의 장화', wide: [3, 1.5], fx: ['안정 · 노란 구간', '+4.5'] }, { name: '파도잡이 부츠', wide: [6, 3], fx: ['안정 · 노란 구간', '+9'] }, { name: '심해룡 부츠', wide: [9, 4.5], fx: ['안정 · 노란 구간', '+13.5'] }]),
+  necklaces: acc('necklaces', 'necklace', [
+    { name: '뱃사람의 닻 목걸이', wide: [3, 1.5], fx: ['안정 · 노란 구간', '+4.5'] }, { name: '파도 눈물 목걸이', wide: [6, 3], fx: ['안정 · 노란 구간', '+9'] }, { name: '심해룡 목걸이', wide: [9, 4.5], fx: ['안정 · 노란 구간', '+13.5'] }]),
   // auto: 감지 않는 동안의 자동공격 위력 (공격력 대비)
   watches: acc('watches', 'watch', [
     { name: '항해사의 시계', auto: 0.15, fx: ['자동공격', '공격력 15%'] }, { name: '다이버 시계', auto: 0.30, fx: ['자동공격', '공격력 30%'] }, { name: '심해룡 시계', auto: 0.50, fx: ['자동공격', '공격력 50%'] }])

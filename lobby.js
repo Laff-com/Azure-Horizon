@@ -2,17 +2,15 @@
 import * as THREE from 'three';
 import { LOBBY_Z } from './world.js';
 
-// 신발을 신으면 원래 부츠를 숨기는 높이 (캐릭터 모델 좌표). 바짓단이 접힌 모양에 맞춤
-const BOOT_TOP = { char_sera: -0.684, char_kai: -0.728 };
 const DECK_Y = 1.62, CAPTAIN_H = 3.0, FOV = 30;
-const ACC_CATS = ['gloves', 'shoes', 'watches'];
+const ACC_CATS = ['gloves', 'necklaces', 'watches'];
 
 export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, rigU, getBounds, getCaptain, getEquippedAcc, getGear }) {
   // ---------- 악세서리 입히기 (로비와 배 위의 선장이 함께 사용) ----------
   const texs = {}, tl = new THREE.TextureLoader();
   const loadTex = url => texs[url] ||= assets.getCandidates(url).reduce((p, u) => p.then(t => t || tl.loadAsync(u).catch(() => null)), Promise.resolve(null)).then(t => {
     if (t) { t.colorSpace = THREE.SRGBColorSpace; t.flipY = false; t.anisotropy = 8; } return t; });
-  // root: 캐릭터 GLB의 최상위 (userData.rig = { mid, half, hide })
+  // root: 캐릭터 GLB의 최상위 (userData.rig = { id, mid, half })
   async function dress(root) {
     const R = root?.userData.rig; if (!R) return;
     const want = ACC_CATS.map(c => getEquippedAcc(c)).filter(Boolean), key = want.map(w => w.id).join() || '-';
@@ -23,13 +21,12 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
       let src = null; g?.scene.traverse(o => { if (o.isMesh) src = o; });
       if (!src || !t) return null;
       const m = new THREE.Mesh(src.geometry, new THREE.MeshStandardMaterial({ map: t, roughness: 0.62, metalness: 0.05, side: THREE.DoubleSide }));
-      m.castShadow = true; rigCaptain(m, { ...R, hide: { value: -9 }, glow: it.tier === 3 ? 1 : 0 });
+      m.castShadow = true; rigCaptain(m, { ...R, glow: it.tier === 3 ? 1 : 0 });
       m.userData.cat = it.cat; return m;
     }));
     if (root.userData.dressed !== key) return; // 불러오는 사이 다른 것을 착용함
     root.userData.acc?.removeFromParent();
     const g = root.userData.acc = new THREE.Group(); parts.forEach(p => p && g.add(p)); root.add(g);
-    R.hide.value = parts.some(p => p?.userData.cat === 'shoes') ? (BOOT_TOP[R.id] - R.mid.y) / R.half : -9;
   }
 
   // ---------- 로비 장면 ----------
@@ -44,17 +41,21 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
       const root = g.scene.clone(true); root.userData = {}; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); root.updateMatrixWorld(true);
       [...root.children].forEach(c => { if (c.isGroup && c.children.every(x => x.isMesh && x.userData.cat)) c.removeFromParent(); }); // 배 위 선장이 입은 악세서리는 빼고 복제
       const box = new THREE.Box3().setFromObject(root), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = CAPTAIN_H / dim.y;
-      const R = root.userData.rig = { id: cap.id, mid: c, half: dim.y / 2, hide: { value: -9 } };
-      root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.castShadow = true; rigCaptain(o, { hide: R.hide }); } });
+      root.userData.rig = { id: cap.id, mid: c, half: dim.y / 2 };
+      root.traverse(o => { if (o.isMesh) { o.material = o.material.clone(); o.material.userData = {}; o.castShadow = true; rigCaptain(o, root.userData.rig); } });
       root.scale.setScalar(k); root.position.set(-c.x * k, -box.min.y * k, -c.z * k);
       hero.clear(); hero.add(root); heroRoot = root; dress(root);
     });
   }
 
-  // 거치대의 낚싯대와 릴, 상자 위의 낚싯줄: 강화한 모습 그대로 보여 줌
+  // 거치대의 낚싯대, 그 앞 바닥에 나란히 세운 릴과 낚싯줄: 강화한 모습 그대로 보여 줌
   const mkPlane = (order) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false })); m.renderOrder = order; m.visible = false; stage.add(m); return m; };
-  const show = { rods: mkPlane(3), reels: mkPlane(4), lines: mkPlane(3) }, shown = {}, cvTex = new Map();
+  const show = { rods: mkPlane(3), reels: mkPlane(5), lines: mkPlane(6) }, shown = {}, cvTex = new Map();
   const texOf = c => { if (!cvTex.has(c)) { const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; cvTex.set(c, t); if (cvTex.size > 80) { const [k, v] = cvTex.entries().next().value; v.dispose(); cvTex.delete(k); } } return cvTex.get(c); };
+  // 바닥에 놓인 느낌을 주는 그림자
+  const shTex = (() => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; const d = g.createRadialGradient(32, 32, 4, 32, 32, 32); d.addColorStop(0, 'rgba(20,12,6,.75)'); d.addColorStop(0.55, 'rgba(20,12,6,.38)'); d.addColorStop(1, 'rgba(20,12,6,0)'); g.fillStyle = d; g.fillRect(0, 0, 64, 64); return new THREE.CanvasTexture(c); })();
+  const STAND = { reels: { x: -1.57, z: 0.42, s: 0.80 }, lines: { x: -0.90, z: 0.50, s: 0.72 } }; // 바닥에 세우는 자리와 크기
+  const shadow = Object.fromEntries(Object.entries(STAND).map(([k, p]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(p.s * 0.95, p.s * 0.42), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.015, p.z + 0.02); m.renderOrder = 4; m.visible = false; stage.add(m); return [k, m]; }));
   const auraL = new THREE.PointLight(0xffffff, 0, 5, 1.6); auraL.position.set(-1.35, 1.4, 0.35); stage.add(auraL);
   function refreshGear() {
     for (const cat of ['rods', 'reels', 'lines']) {
@@ -62,8 +63,7 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
       if (shown[cat] === G.c) continue; shown[cat] = G.c;
       m.material.map = texOf(G.c); m.material.needsUpdate = !m.userData.init; m.userData.init = true; m.visible = true;
       if (cat === 'rods') { const L = 2.95 * G.c.width / (G.c.width - G.pad * 2); m.scale.set(L, L * G.c.height / G.c.width, 1); m.rotation.z = Math.PI / 2; m.position.set(-1.50, 1.62, -0.36); }
-      else if (cat === 'reels') { m.scale.setScalar(0.86); m.rotation.z = Math.PI / 2; m.position.set(-1.19, 0.80, -0.30); }
-      else { m.scale.setScalar(0.74); m.position.set(-1.02, 0.31, 0.42); }
+      else { const p = STAND[cat]; m.scale.setScalar(p.s); m.position.set(p.x, p.s * (0.5 - G.foot) - 0.01, p.z); shadow[cat].visible = true; }
     }
     const L = getGear('light'); auraL.color.set(L.color); auraL.userData.i = L.power;
   }

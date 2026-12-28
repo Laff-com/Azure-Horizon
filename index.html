@@ -191,7 +191,7 @@
       <div class="card line"><div><b>효과음</b><p>파도 · 엔진 · 낚시 · 날씨 소리</p><div class="vol"><input type="range" id="vol-sfx" min="0" max="100" step="5" aria-label="효과음 크기"><span></span></div></div><button id="btn-toggle-sfx" class="btn gold">ON</button></div>
       <div class="card line"><div><b>그래픽 품질</b><p>화면이 끊기면 낮추세요</p></div><button id="btn-gfx" class="btn gold">높음</button></div>
       <div class="card line" style="margin:0"><div><b>번개 번쩍임</b><p>눈이 불편하면 끄세요 (천둥소리는 유지)</p></div><button id="btn-flash" class="btn gold">ON</button></div>
-      <p style="margin-top:.8rem;font-size:.75em;opacity:.65;text-align:center">범선 · 난파선 · 등대 3D 모델: Created with Meshy (CC BY 4.0), 게임에 맞게 수정</p>
+      <p style="margin-top:.8rem;font-size:.75em;opacity:.65;text-align:center">선장 · 범선 · 난파선 · 등대 3D 모델: Created with Meshy (CC BY 4.0), 게임에 맞게 수정</p>
     </div></div>
 
     <div id="nick-modal" class="modal hidden"><form id="nick-form" class="box panel">
@@ -648,8 +648,8 @@
     
 
     const CAPTAINS = [
-      { id: 'char_sera', name: '세라 (Sera)', gender: '여성 선장', emoji: '👩‍✈️', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, coat: 0xb8443a, hair: 0x5c3a21, img: './assets/characters/char_sera.png', desc: '상인 조합 출신 항해사. 모든 어획물 판매·식당 정산 시 골드 +10%.' },
-      { id: 'char_kai', name: '카이 (Kai)', gender: '남성 선장', emoji: '👨‍✈️', perk: '경험치 획득량 +10%', goldMult: 1.00, xpMult: 1.10, coat: 0x2c5e7a, hair: 0x1e242b, img: './assets/characters/char_kai.png', desc: '심해 생태 연구가 선장. 모든 어종 포획 시 경험치 +10%.' }
+      { id: 'char_sera', name: '세라 (Sera)', gender: '여성 선장', emoji: '👩‍✈️', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, coat: 0x1f6573, hair: 0x2a2320, img: './assets/characters/char_sera.png', desc: '상인 조합 출신 항해사. 모든 어획물 판매·식당 정산 시 골드 +10%.' },
+      { id: 'char_kai', name: '카이 (Kai)', gender: '남성 선장', emoji: '👨‍✈️', perk: '경험치 획득량 +10%', goldMult: 1.00, xpMult: 1.10, coat: 0x2b4470, hair: 0x2a2320, img: './assets/characters/char_kai.png', desc: '심해 생태 연구가 선장. 모든 어종 포획 시 경험치 +10%.' }
     ];
 
     const BAIT_GRADE_WEIGHT = { '일반': 0, '고급': 0.3, '희귀': 0.7, '영웅': 1.5, '전설': 3, '보스': 5 };
@@ -760,7 +760,7 @@
       ],
       ...ACCESSORIES
     };
-    const ACC_CATS = Object.keys(ACCESSORIES); // 장갑, 신발, 시계: 없어도 되고 뺄 수 있음
+    const ACC_CATS = Object.keys(ACCESSORIES); // 장갑, 목걸이, 시계: 없어도 되고 뺄 수 있음
 
     const RESTAURANTS = [
       { tier: 1, name: '동네 작은 횟집', slots: 2, timeMult: 1.00, cost: 0 },
@@ -778,8 +778,8 @@
       level: 1, xp: 0, gold: 120,
       currentMapId: 'lake',
       captainId: 'char_sera',
-      owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'], gloves: [], shoes: [], watches: [] },
-      equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1', gloves: null, shoes: null, watches: null },
+      owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'], gloves: [], necklaces: [], watches: [] },
+      equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1', gloves: null, necklaces: null, watches: null },
       pearls: 0, pearlLog: {}, cheat: false, // cheat: 개발자 기능을 쓴 저장 데이터는 온라인 랭킹에서 제외
       // pearlLog: 진주를 이미 받은 이유 (같은 보상을 두 번 주지 않음)
       enhancements: { rods: {}, reels: {}, lines: {} },
@@ -836,11 +836,18 @@
       return o;
     }
 
+    // 신발이 목걸이로 바뀜: 갖고 있던 신발은 같은 등급의 목걸이로
+    function migrateShoes(p) {
+      const to = (id) => id && id.replace('shoes_', 'necklaces_');
+      if (p.owned?.shoes) { p.owned.necklaces = [...new Set([...(p.owned.necklaces || []), ...p.owned.shoes.map(to)])]; delete p.owned.shoes; }
+      if (p.equipped && 'shoes' in p.equipped) { p.equipped.necklaces ||= to(p.equipped.shoes); delete p.equipped.shoes; }
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const p = JSON.parse(raw);
+        const p = JSON.parse(raw); migrateShoes(p);
         if (!MAPS.some(x => x.id === p.currentMapId)) p.currentMapId = 'lake';
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p,
@@ -867,8 +874,8 @@
       if (state.pearlLog[why]) return 0;
       state.pearlLog[why] = Date.now(); state.pearls += n; saveState(); return n;
     }
-    // 텐션 구간. 신발은 안정 구간과 노란 구간을 함께 넓힘 (느슨 | lo 안정 | 68 노랑 | hi 위험)
-    function tensionZones() { const w = getAcc('shoes')?.wide || [0, 0]; return { lo: 25 - w[0], hi: 86 + w[1] }; }
+    // 텐션 구간. 목걸이는 안정 구간과 노란 구간을 함께 넓힘 (느슨 | lo 안정 | 68 노랑 | hi 위험)
+    function tensionZones() { const w = getAcc('necklaces')?.wide || [0, 0]; return { lo: 25 - w[0], hi: 86 + w[1] }; }
     function getCaptain() { return CAPTAINS.find(c => c.id === state.captainId) || CAPTAINS[0]; }
     function getRestaurant() { return RESTAURANTS[state.restaurantTier - 1] || RESTAURANTS[0]; }
     function getCookMs(type) { return Math.round((type === 'sushi' ? 600000 : 60000) * getRestaurant().timeMult); }
@@ -1396,25 +1403,35 @@
     }
     // 뼈대 없는 선장 모델을 정점 셰이더로 움직임 (숨쉬기·고개·팔·손 흔들기·기울임)
     const rigU = { uT: { value: 0 }, uLean: { value: 0 }, uWave: { value: 0 } };
-    function rigCaptain(mesh, o = {}) { // o: { mid, half, hide, glow }
+    // 캐릭터마다 다른 몸의 자리 (키의 절반을 1로 본 좌표). arm: 팔이 시작되는 x와 아래로 갈수록 벌어지는 정도, joint: 어깨 x·y와 팔꿈치 x·y, head: 고개가 도는 높이와 크기
+    const BODY = {
+      char_sera: { arm: [0.146, 0.186, 0.07], joint: [0.150, 0.560, 0.245, 0.270], head: [0.45, 0.85, 0.20] },
+      char_kai: { arm: [0.196, 0.230, 0.0], joint: [0.205, 0.560, 0.290, 0.290], head: [0.68, 0.78, 0.26] }
+    };
+    function rigCaptain(mesh, o = {}) { // o: { id, mid, half, glow }
       const mat = mesh.material;
       if (mat.userData.rigged) return;
       mat.userData.rigged = true; mesh.frustumCulled = false;
       if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
-      const bb = mesh.geometry.boundingBox, uMid = { value: o.mid || bb.getCenter(new THREE.Vector3()) }, uHalf = { value: o.half || (bb.max.y - bb.min.y) / 2 }, uHide = o.hide || { value: -9 }, uGlow = { value: o.glow || 0 };
+      const bb = mesh.geometry.boundingBox, uMid = { value: o.mid || bb.getCenter(new THREE.Vector3()) }, uHalf = { value: o.half || (bb.max.y - bb.min.y) / 2 }, uGlow = { value: o.glow || 0 }, B = BODY[o.id] || BODY.char_sera;
+      const uArm = { value: new THREE.Vector3(...B.arm) }, uJoint = { value: new THREE.Vector4(...B.joint) }, uHead = { value: new THREE.Vector3(...B.head) };
       mat.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, rigU, { uMid, uHalf, uHide, uGlow });
-        // 신발을 신으면 원래 부츠를 지우고, 에픽 악세서리는 청록색 무늬가 빛남
-        sh.fragmentShader = 'varying float vRigY; uniform float uHide, uGlow, uT;\n' + sh.fragmentShader.replace('void main() {', 'void main() { if (vRigY < uHide) discard;')
+        Object.assign(sh.uniforms, rigU, { uMid, uHalf, uGlow, uArm, uJoint, uHead });
+        // 에픽 악세서리는 청록색 무늬가 빛남
+        sh.fragmentShader = 'uniform float uGlow, uT;\n' + sh.fragmentShader
           .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
             if (uGlow > 0.) { float cy = min(diffuseColor.g, diffuseColor.b) - diffuseColor.r; totalEmissiveRadiance += vec3(.10,.95,.90)*smoothstep(.16,.45,cy)*(.55+.25*sin(uT*2.2)); }`);
-        sh.vertexShader = 'uniform float uT, uLean, uWave, uHalf; uniform vec3 uMid; varying float vRigY;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-          { vec3 q = (transformed - uMid) / uHalf; vRigY = q.y; float s = q.x < 0. ? -1. : 1.;
-            float arm = smoothstep(.17,.27,abs(q.x)) * smoothstep(-.22,-.05,q.y) * (1. - smoothstep(.55,.66,q.y));
-            float a = arm * (.33 + .07*sin(uT*1.7+s) - (s > 0. ? uWave*(1.7 + .3*sin(uT*10.)) : 0.));
-            vec2 o = vec2(s*.17,.52), r = q.xy - o;
+        sh.vertexShader = 'uniform float uT, uLean, uWave, uHalf; uniform vec3 uMid, uHead, uArm; uniform vec4 uJoint;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          { vec3 q = (transformed - uMid) / uHalf; float s = q.x < 0. ? -1. : 1.;
+            float arm = smoothstep(uArm.x,uArm.y,abs(q.x) - uArm.z*max(0.,.5-q.y)) * smoothstep(-.32,-.20,q.y) * (1. - smoothstep(.55,.66,q.y)), wv = s > 0. ? uWave : 0.;
+            // 팔꿈치 아래를 먼저 굽히고, 어깨에서 팔 전체를 돌림
+            float b = -arm * (1. - smoothstep(uJoint.w-.10,uJoint.w+.10,q.y)) * wv*(1.55 + .28*sin(uT*10.));
+            vec2 o = vec2(s*uJoint.z,uJoint.w), r = q.xy - o;
+            q.xy = o + vec2(cos(b)*r.x + s*sin(b)*r.y, -s*sin(b)*r.x + cos(b)*r.y);
+            float a = arm * (.03*sin(uT*1.7+s) - wv*.62);
+            o = vec2(s*uJoint.x,uJoint.y); r = q.xy - o;
             q.xy = o + vec2(cos(a)*r.x + s*sin(a)*r.y, -s*sin(a)*r.x + cos(a)*r.y);
-            float head = smoothstep(.6,.7,q.y), h = head*sin(uT*.6)*.45;
+            float head = smoothstep(uHead.x,uHead.y,q.y) * (1. - arm), h = head*sin(uT*.6)*uHead.z;
             q.xz = mat2(cos(h),-sin(h),sin(h),cos(h)) * q.xz;
             q.z *= 1. + .05*sin(uT*2.3)*smoothstep(.05,.3,q.y)*(1.-head);
             q.x += sin(uT*1.3)*.022*(q.y+1.); q.z += uLean*.08*(q.y+1.);
@@ -1446,11 +1463,11 @@
         m.traverse(o => { if (o.isMesh) o.castShadow = true; });
         const wrap = new THREE.Group(); wrap.add(m); wrap.rotation.y = yaw; wrap.position.set(...pos);
         holder.clear(); holder.add(wrap); holder.userData.shown = url; holder.userData.root = m;
-        const rig = byHeight && (m.userData.rig ||= { id: getCaptain().id, mid: c, half: dim.y / 2, hide: { value: -9 } });
+        if (byHeight) (m.userData.rig ||= { id: getCaptain().id, mid: c, half: dim.y / 2 });
         const clip = g.animations.find(a => /idle/i.test(a.name)) || g.animations[0];
         holder.userData.mixer = clip ? new THREE.AnimationMixer(m) : null;
         if (clip) holder.userData.mixer.clipAction(clip).play();
-        else if (byHeight) { m.traverse(o => o.isMesh && !o.userData.cat && rigCaptain(o, { hide: rig.hide })); lobby.dress(m); }
+        else if (byHeight) { m.traverse(o => o.isMesh && !o.userData.cat && rigCaptain(o, m.userData.rig)); lobby.dress(m); }
       });
     }
 
@@ -1476,7 +1493,7 @@
       const S = 400, pad = 36, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = S;
       const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, k = (S - pad * 2) / Math.max(sw, sh), w = sw * k, h = sh * k;
       if (lv) paintEnhanced(g, src, (S - w) / 2, (S - h) / 2, w, h, lv, 0.9, fr / 18 * Math.PI * 2); else { if (brk) g.filter = 'grayscale(1) brightness(.6)'; g.drawImage(src, (S - w) / 2, (S - h) / 2, w, h); }
-      return lobbyCv[key] = { c, pad };
+      return lobbyCv[key] = { c, pad, foot: (S - h) / 2 / S }; // foot: 그림 아래쪽 빈 여백 (바닥에 맞춰 세울 때 씀)
     }
     const runeLight = new THREE.PointLight(0x2dd4bf, 0, 14); runeLight.position.set(0, 2.2, 0); boatVisual.add(runeLight);
     function rebuildBoatMesh() {
@@ -2748,7 +2765,7 @@
 
     // 텐션 게이지와 같은 색: 회색(느슨) → 초록(안정) → 노랑(피해 1.7배) → 빨강(위험). 경계에서만 짧게 섞임
     let TENSION_COLORS = [];
-    // 전투를 시작할 때 신발에 맞춰 구간의 색과 게이지를 다시 칠함
+    // 전투를 시작할 때 목걸이에 맞춰 구간의 색과 게이지를 다시 칠함
     function paintTensionBar() {
       const { lo, hi } = tensionZones(), G = [147, 163, 173], N = [61, 214, 150], Y = [255, 212, 41], R = [255, 59, 48];
       TENSION_COLORS = [[0, G], [lo - 2, G], [lo + 2, N], [65, N], [69, Y], [hi - 2, Y], [hi + 2, R], [100, R]];
@@ -2834,7 +2851,7 @@
       const fishY = h * (0.58 - distNorm * 0.22); // close -> 58% h, far -> 36% h
       const sX = toX(fishing.shadowX);
       const rX = toX(fishing.rodX);
-      const aimW = fishing.aimHalf * trackW;
+      const aimW = fishing.aimHalf * trackW * 0.5, aimBase = aimW / (1 + (getAcc('gloves')?.aim || 0)); // 실제 판정 폭과 같음 (toX와 같은 단위). aimBase: 장갑이 없을 때의 폭
       const jumpY = fishing.jumpTimer > 0 ? Math.sin((1 - fishing.jumpTimer / BAL.jump.time) * Math.PI) * h * 0.13 : 0;
 
       if (fishing.phase === 'CASTING' || fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
@@ -2929,9 +2946,15 @@
       if (fishing.phase === 'FIGHTING') {
         // Aiming Ellipse on Water
         fCtx.save();
-        fCtx.beginPath(); fCtx.ellipse(rX, fishY, aimW, 30 * h / 1080, 0, 0, Math.PI * 2);
+        const aimH = aimW * 0.24;
+        if (aimW > aimBase + 0.5) { // 장갑으로 늘어난 부분은 황동색 테로
+          fCtx.beginPath(); fCtx.ellipse(rX, fishY, aimW, aimH, 0, 0, Math.PI * 2); fCtx.ellipse(rX, fishY, aimBase, aimH * aimBase / aimW, 0, 0, Math.PI * 2);
+          fCtx.fillStyle = 'rgba(255, 200, 87, 0.62)'; fCtx.fill('evenodd');
+        }
+        fCtx.beginPath(); fCtx.ellipse(rX, fishY, aimBase, aimH * aimBase / aimW, 0, 0, Math.PI * 2);
         fCtx.fillStyle = fishing.aligned ? 'rgba(47, 158, 115, 0.24)' : 'rgba(201, 68, 58, 0.22)';
         fCtx.fill();
+        fCtx.beginPath(); fCtx.ellipse(rX, fishY, aimW, aimH, 0, 0, Math.PI * 2);
         fCtx.lineWidth = 4 * h / 1080; fCtx.strokeStyle = fishing.aligned ? '#6de0b3' : '#f2a69f'; fCtx.stroke();
         fCtx.restore();
 
@@ -3176,7 +3199,7 @@
     }
 
     let gearPage = 'rods';
-    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', gloves: '장갑', shoes: '신발', watches: '시계', captain: '선장', baits: '미끼' };
+    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', gloves: '장갑', necklaces: '목걸이', watches: '시계', captain: '선장', baits: '미끼' };
     const gradeTag = (it) => it.grade ? `<span class="badge" style="color:${ACC_GRADES[it.grade]}">${it.grade}</span>` : '';
     function gearEntries(cat) {
       if (cat === 'captain') return CAPTAINS.map(c => ({ thumb: itemThumb(cat, c, c.emoji), name: c.name, stats: `<div class="stats">${c.perk}</div>`, own: true, on: getCaptain().id === c.id, act: `window._setCap('${c.id}')` }));
@@ -3432,7 +3455,7 @@
     // 11. HUD UPDATES, TOASTS & UI BINDINGS
     // =========================================================================
     // 로비 왼쪽: 착용 중인 장비. 누르면 그 부위의 장비 창이 열림
-    const LOBBY_SLOTS = ['rods', 'reels', 'lines', 'boats', 'gloves', 'shoes', 'watches'];
+    const LOBBY_SLOTS = ['rods', 'reels', 'lines', 'boats', 'gloves', 'necklaces', 'watches'];
     let slotsKey = '';
     function renderLobbySlots() {
       const el = document.getElementById('lobby-slots'); if (!el) return;
