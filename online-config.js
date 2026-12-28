@@ -2,6 +2,6 @@
 // 비워 두면 랭킹만 꺼지고 게임은 그대로 됩니다.
 // 주의: sb_secret_ 로 시작하는 키나 데이터베이스 비밀번호는 절대 넣지 마세요. 이 파일은 누구나 볼 수 있습니다.
 export const RANKING = {
-  url: '', // 예: 'https://abcdefgh.supabase.co'
-  key: ''  // 예: 'sb_publishable_...'
+  url: 'https://usgypdbdrlsojasmhzpw.supabase.co',
+  key: 'sb_publishable_8rizcaDwtqgZgMMI22AzwQ_iX_Pe5FQ'
 };
