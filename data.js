@@ -111,3 +111,19 @@ export const RAW_FISH_77 = Object.entries(FISH).flatMap(([map, s]) => s.split(';
   const [minCm, maxCm, desc] = FISH_INFO[map].split('\n')[i].split('|');
   return [map, name, icon, cat, Object.keys(GRADE_INFO)[gd[0] - 1], { s: 'shallow', m: 'mid', d: 'deep' }[gd[1]], gimmick, desc, +minCm, +maxCm];
 }));
+
+// 악세서리: 진주로 사는 아이템. 등급을 더하려면 ACC_GRADES에 이름과 색을, 아래 목록에 아이템을 추가하고 acc 폴더에 모델을 넣으면 됨
+export const ACC_GRADES = { '노말': '#cfd8df', '레어': '#6db8ff', '에픽': '#d08bff' };
+const PRICE = [60, 150, 300], GRADES = Object.keys(ACC_GRADES);
+const acc = (cat, model, list) => list.map((o, i) => ({ id: `${cat}_${i + 1}`, cat, tier: i + 1, grade: GRADES[i], price: PRICE[i], model: `${model}_${i + 1}`, img: `./acc/${model}_${i + 1}.png`, ...o }));
+export const ACCESSORIES = {
+  // aim: 조준 범위 증가
+  gloves: acc('gloves', 'glove', [
+    { name: '어부의 반장갑', aim: 0.10, fx: ['조준 범위', '+10%'] }, { name: '파도잡이 장갑', aim: 0.20, fx: ['조준 범위', '+20%'] }, { name: '심해룡 장갑', aim: 0.30, fx: ['조준 범위', '+30%'] }]),
+  // wide: [안정 구간이 아래로, 노란 구간이 위로] 넓어지는 폭
+  shoes: acc('shoes', 'shoes', [
+    { name: '어부의 장화', wide: [3, 1.5], fx: ['안정 · 노란 구간', '+4.5'] }, { name: '파도잡이 부츠', wide: [6, 3], fx: ['안정 · 노란 구간', '+9'] }, { name: '심해룡 부츠', wide: [9, 4.5], fx: ['안정 · 노란 구간', '+13.5'] }]),
+  // auto: 감지 않는 동안의 자동공격 위력 (공격력 대비)
+  watches: acc('watches', 'watch', [
+    { name: '항해사의 시계', auto: 0.15, fx: ['자동공격', '공격력 15%'] }, { name: '다이버 시계', auto: 0.30, fx: ['자동공격', '공격력 30%'] }, { name: '심해룡 시계', auto: 0.50, fx: ['자동공격', '공격력 50%'] }])
+};

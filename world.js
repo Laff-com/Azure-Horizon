@@ -76,6 +76,7 @@ function makeNoiseTexture() {
 // 물결 높이: 셰이더와 자바스크립트가 같은 식을 써야 배가 물 위에 정확히 떠 있음
 const WAVE = 'uniform float t, amp, chop; float wave(vec2 p){ return (sin(p.x*.07+t*1.7)*.55 + cos(p.y*.06+t*1.4)*.45 + sin((p.x*.8+p.y*.6)*.13+t*2.2)*.30*chop) * amp; }';
 
+export const LOBBY_Z = 14; // 로비 갑판의 위치 (남쪽 끝에서 바다 쪽으로)
 export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder }) {
   const U = {   // 모든 셰이더가 함께 쓰는 값
     t: { value: 0 }, amp: { value: 0.2 }, chop: { value: 0 }, noise: { value: makeNoiseTexture() },
@@ -260,7 +261,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
 
   // ---------------- 가까운 3D 모델 ----------------
   // world.glb 안의 모델을 이름으로 꺼내 씀. 같은 모델은 한 번에 그려서(인스턴스) 가볍게 처리
-  const GLOW = { pier_lamp: 0xffd68a, buoy_lamp: 0xffe27a };
+  const GLOW = { pier_lamp: 0xffd68a, lobby_lamp: 0xffd68a, buoy_lamp: 0xffe27a };
   const ROCKY = /^(cliff|shelf|isle_top|basalt)/;
 
   const paint = {}; const paintOf = name => paint[name] ||= GLOW[name] ? new THREE.MeshBasicMaterial({ color: GLOW[name] })
@@ -324,7 +325,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     else console.warn('models/world.glb를 찾지 못해 단순한 모양으로 대신합니다.'); });
   // 모델 파일이 없을 때 쓰는 단순한 모양 (섬과 부두는 꼭 보여야 하므로)
   const shelfGeo = () => new THREE.CylinderGeometry(0.9, 1.02, 0.4, 14).translate(0, 0.1, 0), coneGeo = (r, h) => () => new THREE.ConeGeometry(r, h, 7).translate(0, h / 2 - 1, 0);
-  const plain = { shelf_a: shelfGeo, shelf_b: shelfGeo, shelf_harbor: shelfGeo, cliff_a: coneGeo(3, 12), cliff_b: coneGeo(3.3, 9), cliff_c: coneGeo(3.4, 3.4), basalt: coneGeo(3, 9), pillar: () => new THREE.CylinderGeometry(1.2, 1.5, 13, 12).translate(0, 6.5, 0), tree: coneGeo(2.6, 8), pine: coneGeo(2.2, 9), snowpine: coneGeo(2.2, 9), palm: coneGeo(1.6, 8), coral: coneGeo(1.2, 2.6),
+  const plain = { shelf_a: shelfGeo, shelf_b: shelfGeo, shelf_harbor: shelfGeo, cliff_a: coneGeo(3, 12), cliff_b: coneGeo(3.3, 9), cliff_c: coneGeo(3.4, 3.4), basalt: coneGeo(3, 9), pillar: () => new THREE.CylinderGeometry(1.2, 1.5, 13, 12).translate(0, 6.5, 0), lobby: () => new THREE.BoxGeometry(17, 0.3, 8.2).translate(0, 1.47, 1.45), tree: coneGeo(2.6, 8), pine: coneGeo(2.2, 9), snowpine: coneGeo(2.2, 9), palm: coneGeo(1.6, 8), coral: coneGeo(1.2, 2.6),
     pier: () => new THREE.BoxGeometry(6.6, 0.3, 15).translate(0, 1.4, -14),
     lighthouse: () => new THREE.CylinderGeometry(1.6, 2.6, 12, 10).translate(0, 6, 0), hut: () => new THREE.BoxGeometry(4.6, 4, 3.8).translate(0, 2, 0), buoy: () => new THREE.ConeGeometry(1.4, 4, 8).translate(0, 1.5, 0), ship: () => new THREE.BoxGeometry(16, 3, 4.6).translate(0, 1.4, 0), wreck: () => new THREE.BoxGeometry(15, 3, 5).translate(0, 1, 0) };
   const geoOf = name => { if (models[name]) return models[name]; if (!plain[name]) return null; const p0 = plain[name](), g = p0.index ? p0.toNonIndexed() : p0; g.computeVertexNormals(); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(g.attributes.position.count * 4).map((_, i) => i % 4 === 3 ? (ROCKY.test(name) ? 0 : 1) : /tree|pine|palm/.test(name) ? [0.10, 0.17, 0.07][i % 4] : name === 'coral' ? [0.7, 0.25, 0.2][i % 4] : 0.8), 4)); return models[name] = g; };
@@ -377,6 +378,8 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
       return { geo, mat };
     });
   }
+  let lobbyOn = true; // 로비 갑판은 로비에서만 보임
+  function showLobby(on) { lobbyOn = on; near.children.forEach(m => { if (/^lobby/.test(m.userData.kind)) m.visible = on; }); }
   function placeMesh(name, list) {
     if (!EXTRA[name]) return addMesh(name, list, geoOf(name));
     const token = buildId; loadExtra(name).then(e => { if (token === buildId) addMesh(name, list, e ? e.geo : geoOf(name), e?.mat); });
@@ -387,7 +390,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
       const m = new THREE.InstancedMesh(geo, own || (GLOW[name] ? paintOf(name) : paintedMaterial()), list.length); m.castShadow = m.receiveShadow = !GLOW[name];
       list.forEach((it, i) => { setMatrix(m, i, it, 0); m.setColorAt(i, _c.set(GLOW[name] ? 0xffffff : it.tint ?? 0xffffff).multiplyScalar(GLOW[name] ? 1 : ROCKY.test(name) || name === 'crystal' ? 1 : (own ? EXTRA[name].gain : 1.6) * (it.lit || 1))); if (it.float) movers.push([m, i, it]); });
       if (list.some(it => it.float)) m.frustumCulled = false;
-      m.userData.kind = name; m.instanceColor.needsUpdate = true; near.add(m);
+      m.userData.kind = name; if (/^lobby/.test(name)) m.visible = lobbyOn; m.instanceColor.needsUpdate = true; near.add(m);
   }
   function setMatrix(m, i, it, t) {
     _o.position.set(it.x, it.y || 0, it.z); _o.rotation.set(it.rx || 0, it.ry || 0, it.rz || 0, 'YXZ'); _o.scale.set(it.s || 1, it.sy || it.s || 1, it.s || 1);
@@ -402,7 +405,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     near.children.forEach(m => m.isInstancedMesh && m.dispose()); near.clear(); movers = []; foamList = []; beams = [];
     buildBackdrop(cfg.id, R, hw, hh, token); dressRegion(R);
     if (!fishAsked) { fishAsked = true; loadTexture('./fish/fish_shadow.png', t => { fishTex.value = t; }); }
-    const put = (name, x, z, o = {}) => { items.push({ name, x, z, ...o }); const w = { buoy: 'buoy_lamp', pier_props: 'pier_lamp' }[name]; if (w) items.push({ name: w, x, z, ...o, tint: undefined }); };
+    const put = (name, x, z, o = {}) => { items.push({ name, x, z, ...o }); const w = { buoy: 'buoy_lamp', pier_props: 'pier_lamp', lobby: 'lobby_lamp' }[name]; if (w) items.push({ name: w, x, z, ...o, tint: undefined }); };
     const R2 = (a, b) => a + rnd() * (b - a);
     // 비어 있는 자리인지: 포인트 · 섬 · 부두 앞 · 가운데 뱃길은 비워 둠
     const free = (x, z, r) => Math.abs(x) > r + 7 && Math.abs(x) < hw + 40 && spots.every(s => Math.hypot(s.x - x, s.z - z) > spotR + r + 2) && islands.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && solids.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && Math.hypot(x, z - bounds.southZ + 14) > r + 26;
@@ -427,6 +430,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     // 부두가 있는 항구 (남쪽)
     { const z = bounds.harborZ; put('shelf_harbor', 0, z, { s: 17.5, sy: 6.6, tint: rockTint(), y: -0.3 }); put('isle_top', 0, z, { s: 17.5, sy: 6.6, tint: 0xffffff, y: -0.3 }); foamList.push([0, z, 17.5]);
       put('pier', 0, z, { tint: { volcano: 0x9c8478, tempest: 0xa9a196, aurora: 0xbcc6dc }[cfg.id] }); put('pier_props', 0, z);
+      put('lobby', 0, bounds.southZ - LOBBY_Z, { tint: { volcano: 0xb79c90, tempest: 0xb9b1a6, aurora: 0xc6cfe2 }[cfg.id] });
       put('lighthouse', -7.2, z + 1, { y: 1.6, ry: 2.6 }); put('hut', 6.2, z - 0.5, { y: 1.9, ry: Math.PI - 0.25 }); beams.push([-7.2, 13.0, z + 1]);
       const deco = { lake: 'tree', river: 'pine', coral: 'palm', cobalt: 'tree', tempest: 'cliff_c', volcano: 'cliff_c', aurora: 'snowpine' }[cfg.id], stone = deco === 'cliff_c';
       [[1.5, 8, 0.8], [-12, -3, 0.62], [11.5, 5, 0.75], [-4, 9.5, 0.7]].forEach(([x, dz, s], i) => put(deco, x, z + dz, { y: stone ? 1.4 : 1.7, s: stone ? s * 0.62 : s, ry: i * 1.7, tint: stone ? rockTint() : undefined, lit: 0.95 + i * 0.04 })); }
@@ -562,5 +566,5 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   }
   function aimSun(light, x, z) { const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
 
-  return { wave, build, makeGull, gullReady, update, makeSpot, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
+  return { wave, build, showLobby, tint: U.tint, makeGull, gullReady, update, makeSpot, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
 }

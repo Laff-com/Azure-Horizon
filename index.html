@@ -35,18 +35,20 @@
           <div class="row"><span class="goldtxt"><span class="coin"></span><span id="dock-gold">0</span></span><span id="dock-xp-text" class="sub" style="margin-left:auto;font-weight:600"></span></div>
         </div>
       </div>
-      <div class="corner">
-        <button id="btn-dock-audio" class="btn sq" title="설정"><i data-ic="settings"></i></button>
-        <button id="btn-dock-time" class="btn" title="시간대 변경"><i id="dock-time-icon" data-ic="time"></i><span id="dock-time-label">낮</span></button>
-      </div>
-      <div id="dock-bottom-bar">
+      <div id="lobby-slots"></div>
+      <div id="lobby-right">
+        <div class="corner">
+          <button id="btn-pearl" class="btn" title="진주 · 악세서리 상점"><span class="coin pearl"></span><span id="dock-pearl">0</span></button>
+          <button id="btn-dock-audio" class="btn sq" title="설정"><i data-ic="settings"></i></button>
+          <button id="btn-dock-time" class="btn" title="시간대 변경"><i id="dock-time-icon" data-ic="time"></i><span id="dock-time-label">낮</span></button>
+        </div>
         <div id="dock-nav-grid">
-          <button data-tab="cargo" class="dock-nav-btn panel"><img src="./icon/icon_shop.png" alt=""><b>판매</b><span id="dock-cargo-sub" class="s ellip"></span><span id="dock-bistro-badge" class="notif hidden"></span></button>
+          <button data-tab="shop" class="dock-nav-btn panel"><img src="./icon/icon_bait.png" alt=""><b>상점</b><span class="s ellip">장비 · 악세서리</span></button>
           <button data-tab="forge" class="dock-nav-btn panel"><img src="./icon/icon_settings.png" alt=""><b>강화</b><span id="dock-bistro-sub" class="s ellip"></span></button>
-          <button data-tab="shop" class="dock-nav-btn panel"><img src="./icon/icon_bait.png" alt=""><b>상점</b><span class="s ellip">장비 · 미끼</span></button>
-          <button data-tab="map" class="dock-nav-btn panel"><img src="./icon/icon_map.png" alt=""><b>해역</b><span id="dock-map-sub" class="s ellip"></span></button>
           <button data-tab="gear" class="dock-nav-btn panel"><img src="./reel/reel_5.png" alt=""><b>장비</b><span id="dock-power-sub" class="s ellip"></span></button>
-          <button data-tab="dex" class="dock-nav-btn panel"><img src="./icon/icon_book.png" alt=""><b>도감</b><span id="dock-dex-sub" class="s ellip"></span></button>
+          <button data-tab="cargo" class="dock-nav-btn panel"><img src="./icon/icon_shop.png" alt=""><b>판매</b><span id="dock-cargo-sub" class="s ellip"></span><span id="dock-bistro-badge" class="notif hidden"></span></button>
+          <button data-tab="map" class="dock-nav-btn panel"><img src="./icon/icon_map.png" alt=""><b>해역</b><span id="dock-map-sub" class="s ellip"></span></button>
+          <button data-tab="dex" class="dock-nav-btn panel"><img src="./icon/icon_book.png" alt=""><b>도감 · 랭킹</b><span id="dock-dex-sub" class="s ellip"></span></button>
         </div>
         <button id="btn-set-sail"><b><i data-ic="helm"></i>출항하기</b><span id="btn-set-sail-text"></span></button>
       </div>
@@ -150,7 +152,7 @@
     <div id="dev-dock" class="hidden">
       <button id="btn-dev-toggle" class="btn gold">DEV</button>
       <div id="dev-panel" class="panel hidden">
-        <button id="dev-gold" class="btn">+100,000 G</button><button id="dev-lv" class="btn">+3 레벨</button><button id="dev-forge" class="btn">강화 확률 100%: 꺼짐</button><button id="dev-legend" class="btn">보스 즉시 입질</button>
+        <button id="dev-gold" class="btn">+100,000 G</button><button id="dev-pearl" class="btn">+500 진주</button><button id="dev-lv" class="btn">+3 레벨</button><button id="dev-forge" class="btn">강화 확률 100%: 꺼짐</button><button id="dev-legend" class="btn">보스 즉시 입질</button>
         <button id="dev-cook" class="btn">요리 즉시 완료</button><button id="dev-reset" class="btn red">세이브 초기화</button>
       </div>
     </div>
@@ -165,9 +167,11 @@
         <div id="catch-card" class="panel">
           <div id="catch-tags"><span id="catch-new-tag" class="badge hidden" style="color:#ffd479">새로운 어종</span><span id="catch-rec-tag" class="badge hidden" style="color:#6fe0bf">최대 크기 갱신</span><span id="catch-bonus-tag" class="badge hidden" style="color:#ff9d7a"></span><span id="catch-grade-tag" class="badge"></span></div>
           <h2 id="catch-name"></h2>
-          <div id="catch-size"><div><small>크기</small><span id="catch-cm"></span><small id="catch-place"></small></div><div class="rk"><small>크기 등급</small><span id="catch-rank"></span></div></div>
+          <div id="catch-size"><div><small>크기</small><span id="catch-cm"></span></div><div class="rk"><small>크기 등급</small><span id="catch-rank"></span></div></div>
           <div class="kv"><span>예상 시세<small id="catch-sera-tag" class="hidden">세라 +10%</small></span><b id="catch-gold"></b></div>
           <div class="kv"><span>경험치<small id="catch-kai-tag" class="hidden">카이 +10%</small></span><b id="catch-xp"></b></div>
+          <div id="catch-pearl" class="kv hidden"><span>첫 보스 보상</span><b></b></div>
+          <div id="catch-ranking"></div>
           <button id="btn-catch-store" class="btn gold">어창에 보관</button>
         </div>
       </div>
@@ -176,7 +180,7 @@
     <!-- 메뉴 창 -->
     <div id="menu-modal" class="modal hidden">
       <div id="menu-modal-panel" class="panel">
-        <div id="modal-header"><h2 id="modal-title"></h2><span class="goldtxt"><span class="coin"></span><span id="modal-gold">0</span></span><button id="btn-close-modal" class="btn sq" title="닫기"><i data-ic="close"></i></button></div>
+        <div id="modal-header"><h2 id="modal-title"></h2><span class="pearltxt"><span class="coin pearl"></span><span id="modal-pearl">0</span></span><span class="goldtxt"><span class="coin"></span><span id="modal-gold">0</span></span><button id="btn-close-modal" class="btn sq" title="닫기"><i data-ic="close"></i></button></div>
         <div id="modal-body"></div>
       </div>
     </div>
@@ -215,10 +219,12 @@
   </div>
 
   <script type="module">
-    import { MAPS, GRADE_INFO, RAW_FISH_77 } from "./data.js";
+    import { MAPS, GRADE_INFO, RAW_FISH_77, ACCESSORIES, ACC_GRADES } from "./data.js";
     import { AssetManager, drawBoatDeckForeground } from "./core.js";
     import * as THREE from 'three';
     import { createWorld, QUALITY } from "./world.js";
+    import { createLobby } from "./lobby.js";
+    import { createOnline } from "./online.js";
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     // =========================================================================
@@ -601,6 +607,7 @@
         this.wx.wind.g.gain.setTargetAtTime(0.060 * wind * gust * on, now, 0.4);
         this.wx.wind.fl.frequency.setTargetAtTime(300 + 320 * gust * wind, now, 0.5);
       }
+      playOverdrive() { [330, 494, 740].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'sawtooth', 0.045, f * 1.5), i * 70)); this.tone(90, 0.6, 'triangle', 0.16, 190); }
       playRoar() { this.play('roar', 0.36, () => this.tone(120, 0.7, 'sawtooth', 0.06, 48)); }
       playCrit() {
         const now = performance.now();
@@ -662,7 +669,6 @@
       { k: 'SS', from: 0.88, p: 4.2, hp: 1.4, price: 2, xp: 1.6, color: '#ff9147' },
       { k: 'SSS', from: 0.96, p: 1.3, hp: 1.7, price: 3, xp: 2.2, color: '#ff5f8f' }
     ];
-    const RECORDS_KEPT = 5; // 어종마다 보관하는 상위 기록 수
     const sizeRatio = (f, cm) => (cm - f.minCm) / Math.max(0.1, f.maxCm - f.minCm);
     const sizeRank = (f, cm) => { const r = sizeRatio(f, cm) + 1e-6; return SIZE_RANKS.findLast(x => r >= x.from) || SIZE_RANKS[0]; };
     const sizeRankFrom = (f, i) => Math.ceil((f.minCm + (f.maxCm - f.minCm) * SIZE_RANKS[i].from) * 10) / 10;
@@ -751,8 +757,10 @@
         { id: 'boat_6', name: '중장갑 심해 탐사선', price: 26000, speed: 42, cargo: 42, tier: 6, img: './assets/boats/boat_6.png' },
         { id: 'boat_7', name: '고대 유물 탐사함', price: 65000, speed: 50, cargo: 56, tier: 7, img: './assets/boats/boat_7.png' },
         { id: 'boat_8', name: '오로라 신화 함선', price: 160000, speed: 60, cargo: 80, tier: 8, img: './assets/boats/boat_8.png' }
-      ]
+      ],
+      ...ACCESSORIES
     };
+    const ACC_CATS = Object.keys(ACCESSORIES); // 장갑, 신발, 시계: 없어도 되고 뺄 수 있음
 
     const RESTAURANTS = [
       { tier: 1, name: '동네 작은 횟집', slots: 2, timeMult: 1.00, cost: 0 },
@@ -770,8 +778,10 @@
       level: 1, xp: 0, gold: 120,
       currentMapId: 'lake',
       captainId: 'char_sera',
-      owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'] },
-      equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1' },
+      owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'], gloves: [], shoes: [], watches: [] },
+      equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1', gloves: null, shoes: null, watches: null },
+      pearls: 0, pearlLog: {}, cheat: false, // cheat: 개발자 기능을 쓴 저장 데이터는 온라인 랭킹에서 제외
+      // pearlLog: 진주를 이미 받은 이유 (같은 보상을 두 번 주지 않음)
       enhancements: { rods: {}, reels: {}, lines: {} },
       broken: { rods: {}, reels: {}, lines: {} },
       forgeFever: {},
@@ -818,10 +828,10 @@
       return out;
     }
 
-    // 예전 세이브: 최대 크기를 1위 기록으로 넣고, 어창 물고기의 크기 등급을 새 기준으로 다시 계산
+    // 예전 세이브: 어창 물고기의 크기 등급을 새 기준으로 다시 계산
     function migrateRanks(o) {
       const fish = (id) => FISH_DB.find(f => f.id === id);
-      for (const id in o.dex) if (!Array.isArray(o.dex[id].top)) o.dex[id].top = o.dex[id].maxCm > 0 ? [{ cm: o.dex[id].maxCm }] : [];
+      for (const id in o.dex) delete o.dex[id].top;
       o.cargo.forEach(c => { const f = fish(c.id); if (f) c.rank = sizeRank(f, c.cm).k; });
       return o;
     }
@@ -838,7 +848,7 @@
           equipped: { ...DEFAULT_STATE.equipped, ...(p.equipped || {}) },
           enhancements: { rods: {}, reels: {}, lines: {}, ...(p.enhancements || {}) },
           broken: { rods: {}, reels: {}, lines: {}, ...(p.broken || {}) },
-          forgeFever: p.forgeFever || {},
+          forgeFever: p.forgeFever || {}, cheat: !!(p.cheat || p.devMode),
           ...migrateRough(p),
           baits: { ...DEFAULT_STATE.baits, ...(p.baits || {}) },
           ...migrateRanks(migrateSizes(p)), cookingJobs: p.cookingJobs || []
@@ -850,6 +860,15 @@
     function getXpNeeded(lv) { return Math.round(90 * Math.pow(lv, 1.5)); }
     // 릴과 낚싯줄은 강화 수치가 반영된 능력치로 돌려줌 (낚싯대는 getRodPowerById)
     function getEquipped(cat) { return enhancedItem(cat, SHOP_ITEMS[cat].find(i => i.id === state.equipped[cat]) || SHOP_ITEMS[cat][0]); }
+    const getAcc = (cat) => SHOP_ITEMS[cat].find(i => i.id === state.equipped[cat]) || null;
+    // 진주 보상: why마다 한 번만. 나중에 퀘스트를 만들면 gainPearl('quest_이름', 개수)로 같은 방식으로 지급
+    const PEARL_BOSS = 20; // 보스를 처음 잡았을 때
+    function gainPearl(why, n) {
+      if (state.pearlLog[why]) return 0;
+      state.pearlLog[why] = Date.now(); state.pearls += n; saveState(); return n;
+    }
+    // 텐션 구간. 신발은 안정 구간과 노란 구간을 함께 넓힘 (느슨 | lo 안정 | 68 노랑 | hi 위험)
+    function tensionZones() { const w = getAcc('shoes')?.wide || [0, 0]; return { lo: 25 - w[0], hi: 86 + w[1] }; }
     function getCaptain() { return CAPTAINS.find(c => c.id === state.captainId) || CAPTAINS[0]; }
     function getRestaurant() { return RESTAURANTS[state.restaurantTier - 1] || RESTAURANTS[0]; }
     function getCookMs(type) { return Math.round((type === 'sushi' ? 600000 : 60000) * getRestaurant().timeMult); }
@@ -1377,16 +1396,20 @@
     }
     // 뼈대 없는 선장 모델을 정점 셰이더로 움직임 (숨쉬기·고개·팔·손 흔들기·기울임)
     const rigU = { uT: { value: 0 }, uLean: { value: 0 }, uWave: { value: 0 } };
-    function rigCaptain(mesh) {
+    function rigCaptain(mesh, o = {}) { // o: { mid, half, hide, glow }
       const mat = mesh.material;
       if (mat.userData.rigged) return;
       mat.userData.rigged = true; mesh.frustumCulled = false;
-      mesh.geometry.computeBoundingBox();
-      const bb = mesh.geometry.boundingBox, uMid = { value: bb.getCenter(new THREE.Vector3()) }, uHalf = { value: (bb.max.y - bb.min.y) / 2 };
+      if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox();
+      const bb = mesh.geometry.boundingBox, uMid = { value: o.mid || bb.getCenter(new THREE.Vector3()) }, uHalf = { value: o.half || (bb.max.y - bb.min.y) / 2 }, uHide = o.hide || { value: -9 }, uGlow = { value: o.glow || 0 };
       mat.onBeforeCompile = sh => {
-        Object.assign(sh.uniforms, rigU, { uMid, uHalf });
-        sh.vertexShader = 'uniform float uT, uLean, uWave, uHalf; uniform vec3 uMid;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
-          { vec3 q = (transformed - uMid) / uHalf; float s = q.x < 0. ? -1. : 1.;
+        Object.assign(sh.uniforms, rigU, { uMid, uHalf, uHide, uGlow });
+        // 신발을 신으면 원래 부츠를 지우고, 에픽 악세서리는 청록색 무늬가 빛남
+        sh.fragmentShader = 'varying float vRigY; uniform float uHide, uGlow, uT;\n' + sh.fragmentShader.replace('void main() {', 'void main() { if (vRigY < uHide) discard;')
+          .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
+            if (uGlow > 0.) { float cy = min(diffuseColor.g, diffuseColor.b) - diffuseColor.r; totalEmissiveRadiance += vec3(.10,.95,.90)*smoothstep(.16,.45,cy)*(.55+.25*sin(uT*2.2)); }`);
+        sh.vertexShader = 'uniform float uT, uLean, uWave, uHalf; uniform vec3 uMid; varying float vRigY;\n' + sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+          { vec3 q = (transformed - uMid) / uHalf; vRigY = q.y; float s = q.x < 0. ? -1. : 1.;
             float arm = smoothstep(.17,.27,abs(q.x)) * smoothstep(-.22,-.05,q.y) * (1. - smoothstep(.55,.66,q.y));
             float a = arm * (.33 + .07*sin(uT*1.7+s) - (s > 0. ? uWave*(1.7 + .3*sin(uT*10.)) : 0.));
             vec2 o = vec2(s*.17,.52), r = q.xy - o;
@@ -1422,11 +1445,12 @@
         m.scale.setScalar(k); m.position.set(-c.x * k, -box.min.y * k, -c.z * k);
         m.traverse(o => { if (o.isMesh) o.castShadow = true; });
         const wrap = new THREE.Group(); wrap.add(m); wrap.rotation.y = yaw; wrap.position.set(...pos);
-        holder.clear(); holder.add(wrap); holder.userData.shown = url;
+        holder.clear(); holder.add(wrap); holder.userData.shown = url; holder.userData.root = m;
+        const rig = byHeight && (m.userData.rig ||= { id: getCaptain().id, mid: c, half: dim.y / 2, hide: { value: -9 } });
         const clip = g.animations.find(a => /idle/i.test(a.name)) || g.animations[0];
         holder.userData.mixer = clip ? new THREE.AnimationMixer(m) : null;
         if (clip) holder.userData.mixer.clipAction(clip).play();
-        else if (byHeight) m.traverse(o => o.isMesh && rigCaptain(o));
+        else if (byHeight) { m.traverse(o => o.isMesh && !o.userData.cat && rigCaptain(o, { hide: rig.hide })); lobby.dress(m); }
       });
     }
 
@@ -1436,6 +1460,24 @@
       5: { url: './assets/boats/boat_8.glb', tint: 0x86a8e0 }, 6: { url: './assets/boats/boat_8.glb', tint: 0xa8665e },
       7: { url: './assets/boats/boat_8.glb', tint: 0xb8905c }
     };
+    const lobby = createLobby({ scene, camera, world, assets, getGLB, rigCaptain, rigU, getBounds: () => mapBounds, getCaptain, getEquippedAcc: getAcc, getGear: lobbyGear });
+    // 로비 거치대에 세울 그림: 강화한 빛까지 입힌 캔버스
+    const lobbyCv = {};
+    function lobbyGear(cat) {
+      if (cat === 'light') {
+        const lv = isBroken('rods', state.equipped.rods) ? 0 : getEnhanceLv('rods', state.equipped.rods), t = getEnhanceTier(lv);
+        return { color: t.aurora ? `hsl(${Math.round(performance.now() / 40) % 360},80%,75%)` : t.primary, power: lv ? 1.2 + lv * 0.32 : 0 };
+      }
+      const id = state.equipped[cat];
+      if (cat === 'rods') { const im = assets.getPlayImage(getEquipped('rods').img), st = im && im._horizStrip; return st ? getRodStrip(id, st) : null; }
+      const src = forgeRodPngs[id]; if (!src) { preloadForgeRodPng(id); return null; }
+      const brk = isBroken(cat, id), lv = brk ? 0 : getEnhanceLv(cat, id), au = lv >= 15, fr = au ? Math.floor(performance.now() / 180) % 18 : 0, key = `${id}:${lv}:${brk}:${fr}`;
+      if (lobbyCv[key]) return lobbyCv[key];
+      const S = 400, pad = 36, c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = S;
+      const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height, k = (S - pad * 2) / Math.max(sw, sh), w = sw * k, h = sh * k;
+      if (lv) paintEnhanced(g, src, (S - w) / 2, (S - h) / 2, w, h, lv, 0.9, fr / 18 * Math.PI * 2); else { if (brk) g.filter = 'grayscale(1) brightness(.6)'; g.drawImage(src, (S - w) / 2, (S - h) / 2, w, h); }
+      return lobbyCv[key] = { c, pad };
+    }
     const runeLight = new THREE.PointLight(0x2dd4bf, 0, 14); runeLight.position.set(0, 2.2, 0); boatVisual.add(runeLight);
     function rebuildBoatMesh() {
       runeLight.intensity = SHOP_ITEMS.boats.indexOf(getEquipped('boats')) >= 6 ? 12 : 0;
@@ -1475,6 +1517,8 @@
     }
 
     function rebuildCaptainOnBoat() {
+      if (lobby.on) lobby.setCaptain();
+      if (captainHolder.userData.root) lobby.dress(captainHolder.userData.root);
       const cap = getCaptain(), url = cap.img.replace(/\.png$/, '.glb');
       if (captainHolder.userData.shown === url) return;
       captainHolder.clear(); captainHolder.userData = {};
@@ -1545,12 +1589,17 @@
     // =========================================================================
     // 6. SCENE FLOW: DOCK (HOME) <-> SAILING <-> FISHING
     // =========================================================================
+    // 로비: 배를 난간 너머에 세우고, 선장은 갑판에 서 있음. 해역을 바꿔도 다시 불러 자리를 맞춤
+    function parkInLobby() {
+      camYaw = 0; boatGroup.visible = true; captainHolder.visible = false;
+      lobby.parkBoat(boat, getEquipped('boats').tier); lobby.setOn(true);
+    }
+    function leaveLobby() { lobby.setOn(false); captainHolder.visible = true; camera.fov = 50; camera.updateProjectionMatrix(); }
     function enterDock() {
       gameState = 'DOCK';
       setFolderOpen(false);
       closeModal();
-      boat.x = 0; boat.z = mapBounds.southZ - 6; boat.angle = 0; boat.speed = 0; boat.turnVel = 0; camYaw = 0;
-      boatGroup.visible = true;
+      parkInLobby();
       resetJoy();
 
       document.getElementById('dock-hud').classList.remove('hidden');
@@ -1587,6 +1636,7 @@
       gameState = 'SAILING';
       closeModal();
       setFolderOpen(false);
+      leaveLobby();
       // Spawn well clear of the dock so sailing starts cleanly
       boat.x = 0; boat.z = mapBounds.southZ - 24; boat.angle = 0; boat.speed = 0; boat.turnVel = 0; camYaw = 0;
       boatGroup.visible = true;
@@ -1595,6 +1645,7 @@
       document.getElementById('sail-hud').classList.remove('hidden');
       audio.playBgm('sail');
       updateHUD();
+      camera.position.set(0, 15.5, boat.z + 29);
       showToast(`${mapTitle()} 출항! 앞으로 나아갈수록 깊은 바다입니다.`, 'brass');
     }
 
@@ -1669,7 +1720,7 @@
       const now = Date.now();
       goldTaps = now - goldTapAt < 1500 ? goldTaps + 1 : 1; goldTapAt = now;
       if (goldTaps < 11) return;
-      goldTaps = 0; state.gold += 1000000;
+      goldTaps = 0; state.gold += 1000000; state.cheat = true;
       audio.init(); audio.playCoin(); saveState(); updateHUD();
       if (isModalOpen) renderModalBody();
       if (forgeActive) renderForgeUI();
@@ -1683,14 +1734,15 @@
     }
     function activateDevMode() {
       audio.init(); audio.playFanfare();
-      state.devMode = true;
+      state.devMode = true; state.cheat = true;
       state.level = Math.max(state.level, 20);
       state.gold += 999999;
       state.restaurantTier = 5;
       state.legendCaught = Math.max(state.legendCaught, 5);
       ['rods', 'reels', 'lines', 'boats'].forEach(cat => state.owned[cat] = SHOP_ITEMS[cat].map(i => i.id));
+      state.pearls += 1000;
       state.baits.rare += 99; state.baits.epic += 99; state.baits.unique += 99;
-      FISH_DB.forEach(f => { if (!state.dex[f.id]) state.dex[f.id] = { count: 1, maxCm: f.maxCm, top: [{ cm: f.maxCm }] }; });
+      FISH_DB.forEach(f => { if (!state.dex[f.id]) state.dex[f.id] = { count: 1, maxCm: f.maxCm }; });
       saveState(); updateHUD();
       document.getElementById('dev-dock').classList.remove('hidden');
       showToast('개발자 전용 모드 활성화! 모든 해금 완료!', 'brass');
@@ -1803,8 +1855,10 @@
     // 릴 강화 특수효과
     function getReelFx() {
       const id = state.equipped.reels, lv = isBroken('reels', id) ? 0 : getEnhanceLv('reels', id);
-      return { step: lv >= 3 ? 25 : 30, comboDmg: lv >= 7 ? 0.001 : 0, double: lv >= 11 ? 0.15 : 0, auto: lv >= 15 ? 0.7 : 0 };
+      return { step: lv >= 3 ? 25 : 30, comboDmg: lv >= 7 ? 0.001 : 0, double: lv >= 11 ? 0.15 : 0, over: lv >= 15 };
     }
+    // 릴 +15 폭주: combo 콤보마다 time초 동안 공격속도·감는 힘 증가, 끝난 뒤 rest초 동안은 다시 켜지지 않음 (텐션이 차는 속도는 그대로)
+    const OVER = { combo: 50, time: 4, rest: 8, aspd: 1.5, pull: 1.3 };
     const COMBO_DMG_MAX = 0.2; // 콤보 피해 증가 상한 (콤보 1마다 comboDmg)
     // 낚싯줄 강화 특수효과
     function getLineFx() {
@@ -1813,7 +1867,7 @@
     }
     const REEL_FX_TEXT = [
       [3, '빠른 콤보 치명타', '확정 치명타가 30콤보 → 25콤보마다'], [7, '콤보 피해 증가', '10콤보마다 피해 +1% (최대 +20%)'],
-      [11, '연타', '공격마다 15%로 한 번 더 타격'], [15, '자동공격', '감지 않는 동안 공격력의 70%로 자동 피해 (치명타·콤보 없음)']
+      [11, '연타', '공격마다 15%로 한 번 더 타격'], [15, '폭주', '50콤보를 채우면 4초 동안 공격속도 +50%, 감는 힘 +30% (재사용 대기 8초)']
     ];
     const LINE_FX_TEXT = [
       [3, '충격 흡수', '대쉬 실패 시 줄 내구도 감소 절반'], [7, '버팀', '줄이 끊어질 때 전투마다 1회 버팀'],
@@ -1831,7 +1885,7 @@
       tension: 32, durability: 100, snapGrace: 0,
       reeling: false, phaseTimer: 0, biteTime: 0,
       shadowX: 0, shadowTargetX: 0, shadowDir: 1, shadowTimer: 0.8,
-      rodX: 0, aimHalf: 0.23, aligned: true,
+      rodX: 0, aimHalf: 0.23, aligned: true, odTimer: 0, odRest: 0,
       powerRatio: 1.0, reelAngle: 0,
       skillTimer: 2.3, dashDir: null, dashTimer: 0, dashMaxTimer: 1.65,
 
@@ -1964,7 +2018,8 @@
       fishing.reeling = false; fishing.phaseTimer = 0.55;
       fishing.shadowX = 0; fishing.shadowTargetX = (Math.random() - 0.5) * 1.0; fishing.shadowTimer = 0.85;
       fishing.rodX = 0; fishing.powerRatio = ratio;
-      fishing.aimHalf = (ratio < 0.85 ? 0.18 : 0.23);
+      fishing.aimHalf = (ratio < 0.85 ? 0.18 : 0.23) * (1 + (getAcc('gloves')?.aim || 0));
+      fishing.odTimer = 0; fishing.odRest = 0; paintTensionBar();
       fishing.saved = false; fishing.outTimer = 0; fishing.outTold = false; fishing.haulState = '';
       fishing.skillTimer = 2.1 + Math.random() * 0.9; fishing.dashDir = null; fishing.dashTimer = 0;
       fishing.overheatTimer = 0; fishing.stunTimer = 0; fishing.hitTimer = 0; fishing.swing.length = 0;
@@ -2239,6 +2294,7 @@
     function renderBattleStatus(raging) {
       const list = [];
       if (raging) list.push(['분노', fishing.rageTimer, '#ff6a55']);
+      if (fishing.odTimer > 0) list.push(['폭주', fishing.odTimer, '#ffb04a']);
       if (fishing.freezeTimer > 0) list.push([STATUS.freeze.name, fishing.freezeTimer, STATUS.freeze.col]);
       if (fishing.silenceTimer > 0) list.push([STATUS.silence.name, fishing.silenceTimer, STATUS.silence.col]);
       if (fishing.stunTimer > 0) list.push([STATUS.stun.name, fishing.stunTimer, STATUS.stun.col]);
@@ -2295,9 +2351,10 @@
       } else if (fishing.phase === 'FIGHTING') {
         const eqRod = getEquipped('rods');
         const f = fishing.fish, gi = GRADE_INFO[f.grade];
-        const rodFx = getRodFx(eqRod.id), reelFx = getReelFx(), lineFx = getLineFx(), guard = fishing.guard, reeling = fishing.reeling && !guard;
+        const rodFx = getRodFx(eqRod.id), reelFx = getReelFx(), lineFx = getLineFx(), auto = getAcc('watches')?.auto || 0, { lo, hi } = tensionZones(), guard = fishing.guard, reeling = fishing.reeling && !guard;
         for (const k of ['stunTimer', 'freezeTimer', 'silenceTimer', 'rageRest']) if (fishing[k] > 0) fishing[k] -= dt;
         for (const k in fishing.rest) fishing.rest[k] -= dt;
+        if (fishing.odTimer > 0) { fishing.odTimer -= dt; if (fishing.odTimer <= 0) fishing.odRest = OVER.rest; } else if (fishing.odRest > 0) fishing.odRest -= dt;
         const stunned = fishing.stunTimer > 0, raging = fishing.rageTimer > 0, slow = fishing.freezeTimer > 0 ? STATUS.freeze.slow : 1;
         if (raging) {
           fishing.rageTimer -= dt;
@@ -2368,22 +2425,23 @@
         const reelRate = eqReel.aspd / SHOP_ITEMS.reels[0].aspd; // 첫 릴 대비 감는 속도
         // 낚싯줄 '텐션' 능력치: 안정 구간(25~68%)에서만 게이지가 천천히 움직임
         // 줄을 강화하면 안정 구간에서 덜 풀리고, 노란 구간에 더 오래 머물며, 위험 구간에 천천히 들어감 (노란 구간까지 올리는 속도는 그대로)
-        const eqLine = getEquipped('lines'), hold = eqLine.hold || 1, safeZone = fishing.tension >= 25 && fishing.tension < 68;
+        const eqLine = getEquipped('lines'), hold = eqLine.hold || 1, safeZone = fishing.tension >= lo && fishing.tension < 68;
         const calmUp = safeZone ? 1 - (eqLine.baseTension ?? eqLine.tension) / 100 : fishing.tension >= 68 ? hold : 1;
-        const calmDown = safeZone ? 1 - eqLine.tension / 100 : fishing.tension >= 68 && fishing.tension <= 86 ? hold : 1;
+        const calmDown = safeZone ? 1 - eqLine.tension / 100 : fishing.tension >= 68 && fishing.tension <= hi ? hold : 1;
         const underGearEsc = fishing.powerRatio < 1 ? (1 + (1 - fishing.powerRatio) * 0.75) : 1.0;
         const control = (fishing.overheatTimer > 0 ? BAL.dash.badMult : 1) * (raging ? BAL.rage.tension : 1); // 텐션 컨트롤 감소
         const rageFlee = raging ? 1 + (BAL.rage.flee - 1) * lineFx.flee : 1;
         const lineLen = SHOP_ITEMS.lines.find(l => l.id === state.equipped.lines).maxDist; // 강화 전 줄 길이
         const escapeSpeed = stunned ? 0 : HAUL.flee * lineLen * gi.escapeBase / 4.6 * underGearEsc * slow * rageFlee;
-        const haul = eqReel.pull / getFishHold(); // 1 이상: 끌려옴, 0.8~1: 버팀, 그 아래: 감아도 끌려감
+        const over = fishing.odTimer > 0, haul = eqReel.pull * (over ? OVER.pull : 1) / getFishHold(); // 1 이상: 끌려옴, 0.8~1: 버팀, 그 아래: 감아도 끌려감
         fishing.haulState = '';
 
         // 공격속도(초당 횟수)마다 공격력만큼 피해
         const attack = () => {
-          const inGold = fishing.tension >= 68 && fishing.tension <= 86, alignM = fishing.aligned ? 1.0 : 0.20;
-          const zoneM = inGold ? 1.7 : fishing.tension >= 25 && fishing.tension < 68 ? 1.0 : 0.25;
-          fishing.hitTimer += dt * eqReel.aspd;
+          const aspd = eqReel.aspd * (over ? OVER.aspd : 1);
+          const inGold = fishing.tension >= 68 && fishing.tension <= hi, alignM = fishing.aligned ? 1.0 : 0.20;
+          const zoneM = inGold ? 1.7 : fishing.tension >= lo && fishing.tension < 68 ? 1.0 : 0.25;
+          fishing.hitTimer += dt * aspd;
           while (fishing.hitTimer >= 1) {
             fishing.hitTimer -= 1;
             for (let n = Math.random() < reelFx.double ? 2 : 1; n > 0; n--) { // 릴 +12 연타
@@ -2392,24 +2450,28 @@
               const dmg = getRodPowerById(eqRod.id) * alignM * zoneM * (crit ? rodFx.critDmg : 1) * rodFx.all * (raging ? BAL.rage.damage : 1) * (1 + Math.min(COMBO_DMG_MAX, fx.n * reelFx.comboDmg));
               fishing.stamina -= dmg;
               fx.combo(fishing.aligned, crit);
+              if (reelFx.over && fishing.aligned && fx.n % OVER.combo === 0 && fishing.odTimer <= 0 && fishing.odRest <= 0) {
+                fishing.odTimer = OVER.time; fx.hit(1.1, '#ff9d3c'); audio.playOverdrive();
+                showReaction('폭주!', '공격속도 +50% · 감는 힘 +30%', '#ffb04a');
+              }
               spawnHit(Math.max(1, Math.round(dmg)), crit, gold, fishing.aligned);
               if (fishing.aligned) for (const k of ['freeze', 'silence', 'stun']) if (rodFx[k] && Math.random() < rodFx[k]) applyStatus(k);
             }
           }
         };
-        // 릴 +15: 감지 않을 때의 자동공격. 피해만 줌 (콤보·치명타·연타·상태 이상·노란 구간 보너스 없음)
-        if (reelFx.auto && !(reeling && !fishing.isDiving)) {
+        // 시계: 감지 않을 때의 자동공격. 피해만 줌 (콤보·치명타·연타·상태 이상·노란 구간 보너스 없음)
+        if (auto && !(reeling && !fishing.isDiving)) {
           fishing.hitTimer += dt * eqReel.aspd;
           while (fishing.hitTimer >= 1) {
             fishing.hitTimer -= 1;
-            const dmg = getRodPowerById(eqRod.id) * (fishing.aligned ? 1 : 0.2) * rodFx.all * (raging ? BAL.rage.damage : 1) * reelFx.auto;
+            const dmg = getRodPowerById(eqRod.id) * (fishing.aligned ? 1 : 0.2) * rodFx.all * (raging ? BAL.rage.damage : 1) * auto;
             fishing.stamina -= dmg;
             spawnHit(Math.max(1, Math.round(dmg)), false, false, false);
           }
         }
 
         if (reeling) {
-          fishing.reelAngle += 6.8 * reelRate * dt;
+          fishing.reelAngle += 6.8 * reelRate * (over ? 1.6 : 1) * dt;
           if (fishing.isDiving) {
             // 잠수 중 계속 감고 있으면 잠깐의 여유 뒤 텐션 급상승
             fishing.diveHold += dt;
@@ -2417,11 +2479,11 @@
             fishing.camShake = 0.14;
           } else {
             fishing.tension += (20 + (15 / Math.max(0.45, fishing.powerRatio))) * control * (fishing.dashDir ? 0.25 : 1) * calmUp * dt;
-            const inGold = fishing.tension >= 68 && fishing.tension <= 86;
+            const inGold = fishing.tension >= 68 && fishing.tension <= hi;
 
             attack();
 
-            if (fishing.tension < 25) {
+            if (fishing.tension < lo) {
               fishing.distance += (escapeSpeed * 0.45) * dt;
             } else if (fishing.aligned) {
               if (haul >= HAUL.stall) {
@@ -2466,9 +2528,9 @@
         const tShell = document.getElementById('tension-bar-shell');
         const shakeEl = tShell;
         const vig = document.getElementById('danger-vignette');
-        if (fishing.tension >= 86) {
+        if (fishing.tension >= hi) {
           shakeEl.classList.add('shake-danger');
-          vig.style.opacity = Math.min(1, (fishing.tension - 86) / 14).toFixed(2);
+          vig.style.opacity = Math.min(1, (fishing.tension - hi) / (100 - hi)).toFixed(2);
           fishing.durability -= (fishing.powerRatio < 0.85 ? 20 : 15) * dt;
         } else {
           vCasing.classList.remove('shake-danger');
@@ -2489,9 +2551,9 @@
         document.getElementById('tension-pct-text').textContent = `${Math.round(fishing.tension)}%`;
         const sb = document.getElementById('tension-status-badge');
         if (loose) { sb.textContent = '도망 직전!'; sb.style.color = '#ff7b72'; }
-        else if (fishing.tension < 25) { sb.textContent = '느슨'; sb.style.color = '#93a3ad'; }
+        else if (fishing.tension < lo) { sb.textContent = '느슨'; sb.style.color = '#93a3ad'; }
         else if (fishing.tension < 68) { sb.textContent = '안정'; sb.style.color = '#6de0b3'; }
-        else if (fishing.tension <= 86) { sb.textContent = '피해 1.7배'; sb.style.color = '#facc15'; }
+        else if (fishing.tension <= hi) { sb.textContent = '피해 1.7배'; sb.style.color = '#facc15'; }
         else { sb.textContent = '위험!'; sb.style.color = '#ff7b72'; }
 
         const durEl = document.getElementById('line-dur-text'), dur = Math.max(0, Math.round(fishing.durability));
@@ -2553,17 +2615,16 @@
       const rough = fishing.rough;
       const basePrice = Math.round(f.price * size.price * (rough?.gold || 1));
 
-      const isNew = !state.dex[f.id], rec = state.dex[f.id] ||= { count: 0, maxCm: 0, top: [] };
+      const isNew = !state.dex[f.id], rec = state.dex[f.id] ||= { count: 0, maxCm: 0 };
       const isRec = !isNew && cm > rec.maxCm;
       rec.count++; rec.maxCm = Math.max(rec.maxCm, cm);
-      const entry = { cm, t: Date.now() };
-      rec.top = [...(rec.top || []), entry].sort((a, b) => b.cm - a.cm).slice(0, RECORDS_KEPT);
-      const place = rec.top.indexOf(entry) + 1; // 0이면 순위 밖
       if (f.grade === '전설') state.legendCaught++;
 
       const xp = gainXp(f.xp * size.xp * (rough?.xp || 1));
       lastCatch = { uid: `${Date.now()}_${Math.random()}`, id: f.id, img: f.img, name: f.name, icon: f.icon, grade: f.grade, rank, cm, price: basePrice, rough: rough ? ROUGH.indexOf(rough) : 0 };
       openNextRough(f, rough);
+      const pearl = f.grade === '보스' ? gainPearl('boss_' + f.id, PEARL_BOSS) : 0;
+      const pt = document.getElementById('catch-pearl'); pt.classList.toggle('hidden', !pearl); pt.lastElementChild.innerHTML = `<span class="coin pearl"></span>+${pearl}`;
       saveState(); updateHUD();
 
       const cap = getCaptain();
@@ -2578,7 +2639,7 @@
       document.getElementById('catch-art').innerHTML = assets.renderImgOrFallback(f.img, `<span class="emo">${f.icon}</span>`, '');
       const rk = document.getElementById('catch-rank');
       rk.textContent = rank; rk.dataset.k = rank; rk.style.color = size.color;
-      document.getElementById('catch-place').textContent = place ? `내 ${f.name} 기록 ${place}위` : `내 ${f.name} 기록 순위 밖`;
+      showCatchRank(f, cm, rough);
       if (size.from >= 0.75) setTimeout(() => { if (!m.classList.contains('hidden')) audio.playPerfect(); }, f.grade === '보스' ? 2700 : 1500);
       document.getElementById('catch-cm').textContent = fmtCm(cm);
       document.getElementById('catch-gold').textContent = `${Math.round(basePrice * cap.goldMult).toLocaleString()} G`;
@@ -2686,7 +2747,14 @@
     }
 
     // 텐션 게이지와 같은 색: 회색(느슨) → 초록(안정) → 노랑(피해 1.7배) → 빨강(위험). 경계에서만 짧게 섞임
-    const TENSION_COLORS = [[0, [147, 163, 173]], [23, [147, 163, 173]], [27, [61, 214, 150]], [65, [61, 214, 150]], [69, [255, 212, 41]], [84, [255, 212, 41]], [88, [255, 59, 48]], [100, [255, 59, 48]]];
+    let TENSION_COLORS = [];
+    // 전투를 시작할 때 신발에 맞춰 구간의 색과 게이지를 다시 칠함
+    function paintTensionBar() {
+      const { lo, hi } = tensionZones(), G = [147, 163, 173], N = [61, 214, 150], Y = [255, 212, 41], R = [255, 59, 48];
+      TENSION_COLORS = [[0, G], [lo - 2, G], [lo + 2, N], [65, N], [69, Y], [hi - 2, Y], [hi + 2, R], [100, R]];
+      const z = document.querySelectorAll('#vertical-tension-casing > i'), at = (el, top, bot) => { el.style.top = `${100 - top}%`; el.style.bottom = 'auto'; el.style.height = `${top - bot}%`; };
+      at(z[0], 100, hi); at(z[1], hi, 68); at(z[2], 68, lo); at(z[3], lo, 0);
+    }
     function tensionRgb(v) {
       const i = Math.max(1, TENSION_COLORS.findIndex(([p]) => p >= v)), [p0, a] = TENSION_COLORS[i - 1], [p1, b] = TENSION_COLORS[i];
       const k = Math.max(0, Math.min(1, (v - p0) / (p1 - p0)));
@@ -2694,8 +2762,8 @@
     }
     // 느슨하면 줄이 처지고, 위험하면 떨림. 색을 구분하기 어려워도 모양으로 알 수 있음
     function drawTensionLine(x0, y0, x1, y1, U, t) {
-      const v = fishing.tension, danger = v > 86, loose = v < 25, rgb = tensionRgb(v);
-      const sag = loose ? (1 - v / 25) * 170 * U + 26 * U : 0, shake = danger ? Math.sin(t * 90) * 5 * U * (0.5 + (v - 86) / 14) : 0;
+      const v = fishing.tension, Z = tensionZones(), danger = v > Z.hi, loose = v < Z.lo, rgb = tensionRgb(v);
+      const sag = loose ? (1 - v / Z.lo) * 170 * U + 26 * U : 0, shake = danger ? Math.sin(t * 90) * 5 * U * (0.5 + (v - Z.hi) / (100 - Z.hi)) : 0;
       const path = () => { fCtx.beginPath(); fCtx.moveTo(x0, y0); fCtx.quadraticCurveTo((x0 + x1) / 2 + shake, (y0 + y1) / 2 + sag + shake, x1, y1); fCtx.stroke(); };
       const warn = v < BAL.slack.below, pulse = 0.5 + 0.5 * Math.sin(t * 16);
       fCtx.save(); fCtx.lineCap = 'round';
@@ -2960,7 +3028,7 @@
       const eqReel = getEquipped('reels');
       const hudImg = uiAssets.reelHud[eqReel.id];
       const img = hudImg || assets.getPlayImage(eqReel.img);
-      const inCrit = fishing.tension >= 68 && fishing.tension <= 86, inDanger = fishing.tension > 86;
+      const inCrit = fishing.tension >= 68 && fishing.tension <= tensionZones().hi, inDanger = fishing.tension > tensionZones().hi;
 
       // 고정 베젤 프레임 (ui_reel_bezel.png)
       if (uiAssets.reelBezelImg) {
@@ -2985,6 +3053,16 @@
       const prismTh = performance.now() / 900;
       if (reelLv >= 15 && img) { const g = hudImg ? w * 0.83 : w * 0.78; paintPrismGlow(rCtx, img, -g / 2, -g / 2, g, g, reelLv, prismTh, 1, 'reel'); }
       else if (reelLv) { const rt = getEnhanceTier(reelLv); rCtx.shadowColor = rt.primary; rCtx.shadowBlur = rt.stage === 2 ? 26 : 15; }
+      if (fishing.odTimer > 0) { // 폭주: 릴 둘레에 도는 불꽃
+        const t = performance.now() / 1000, R0 = w * 0.40;
+        rCtx.save(); rCtx.shadowBlur = 0; rCtx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 22; i++) {
+          const a = i / 22 * Math.PI * 2 + t * 5, f = 0.6 + 0.4 * Math.sin(t * 23 + i * 2.4), l = w * 0.085 * f;
+          rCtx.save(); rCtx.rotate(a); const g = rCtx.createLinearGradient(R0, 0, R0 + l, 0); g.addColorStop(0, `rgba(255,190,70,${0.85 * f})`); g.addColorStop(1, 'rgba(255,70,20,0)');
+          rCtx.fillStyle = g; rCtx.beginPath(); rCtx.moveTo(R0, -w * 0.030); rCtx.quadraticCurveTo(R0 + l * 0.6, w * 0.02, R0 + l, w * 0.045); rCtx.quadraticCurveTo(R0 + l * 0.3, w * 0.045, R0, w * 0.030); rCtx.fill(); rCtx.restore();
+        }
+        rCtx.restore(); rCtx.shadowColor = '#ff9d3c'; rCtx.shadowBlur = 30;
+      }
       rCtx.rotate(fishing.reelAngle);
 
       if (img) {
@@ -3086,6 +3164,7 @@
       it = enhancedItem(cat, it);
       if (cat === 'rods') return [['공격력', getRodPowerById(it.id).toLocaleString()]];
       if (cat === 'reels') return [['공격속도', `초당 ${it.aspd}회`], ['감는 힘', it.pull]];
+      if (it.fx) return [[it.fx[0], it.fx[1]]];
       if (cat === 'lines') return [['텐션', `${it.tension}%`], ['줄 길이', `${it.maxDist}m`]];
       return [['속도', it.speed], ['어창', `${it.cargo}칸`]];
     }
@@ -3097,21 +3176,22 @@
     }
 
     let gearPage = 'rods';
-    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', captain: '선장', baits: '미끼' };
+    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', gloves: '장갑', shoes: '신발', watches: '시계', captain: '선장', baits: '미끼' };
+    const gradeTag = (it) => it.grade ? `<span class="badge" style="color:${ACC_GRADES[it.grade]}">${it.grade}</span>` : '';
     function gearEntries(cat) {
       if (cat === 'captain') return CAPTAINS.map(c => ({ thumb: itemThumb(cat, c, c.emoji), name: c.name, stats: `<div class="stats">${c.perk}</div>`, own: true, on: getCaptain().id === c.id, act: `window._setCap('${c.id}')` }));
       if (cat === 'baits') return BAITS.map(x => { const n = state.baits[x.id] || 0; return { thumb: itemThumb(cat, x, x.icon), name: x.name, stats: `<div class="stats">${x.infinite ? '무제한' : `${n}개 보유`}</div>`, own: x.infinite || n > 0, on: state.equippedBait === x.id, act: `window._gearBait('${x.id}')` }; });
-      return SHOP_ITEMS[cat].map(it => ({ thumb: itemThumb(cat, it), name: it.name + plusTag(cat, it.id), stats: statsHtml(itemStats(cat, it)), own: state.owned[cat].includes(it.id), on: state.equipped[cat] === it.id, act: `window._eqItem('${cat}','${it.id}')` }));
+      return SHOP_ITEMS[cat].map(it => ({ thumb: itemThumb(cat, it), name: it.name + plusTag(cat, it.id), grade: gradeTag(it), stats: statsHtml(itemStats(cat, it)), own: state.owned[cat].includes(it.id), on: state.equipped[cat] === it.id, act: `window._eqItem('${cat}','${it.id}')` }));
     }
     function renderGear() {
       const line = getEquipped('lines'), reel = getEquipped('reels'), fxr = getRodFx(getEquipped('rods').id);
       const side = Object.entries(GEAR_PAGES).map(([k, t]) => {
-        const e = gearEntries(k).find(x => x.on) || gearEntries(k)[0];
+        const list = gearEntries(k), e = list.find(x => x.on) || (ACC_CATS.includes(k) ? { thumb: `<div class="thumb none"><img src="${SHOP_ITEMS[k][0].img}" alt=""></div>`, name: '<span class="sub">없음</span>' } : list[0]);
         return `<button class="slot card ${k === gearPage ? 'sel' : ''}" onclick="window._gearPage('${k}')">${e.thumb}<div style="min-width:0"><div class="t">${t}</div><div class="n ellip">${e.name}</div></div></button>`;
       }).join('');
       const sum = [['공격력', getRodPowerById(getEquipped('rods').id).toLocaleString()], ['공격속도', `초당 ${reel.aspd}회`], ['감는 힘', reel.pull], ['장비력', getGearPower().toLocaleString()], ['치명타', `${+(fxr.critRate * 100).toFixed(1)}% · ${fxr.critDmg}배`], ['텐션', `${line.tension}%`], ['줄 길이', `${line.maxDist}m`]];
       const cards = gearEntries(gearPage).map(e => `<button class="gcard card ${e.on ? 'sel' : ''}" ${e.own ? `onclick="${e.act}"` : 'disabled'}>${e.thumb}
-        ${e.on ? '<span class="tag">장착 중</span>' : e.own ? '' : `<span class="tag lock">${ic('lock')}미보유</span>`}<div class="nm">${e.name}</div>${e.stats}</button>`).join('');
+        ${e.on ? `<span class="tag">${e.grade ? '착용 중 · 누르면 해제' : '장착 중'}</span>` : e.own ? '' : `<span class="tag lock">${ic('lock')}미보유</span>`}<div class="nm">${e.name}</div>${e.grade || ''}${e.stats}</button>`).join('');
       return `<div class="gear"><div class="gear-side">${side}</div><div class="gear-main"><div class="card sumbar">${sum.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('')}</div><div class="gear-grid">${cards}</div>${FX_TEXT[gearPage] ? `<div class="card fxbox"><div class="sec">장착한 ${GEAR_PAGES[gearPage]}의 강화 특수효과</div><div class="fxgrid">${gearFxHtml(gearPage, isBroken(gearPage, state.equipped[gearPage]) ? 0 : getEnhanceLv(gearPage, state.equipped[gearPage]), true)}</div></div>` : ''}</div></div>`;
     }
     window._gearPage = p => { gearPage = p; renderModalBody(); };
@@ -3121,6 +3201,7 @@
     function renderModalBody() {
       document.getElementById('modal-title').textContent = TAB_TITLES[activeTab] || '';
       document.getElementById('modal-gold').textContent = state.gold.toLocaleString();
+      document.getElementById('modal-pearl').textContent = state.pearls.toLocaleString();
       const el = document.getElementById('modal-body');
       const key = [activeTab, activeShopCat, activeDexMap, gearPage].join(), grid = el.querySelector?.('.gear-grid');
       const keep = key === modalScrollKey ? [el.scrollTop, grid?.scrollTop || 0] : [0, 0];
@@ -3154,7 +3235,7 @@
     }
 
     function renderShop() {
-      const cats = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', baits: '미끼' };
+      const cats = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', baits: '미끼', acc: '악세서리' };
       const tabs = `<div class="tabs">${Object.entries(cats).map(([k, t]) => `<button onclick="window._shopCat('${k}')" class="btn ${activeShopCat === k ? 'gold' : ''}">${t}</button>`).join('')}</div>`;
       if (activeShopCat === 'baits') {
         const dexCnt = Object.keys(state.dex).length;
@@ -3175,6 +3256,12 @@
             </div></div>`;
         }).join('') + `</div>`;
       }
+      if (activeShopCat === 'acc') return tabs + `<div class="card pearlbar"><span class="coin pearl"></span><div>보스를 처음 잡을 때마다 진주 ${PEARL_BOSS}개를 받습니다. <b>${FISH_DB.filter(f => f.grade === '보스' && state.pearlLog['boss_' + f.id]).length} / ${MAPS.length}</b> 받음</div><button class="btn" disabled>진주 충전 · 준비 중</button></div>
+        <div class="accgrid">${ACC_CATS.map(cat => SHOP_ITEMS[cat].map(it => {
+          const own = state.owned[cat].includes(it.id), eq = state.equipped[cat] === it.id, can = state.pearls >= it.price;
+          return `<div class="card acc ${eq ? 'sel' : ''}" style="--g:${ACC_GRADES[it.grade]}"><div class="thumb"><img src="${it.img}" alt=""></div><div class="info"><div class="sub">${GEAR_PAGES[cat]} ${gradeTag(it)}</div><div class="nm">${it.name}</div><div class="desc">${it.fx[0]} <b>${it.fx[1]}</b></div>
+            ${own ? `<button onclick="window._eqItem('${cat}','${it.id}')" class="btn ${eq ? 'on' : ''}">${eq ? '벗기' : '착용'}</button>` : `<button onclick="window._buyItem('${cat}','${it.id}')" ${can ? '' : 'disabled'} class="btn gold"><span class="coin pearl"></span>${it.price}</button>`}</div></div>`;
+        }).join('')).join('')}</div>`;
       const cat = activeShopCat;
       return tabs + `<div class="grid2">` + SHOP_ITEMS[cat].map(it => {
         const own = state.owned[cat].includes(it.id), eq = state.equipped[cat] === it.id, can = state.gold >= it.price;
@@ -3212,50 +3299,86 @@
 
     let dexSel = null;
     const rankBadge = (r) => `<span class="rkb" data-k="${r.k}" style="--c:${r.color}">${r.k}</span>`;
-    const fmtDay = (t) => { if (!t) return '이전 기록'; const d = new Date(t); return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`; };
     // 명예의 전당: 어종마다 크기가 다르므로 '그 어종의 크기 범위에서 어디까지 자란 개체인지'로 비교
+    // ---------- 온라인 랭킹 화면 ----------
+    const online = createOnline({ getNick: () => state.nickname || '선장' });
+    const esc = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+    const RANK_MSG = { off: '온라인 랭킹을 준비하고 있습니다', wait: '순위를 불러오는 중...', fail: '랭킹 서버에 연결하지 못했습니다', cheat: '개발자 기능을 쓴 저장 데이터는 랭킹에 올라가지 않습니다', range: '등록할 수 없는 기록입니다', limit: '오늘 등록할 수 있는 횟수를 넘었습니다', slow: '잠시 후 자동으로 등록됩니다' };
+    // 상위 n명. 내가 그 안에 없으면 내 순위를 맨 아래에 덧붙임
+    function rankRows(f, r, n) {
+      const row = (x) => `<li class="${x.me ? 'me' : ''}"><b class="${x.place < 4 ? `t${x.place}` : ''}">${x.place}</b><span class="ellip">${esc(x.nick)}</span>${rankBadge(sizeRank(f, x.cm))}<em>${fmtCm(x.cm)}</em></li>`;
+      const list = r.top.slice(0, n), more = r.me && !list.some(x => x.me);
+      if (more && list.length === n) list.pop();
+      return list.map(row).join('') + (more ? row({ ...r.me, nick: state.nickname || '선장', me: true }) : '') || '<li class="none">아직 기록이 없습니다</li>';
+    }
+    function showCatchRank(f, cm, rough) {
+      const el = document.getElementById('catch-ranking'), mine = lastCatch, say = (t) => { if (lastCatch === mine) el.innerHTML = `<div class="msg">${t}</div>`; };
+      if (!online.enabled) return say(RANK_MSG.off);
+      if (state.cheat) return say(RANK_MSG.cheat);
+      say(RANK_MSG.wait);
+      online.submit({ fish: f.id, cm, rough: rough ? ROUGH.indexOf(rough) : 0 }).then(r => {
+        if (r.error) return say(RANK_MSG[r.error] || RANK_MSG.fail);
+        if (lastCatch !== mine) return;
+        el.innerHTML = `<div class="head"><span>전체 순위</span><b>${r.now.toLocaleString()}위</b><small>/ ${r.total.toLocaleString()}명</small>${r.me && r.me.place < r.now ? `<small class="best">내 최고 ${r.me.place.toLocaleString()}위</small>` : ''}</div><ol class="ranks">${rankRows(f, r, 4)}</ol>`;
+      }).catch(() => say(`${RANK_MSG.fail}<br>다음에 접속하면 자동으로 올립니다`));
+    }
+    // 창을 다시 그려도 깜빡이지 않게 마지막으로 받은 순위를 먼저 보여 줌
+    const rankSeen = {};
+    function rankBox(key, load, view) {
+      if (!online.enabled) return `<div class="msg">${RANK_MSG.off}</div>`;
+      load().then(v => { rankSeen[key] = v; const el = document.querySelector(`[data-rank="${key}"]`), h = view(v); if (el && el.innerHTML !== h) el.innerHTML = h; })
+        .catch(() => { const el = document.querySelector(`[data-rank="${key}"]`); if (el && !rankSeen[key]) el.innerHTML = `<div class="msg">${RANK_MSG.fail}</div>`; });
+      return `<div data-rank="${key}">${rankSeen[key] ? view(rankSeen[key]) : `<div class="msg">${RANK_MSG.wait}</div>`}</div>`;
+    }
     function renderFame() {
-      const rows = FISH_DB.filter(f => state.dex[f.id]).map(f => ({ f, d: state.dex[f.id], r: sizeRatio(f, state.dex[f.id].maxCm), rank: sizeRank(f, state.dex[f.id].maxCm) })).sort((a, b) => b.r - a.r || b.f.reqPower - a.f.reqPower);
-      const sum = `<div class="famesum">${[...SIZE_RANKS].reverse().map(x => `<div class="card">${rankBadge(x)}<b>${rows.filter(o => o.rank === x).length}종</b></div>`).join('')}</div>`;
-      return sum + (!rows.length ? `<div class="empty">아직 잡은 어종이 없습니다.</div>` : `<div class="fame">${rows.map(({ f, d, r, rank }, i) => `<button class="card" onclick="window._fameGo('${f.id}')"><b class="no${i < 3 ? ` t${i + 1}` : ''}">${i + 1}</b><div class="thumb">${assets.renderImgOrFallback(f.img, f.icon, '')}</div><div class="nm ellip">${f.name}<small>${MAPS.find(m => m.id === f.map).name}</small></div>${rankBadge(rank)}<div class="cm">${fmtCm(d.maxCm)}<small>성장도 ${Math.max(0, Math.min(100, Math.round(r * 100)))}%</small></div></button>`).join('')}</div>`);
+      return rankBox('champ', online.champions, list => {
+        const by = Object.fromEntries(list.map(x => [x.fish, x])), rows = FISH_DB.filter(f => by[f.id]).sort((a, b) => b.reqPower - a.reqPower);
+        if (!rows.length) return '<div class="empty">아직 등록된 기록이 없습니다. 첫 번째 주인공이 되어 보세요!</div>';
+        return `<div class="fame">${rows.map(f => { const x = by[f.id]; return `<button class="card ${x.champ ? 'sel' : ''}" onclick="window._fameGo('${f.id}')"><div class="thumb">${assets.renderImgOrFallback(f.img, f.icon, '')}</div><div class="nm ellip">${state.dex[f.id] ? f.name : '???'}<small>${MAPS.find(m => m.id === f.map).name}</small></div><div class="who"><b class="t1 ellip">${esc(x.nick)}</b><small>${rankBadge(sizeRank(f, x.cm))} ${fmtCm(x.cm)}</small></div><div class="cm">${x.champ ? '<b class="t1">내가 1위</b>' : x.place ? `내 순위 ${x.place.toLocaleString()}위` : '기록 없음'}<small>${x.total.toLocaleString()}명 중</small></div></button>`; }).join('')}</div>`;
+      });
     }
     function renderDex() {
       const f = FISH_DB.find(x => x.id === dexSel), rec = f && f.map === activeDexMap && state.dex[f.id];
-      const tabs = `<div class="tabs dextabs">${MAPS.map(m => `<button onclick="window._dexMap('${m.id}')" class="btn ${activeDexMap === m.id ? 'gold' : ''}">${m.name.split(' ')[0]} <small>${FISH_DB.filter(x => x.map === m.id && state.dex[x.id]).length}/11</small></button>`).join('')}<button onclick="window._dexMap('fame')" class="btn ${activeDexMap === 'fame' ? 'gold' : ''}">내 랭킹</button></div>`;
+      const tabs = `<div class="tabs dextabs">${MAPS.map(m => `<button onclick="window._dexMap('${m.id}')" class="btn ${activeDexMap === m.id ? 'gold' : ''}">${m.name.split(' ')[0]} <small>${FISH_DB.filter(x => x.map === m.id && state.dex[x.id]).length}/11</small></button>`).join('')}<button onclick="window._dexMap('fame')" class="btn ${activeDexMap === 'fame' ? 'gold' : ''}">전체 랭킹</button></div>`;
       if (activeDexMap === 'fame') return tabs + renderFame();
       const ri = rec ? SIZE_RANKS.indexOf(sizeRank(f, rec.maxCm)) : 0, nx = SIZE_RANKS[ri + 1];
       const info = !rec ? '' : `<div class="card dexinfo"><div class="thumb">${assets.renderImgOrFallback(f.img, `<span class="emo">${f.icon}</span>`, '')}</div><div style="min-width:0;flex:1"><h4>${f.name}<span class="badge" style="color:${GRADE_INFO[f.grade].color}">${f.grade}</span></h4>
         ${statsHtml([['포획', `${rec.count || 1}마리`], ['필요 장비력', f.reqPower.toLocaleString()], ['버티는 힘', f.hold], ['습성', getHabits(f).map(k => HABITS[k]).join(', ') || '평범함'], ['크기 범위', `${fmtCm(f.minCm)} ~ ${fmtCm(f.maxCm)}`]])}<p class="desc" style="margin-top:.5rem;font-size:1.25rem">${f.desc}</p>
         <p class="nxt">${nx ? `다음 등급 ${rankBadge(nx)} ${fmtCm(sizeRankFrom(f, ri + 1))}부터` : '최고 등급을 달성했습니다'}</p></div>
-        <ol class="records"><div class="sec">내 기록 순위</div>${Array.from({ length: RECORDS_KEPT }, (_, i) => { const e = (rec.top || [])[i]; return `<li class="${e ? '' : 'none'}"><b>${i + 1}</b>${e ? `${rankBadge(sizeRank(f, e.cm))}<span>${fmtCm(e.cm)}</span><small>${fmtDay(e.t)}</small>` : '<span>기록 없음</span>'}</li>`; }).join('')}</ol></div>`;
+        <div class="records"><div class="sec">전체 순위</div>${rankBox('top_' + f.id, () => online.top(f.id), r => `<ol class="ranks">${rankRows(f, r, 5)}</ol><div class="tot">기록한 유저 ${r.total.toLocaleString()}명</div>`)}</div></div>`;
       return tabs + info + `<div class="dexgrid">` + FISH_DB.filter(x => x.map === activeDexMap).map(x => {
         const d = state.dex[x.id];
         return `<div class="card dex ${d ? '' : 'un'} ${x.id === dexSel ? 'sel' : ''}" ${d ? `style="cursor:pointer" onclick="window._dexInfo('${x.id}')"` : ''}>${d ? rankBadge(sizeRank(x, d.maxCm)) : ''}<div class="pic">${assets.renderImgOrFallback(x.img, x.icon, '')}</div><b class="ellip">${d ? x.name : '???'}</b><span style="color:${GRADE_INFO[x.grade].color};font-weight:800">${x.grade}</span><span class="sub">${d ? fmtCm(d.maxCm) : `장비력 ${x.reqPower.toLocaleString()}`}</span></div>`;
       }).join('') + `</div>`;
     }
-    window._fameGo = (id) => { activeDexMap = FISH_DB.find(f => f.id === id).map; window._dexInfo(id); };
+    window._fameGo = (id) => {
+      if (!state.dex[id]) { showToast('아직 잡지 못한 어종입니다.', 'crimson'); return; }
+      activeDexMap = FISH_DB.find(f => f.id === id).map; window._dexInfo(id); };
     window._dexInfo = (id) => { dexSel = id; renderModalBody(); document.getElementById('modal-body').scrollTop = 0; };
     // Window callbacks for modal actions
     window._returnDock = () => returnToDock();
     window._travel = (id) => {
       if (gameState !== 'DOCK') return; // 바다에서 해역을 옮겨 예인비를 피하지 못하게
       state.currentMapId = id; saveState();
-      buildMapEnvironment(id); updateHUD(); closeModal();
+      buildMapEnvironment(id); parkInLobby(); updateHUD(); closeModal(); // 배도 새 해역의 로비 자리로
       showToast(`${mapTitle()}(으)로 이동했습니다.`, 'brass');
     };
     window._shopCat = (c) => { activeShopCat = c; renderModalBody(); };
     window._dexMap = (m) => { activeDexMap = m; renderModalBody(); };
     window._buyItem = (cat, id) => {
-      const it = SHOP_ITEMS[cat].find(i => i.id === id); if (!it || state.gold < it.price) return;
-      state.gold -= it.price; state.owned[cat].push(id); state.equipped[cat] = id;
-      if (cat === 'boats') rebuildBoatMesh();
+      const it = SHOP_ITEMS[cat].find(i => i.id === id), money = ACC_CATS.includes(cat) ? 'pearls' : 'gold';
+      if (!it || state.owned[cat].includes(id) || state[money] < it.price) return;
+      state[money] -= it.price; state.owned[cat].push(id); state.equipped[cat] = id;
+      if (cat === 'boats') { rebuildBoatMesh(); if (gameState === 'DOCK') lobby.parkBoat(boat, getEquipped('boats').tier); }
       if (cat === 'rods') rebuildRodGLB();
+      if (ACC_CATS.includes(cat)) rebuildCaptainOnBoat();
       audio.playFanfare(); saveState(); updateHUD(); renderModalBody();
     };
     window._eqItem = (cat, id) => {
-      state.equipped[cat] = id;
-      if (cat === 'boats') rebuildBoatMesh();
+      state.equipped[cat] = ACC_CATS.includes(cat) && state.equipped[cat] === id ? null : id;
+      if (cat === 'boats') { rebuildBoatMesh(); if (gameState === 'DOCK') lobby.parkBoat(boat, getEquipped('boats').tier); }
       if (cat === 'rods') rebuildRodGLB();
+      if (ACC_CATS.includes(cat)) rebuildCaptainOnBoat();
       audio.playCoin(); saveState(); updateHUD(); renderModalBody();
     };
     window._buyBait = (id) => {
@@ -3308,6 +3431,19 @@
     // =========================================================================
     // 11. HUD UPDATES, TOASTS & UI BINDINGS
     // =========================================================================
+    // 로비 왼쪽: 착용 중인 장비. 누르면 그 부위의 장비 창이 열림
+    const LOBBY_SLOTS = ['rods', 'reels', 'lines', 'boats', 'gloves', 'shoes', 'watches'];
+    let slotsKey = '';
+    function renderLobbySlots() {
+      const el = document.getElementById('lobby-slots'); if (!el) return;
+      const html = LOBBY_SLOTS.map(cat => {
+        const acc = ACC_CATS.includes(cat), it = acc ? getAcc(cat) : getEquipped(cat);
+        const sub = !it ? '비어 있음' : acc ? `${it.fx[0]} ${it.fx[1]}` : { rods: () => `공격력 ${getRodPowerById(it.id).toLocaleString()}`, reels: () => `초당 ${it.aspd}회 · 감는 힘 ${it.pull}`, lines: () => `텐션 ${it.tension}% · ${it.maxDist}m`, boats: () => `속도 ${it.speed} · ${it.cargo}칸` }[cat]();
+        return `<button class="lslot card ${it ? '' : 'none'}" onclick="window._openGear('${cat}')" ${it?.grade ? `style="--g:${ACC_GRADES[it.grade]}"` : ''}>${it ? itemThumb(cat, it) : `<div class="thumb none"><img src="${SHOP_ITEMS[cat][0].img}" alt=""></div>`}<div><div class="t">${GEAR_PAGES[cat]}</div><div class="n ellip">${it ? it.name + (acc ? '' : plusTag(cat, it.id)) : '없음'}</div><div class="s ellip">${sub}</div></div></button>`;
+      }).join('');
+      if (html !== slotsKey) el.innerHTML = slotsKey = html;
+    }
+    window._openGear = (cat) => { gearPage = cat; const own = state.owned[cat].length; if (!own) { activeShopCat = 'acc'; openModal('shop'); } else openModal('gear'); };
     function updateHUD() {
       document.getElementById('dock-nick').textContent = state.nickname || '선장';
       const m = getCurMap(), need = getXpNeeded(state.level), cap = getCaptain();
@@ -3316,7 +3452,7 @@
 
       // Dock HUD
       document.getElementById('dock-cap-img').innerHTML = assets.renderImgOrFallback(cap.img, cap.emoji, '');
-      document.getElementById('dock-xp-text').textContent = `경험치 ${Math.floor(state.xp).toLocaleString()} / ${need.toLocaleString()}`;
+      document.getElementById('dock-xp-text').textContent = `${Math.floor(state.xp).toLocaleString()} / ${need.toLocaleString()}`;
       document.getElementById('dock-lv-pill').textContent = `Lv.${state.level}`;
       document.getElementById('dock-xp-bar').style.width = `${pct}%`;
       document.getElementById('dock-gold').textContent = state.gold.toLocaleString();
@@ -3326,6 +3462,8 @@
       const eqRodLv = getEnhanceLv('rods', state.equipped.rods); const eqRodBrk = isBroken('rods', state.equipped.rods); document.getElementById('dock-bistro-sub').textContent = eqRodBrk ? '파손!' : `낚싯대 +${eqRodLv}`;
       document.getElementById('dock-map-sub').textContent = m.name;
       document.getElementById('dock-power-sub').textContent = `장비력 ${getGearPower()}`;
+      renderLobbySlots();
+      for (const id of ['dock-pearl', 'modal-pearl']) document.getElementById(id).textContent = state.pearls.toLocaleString();
       document.getElementById('dock-dex-sub').textContent = `${Object.keys(state.dex).length} / ${FISH_DB.length}`;
 
       // Sail HUD
@@ -3469,6 +3607,8 @@
     document.getElementById('btn-dev-toggle').addEventListener('click', () => {
       const p = document.getElementById('dev-panel'); p.classList.toggle('hidden');
     });
+    document.getElementById('dev-pearl').addEventListener('click', () => { state.pearls += 500; saveState(); updateHUD(); if (isModalOpen) renderModalBody(); });
+    document.getElementById('btn-pearl').addEventListener('click', () => { activeShopCat = 'acc'; openModal('shop'); });
     document.getElementById('dev-gold').addEventListener('click', () => { state.gold += 100000; audio.playCoin(); saveState(); updateHUD(); if (isModalOpen) renderModalBody(); if (forgeActive) renderForgeUI(); });
     document.getElementById('dev-lv').addEventListener('click', () => { state.level += 3; saveState(); updateHUD(); showToast(`Lv.${state.level} 상승!`, 'brass'); });
     document.getElementById('dev-forge').addEventListener('click', (e) => {
@@ -3556,7 +3696,7 @@
       timeBlend.storm += (sv.storm - timeBlend.storm) * blendK;
       timeBlend.cloudOp += (sv.cloudOp - timeBlend.cloudOp) * blendK;
 
-      weather = world.update(dt, elapsed, { cfg: cfgMap, lv: sv.rough || 0, base: getSeaVisual(cfgMap.id), blend: timeBlend, orbC: _tmpOrb, amp: currentWaveAmp, boat, yaw: gameState === 'DOCK' ? -0.45 : camYaw, noFlash: !!state.noFlash, fishing: gameState === 'FISHING', live: !forgeActive });
+      weather = world.update(dt, elapsed, { cfg: cfgMap, lv: sv.rough || 0, base: getSeaVisual(cfgMap.id), blend: timeBlend, orbC: _tmpOrb, amp: currentWaveAmp, boat, yaw: camYaw, noFlash: !!state.noFlash, fishing: gameState === 'FISHING', live: !forgeActive });
       audio.updateWeather(weather.rain, weather.wind, forgeActive ? 0.25 : 1);
 
       scene.background.copy(timeBlend.sky);
@@ -3570,7 +3710,7 @@
       boatLantern.intensity = timeBlend.lamp;
       boatSpot.intensity = timeBlend.lamp * 1.45;
 
-      world.aimSun(sunLight, gameState === 'DOCK' ? 0 : boat.x + Math.sin(camYaw) * 14, gameState === 'DOCK' ? mapBounds.southZ : boat.z - Math.cos(camYaw) * 14);
+      world.aimSun(sunLight, gameState === 'DOCK' ? 0 : boat.x + Math.sin(camYaw) * 14, gameState === 'DOCK' ? mapBounds.southZ - 14 : boat.z - Math.cos(camYaw) * 14);
 
       // Boat Sailing Physics
       if (gameState === 'SAILING' && !isModalOpen && !folderOpen && !isOverlayOpen()) {
@@ -3614,7 +3754,7 @@
       rigU.uT.value = elapsed;
       rigU.uLean.value = gameState === 'SAILING' ? Math.max(0, boat.speed / getEquipped('boats').speed) : 0;
       const wv = elapsed % 9;
-      rigU.uWave.value = (gameState === 'DOCK' || Math.abs(boat.speed) < 2) && wv < 2.4 ? Math.sin(wv / 2.4 * Math.PI) : 0;
+      rigU.uWave.value = gameState !== 'DOCK' && Math.abs(boat.speed) < 2 && wv < 2.4 ? Math.sin(wv / 2.4 * Math.PI) : 0;
 
       // 하늘·바다·산맥·날씨 파티클 동기화
       for (const h of [boatModelHolder, captainHolder]) h.userData.mixer?.update(dt);
@@ -3672,11 +3812,7 @@
       const fwdX = Math.sin(camYaw), fwdZ = -Math.cos(camYaw); // 카메라가 보는 방향
       // Camera: Scenic Dock View / Water-Focused Fishing View / Horizon-Showing Sailing View
       if (gameState === 'DOCK') {
-        const sway = Math.sin(elapsed * 0.35) * 3.5;
-        camTarget.set(18 + sway * 0.7, 13, mapBounds.southZ + 28);
-        camera.position.lerp(camTarget, dt * 3.2);
-        camLook.set(-3, 2.2, mapBounds.southZ - 10);
-        camera.lookAt(camLook);
+        lobby.update(dt, elapsed, Math.min(1, timeBlend.lamp / 6));
       } else if (gameState === 'FISHING') {
         const sx = fishing.camShake > 0 ? (Math.random() - 0.5) * 1.4 : 0;
         const sy = fishing.camShake > 0 ? (Math.random() - 0.5) * 1.4 : 0;
@@ -4724,6 +4860,10 @@
       }
       enterDock();
       animate();
+      // 이미 잡아 둔 보스의 진주도 한 번 지급
+      const old = FISH_DB.filter(f => f.grade === '보스' && state.dex[f.id]).reduce((n, f) => n + gainPearl('boss_' + f.id, PEARL_BOSS), 0);
+      online.flush(); // 지난번에 못 올린 기록
+      if (old) { updateHUD(); showToast(`그동안 잡은 보스 보상으로 진주 ${old}개를 받았습니다!`, 'brass'); }
     };
   </script>
 </body>
