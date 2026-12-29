@@ -61,6 +61,8 @@ export function createOnline({ getNick }) {
       catch (e) { later(rec); throw e; }
     },
     top: fish => cached('top_' + fish, () => rpc('rank_top', { p_uid: uid, p_fish: fish })),
+    // 쿠폰: ok는 테스터 쿠폰의 주의 사항에 동의했는지
+    coupon: (code, ok) => rpc('coupon_redeem', { p_uid: uid, p_code: code, p_ok: !!ok }),
     champions: () => cached('champ', () => rpc('rank_champions', { p_uid: uid })),
     flush
   };
