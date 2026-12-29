@@ -12,6 +12,9 @@ create index if not exists coupon_uses_who on public.coupon_uses (code, uid);
 create table if not exists public.coupon_tries (uid uuid not null, at timestamptz not null default clock_timestamp());
 create index if not exists coupon_tries_who on public.coupon_tries (uid, at);
 
+-- reward에 쓸 수 있는 값: gold, pearls, bait(rare·epic·unique·boss), boost(강화 확률 배율), ship(이벤트 배, 준비 중), scale, shard, level, gear, enh, boat, rough
+-- tester가 true면 받기 전에 한 번 묻고, 그 저장 데이터는 온라인 랭킹에서 빠짐
+
 -- 표는 밖에서 읽거나 고칠 수 없고, 아래 함수로만 확인함
 alter table public.coupons enable row level security;
 alter table public.coupon_uses enable row level security;

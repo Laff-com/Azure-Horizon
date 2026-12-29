@@ -79,6 +79,8 @@ export const WEEKLY = [
 export const WEEKLY_REWARD = { fish: 25, bait: ['unique', 2], shard: 1 }; // 셋 다 하면 유니크 미끼와 계열 조각
 
 // ---------- 보스 장비 ----------
+// false면 상점의 보스 장비 칸을 잠가 둠. 그림이 준비되면 true로 바꾸면 열림 (재료는 잠겨 있어도 모임)
+export const BOSS_GEAR_OPEN = false;
 // 계열. two·three: 2부위·3부위 세트 효과 (aspd 공격속도, dmg 피해, crit 치명타 피해, calm 텐션 상승, aim 조준 범위, over 폭주에 필요한 콤보)
 export const SETS = {
   storm: { name: '폭풍', color: '#6fb2ff', boss: 'tempest', style: '연타', two: { aspd: 1.1 }, three: { aspd: 1.2, over: 40 }, text2: '공격속도 +10%', text3: '공격속도 +20%, 폭주가 40콤보마다 발동' },

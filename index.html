@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./ui.css?v=da429dd" rel="stylesheet" />
+  <link href="./ui.css?v=9d1dffe" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./core.js": "./core.js?v=da429dd",
-        "./data.js": "./data.js?v=da429dd",
-        "./world.js": "./world.js?v=da429dd",
-        "./lobby.js": "./lobby.js?v=da429dd",
-        "./paint.js": "./paint.js?v=da429dd",
-        "./online.js": "./online.js?v=da429dd",
-        "./quest.js": "./quest.js?v=da429dd"
+        "./core.js": "./core.js?v=9d1dffe",
+        "./data.js": "./data.js?v=9d1dffe",
+        "./world.js": "./world.js?v=9d1dffe",
+        "./lobby.js": "./lobby.js?v=9d1dffe",
+        "./paint.js": "./paint.js?v=9d1dffe",
+        "./online.js": "./online.js?v=9d1dffe",
+        "./quest.js": "./quest.js?v=9d1dffe"
       }
     }
   </script>
@@ -42,13 +42,13 @@
             <span id="dock-lv-pill" class="badge">Lv.1</span>
           </div>
           <div class="bar"><div id="dock-xp-bar"></div></div>
-          <div class="row"><span class="goldtxt"><span class="coin"></span><span id="dock-gold">0</span></span><span id="dock-xp-text" class="sub" style="margin-left:auto;font-weight:600"></span></div>
+          <div class="row"><span class="sub" style="font-weight:600">경험치</span><span id="dock-xp-text" class="sub" style="margin-left:auto;font-weight:600"></span></div>
         </div>
       </div>
       <div id="lobby-slots"></div>
       <div id="lobby-right">
         <div class="corner">
-          <button id="btn-pearl" class="btn" title="진주 · 악세서리 상점"><span class="coin pearl"></span><span id="dock-pearl">0</span></button>
+          <div class="purse"><span class="goldtxt"><span class="coin"></span><span id="dock-gold">0</span></span><button id="btn-pearl" class="pearltxt" title="진주 · 악세서리 상점"><span class="coin pearl"></span><span id="dock-pearl">0</span></button></div>
           <button id="btn-dock-audio" class="btn sq" title="설정"><i data-ic="settings"></i></button>
           <button id="btn-dock-time" class="btn" title="시간대 변경"><i id="dock-time-icon" data-ic="time"></i><span id="dock-time-label">낮</span></button>
         </div>
@@ -69,7 +69,7 @@
     <div id="sail-hud" class="hud hidden">
       <div id="sail-info" class="panel">
         <div class="row"><button id="btn-sail-lv" tabindex="-1"><span id="sail-lv-pill" class="badge">Lv.1</span></button><div class="bar"><div id="sail-xp-bar"></div></div></div>
-        <div class="row"><span class="goldtxt"><span class="coin"></span><span id="sail-gold">0</span></span><span class="sub" style="margin-left:auto;font-weight:700">어창 <span id="sail-cargo"></span></span></div>
+        <div class="row"><span class="goldtxt"><span class="coin"></span><span id="sail-gold">0</span></span><span class="pearltxt"><span class="coin pearl"></span><span id="sail-pearl">0</span></span><span class="sub" style="margin-left:auto;font-weight:700">어창 <span id="sail-cargo"></span></span></div>
         <div id="sail-sea-pill" class="row"><span id="sail-zone-dot"></span><span id="sail-sea-name" class="ellip"></span><span id="sail-depth-tag"></span></div>
         <button id="sail-quest" title="퀘스트"><b class="ellip"></b><span></span></button>
       </div>
@@ -147,7 +147,7 @@
       <div id="forge-top-bar"><button id="btn-forge-close" class="btn"><i data-ic="back"></i>부두로</button><h2>강화 공방</h2></div>
       <div id="forge-result-banner" class="hidden"><div id="forge-result-icon"></div><div id="forge-result-text"></div><div id="forge-result-sub"></div></div>
       <div id="forge-bottom-panel">
-        <div class="sec" style="margin:0;display:flex;justify-content:space-between;align-items:center">장비 선택<span class="goldtxt"><span class="coin"></span><span id="forge-gold">0</span></span></div>
+        <div class="sec" style="margin:0;display:flex;justify-content:space-between;align-items:center">장비 선택<span class="money"><span class="goldtxt"><span class="coin"></span><span id="forge-gold">0</span></span><span class="pearltxt"><span class="coin pearl"></span><span id="forge-pearl">0</span></span></span></div>
         <div id="forge-tabs" class="tabs"></div>
         <div id="forge-rod-select-strip"></div>
         <div id="forge-info" class="card">
@@ -156,7 +156,7 @@
           <div id="forge-rod-lv">+0</div>
         </div>
         <div id="forge-fx" class="card"></div>
-        <div class="card fsec"><div class="row"><span id="forge-fever-label"></span><span id="forge-fever-count" class="sub"></span></div><div id="forge-fever-slots"></div></div>
+        <div class="card fsec"><div class="row"><span id="forge-fever-label"></span><span id="forge-boost"></span><span id="forge-fever-count" class="sub"></span></div><div id="forge-fever-slots"></div></div>
         <div class="card fsec"><div id="forge-prob-bar"></div><div id="forge-prob-legend"></div><div id="forge-risk"></div><div id="forge-amulet"></div></div>
         <div id="forge-action-row"><button id="btn-forge-hit" class="btn gold">강화하기</button><button id="btn-forge-repair" class="btn red hidden">복구하기</button><button id="btn-forge-pearl" class="btn hidden"></button></div>
       </div>
@@ -195,7 +195,7 @@
     <!-- 메뉴 창 -->
     <div id="menu-modal" class="modal hidden">
       <div id="menu-modal-panel" class="panel">
-        <div id="modal-header"><h2 id="modal-title"></h2><span class="pearltxt"><span class="coin pearl"></span><span id="modal-pearl">0</span></span><span class="goldtxt"><span class="coin"></span><span id="modal-gold">0</span></span><button id="btn-close-modal" class="btn sq" title="닫기"><i data-ic="close"></i></button></div>
+        <div id="modal-header"><h2 id="modal-title"></h2><span class="goldtxt"><span class="coin"></span><span id="modal-gold">0</span></span><span class="pearltxt"><span class="coin pearl"></span><span id="modal-pearl">0</span></span><button id="btn-close-modal" class="btn sq" title="닫기"><i data-ic="close"></i></button></div>
         <div id="modal-body"></div>
       </div>
     </div>
@@ -206,7 +206,7 @@
       <div class="card line"><div><b>효과음</b><p>파도 · 엔진 · 낚시 · 날씨 소리</p><div class="vol"><input type="range" id="vol-sfx" min="0" max="100" step="5" aria-label="효과음 크기"><span></span></div></div><button id="btn-toggle-sfx" class="btn gold">ON</button></div>
       <div class="card line"><div><b>그래픽 품질</b><p id="gfx-note"></p></div><button id="btn-gfx" class="btn gold">높음</button></div>
       <div class="card line" style="margin:0"><div><b>번개 번쩍임</b><p>눈이 불편하면 끄세요 (천둥소리는 유지)</p></div><button id="btn-flash" class="btn gold">ON</button></div>
-      <form id="coupon-form" class="card"><b>쿠폰</b><input id="coupon-input" maxlength="24" placeholder="쿠폰 코드를 입력하세요" autocomplete="off" spellcheck="false"><button id="btn-coupon" class="btn gold">받기</button><p id="coupon-msg"></p></form>
+      <form id="coupon-form" class="card"><b>쿠폰</b><input id="coupon-input" maxlength="24" placeholder="쿠폰 코드를 입력하세요" autocomplete="off" spellcheck="false"><button id="btn-coupon" class="btn gold">받기</button><p id="coupon-msg"></p><p id="gift-msg" class="ok"></p></form>
       <p style="margin-top:.8rem;font-size:.75em;opacity:.65;text-align:center">선장 · 범선 · 난파선 · 등대 3D 모델: Created with Meshy (CC BY 4.0), 게임에 맞게 수정</p>
     </div></div>
 
@@ -241,7 +241,7 @@
     import { MAPS, GRADE_INFO, RAW_FISH_77, FISH_BOX, ACCESSORIES, ACC_GRADES } from "./data.js";
     import { AssetManager, drawBoatDeckForeground } from "./core.js";
     import * as THREE from 'three';
-    import { RATE, LEVEL, POINTS, STORY_NAME, STORY, PAGES, STORY_END, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, SETS, BOSS_GEAR, CRAFT, BREAK, PEARL_FIX, AMULET_PRICE, DROP, PITY, SCALE } from "./quest.js";
+    import { RATE, LEVEL, POINTS, STORY_NAME, STORY, PAGES, STORY_END, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, SETS, BOSS_GEAR_OPEN, BOSS_GEAR, CRAFT, BREAK, PEARL_FIX, AMULET_PRICE, DROP, PITY, SCALE } from "./quest.js";
     import { createWorld, QUALITY } from "./world.js";
     import { createLobby } from "./lobby.js";
     import { P as PAINT, paintMaterial, addInk, setPaintSize, setLamps } from "./paint.js";
@@ -678,8 +678,10 @@
       { id: 'basic', name: '기본 미끼', icon: '🪱', price: 0, qty: 1, infinite: true, boost: 0.0, img: './assets/baits/bait_1.png', desc: '효과 없음 (무제한 기본 미끼).' },
       { id: 'rare', name: '레어 미끼', icon: '🦐', price: 120, qty: 5, infinite: false, boost: 0.35, img: './assets/baits/bait_2.png', desc: '높은 등급과 큰 개체가 조금 더 잘 뭅니다. 보스 출현 약 2배.' },
       { id: 'epic', name: '에픽 미끼', icon: '🦑', price: 650, qty: 5, infinite: false, boost: 0.85, img: './assets/baits/bait_3.png', desc: '높은 등급과 큰 개체가 더 잘 뭅니다. 보스 출현 약 2.5배.' },
-      { id: 'unique', name: '유니크 미끼', icon: '✨', price: 3000, qty: 3, infinite: false, boost: 1.90, img: './assets/baits/bait_4.png', desc: '높은 등급과 큰 개체가 훨씬 잘 뭅니다. 보스 출현 약 3배. 4가지 조건 달성 시 해금.' }
+      { id: 'unique', name: '유니크 미끼', icon: '✨', price: 3000, qty: 3, infinite: false, boost: 1.90, img: './assets/baits/bait_4.png', desc: '높은 등급과 큰 개체가 훨씬 잘 뭅니다. 보스 출현 약 3배. 4가지 조건 달성 시 해금.' },
+      { id: 'boss', name: '보스 미끼', icon: '👑', price: 0, qty: 1, infinite: false, gift: true, boost: 1, img: './assets/baits/bait_5.png', desc: '지금 있는 해역의 보스가 반드시 뭅니다. 상점에서는 팔지 않습니다.' } // gift: 쿠폰으로만 얻고, 가지고 있을 때만 보임
     ];
+    const baitList = () => BAITS.filter(b => !b.gift || state.baits[b.id] > 0);
 
     // 크기 등급: from = 어종 크기 범위에서의 시작 위치(0~1), p = 나올 확률(%), hp/price/xp = 체력·시세·경험치 배율
     const SIZE_RANKS = [
@@ -812,7 +814,8 @@
       quest: { day: '', daily: [], dayAll: 0, week: '', weekly: [], weekAll: 0 }, // daily·weekly: [퀘스트 번호, 진행, 받음]
       mats: { scale: {}, shard: {} }, pity: {}, amulet: 0, useAmulet: true, // 보스 전리품, 보스가 안 나온 횟수, 수호 부적
       roughOpen: {}, roughSel: {}, roughVer: 3,
-      baits: { basic: 999, rare: 0, epic: 0, unique: 0 },
+      baits: { basic: 999, rare: 0, epic: 0, unique: 0, boss: 0 },
+      forgeBoost: 0, useBoost: true, gifts: {}, // 쿠폰: 강화 확률 배율과 켜짐 여부, 아직 준비 중인 선물
       equippedBait: 'basic',
       cargo: [],
       restaurantTier: 1,
@@ -982,7 +985,14 @@
       return Math.round(Math.max(FORGE_MIN_PRICE, item.price) * FORGE_PRICE[Math.min(MAX_ENHANCE - 1, getEnhanceLv(cat, id))]);
     }
     function getRepairCost(cat, id) { return Math.round(getEnhanceCost(cat, id) * FORGE_REPAIR); }
+    // 쿠폰으로 받은 강화 확률 배율: 성공·대성공만 늘리고 나머지는 남은 몫을 원래 비율로 나눔
     function getEnhanceProbs(lv, isFever = false) {
+      const p = baseProbs(lv, isFever), up = p.great + p.success, k = state.useBoost ? state.forgeBoost : 0;
+      if (!(k > 1) || !up || up >= 1) return p;
+      const to = Math.min(1, up * k), a = to / up, b = (1 - to) / (1 - up);
+      return { great: p.great * a, success: p.success * a, hold: p.hold * b, damage: p.damage * b, destroy: p.destroy * b };
+    }
+    function baseProbs(lv, isFever) {
       if (lv >= MAX_ENHANCE) return { great: 0, success: 0, hold: 1, damage: 0, destroy: 0 };
       if (state.devMode && devForge) return { great: 0, success: 1, hold: 0, damage: 0, destroy: 0 };
       const [g, s, m, d] = FORGE_ODDS[lv];
@@ -1087,8 +1097,10 @@
       if (r.boat) { const L = SHOP_ITEMS.boats.slice(0, r.boat).map(i => i.id); state.owned.boats = [...new Set([...state.owned.boats, ...L])]; state.equipped.boats = L.at(-1); got.push(SHOP_ITEMS.boats[L.length - 1].name); rebuildBoatMesh(); }
       if (r.rough) { for (const m of MAPS) if (state.level >= m.unlockLv) up(state.roughOpen, m.id, Math.min(ROUGH_TOP, r.rough)); got.push(`모든 해역 '${ROUGH[Math.min(ROUGH_TOP, r.rough)].name}' 난이도`); }
       if (r.gold) { state.gold += r.gold; got.push(`${r.gold.toLocaleString()} G`); }
-      if (r.pearls) { state.pearls += r.pearls; got.push(`진주 ${r.pearls}개`); }
-      for (const [k, n] of Object.entries(r.bait || {})) if (k in state.baits) { state.baits[k] += n; got.push(`${BAITS.find(b => b.id === k).name} ${n}개`); }
+      if (r.pearls) { state.pearls += r.pearls; got.push(`진주 ${r.pearls.toLocaleString()}개`); }
+      for (const [k, n] of Object.entries(r.bait || {})) if (k in state.baits) { state.baits[k] += n; got.push(`${BAITS.find(b => b.id === k).name} ${n.toLocaleString()}개`); }
+      if (r.boost) { state.forgeBoost = r.boost; state.useBoost = true; got.push(`강화 확률 ${r.boost}배 (강화 공방에서 켜고 끌 수 있음)`); }
+      if (r.ship) { state.gifts.ship = r.ship; got.push('이벤트 배 1척 (준비 중 · 업데이트되면 자동 지급)'); }
       if (r.scale) { MAPS.forEach(m => { state.mats.scale[m.id] = matN('scale', m.id) + r.scale; }); got.push(`모든 비늘 ${r.scale}개`); }
       if (r.shard) { Object.keys(SETS).forEach(k => { state.mats.shard[k] = matN('shard', k) + r.shard; }); got.push(`모든 계열 조각 ${r.shard}개`); }
       if (r.gear) rebuildRodGLB();
@@ -2185,7 +2197,7 @@
 
       const dz = spot ? spot.depthZone : getDepthZone(getDepthPct(boat.z)).id;
       fishing.deep = dz === 'deep'; fishing.inSpot = !!spot;
-      const sure = roughLv() && fishing.deep && (state.pity[state.currentMapId] || 0) >= PITY; // 오래 안 나온 보스
+      const sure = state.equippedBait === 'boss' && state.baits.boss > 0 || roughLv() && fishing.deep && (state.pity[state.currentMapId] || 0) >= PITY; // 오래 안 나온 보스
       const fish = sure ? bossOf(state.currentMapId) : pickFish(dz, forceLegend, !!spot);
       const eqLine = getEquipped('lines');
       const rough = fishing.rough = ROUGH[roughLv()];
@@ -3462,7 +3474,7 @@
       return `${own ? '' : `<div class="memo"><div class="msec">제작 재료<small>'거친'·'폭풍' 보스의 전리품 (폭풍이 훨씬 많음)</small></div><div class="needs9">${L.map(([n, h, w, c]) => `<div class="${h >= w ? 'ok' : ''}" title="${n}">${c === 'gold' || c === 'pearl' ? `<span class="coin ${c === 'pearl' ? 'pearl' : ''}"></span>` : gem(c)}<span>${n}</span><b>${c === 'gold' ? `${Math.floor(Math.min(h, 99990000) / 10000).toLocaleString()} / ${w / 10000}만` : `${h.toLocaleString()} / ${w}`}</b></div>`).join('')}</div></div>`}${fx}`;
     }
     window._craft = (cat, id) => {
-      const it = SHOP_ITEMS[cat].find(i => i.id === id); if (!it?.set || state.owned[cat].includes(id) || !craftNeeds(it).every(([, h, n]) => h >= n)) return;
+      const it = SHOP_ITEMS[cat].find(i => i.id === id); if (!it?.set || !BOSS_GEAR_OPEN || state.owned[cat].includes(id) || !craftNeeds(it).every(([, h, n]) => h >= n)) return;
       MAPS.forEach(m => { state.mats.scale[m.id] -= CRAFT.scale; }); state.mats.shard[it.set] -= CRAFT.shard; state.gold -= CRAFT.gold; state.pearls -= CRAFT.pearl;
       state.owned[cat].push(id); state.equipped[cat] = id; if (cat === 'rods') rebuildRodGLB();
       saveState(); updateHUD(); renderModalBody(); pushNote({ kind: 'got', title: '보스 장비 완성', got: [it.name], text: `${SETS[it.set].name} 계열 장비를 장착했습니다. 기존 장비는 그대로 남아 있습니다.` });
@@ -3477,7 +3489,7 @@
       if (couponBusy) return; couponBusy = true; say('확인하는 중...', false);
       try {
         const r = await online.coupon(code, ok);
-        if (r.need === 'tester') { say('', false); pushNote({ kind: 'ask', title: '테스터 쿠폰', text: '레벨과 장비가 한 번에 올라갑니다. 이 쿠폰을 쓴 저장 데이터는 온라인 랭킹에 올라가지 않으며, 되돌릴 수 없습니다.', yes: () => redeem(code, true) }); return; }
+        if (r.need === 'tester') { say('', false); pushNote({ kind: 'ask', title: '테스터 쿠폰', text: '테스트를 위한 보상입니다. 이 쿠폰을 쓴 저장 데이터는 온라인 랭킹에 올라가지 않으며, 되돌릴 수 없습니다.', yes: () => redeem(code, true) }); return; }
         if (r.error) return say(COUPON_MSG[r.error] || COUPON_MSG.fail);
         const key = code.toUpperCase(); if (r.again && state.coupons[key]) return say(COUPON_MSG.used);
         state.coupons[key] = 1; const got = applyCoupon(r.reward || {});
@@ -3517,7 +3529,7 @@
     }
     const itemThumb = (cat, it, fb = '') => `<div class="thumb">${itemArt(cat, it, fb)}</div>`;
     // 물건마다 어울리는 빛깔: 장비는 자기 색, 악세서리는 등급 색
-    const BAIT_COLOR = { basic: '#b9a07a', rare: '#58b8e8', epic: '#b480f0', unique: '#ffc84a' };
+    const BAIT_COLOR = { basic: '#b9a07a', rare: '#58b8e8', epic: '#b480f0', unique: '#ffc84a', boss: '#ff6a5c' };
     const glowOf = (cat, it) => it.color || BAIT_COLOR[it.id] || ACC_GRADES[it.grade] || '#6fb7c9';
 
     let gearPage = 'rods';
@@ -3544,11 +3556,12 @@
         return `<div class="sbar"><span>${k}</span><div class="tr"><i style="width:${L(v, m)}%"></i>${same || !now ? '' : `<u style="left:${L(c, m)}%"></u>`}</div><b>${f(v)}</b>${same ? '<em></em>' : `<em class="${d > 0 ? 'ok' : d < 0 ? 'no' : ''}">${d > 0 ? `▲ ${d.toLocaleString()}` : d < 0 ? `▼ ${Math.abs(d).toLocaleString()}` : '같음'}</em>`}</div>`;
       }).join('')}</div>`;
     }
+    const shownGear = (cat) => SHOP_ITEMS[cat].filter(it => !it.set || BOSS_GEAR_OPEN || state.owned[cat].includes(it.id)); // 잠겨 있는 보스 장비는 숨김
     function gearEntries(cat) {
       if (cat === 'captain') return CAPTAINS.map(c => ({ id: c.id, g: c.id === 'char_kai' ? '#5f86c9' : '#3fb7b0', art: pic(c.img, c.emoji), name: c.name, stats: `<div class="stats">${c.perk}</div>`, own: true, on: getCaptain().id === c.id, act: `window._setCap('${c.id}')` }));
-      if (cat === 'baits') return BAITS.map(x => { const n = state.baits[x.id] || 0; return { id: x.id, g: glowOf(cat, x), art: pic(x.img, x.icon), name: x.name, stats: `<div class="stats">${x.infinite ? '무제한' : `${n}개 보유`}</div>`, own: x.infinite || n > 0, on: state.equippedBait === x.id, act: `window._gearBait('${x.id}')` }; });
+      if (cat === 'baits') return baitList().map(x => { const n = state.baits[x.id] || 0; return { id: x.id, g: glowOf(cat, x), art: pic(x.img, x.icon), name: x.name, stats: `<div class="stats">${x.infinite ? '무제한' : `${n.toLocaleString()}개 보유`}</div>`, own: x.infinite || n > 0, on: state.equippedBait === x.id, act: `window._gearBait('${x.id}')` }; });
       const front = (it) => it.set && state.owned[cat].includes(it.id) ? 0 : 1;
-      return [...SHOP_ITEMS[cat]].sort((a, b) => front(a) - front(b)).map(it => ({ id: it.id, g: glowOf(cat, it), art: itemArt(cat, it), name: it.name, plus: plusTag(cat, it.id), grade: gradeTag(it), stats: statsHtml(itemStats(cat, it)), own: state.owned[cat].includes(it.id), on: state.equipped[cat] === it.id, act: `window._eqItem('${cat}','${it.id}')` }));
+      return shownGear(cat).sort((a, b) => front(a) - front(b)).map(it => ({ id: it.id, g: glowOf(cat, it), art: itemArt(cat, it), name: it.name, plus: plusTag(cat, it.id), grade: gradeTag(it), stats: statsHtml(itemStats(cat, it)), own: state.owned[cat].includes(it.id), on: state.equipped[cat] === it.id, act: `window._eqItem('${cat}','${it.id}')` }));
     }
     // 장비 창: 왼쪽은 착용한 모습 그대로의 선장, 오른쪽은 고른 부위의 장비
     function renderGear() {
@@ -3574,7 +3587,7 @@
     }
     window._gearPage = p => { gearPage = p; renderModalBody(); };
     window._nextCap = () => window._setCap(CAPTAINS[(CAPTAINS.findIndex(c => c.id === getCaptain().id) + 1) % CAPTAINS.length].id);
-    window._toShop = (c) => { activeShopCat = ACC_CATS.includes(c) ? 'acc' : setOf(c) ? 'boss' : c; if (state.equipped[c]) shopSel[activeShopCat] = state.equipped[c]; activeTab = 'shop'; renderModalBody(); };
+    window._toShop = (c) => { activeShopCat = ACC_CATS.includes(c) ? 'acc' : setOf(c) && BOSS_GEAR_OPEN ? 'boss' : c; if (state.equipped[c]) shopSel[activeShopCat] = state.equipped[c]; activeTab = 'shop'; renderModalBody(); };
     window._gearBait = id => { state.equippedBait = id; saveState(); updateHUD(); renderModalBody(); };
     // 장비 창 속 선장: 끌면 돌아감
     const gearCv = document.createElement('canvas'); gearCv.id = 'gear-cv'; gearCv.title = '끌어서 돌려 보기';
@@ -3638,7 +3651,7 @@
     // ---------- 상점: 진열대와 크게 보기 ----------
     const SHOP_CATS = { rods: ['낚싯대', './assets/rods/rod_5.png'], reels: ['릴', './assets/reels/reel_5.png'], lines: ['낚싯줄', './assets/lines/line_5.png'], boats: ['배', './assets/boats/boat_2.png'], baits: ['미끼', './assets/baits/bait_2.png'], acc: ['악세서리', './acc/necklace_3.png'], boss: ['보스 장비', './assets/rods/rod_13.png'] };
     const shopSel = {};
-    const goodsOf = (c) => c === 'boss' ? Object.keys(SETS).flatMap(s => ['rods', 'reels', 'lines'].map(k => [k, SHOP_ITEMS[k].find(i => i.set === s)])) : c === 'acc' ? ACC_CATS.flatMap(k => SHOP_ITEMS[k].map(it => [k, it])) : c === 'baits' ? BAITS.map(b => ['baits', b]) : SHOP_ITEMS[c].filter(it => !it.set).map(it => [c, it]);
+    const goodsOf = (c) => c === 'boss' ? Object.keys(SETS).flatMap(s => ['rods', 'reels', 'lines'].map(k => [k, SHOP_ITEMS[k].find(i => i.set === s)])) : c === 'acc' ? ACC_CATS.flatMap(k => SHOP_ITEMS[k].map(it => [k, it])) : c === 'baits' ? baitList().map(b => ['baits', b]) : SHOP_ITEMS[c].filter(it => !it.set).map(it => [c, it]);
     function pickedGood(c) {   // 고른 것이 없으면 다음에 살 물건부터 보여 줌
       const L = goodsOf(c), p = L.find(([, it]) => it.id === shopSel[c]); if (p) return p;
       if (c === 'baits') return L.find(([, b]) => b.id === state.equippedBait) || L[0];
@@ -3652,11 +3665,11 @@
     }
     function renderShop() {
       const c = activeShopCat, all = goodsOf(c), [sk, s] = pickedGood(c), per = { boats: 4, baits: 2, acc: 3, boss: 3 }[c] || 5;
-      const tabs = `<div class="ctabs">${Object.entries(SHOP_CATS).map(([k, [t, img]]) => `<button onclick="window._shopCat('${k}')" class="${c === k ? 'on' : ''}">${pic(img)}<b>${t}</b></button>`).join('')}</div>`;
+      const tabs = `<div class="ctabs">${Object.entries(SHOP_CATS).map(([k, [t, img]]) => k === 'boss' && !BOSS_GEAR_OPEN ? `<button class="lock" disabled title="준비 중입니다">${pic(img)}<b>${t}<small>준비 중</small></b></button>` : `<button onclick="window._shopCat('${k}')" class="${c === k ? 'on' : ''}">${pic(img)}<b>${t}</b></button>`).join('')}</div>`;
       const has = (k, it) => k === 'baits' ? it.infinite || (state.baits[it.id] || 0) > 0 : state.owned[k].includes(it.id), on = (k, it) => k === 'baits' ? state.equippedBait === it.id : state.equipped[k] === it.id;
       const good = ([k, it]) => {
         const own = has(k, it), eq = on(k, it), money = ACC_CATS.includes(k) ? 'pearls' : 'gold', poor = it.set ? craftRate(it) < 100 : state[money] < it.price;
-        const tag = k === 'baits' ? (it.infinite ? '무제한' : `${state.baits[it.id] || 0}개 보유`) : eq ? (money === 'pearls' ? '착용 중' : '장착 중') : own ? '보유' : it.set ? `재료 ${craftRate(it)}%` : `<span class="coin ${money === 'pearls' ? 'pearl' : ''}"></span>${it.price.toLocaleString()}`;
+        const tag = k === 'baits' ? (it.infinite ? '무제한' : `${(state.baits[it.id] || 0).toLocaleString()}개 보유`) : eq ? (money === 'pearls' ? '착용 중' : '장착 중') : own ? '보유' : it.set ? `재료 ${craftRate(it)}%` : `<span class="coin ${money === 'pearls' ? 'pearl' : ''}"></span>${it.price.toLocaleString()}`;
         return `<button class="good ${it.id === s.id ? 'sel' : ''} ${k}" style="--g:${glowOf(k, it)}" onclick="window._pick('${it.id}')"><span class="art">${itemArt(k, it, it.icon)}</span><b class="nm ellip">${it.name}${k === 'baits' ? '' : plusTag(k, it.id)}</b><span class="ptag ${eq ? 'eq' : own || k === 'baits' ? 'own' : poor ? 'poor' : ''}">${tag}</span></button>`;
       };
       const rows = []; for (let i = 0; i < all.length; i += per) rows.push(`<div class="shelf">${all.slice(i, i + per).map(good).join('')}</div>`);
@@ -3666,7 +3679,7 @@
       if (sk === 'baits') {
         const T = baitTerms(s), ok = !T || state.devMode || T.every(x => x[0]);
         mid = `<p class="desc big2">${s.desc}</p>${ok ? '' : `<div class="req">${T.map(([y, t]) => `<span class="${y ? 'ok' : 'no'}">${y ? '✓' : '✕'} ${t}</span>`).join('')}</div>`}`;
-        buy = `${s.infinite ? '' : `<div class="price">${coin}<b>${s.price.toLocaleString()}</b><small>${s.qty}개</small></div><button onclick="window._buyBait('${s.id}')" ${ok && can ? '' : 'disabled'} class="btn gold wide">${!ok ? '조건을 채워야 살 수 있습니다' : can ? '구매하기' : '골드가 부족합니다'}</button>`}
+        buy = `${s.infinite || s.gift ? '' : `<div class="price">${coin}<b>${s.price.toLocaleString()}</b><small>${s.qty}개</small></div><button onclick="window._buyBait('${s.id}')" ${ok && can ? '' : 'disabled'} class="btn gold wide">${!ok ? '조건을 채워야 살 수 있습니다' : can ? '구매하기' : '골드가 부족합니다'}</button>`}
           <button onclick="window._eqBait('${s.id}')" ${eq || !own ? 'disabled' : ''} class="btn wide ${eq ? 'on' : ''}">${eq ? '장착 중' : '장착하기'}</button>`;
       } else {
         const lv = acc || sk === 'boats' ? 0 : getEnhanceLv(sk, s.id);
@@ -3793,7 +3806,7 @@
       buildMapEnvironment(id); parkInLobby(); updateHUD(); closeModal(); // 배도 새 해역의 로비 자리로
       showToast(`${mapTitle()}(으)로 이동했습니다.`, 'brass');
     };
-    window._shopCat = (c) => { activeShopCat = c; renderModalBody(); };
+    window._shopCat = (c) => { if (c === 'boss' && !BOSS_GEAR_OPEN) return; activeShopCat = c; renderModalBody(); };
     window._dexMap = (m) => { activeDexMap = m; renderModalBody(); };
     window._buyItem = (cat, id) => {
       const it = SHOP_ITEMS[cat].find(i => i.id === id), money = ACC_CATS.includes(cat) ? 'pearls' : 'gold';
@@ -3812,7 +3825,7 @@
       audio.playCoin(); saveState(); updateHUD(); renderModalBody();
     };
     window._buyBait = (id) => {
-      const b = BAITS.find(x => x.id === id); if (!b || state.gold < b.price) return;
+      const b = BAITS.find(x => x.id === id); if (!b || b.gift || state.gold < b.price) return;
       state.gold -= b.price; state.baits[id] = (state.baits[id] || 0) + b.qty; state.equippedBait = id;
       audio.playCoin(); saveState(); updateHUD(); renderModalBody();
     };
@@ -3887,6 +3900,7 @@
       document.getElementById('dock-lv-pill').textContent = `Lv.${state.level}`;
       document.getElementById('dock-xp-bar').style.width = `${pct}%`;
       document.getElementById('dock-gold').textContent = state.gold.toLocaleString();
+      document.getElementById('gift-msg').textContent = state.gifts.ship ? '받은 선물: 이벤트 배 1척 (준비되면 자동 지급)' : '';
       document.getElementById('btn-set-sail-text').textContent = mapTitle(m);
       document.getElementById('dock-cargo-sub').textContent = `어창 ${state.cargo.length} / ${maxC}`;
       document.getElementById('sail-cargo').textContent = `${state.cargo.length} / ${maxC}`;
@@ -3894,7 +3908,7 @@
       document.getElementById('dock-map-sub').textContent = m.name;
       document.getElementById('dock-power-sub').textContent = `장비력 ${getGearPower().toLocaleString()}`;
       renderLobbySlots();
-      for (const id of ['dock-pearl', 'modal-pearl']) document.getElementById(id).textContent = state.pearls.toLocaleString();
+      for (const id of ['dock-pearl', 'modal-pearl', 'sail-pearl', 'forge-pearl']) document.getElementById(id).textContent = state.pearls.toLocaleString();
       document.getElementById('dock-dex-sub').textContent = `${Object.keys(state.dex).length} / ${FISH_DB.length}`;
 
       // Sail HUD
@@ -3907,7 +3921,7 @@
       document.getElementById('sail-bait-pill').textContent = b.name;
       document.getElementById('sail-bait-icon').innerHTML = pic(b.img, b.icon);
       const baitCntEl = document.getElementById('sail-bait-count');
-      if (baitCntEl) baitCntEl.textContent = b.infinite ? '∞' : String(state.baits[b.id] || 0);
+      if (baitCntEl) baitCntEl.textContent = b.infinite ? '∞' : state.baits[b.id] > 999 ? '999+' : String(state.baits[b.id] || 0);
       document.getElementById('folder-power-text').textContent = `장비력 ${getGearPower().toLocaleString()}`;
       document.getElementById('folder-cargo-cnt').textContent = `${state.cargo.length}/${maxC}`;
       updateReadyBadges(); renderQuestHud();
@@ -4591,7 +4605,7 @@
     function renderForgeUI() {
       document.getElementById('forge-gold').textContent = state.gold.toLocaleString();
       const strip = document.getElementById('forge-rod-select-strip');
-      strip.innerHTML = SHOP_ITEMS[forgeCat].map(r => { const own = state.owned[forgeCat].includes(r.id), eq = state.equipped[forgeCat] === r.id; return `<button ${own ? `onclick="window._forgeSelectRod('${r.id}')"` : 'disabled'} class="fsq ${r.id === forgeSelectedId ? 'sel' : ''}" style="--g:${r.color}" title="${r.name}${eq ? ' (장착 중)' : own ? '' : ' (미보유)'}"><span class="art">${itemArt(forgeCat, r)}</span>${eq ? '<u></u>' : ''}${own ? plusTag(forgeCat, r.id) : ''}</button>`; }).join('');
+      strip.innerHTML = shownGear(forgeCat).map(r => { const own = state.owned[forgeCat].includes(r.id), eq = state.equipped[forgeCat] === r.id; return `<button ${own ? `onclick="window._forgeSelectRod('${r.id}')"` : 'disabled'} class="fsq ${r.id === forgeSelectedId ? 'sel' : ''}" style="--g:${r.color}" title="${r.name}${eq ? ' (장착 중)' : own ? '' : ' (미보유)'}"><span class="art">${itemArt(forgeCat, r)}</span>${eq ? '<u></u>' : ''}${own ? plusTag(forgeCat, r.id) : ''}</button>`; }).join('');
 
       const rod = SHOP_ITEMS[forgeCat].find(x => x.id === forgeSelectedId) || SHOP_ITEMS[forgeCat][0];
       preloadForgeRodPng(rod.id);
@@ -4645,6 +4659,7 @@
         : wall ? `보스 장비는 +${BREAK.at}에서 진주로 돌파합니다 (반드시 성공)` : probs.destroy > 0 ? `파괴되면 ${getRepairCost(forgeCat, rod.id).toLocaleString()} G로 복구 (단계 유지)` : probs.damage > 0 ? '파괴 없음 · 손상되면 1단계 하락' : isFever ? '피버 중에는 손상·파괴가 없습니다' : '안전 구간 · 단계가 떨어지거나 파괴되지 않습니다';
       const hitBtn = document.getElementById('btn-forge-hit');
       const repBtn = document.getElementById('btn-forge-repair'), fixBtn = document.getElementById('btn-forge-pearl');
+      document.getElementById('forge-boost').innerHTML = state.forgeBoost > 1 ? `<label><input type="checkbox" onchange="window._boostOn(this.checked)" ${state.useBoost ? 'checked' : ''}>확률 ${state.forgeBoost}배</label>` : '';
       document.getElementById('forge-amulet').innerHTML = `<label title="손상이나 파괴가 나오면 부적이 대신 사라집니다"><input type="checkbox" onchange="window._amuletOn(this.checked)" ${state.useAmulet ? 'checked' : ''}>수호 부적 <b>${state.amulet}개</b></label><button class="btn" onclick="window._amulet()" ${state.pearls < AMULET_PRICE ? 'disabled' : ''}>구매 <span class="coin pearl"></span>${AMULET_PRICE}</button>`;
       fixBtn.classList.toggle('hidden', !brk); fixBtn.innerHTML = `<span class="coin pearl"></span>${PEARL_FIX} 복구`; fixBtn.disabled = state.pearls < PEARL_FIX;
       if (wall) { repBtn.classList.add('hidden'); hitBtn.classList.remove('hidden'); hitBtn.innerHTML = `+${BREAK.at + 1} 돌파 <span class="coin pearl"></span>${BREAK.pearl}`; hitBtn.disabled = state.pearls < BREAK.pearl; }
@@ -4799,6 +4814,7 @@
     }
 
     window._amulet = () => { if (state.pearls < AMULET_PRICE) return; state.pearls -= AMULET_PRICE; state.amulet++; state.useAmulet = true; audio.playCoin(); saveState(); renderForgeUI(); updateHUD(); };
+    window._boostOn = (v) => { state.useBoost = v; saveState(); renderForgeUI(); };
     window._amuletOn = (v) => { state.useAmulet = v; saveState(); };
     document.getElementById('btn-forge-pearl').addEventListener('click', () => repairGear(true));
     document.getElementById('btn-forge-repair').addEventListener('click', () => repairGear(false));

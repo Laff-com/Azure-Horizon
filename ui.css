@@ -706,3 +706,10 @@ em{font-style:normal}s{text-decoration:none}
 .wall.n3 .good.rods .art{top:.5rem}.wall.n3 .good.rods .art img{transform:none}
 .qrow .gauge i,.qside .gauge i{background:linear-gradient(90deg,#b77f2e,#ffd98a)}.qrow .gauge.ok i,.qside .gauge.ok i{background:linear-gradient(90deg,#1f8f69,#7ff0c4)}
 .jlist button{padding:.55rem 1rem}
+/* 재화: 골드와 진주를 늘 나란히 */
+.purse{display:flex;flex:none;white-space:nowrap;align-items:center;gap:1.3rem;height:3.7rem;padding:0 1.3rem;border:.12rem solid #7a5c36;border-radius:.5rem;background:#0b1720e8;box-shadow:0 .3rem .7rem #0007,inset 0 0 0 .1rem #0006}
+.purse .goldtxt,.purse .pearltxt{font-size:1.45rem}.purse .pearltxt{position:relative;padding-left:1.3rem;font-family:var(--body)}.purse .pearltxt::before{content:'';position:absolute;left:0;top:15%;bottom:15%;width:.1rem;background:#7a5c36}.purse .pearltxt:hover{color:#fff}
+.money{display:inline-flex;gap:1.1rem}.money .goldtxt,.money .pearltxt{font-size:1.35rem;font-family:var(--body)}#sail-info{min-width:28rem;width:auto;max-width:38rem}#sail-bait-count{text-shadow:none}#sail-info .row{gap:.9rem;white-space:nowrap}#sail-info .row .sub{flex:none}#sail-info .pearltxt{font-size:1.3rem}
+.ctabs button.lock{opacity:.55;cursor:not-allowed;filter:grayscale(.7)}.ctabs button small{display:block;font:700 1.02rem var(--body);color:var(--gold);line-height:1.2}
+#gift-msg{grid-column:1/-1;font-size:1.15rem}#gift-msg:empty{display:none}
+#forge-boost label{display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;color:var(--teal);font-weight:800}#forge-boost input{width:1.3rem;height:1.3rem;accent-color:#3fc28a}
