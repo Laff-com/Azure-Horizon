@@ -468,7 +468,6 @@
           this.ready = true;
           this.out = this.ctx.createGain(); this.out.gain.value = this.sfxVol / 70; this.out.connect(this.ctx.destination); // 효과음 전체의 크기
           this.setupAmbience();
-          this.setupBgmTracks();
           this.loadSfx();
           if (this.currentBgmKey) this.playBgm(this.currentBgmKey);
         } catch (e) {}
@@ -502,48 +501,44 @@
         this.motorOsc.start();
       }
 
-      setupBgmTracks() {
-        if (!this.canFetchAudio) return;
-        const defs = {
-          dock: assets.getCandidates('./audio/bgm_dock.mp3'),
-          sail: assets.getCandidates('./audio/bgm_sail.mp3'),
-          fish: assets.getCandidates('./audio/bgm_fish.mp3')
-        };
-        Object.entries(defs).forEach(([key, paths]) => {
-          if (!paths.length) return;
-          const el = new Audio();
-          el.loop = true;
-          el.volume = 0;
-          let idx = 0;
-          el.addEventListener('error', () => {
-            idx++;
-            if (idx < paths.length) el.src = paths[idx];
-            else el._unavailable = true;
-          });
-          el.src = paths[0];
-          this.bgmTracks[key] = el;
-        });
+      // 배경음악: audio 폴더의 bgm_이름.mp3. 부두(dock), 낚시(fish), 항해는 해역마다 한 곡(lake, river, coral, cobalt, tempest, volcano, aurora)
+      // 처음 필요할 때만 내려받고, 해역 곡이 없으면 bgm_sail.mp3를 대신 씀
+      bgmEl(name) {
+        if (this.bgmTracks[name]) return this.bgmTracks[name];
+        const paths = [`./audio/bgm_${name}.mp3`, ...(name === 'dock' || name === 'fish' ? [] : ['./audio/bgm_sail.mp3'])].flatMap(p => assets.getCandidates(p));
+        const el = this.bgmTracks[name] = new Audio();
+        el.loop = true; el.volume = 0; el._v = 0;
+        let i = 0;
+        el.addEventListener('error', () => { if (++i < paths.length) { el.src = paths[i]; if (el === this.bgmNow) el.play().catch(() => {}); } });
+        if (paths.length) el.src = paths[0];
+        return el;
       }
 
+      bgmLevel() { return 0.38 * this.bgmVol / 70; }
+
+      // 앞 곡은 줄이고 새 곡은 키우면서 약 1초 동안 바꿈
       playBgm(key) {
         this.currentBgmKey = key;
         if (!this.ready || !this.canFetchAudio) return;
-        Object.entries(this.bgmTracks).forEach(([k, track]) => {
-          if (!track || track._unavailable) return;
-          if (k === key && this.bgmOn) {
-            track.volume = 0.38 * this.bgmVol / 70;
-            track.play().catch(() => {});
-          } else {
-            track.pause();
-            track.volume = 0;
+        const now = this.bgmNow = this.bgmOn ? this.bgmEl(key === 'sail' ? state.currentMapId : key) : null;
+        if (now) now.play().catch(e => { if (e.name === 'NotAllowedError') window.addEventListener('pointerdown', () => this.playBgm(this.currentBgmKey), { once: true }); });
+        clearInterval(this.bgmFade);
+        this.bgmFade = setInterval(() => {
+          let busy = false;
+          for (const t of Object.values(this.bgmTracks)) {
+            const to = t === this.bgmNow ? 1 : 0;
+            t._v = to ? Math.min(1, t._v + 0.04) : Math.max(0, t._v - 0.04);
+            t.volume = Math.min(1, t._v * this.bgmLevel());
+            if (!t._v && !t.paused) t.pause();
+            if (t._v !== to) busy = true;
           }
-        });
+          if (!busy) clearInterval(this.bgmFade);
+        }, 40);
       }
 
       setVol(bgm, sfx) {
         this.bgmVol = bgm; this.sfxVol = sfx;
-        const t = this.bgmTracks[this.currentBgmKey];
-        if (t && !t.paused) t.volume = 0.38 * bgm / 70;
+        if (this.bgmNow) this.bgmNow.volume = Math.min(1, this.bgmNow._v * this.bgmLevel());
         if (this.out) this.out.gain.setTargetAtTime(sfx / 70, this.ctx.currentTime, 0.03);
       }
 
@@ -660,6 +655,7 @@
       }
     }
     const audio = new AudioEngine();
+    for (const t of ['click', 'keydown']) window.addEventListener(t, () => audio.init(), { once: true, capture: true }); // 브라우저는 첫 입력 뒤에만 소리를 허용함
 
     // =========================================================================
     // 3. CORE GAME DATA: 7 MAPS, 77 SPECIES, 38 GEAR, 4 BAITS, 2 CAPTAINS
