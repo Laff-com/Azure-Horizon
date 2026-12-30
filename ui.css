@@ -127,6 +127,11 @@ body.is-touch #pc-key-hints{display:none}
 #btn-bite-banner{position:absolute;left:50%;top:5rem;width:44rem;height:18.4rem;margin-left:-22rem;background:url(./ui/ui_bite_banner.png) center/103% auto no-repeat;display:flex;flex-direction:column;align-items:center;justify-content:center;animation:bite .32s infinite alternate;white-space:nowrap}
 #btn-bite-banner b{font:900 3.8rem/1.15 var(--body);color:#ffe45c;text-shadow:0 .25rem 0 #5c0f08,0 0 1.2rem #000}
 #btn-bite-banner span{font-size:1.45rem;font-weight:800;color:#fff;text-shadow:0 .1rem .3rem #000}
+/* 보스 입질: WARNING 배너가 위에서 떨어짐 (ui/ui_warning.png 1240x565) */
+#btn-bite-banner.boss{top:3.4rem;width:58rem;height:26.4rem;margin-left:-29rem;background:url(./ui/ui_warning.png) center/contain no-repeat;justify-content:flex-end;animation:warn .34s cubic-bezier(.35,0,.7,1) both,bite .38s .34s infinite alternate}
+#btn-bite-banner.boss b{display:none}
+#btn-bite-banner.boss span{font-size:2rem;font-weight:900;color:#ffe9b0;text-shadow:0 .15rem .2rem #000,0 0 .5rem #000,0 0 1.1rem #a3160c;transform:translateY(-2.1rem)}
+@keyframes warn{0%{transform:translateY(-22rem) scale(1.3);opacity:0}62%{transform:translateY(.9rem) scale(1);opacity:1}80%{transform:translateY(-.7rem)}100%{transform:none}}
 @keyframes bite{to{transform:scale(1.05)}}
 
 /* ---------- 파이팅 ---------- */

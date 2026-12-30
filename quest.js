@@ -73,7 +73,7 @@ export const DAILY = [
   { id: 'd4', ev: 'counter', n: 5, t: '대쉬에 5번 반격하기' }, { id: 'd5', ev: 'perfect', n: 3, t: 'PERFECT 챔질 3번 하기' }, { id: 'd6', ev: 'spot', n: 5, t: '낚시 포인트에서 5마리 낚기' },
   { id: 'd7', ev: 'rare', n: 4, t: '희귀 등급 이상 4마리 낚기', lv: 3 }, { id: 'd8', ev: 'sushi', n: 1, t: '초밥 1개 만들기', lv: 2 }, { id: 'd9', ev: 'forge', n: 3, t: '장비 3번 강화하기', lv: 4 }, { id: 'd10', ev: 'guard', n: 3, t: '잠수를 3번 막아 내기', lv: 5 }
 ];
-export const DAILY_REWARD = { fish: 6, bait: ['rare', 3], bait2: ['epic', 2], lv2: 12 }; // fish: 하나당 골드(평균 물고기 몇 마리 값), 셋 다 하면 미끼
+export const DAILY_REWARD = { fish: 6, bait: ['rare', 3], bait2: ['epic', 2], lv2: 12, pearl: 3 }; // fish: 하나당 골드(평균 물고기 몇 마리 값), 셋 다 하면 미끼와 진주
 // 주간은 줄마다 하나씩 뽑음. p: 진주
 export const WEEKLY = [
   [{ id: 'w1', ev: 'catch', n: 60, p: 5, t: '물고기 60마리 낚기' }, { id: 'w2', ev: 'sell', n: 50, p: 5, t: '어획물 50마리 판매하기' }],
@@ -83,13 +83,13 @@ export const WEEKLY = [
 export const WEEKLY_REWARD = { fish: 25, bait: ['unique', 2], shard: 1, pearl: 10 }; // 셋 다 하면 유니크 미끼, 계열 조각, 진주 (한 주에 진주 30개)
 
 // ---------- 낚시로 얻는 진주 ----------
-// p: 얻을 확률, n: [개수, 비중]. rough: [잔잔, 거친, 폭풍]에서의 확률 배율. 갈 수 있는 해역 가운데 높은 쪽 top곳을 뺀 낮은 해역은 확률에 low를 곱함
-export const PEARL_CATCH = { grade: { '영웅': { p: 0.10, n: [[1, 1]] }, '전설': { p: 0.30, n: [[1, 0.7], [2, 0.3]] }, '보스': { p: 0.50, n: [[1, 0.3], [2, 0.6], [3, 0.1]] } }, rough: [1, 1.5, 2], top: 3, low: 0.5 };
+// p: 얻을 확률, n: [개수, 비중]. rough: [잔잔, 거친, 폭풍]에서의 확률 배율, many: 한 번에 얻는 개수 배율. 갈 수 있는 해역 가운데 높은 쪽 top곳을 뺀 낮은 해역은 확률에 low를 곱함
+export const PEARL_CATCH = { grade: { '영웅': { p: 0.10, n: [[1, 1]] }, '전설': { p: 0.60, n: [[1, 0.7], [2, 0.3]] }, '보스': { p: 0.50, n: [[1, 0.3], [2, 0.6], [3, 0.1]] } }, rough: [1, 1.5, 2], many: [1, 1, 2], top: 3, low: 0.5 };
 
 // ---------- 보스 장비 ----------
-// 계열. two·three: 2부위·3부위 세트 효과 (aspd 공격속도, dmg 피해, crit 치명타 피해, calm 텐션 상승, aim 조준 범위, over 폭주에 필요한 콤보)
+// 계열. two·three: 2부위·3부위 세트 효과 (aspd 공격속도, dmg 피해, crit 치명타 피해, calm 노란 구간부터의 텐션 상승, aim 조준 범위, over 폭주에 필요한 콤보)
 export const SETS = {
-  storm: { name: '폭풍', color: '#6fb2ff', boss: 'tempest', style: '안정', two: { calm: 0.88 }, three: { calm: 0.75, aim: 1.2 }, text2: '텐션이 12% 천천히 오름', text3: '텐션이 25% 천천히 오르고 조준 범위 +20%' },
+  storm: { name: '폭풍', color: '#6fb2ff', boss: 'tempest', style: '안정', two: { calm: 0.88 }, three: { calm: 0.75, aim: 1.2 }, text2: '노란 구간부터 텐션이 12% 천천히 오름', text3: '노란 구간부터 텐션이 25% 천천히 오르고 조준 범위 +20%' },
   abyss: { name: '심연', color: '#c46bff', boss: 'volcano', style: '한 방', two: { crit: 0.3 }, three: { crit: 0.3, aspd: 0.65, dmg: 1.8 }, text2: '치명타 피해 +0.3배', text3: '공격속도가 35% 느려지는 대신 피해 +80%' },
   light: { name: '등대', color: '#ffd98a', boss: 'aurora', style: '속도', two: { aspd: 1.1 }, three: { aspd: 1.2, over: 40 }, text2: '공격속도 +10%', text3: '공격속도 +20%, 폭주가 40콤보마다 발동' }
 };
@@ -116,6 +116,6 @@ export const UPGRADE_LOSS = 1;
 export const PEARL_FORGE = { max: 9, odds: [100, 90, 80, 70, 60, 50, 40, 30, 20], boss: { cost: [10, 10, 15, 15, 20, 25, 30, 40, 50], top: 2 }, acc: { cost: [1, 1, 2, 2, 3, 3, 4, 5, 6], top: 1.7 } };
 export const PEARL_FIX = 5, AMULET_PRICE = 5;              // 진주 즉시 복구, 수호 부적(손상·파괴를 한 번 막음)
 // 보스 전리품: [잔잔, 거친, 폭풍]. big: S등급 이상일 때 더 주는 개수
-export const DROP = { scale: [0, 1, 3], shard: [0, 1, 4], big: { S: 1, SS: 1, SSS: 2 } };
+export const DROP = { scale: [0, 1, 3], shard: [0, 1, 5], big: { S: 1, SS: 1, SSS: 2 } };
 export const PITY = 15; // 거친 이상 깊은 구역에서 이만큼 연속으로 보스가 안 나오면 다음은 보스
 export const SCALE = { lake: ['황금 비늘', '#f2c14a'], river: ['에메랄드 비늘', '#3fc28a'], coral: ['산호 비늘', '#ff8f7a'], cobalt: ['코발트 비늘', '#5b8dff'], tempest: ['폭풍 비늘', '#9fb6c8'], volcano: ['용암 비늘', '#ff7a3c'], aurora: ['오로라 비늘', '#8ff0e0'] };
