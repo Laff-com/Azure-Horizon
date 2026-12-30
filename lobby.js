@@ -15,14 +15,14 @@ const PIER = {
 
 // 2D 선장: char 폴더의 char_이름_full.webp(전신)와 _blink.webp(눈 감은 조각). 그림이 없으면 3D 모델을 씀
 // w·h: 그림 크기, tall: 키, foot: 두 발 가운데의 x, feet: 발마다 [바닥에 닿는 x, y, 폭], eye: 눈 조각의 자리, still: 흔들리지 않는 [얼굴 x, 다리 x], wear: 장신구 조각(acc/이름_종류_번호.webp)의 왼쪽 위
-// 항해 화면의 뒷모습: char_이름_back.webp. 값의 뜻은 CAP2D와 같음
+// 항해 화면의 뒷모습: char_이름_back.webp. 3D 모델(char_이름.glb)을 불러오지 못했을 때만 씀. 값의 뜻은 CAP2D와 같음
 const BACK2D = {
   char_sera: { w: 336, h: 724, tall: 3.45, foot: 143, feet: [[84, 711, 40], [203, 711, 40]], still: [146, 143] },
   char_kai: { w: 326, h: 724, tall: 3.60, foot: 133, feet: [[66, 711, 40], [187, 711, 40]], still: [124, 133] }
 };
 const CAP2D = {
-  char_sera: { w: 884, h: 1800, tall: 3.04, foot: 452, feet: [[345, 1751, 150], [555, 1788, 170]], eye: [393, 131, 523, 205], still: [505, 470], wear: { earring_1: [517, 168], earring_2: [517, 168], earring_3: [517, 168], necklace_1: [457, 280], necklace_2: [457, 280], necklace_3: [457, 280], bracelet_1: [698, 728], bracelet_2: [698, 728], bracelet_3: [698, 728] } },
-  char_kai: { w: 670, h: 1800, tall: 3.20, foot: 385, feet: [[240, 1788, 140], [510, 1737, 180]], eye: [342, 142, 465, 175], still: [400, 385], wear: { earring_1: [302, 181], earring_2: [302, 181], earring_3: [302, 181], necklace_1: [335, 290], necklace_2: [335, 290], necklace_3: [335, 290], bracelet_1: [166, 750], bracelet_2: [166, 750], bracelet_3: [166, 750] } }
+  char_sera: { w: 884, h: 1800, tall: 3.04, foot: 452, feet: [[345, 1751, 150], [555, 1788, 170]], eye: [393, 131, 523, 205], still: [505, 470], wear: { earring_1: [517, 168], earring_2: [517, 168], earring_3: [517, 168], necklace_1: [457, 240], necklace_2: [457, 240], necklace_3: [457, 240], bracelet_1: [698, 728], bracelet_2: [698, 728], bracelet_3: [698, 728] } },
+  char_kai: { w: 670, h: 1800, tall: 3.20, foot: 385, feet: [[240, 1788, 140], [510, 1737, 180]], eye: [342, 142, 465, 175], still: [400, 385], wear: { earring_1: [302, 181], earring_2: [302, 181], earring_3: [302, 181], necklace_1: [327, 250], necklace_2: [327, 250], necklace_3: [327, 250], bracelet_1: [166, 750], bracelet_2: [166, 750], bracelet_3: [166, 750] } }
 };
 
 export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, rigU, getBounds, getCaptain, getEquippedAcc, getGear, getMapId }) {
@@ -81,25 +81,8 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     for (const r of roots) if (r?.userData.lid) r.userData.lid.visible = t - lidAt < 0.13;
   }
 
-  // root: 캐릭터 GLB의 최상위 (userData.rig = { id, mid, half })
-  async function dress(root) {
-    if (root?.userData.two) return dress2D(root);
-    const R = root?.userData.rig; if (!R) return;
-    const want = ACC_CATS.map(c => getEquippedAcc(c)).filter(it => it?.cat === 'necklaces'), key = want.map(w => w.id).join() || '-';
-    if (root.userData.dressed === key) return;
-    root.userData.dressed = key;
-    const parts = await Promise.all(want.map(async it => {
-      const base = `./acc/${R.id.replace('char_', '')}_${it.model}`, [g, t] = await Promise.all([getGLB(base + '.glb'), loadTex(base + '.jpg')]);
-      let src = null; g?.scene.traverse(o => { if (o.isMesh) src = o; });
-      if (!src || !t) return null;
-      const m = new THREE.Mesh(src.geometry, new THREE.MeshStandardMaterial({ map: t, roughness: 0.62, metalness: 0.05, side: THREE.DoubleSide }));
-      m.castShadow = true; rigCaptain(m, { ...R, glow: it.tier === 3 ? 1 : 0, ink: 0.9 });
-      m.userData.cat = it.cat; return m;
-    }));
-    if (root.userData.dressed !== key) return; // 불러오는 사이 다른 것을 착용함
-    root.userData.acc?.removeFromParent();
-    const g = root.userData.acc = new THREE.Group(); parts.forEach(p => p && g.add(p)); root.add(g);
-  }
+  // 악세서리는 부두의 2D 그림에만 입힘 (항해 화면에서는 뒷모습이라 보이지 않음)
+  async function dress(root) { if (root?.userData.two) return dress2D(root); }
 
   // ---------- 로비 장면 ----------
   const stage = new THREE.Group(); scene.add(stage);
@@ -115,7 +98,6 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     const two = await make2D(cap); if (two) return two;
     const g = await getGLB(cap.img.replace(/\.png$/, '.glb')); if (!g) return null;
     const root = g.scene.clone(true); root.userData = {}; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); root.updateMatrixWorld(true);
-    [...root.children].forEach(c => { if (c.isGroup && c.children.every(x => x.isMesh && x.userData.cat)) c.removeFromParent(); }); // 배 위 선장이 입은 악세서리는 빼고 복제
     const inks = []; root.traverse(o => o.userData.ink && inks.push(o)); inks.forEach(o => o.removeFromParent());
     const box = new THREE.Box3().setFromObject(root), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = CAPTAIN_H / dim.y;
     root.userData.rig = { id: cap.id, mid: c, half: dim.y / 2 };

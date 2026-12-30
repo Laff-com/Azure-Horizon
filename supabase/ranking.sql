@@ -116,7 +116,6 @@ insert into public.rank_fish (id, name, min_cm, max_cm) values
   ('fish_39', '쥐가오리(만타레이)', 300, 650),
   ('fish_40', '황다랑어', 80, 210),
   ('fish_41', '다금바리', 40, 130),
-  ('fish_42', '청새치', 180, 450),
   ('fish_43', '참다랑어', 130, 300),
   ('fish_44', '코발트 돛새치', 250, 380),
   ('fish_45', '심해아귀', 20, 100),
@@ -151,7 +150,8 @@ insert into public.rank_fish (id, name, min_cm, max_cm) values
   ('fish_74', '요르문간드', 5000, 20000),
   ('fish_75', '바하무트', 4000, 12000),
   ('fish_76', '크라켄', 2500, 8000),
-  ('fish_77', '리바이어던', 10000, 30000)
+  ('fish_77', '리바이어던', 10000, 30000),
+  ('fish_78', '혹등고래', 1200, 1600)
 on conflict (id) do update set name = excluded.name, min_cm = excluded.min_cm, max_cm = excluded.max_cm;
 
 -- 관리: 이상한 기록 지우기 (닉네임을 바꿔서 실행)

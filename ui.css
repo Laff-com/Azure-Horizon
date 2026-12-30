@@ -142,13 +142,18 @@ body.is-touch #pc-key-hints{display:none}
 #battle-hp-text,#battle-hp-layers{position:absolute;top:35.6%;height:28.6%;display:flex;align-items:center;font-weight:900;white-space:nowrap;text-shadow:0 .1rem .2rem #000,0 0 .35rem #000,0 0 .35rem #000;font-variant-numeric:tabular-nums}
 #battle-hp-text{left:0;right:0;justify-content:center;font-size:1.65rem}
 #battle-hp-layers{right:.1rem;font-size:2.2rem;color:#ffe9b0}
+/* 체력 바로 아래의 얇은 보조 텐션창 */
+#tension-mini{position:absolute;left:calc(50% - 21.85rem);top:9.9rem;width:51.2rem;height:.85rem;display:flex;border-radius:.45rem;box-shadow:0 0 0 .18rem #140d08d9,0 .15rem .5rem #000a}
+#tension-mini i{height:100%;box-shadow:inset 0 .22rem 0 #ffffff38}#tension-mini i:first-child{border-radius:.45rem 0 0 .45rem}#tension-mini i:nth-child(4){border-radius:0 .45rem .45rem 0}
+#tension-mini b{position:absolute;top:-.42rem;bottom:-.42rem;width:.46rem;margin-left:-.23rem;border-radius:.23rem;background:#fff;box-shadow:0 0 0 .14rem #140d08,0 0 .6rem #fff8}
+#tension-mini.warn{animation:bite .22s infinite alternate}
 #battle-status{position:absolute;right:calc(50% + 34rem);top:3.2rem;display:flex;flex-direction:column;align-items:flex-end;gap:.5rem}
 #battle-status .badge{font-size:1.3rem;background:#0a1219e6;padding:.25rem .8rem}
 #slack-warning{position:absolute;right:21rem;bottom:24rem;padding:.8rem 1.4rem;border-radius:.7rem;background:#7a1d16f2;border:.15rem solid #ffb0a8;font-size:1.45rem;font-weight:800;white-space:nowrap;animation:bite .25s infinite alternate}
-#battle-alert-strip{position:absolute;left:50%;top:12.6rem;transform:translateX(-50%);min-width:44rem;height:5.6rem;padding:0 2.6rem;display:flex;align-items:center;justify-content:center;border-radius:.8rem;background:#5a1713f0;border:.18rem solid #ffb35c;color:#fff4d4;font-size:1.75rem;font-weight:800;white-space:nowrap;box-shadow:var(--shadow);text-align:center}
+#battle-alert-strip{position:absolute;left:50%;top:13.6rem;transform:translateX(-50%);min-width:44rem;height:5.6rem;padding:0 2.6rem;display:flex;align-items:center;justify-content:center;border-radius:.8rem;background:#5a1713f0;border:.18rem solid #ffb35c;color:#fff4d4;font-size:1.75rem;font-weight:800;white-space:nowrap;box-shadow:var(--shadow);text-align:center}
 #battle-alert-strip[data-alert-type=rage]{background:linear-gradient(90deg,#3a0705,#b3200f 30% 70%,#3a0705);border-color:#ff8a5c;font-size:1.9rem}
 #battle-alert-strip[data-alert-type=jump]{background:linear-gradient(90deg,#0c3a33,#1b7a67 30% 70%,#0c3a33);border-color:#a8f5d5;font-size:1.9rem}
-#battle-alert-strip[data-alert-type^=dash],#battle-alert-strip[data-alert-type=dive]{top:11.2rem;width:60rem;height:12.8rem;padding:0;border-radius:0;background:none;box-shadow:none;font-size:1.85rem;text-shadow:0 .15rem .4rem #000,0 0 .2rem #000;filter:drop-shadow(0 .5rem .8rem #0008)}
+#battle-alert-strip[data-alert-type^=dash],#battle-alert-strip[data-alert-type=dive]{top:12.2rem;width:60rem;height:12.8rem;padding:0;border-radius:0;background:none;box-shadow:none;font-size:1.85rem;text-shadow:0 .15rem .4rem #000,0 0 .2rem #000;filter:drop-shadow(0 .5rem .8rem #0008)}
 #battle-alert-strip[data-alert-type=dash_left]{border-style:solid;border-width:0 4.7rem 0 13.3rem;border-image:url(./ui/ui_skill_dash_left.png) 0 140 0 400 fill / 0 4.7rem 0 13.3rem;color:#ffeaa3}
 #battle-alert-strip[data-alert-type=dash_right]{border-style:solid;border-width:0 13.3rem 0 4.7rem;border-image:url(./ui/ui_skill_dash_right.png) 0 400 0 140 fill / 0 13.3rem 0 4.7rem;color:#ffeaa3}
 #battle-alert-strip[data-alert-type=dive]{border-style:solid;border-width:0 4.7rem 0 13.3rem;border-image:url(./ui/ui_skill_dive.png) 0 140 0 400 fill / 0 4.7rem 0 13.3rem;color:#b9f4ff}
@@ -655,7 +660,7 @@ em{font-style:normal}s{text-decoration:none}
 /* =========================================================================
    퀘스트 · 일지 · 선장 포인트 · 보스 장비 · 쿠폰
    ========================================================================= */
-.gem{width:1.5rem;height:1.65rem;flex:none}.gem path{fill:color-mix(in srgb,var(--c) 82%,#000);stroke:#1a0f06;stroke-width:1.2}.gem path+path{fill:#fff8;stroke:none}
+.gem{width:1.5rem;height:1.65rem;flex:none}img.gem{width:2rem;height:2rem;margin:-.2rem 0;object-fit:contain;filter:drop-shadow(0 .08rem .1rem #0007)}.gem path{fill:color-mix(in srgb,var(--c) 82%,#000);stroke:#1a0f06;stroke-width:1.2}.gem path+path{fill:#fff8;stroke:none}
 .rws{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.3rem}.rw{display:inline-flex;align-items:center;gap:.45rem;font-size:1.35rem;font-weight:800;color:#fff3d6;white-space:nowrap}.rw img{width:2.4rem;height:2.4rem;object-fit:contain}.rw .coin{font-size:1.35rem}
 #dock-quest{position:relative;width:100%;margin-top:auto;display:flex;align-items:center;gap:1rem;padding:.75rem 1.3rem;text-align:left;transition:transform .14s}#dock-quest:hover{transform:translateY(-.25rem);border-image-source:url(./ui/ui_card_on.png)}
 #dock-quest img{width:3.6rem;height:3.6rem;object-fit:contain;flex:none;filter:drop-shadow(0 .2rem .3rem #000a)}#dock-quest>span:not(.notif){flex:1;min-width:0;display:block}#dock-quest small{display:block;font-size:1.1rem;font-weight:700;color:var(--gold)}#dock-quest b{display:block;font-size:1.25rem;line-height:1.4}
@@ -692,7 +697,7 @@ em{font-style:normal}s{text-decoration:none}
 .setb{padding:.5rem .9rem;border-left:.3rem solid var(--c);background:#070f16b0;font-size:1.1rem;line-height:1.5}.setb b{color:var(--c);font-weight:800}.setb span{display:block;color:#e3eaee}
 .needs9{display:grid;grid-template-columns:1fr 1fr;gap:.15rem 1.2rem;font-size:1.08rem}.needs9>div{display:flex;align-items:center;gap:.45rem;min-width:0;white-space:nowrap}.needs9 b{margin-left:auto;color:var(--red);font-weight:800;font-variant-numeric:tabular-nums}.needs9 .ok b{color:var(--teal)}.needs9 .gem{width:1.2rem;height:1.3rem}.needs9 .coin{font-size:1.1rem}
 .fxbox .sec em{margin-left:1.2rem;font:700 1.15rem var(--body)}
-#catch-mats{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:1.2rem;font-weight:800;color:#5c4323}#catch-mats span{display:inline-flex;align-items:center;gap:.4rem}#catch-mats b{color:#12694c}
+#catch-pearl b{display:inline-flex;align-items:center;gap:.4rem}#catch-mats{display:flex;flex-wrap:wrap;gap:.3rem 1.2rem;font-size:1.2rem;font-weight:800;color:#5c4323}#catch-mats span{display:inline-flex;align-items:center;gap:.4rem}#catch-mats b{color:#12694c}
 /* 강화 공방 */
 #forge-rod-select-strip{grid-template-columns:repeat(7,1fr);gap:.45rem}.fsq .plus,.fsq .no{font-size:1.05rem;right:.2rem;bottom:.1rem}
 #forge-amulet{display:flex;align-items:center;justify-content:space-between;margin-top:.45rem;padding-top:.45rem;border-top:.07rem solid #7a5c3666;font-size:1.12rem}#forge-amulet label{display:flex;align-items:center;gap:.5rem;cursor:pointer}#forge-amulet input{width:1.4rem;height:1.4rem;accent-color:#e0a63c}#forge-amulet .btn{min-height:2.5rem;font-size:1.08rem;padding:.1rem 1rem;display:flex;align-items:center;gap:.4rem}#forge-amulet .coin{font-size:1.1rem}
