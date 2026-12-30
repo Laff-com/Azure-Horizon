@@ -4,7 +4,7 @@ import { LOBBY_Z } from './world.js';
 import { setLamps, paintMaterial, P } from './paint.js';
 
 const DECK_Y = 1.62, CAPTAIN_H = 3.0, FOV = 30;
-const ACC_CATS = ['earrings', 'necklaces', 'watches'];
+const ACC_CATS = ['earrings', 'necklaces', 'bracelets'];
 // 부두 그림: 정해진 자리에서 본 한 장을 바닥 · 난간 · 소품으로 나눠, 실제 깊이의 판에 되비춤 → 시점이 조금 움직여도 입체로 보임
 // cam·tgt·fov: 그림의 시점, floor·back·props: 그림에서 잘라 온 세로 범위, planes: 소품마다 [왼쪽, 오른쪽, 위, 아래, 깊이], lamps: 등불 유리의 자리
 const PIER = {
@@ -15,9 +15,14 @@ const PIER = {
 
 // 2D 선장: char 폴더의 char_이름_full.webp(전신)와 _blink.webp(눈 감은 조각). 그림이 없으면 3D 모델을 씀
 // w·h: 그림 크기, tall: 키, foot: 두 발 가운데의 x, feet: 발마다 [바닥에 닿는 x, y, 폭], eye: 눈 조각의 자리, still: 흔들리지 않는 [얼굴 x, 다리 x], wear: 장신구 조각(acc/이름_종류_번호.webp)의 왼쪽 위
+// 항해 화면의 뒷모습: char_이름_back.webp. 값의 뜻은 CAP2D와 같음
+const BACK2D = {
+  char_sera: { w: 336, h: 724, tall: 3.45, foot: 143, feet: [[84, 711, 40], [203, 711, 40]], still: [146, 143] },
+  char_kai: { w: 326, h: 724, tall: 3.60, foot: 133, feet: [[66, 711, 40], [187, 711, 40]], still: [124, 133] }
+};
 const CAP2D = {
-  char_sera: { w: 884, h: 1800, tall: 3.04, foot: 452, feet: [[345, 1751, 150], [555, 1788, 170]], eye: [393, 131, 523, 205], still: [505, 470], wear: { earring_1: [517, 168], earring_2: [517, 168], earring_3: [517, 168], necklace_1: [457, 280], necklace_2: [457, 280], necklace_3: [457, 280], watch_1: [698, 718], watch_2: [698, 718], watch_3: [698, 718] } },
-  char_kai: { w: 670, h: 1800, tall: 3.20, foot: 385, feet: [[240, 1788, 140], [510, 1737, 180]], eye: [342, 142, 465, 175], still: [400, 385], wear: { earring_1: [302, 181], earring_2: [302, 181], earring_3: [302, 181], necklace_1: [335, 290], necklace_2: [335, 290], necklace_3: [335, 290], watch_1: [157, 730], watch_2: [157, 730], watch_3: [157, 730] } }
+  char_sera: { w: 884, h: 1800, tall: 3.04, foot: 452, feet: [[345, 1751, 150], [555, 1788, 170]], eye: [393, 131, 523, 205], still: [505, 470], wear: { earring_1: [517, 168], earring_2: [517, 168], earring_3: [517, 168], necklace_1: [457, 280], necklace_2: [457, 280], necklace_3: [457, 280], bracelet_1: [698, 728], bracelet_2: [698, 728], bracelet_3: [698, 728] } },
+  char_kai: { w: 670, h: 1800, tall: 3.20, foot: 385, feet: [[240, 1788, 140], [510, 1737, 180]], eye: [342, 142, 465, 175], still: [400, 385], wear: { earring_1: [302, 181], earring_2: [302, 181], earring_3: [302, 181], necklace_1: [335, 290], necklace_2: [335, 290], necklace_3: [335, 290], bracelet_1: [166, 750], bracelet_2: [166, 750], bracelet_3: [166, 750] } }
 };
 
 export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, rigU, getBounds, getCaptain, getEquippedAcc, getGear, getMapId }) {
@@ -50,6 +55,13 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     if (lid) { root.userData.lid = part2D(D, lid, D.eye, 19.2); root.userData.lid.visible = false; root.add(root.userData.lid); }
     return root;
   }
+  // 배 위에 세울 뒷모습
+  async function makeBack(cap) {
+    const D = BACK2D[cap.id], t = D && await loadTex(`./char/${cap.id}_back.webp`, true); if (!t) return null;
+    const root = new THREE.Group(), body = part2D(D, t, [0, 0, D.w, D.h], 6); root.add(body); body.castShadow = true;
+    body.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5, side: THREE.DoubleSide });
+    world.reflect(root); return root;
+  }
   async function dress2D(root) {
     const { two: D, id } = root.userData, want = ACC_CATS.map(c => getEquippedAcc(c)).filter(it => it && D.wear[it.model]), key = want.map(w => w.id).join() || '-';
     if (root.userData.dressed === key) return;
@@ -73,7 +85,7 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
   async function dress(root) {
     if (root?.userData.two) return dress2D(root);
     const R = root?.userData.rig; if (!R) return;
-    const want = ACC_CATS.map(c => getEquippedAcc(c)).filter(it => it && it.cat !== 'earrings'), key = want.map(w => w.id).join() || '-';
+    const want = ACC_CATS.map(c => getEquippedAcc(c)).filter(it => it?.cat === 'necklaces'), key = want.map(w => w.id).join() || '-';
     if (root.userData.dressed === key) return;
     root.userData.dressed = key;
     const parts = await Promise.all(want.map(async it => {
@@ -223,5 +235,5 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     setLamps([...lampAt.map(([x, y], i) => [x, DECK_Y + y, z + PIER.backZ + 0.35, uNight.value * 0.95 * fl(i)]), [-1.2, DECK_Y + 1.2, z + 0.75, aura.power * 0.055 * (0.8 + 0.2 * Math.sin(t * 3)) * (0.5 + 0.7 * dark)]]);
     sunShade.material.opacity = 0.44 * (1 - 0.6 * dark);
   }
-  return { setOn, update, dress, setCaptain, refreshGear, parkBoat, portrait, prepPortrait, get on() { return on; }, get hero() { return heroRoot; } };
+  return { setOn, update, dress, setCaptain, makeBack, refreshGear, parkBoat, portrait, prepPortrait, get on() { return on; }, get hero() { return heroRoot; } };
 }

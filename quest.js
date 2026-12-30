@@ -6,13 +6,15 @@ export const RATE = { gold: 1, xp: 1 };
 // ---------- 레벨 보상 ----------
 // 매 레벨: 갈 수 있는 가장 먼 해역의 평균 물고기 fish마리 값의 골드 + 선장 포인트 1개. every레벨마다(pearlTop까지) 진주
 export const LEVEL = { fish: 3, every: 5, pearl: 10, pearlTop: 30 };
-// 선장 포인트: 항목마다 max단계. step은 한 단계의 상승량(%)
+// 최대 레벨. 나중에 올리면 포인트와 경험치도 그만큼 이어짐
+export const MAX_LEVEL = 50;
+// 선장 포인트: 레벨마다 1개(1레벨부터). 항목마다 max단계, step은 한 단계의 상승량(%)
 export const POINTS = {
-  pull: { name: '감는 힘', step: 2, max: 5, unit: '%', desc: '물고기를 더 쉽게 끌어옵니다' },
-  crit: { name: '치명타 확률', step: 1, max: 5, unit: '%p', desc: '치명타가 더 자주 터집니다' },
-  trade: { name: '판매 가격', step: 2, max: 5, unit: '%', desc: '판매와 요리로 버는 골드가 늘어납니다' },
-  sail: { name: '배 속도', step: 2, max: 5, unit: '%', desc: '먼 구역까지 더 빨리 갑니다' },
-  eye: { name: '큰 개체', step: 4, max: 5, unit: '%', desc: '크기 등급이 높은 개체가 더 잘 뭅니다' }
+  crit: { name: '치명타 확률', step: 1, max: 10, unit: '%p', desc: '치명타가 더 자주 터집니다' },
+  critDmg: { name: '치명타 데미지', step: 3, max: 10, unit: '%p', desc: '치명타 한 번의 피해가 커집니다' },
+  hand: { name: '손재주', step: 2, max: 10, unit: '%', desc: '강화 성공 확률이 그 비율만큼 올라갑니다' },
+  luck: { name: '행운', step: 3, max: 10, unit: '%', desc: '크기 등급이 높은 대어가 더 잘 뭅니다' },
+  trade: { name: '판매 가격', step: 1, max: 10, unit: '%', desc: '판매와 요리로 버는 골드가 늘어납니다' }
 };
 
 // ---------- 스토리: 꺼지지 않는 등대 ----------
@@ -76,37 +78,40 @@ export const WEEKLY = [
   [{ id: 'w3', ev: 'rankS', n: 6, p: 5, t: 'S등급 이상 6마리 낚기' }, { id: 'w4', ev: 'hero', n: 10, p: 5, t: '영웅 등급 이상 10마리 낚기' }, { id: 'w5', ev: 'counter', n: 40, p: 5, t: '대쉬에 40번 반격하기' }],
   [{ id: 'w6', ev: 'boss', n: 3, p: 10, t: '보스 3마리 잡기' }, { id: 'w7', ev: 'roughBoss', n: 2, p: 10, rough: 1, t: "'거친' 이상에서 보스 2마리 잡기" }]
 ];
-export const WEEKLY_REWARD = { fish: 25, bait: ['unique', 2], shard: 1 }; // 셋 다 하면 유니크 미끼와 계열 조각
+export const WEEKLY_REWARD = { fish: 25, bait: ['unique', 2], shard: 1, pearl: 10 }; // 셋 다 하면 유니크 미끼, 계열 조각, 진주 (한 주에 진주 30개)
+
+// ---------- 낚시로 얻는 진주 ----------
+// p: 얻을 확률, n: [개수, 비중]. rough: [잔잔, 거친, 폭풍]에서의 확률 배율. 갈 수 있는 해역 가운데 높은 쪽 top곳을 뺀 낮은 해역은 확률에 low를 곱함
+export const PEARL_CATCH = { grade: { '영웅': { p: 0.10, n: [[1, 1]] }, '전설': { p: 0.30, n: [[1, 0.7], [2, 0.3]] }, '보스': { p: 0.50, n: [[1, 0.3], [2, 0.6], [3, 0.1]] } }, rough: [1, 1.5, 2], top: 3, low: 0.5 };
 
 // ---------- 보스 장비 ----------
-// false면 상점의 보스 장비 칸을 잠가 둠. 그림이 준비되면 true로 바꾸면 열림 (재료는 잠겨 있어도 모임)
-export const BOSS_GEAR_OPEN = false;
 // 계열. two·three: 2부위·3부위 세트 효과 (aspd 공격속도, dmg 피해, crit 치명타 피해, calm 텐션 상승, aim 조준 범위, over 폭주에 필요한 콤보)
 export const SETS = {
-  storm: { name: '폭풍', color: '#6fb2ff', boss: 'tempest', style: '연타', two: { aspd: 1.1 }, three: { aspd: 1.2, over: 40 }, text2: '공격속도 +10%', text3: '공격속도 +20%, 폭주가 40콤보마다 발동' },
+  storm: { name: '폭풍', color: '#6fb2ff', boss: 'tempest', style: '안정', two: { calm: 0.88 }, three: { calm: 0.75, aim: 1.2 }, text2: '텐션이 12% 천천히 오름', text3: '텐션이 25% 천천히 오르고 조준 범위 +20%' },
   abyss: { name: '심연', color: '#c46bff', boss: 'volcano', style: '한 방', two: { crit: 0.3 }, three: { crit: 0.3, aspd: 0.65, dmg: 1.8 }, text2: '치명타 피해 +0.3배', text3: '공격속도가 35% 느려지는 대신 피해 +80%' },
-  light: { name: '등대', color: '#ffd98a', boss: 'aurora', style: '안정', two: { calm: 0.88 }, three: { calm: 0.75, aim: 1.2 }, text2: '텐션이 12% 천천히 오름', text3: '텐션이 25% 천천히 오르고 조준 범위 +20%' }
+  light: { name: '등대', color: '#ffd98a', boss: 'aurora', style: '속도', two: { aspd: 1.1 }, three: { aspd: 1.2, over: 40 }, text2: '공격속도 +10%', text3: '공격속도 +20%, 폭주가 40콤보마다 발동' }
 };
-const B = (cat, n, set, name, stat, fx) => ({ id: `${cat}_${n}`, name, price: 1100000, set, color: SETS[set].color, img: `./assets/${cat}s/${cat}_${n}.png`, ...stat, uq: fx });
-const ROD = { power: 300 }, REEL = { aspd: 13.5, pull: 450 }, LINE = { tension: 60, maxDist: 600 };
-// price: 강화 비용의 기준값. uq: [+11 능력, +15 능력] = [이름, 설명]
+// 능력치는 계열마다 [공격력, 공격속도, 감는 힘, 텐션, 줄 길이]. 등대 > 심연 > 폭풍
+const STAT = { storm: [390, 18, 580, 75, 750], abyss: [460, 17.7, 620, 70, 780], light: [440, 21, 680, 73, 850] };
+const boss = (cat, names) => Object.keys(STAT).map((set, i) => { const [power, aspd, pull, tension, maxDist] = STAT[set];
+  return { id: `${cat}_${11 + i}`, name: names[i], price: 0, set, color: SETS[set].color, img: `./assets/${cat}s/${cat}_${11 + i}.png`, ...{ rod: { power }, reel: { aspd, pull }, line: { tension, maxDist } }[cat] }; });
 export const BOSS_GEAR = {
-  rods: [
-    B('rod', 11, 'storm', '폭풍고래 로드', ROD, [['질풍', '콤보 1마다 피해 +0.3% (최대 +30%)'], ['겹번개', '공격마다 20%로 한 번 더 타격']]),
-    B('rod', 12, 'abyss', '심연이빨 로드', ROD, [['깊은 상처', '치명타 피해 +0.8배'], ['포식자', '보스와 전설에게 주는 피해 +25%']]),
-    B('rod', 13, 'light', '등불비늘 로드', ROD, [['긴 밤', '빙결·침묵·기절 시간 +50%'], ['꺼지지 않는 불', '빙결·침묵·기절에 걸린 물고기에게 피해 +30%']])],
-  reels: [
-    B('reel', 11, 'storm', '폭풍고래 릴', REEL, [['거센 박동', '확정 치명타가 15콤보마다'], ['끝없는 폭주', '폭주 시간 4 → 7초, 재사용 대기 8 → 5초']]),
-    B('reel', 12, 'abyss', '심연이빨 릴', REEL, [['검은 조류', '노란 구간 피해 1.7 → 2배'], ['심연의 일격', '10초마다 다음 공격이 1.5초 분량의 피해를 한 번에 줌']]),
-    B('reel', 13, 'light', '등불비늘 릴', REEL, [['끌어당기는 빛', '감는 힘 +25%'], ['고요한 물결', '안정 구간에서도 피해 1.35배']])],
-  lines: [
-    B('line', 11, 'storm', '폭풍고래 힘줄', LINE, [['이어지는 파도', '조준이 벗어나도 콤보가 1.5초 버팀'], ['바람길', '폭주 중에는 텐션이 절반만 오름']]),
-    B('line', 12, 'abyss', '심연이빨 강선', LINE, [['되무는 이빨', '대쉬 반격 피해 2배'], ['반격의 기세', '반격이나 잠수 방어 뒤 3초 동안 피해 +40%']]),
-    B('line', 13, 'light', '등불비늘 명주줄', LINE, [['부드러운 손길', '줄이 절반만 상하고, 대쉬를 놓쳐도 텐션이 흔들리지 않음'], ['두 번째 불씨', '줄이 끊어질 때 버티는 횟수 1 → 2회']])]
+  rods: boss('rod', ['폭풍고래 로드', '심연이빨 로드', '등불비늘 로드']),
+  reels: boss('reel', ['폭풍고래 릴', '심연이빨 릴', '등불비늘 릴']),
+  lines: boss('line', ['폭풍고래 힘줄', '심연이빨 강선', '등불비늘 명주줄'])
 };
-// 제작: 비늘은 해역마다 scale개, 계열 조각 shard개
-export const CRAFT = { scale: 5, shard: 60, gold: 2000000, pearl: 100 };
-export const BREAK = { at: 11, pearl: 50 };               // 보스 장비는 +11에서 진주로 돌파 (100% 성공)
+// 제작과 승급. 비늘은 앞에서부터 maps곳의 해역마다 scale개, 계열 조각 shard개. from: 같은 부위의 이 계열 장비를 승급해서 만듦
+// 승급하면 강화는 UPGRADE_LOSS단계 낮아져 새 장비로 옮겨 가고, 이전 장비는 +0으로 남음
+export const CRAFT = {
+  storm: { maps: 5, scale: 5, shard: 40, gold: 1500000, pearl: 300 },
+  abyss: { maps: 6, scale: 7, shard: 60, gold: 2500000, pearl: 200, from: 'storm' },
+  light: { maps: 7, scale: 10, shard: 80, gold: 4000000, pearl: 300, from: 'abyss' }
+};
+export const UPGRADE_LOSS = 1;
+
+// ---------- 진주 강화 (보스 장비와 악세서리) ----------
+// 최대 +9, 실패해도 단계가 그대로. odds: 성공 확률(%), cost: 1회에 드는 진주, top: +9에서의 능력치 배율
+export const PEARL_FORGE = { max: 9, odds: [100, 90, 80, 70, 60, 50, 40, 30, 20], boss: { cost: [10, 10, 15, 15, 20, 25, 30, 40, 50], top: 2 }, acc: { cost: [1, 1, 2, 2, 3, 3, 4, 5, 6], top: 1.7 } };
 export const PEARL_FIX = 5, AMULET_PRICE = 5;              // 진주 즉시 복구, 수호 부적(손상·파괴를 한 번 막음)
 // 보스 전리품: [잔잔, 거친, 폭풍]. big: S등급 이상일 때 더 주는 개수
 export const DROP = { scale: [0, 1, 3], shard: [0, 1, 4], big: { S: 1, SS: 1, SSS: 2 } };

@@ -118,19 +118,19 @@ export const FISH_BOX = '125,352,750,295;75,313,852,361;73,233,855,538;50,326,90
 
 // 악세서리: 진주로 사는 아이템. 등급을 더하려면 ACC_GRADES에 이름과 색을, 아래 목록에 아이템을 추가하고 acc 폴더에 모델을 넣으면 됨
 export const ACC_GRADES = { '노말': '#cfd8df', '레어': '#6db8ff', '에픽': '#d08bff' };
-const PRICE = [60, 150, 300], GRADES = Object.keys(ACC_GRADES);
-const acc = (cat, model, list) => list.map((o, i) => ({ id: `${cat}_${i + 1}`, cat, tier: i + 1, grade: GRADES[i], price: PRICE[i], model: `${model}_${i + 1}`, img: `./acc/${model}_${i + 1}.png`, ...o }));
+const PRICE = [30, 80, 150], GRADES = Object.keys(ACC_GRADES);
 // 낚싯줄 텐션의 안정 범위(안정 구간 + 노란 구간): 아래쪽 끝과 위쪽 끝
 export const SAFE_ZONE = [25, 86];
-// 목걸이: 안정 구간이 아래로 a, 노란 구간이 위로 b 넓어짐. 글자는 원래 범위보다 몇 % 넓어지는지 계산해서 적음
-const wide = (a, b) => { const pct = +((a + b) / (SAFE_ZONE[1] - SAFE_ZONE[0]) * 100).toFixed(1); return { wide: [a, b], pct, fx: ['안정 범위', `+${pct}%`] }; };
+// base: 강화하지 않았을 때의 수치(%). m: 강화 배율. 목걸이는 넓어지는 폭의 2/3를 아래(안정)로, 1/3을 위(노란 구간)로 나눔
+export function accStat(cat, base, m = 1) {
+  const pct = +(base * m).toFixed(1);
+  if (cat === 'earrings') return { pct, aim: pct / 100, fx: ['공격 범위', `+${pct}%`] };
+  if (cat === 'necklaces') { const w = pct / 100 * (SAFE_ZONE[1] - SAFE_ZONE[0]); return { pct, wide: [w * 2 / 3, w / 3], fx: ['안정 범위', `+${pct}%`] }; }
+  return { pct, auto: pct / 100, fx: ['자동공격', `공격력 ${pct}%`] };
+}
+const acc = (cat, model, list) => list.map(([name, base], i) => ({ id: `${cat}_${i + 1}`, cat, tier: i + 1, grade: GRADES[i], price: PRICE[i], model: `${model}_${i + 1}`, img: `./acc/${model}_${i + 1}.png`, name, base, ...accStat(cat, base) }));
 export const ACCESSORIES = {
-  // aim: 공격 범위 증가
-  earrings: acc('earrings', 'earring', [
-    { name: '등대지기의 귀걸이', aim: 0.10, fx: ['공격 범위', '+10%'] }, { name: '네레이드의 귀걸이', aim: 0.20, fx: ['공격 범위', '+20%'] }, { name: '세이렌의 귀걸이', aim: 0.30, fx: ['공격 범위', '+30%'] }]),
-  necklaces: acc('necklaces', 'necklace', [
-    { name: '등대지기의 닻 목걸이', ...wide(3, 1.5) }, { name: '네레이드의 목걸이', ...wide(6, 3) }, { name: '세이렌의 눈물', ...wide(9, 4.5) }]),
-  // auto: 감지 않는 동안의 자동공격 위력 (공격력 대비)
-  watches: acc('watches', 'watch', [
-    { name: '등대지기의 손목시계', auto: 0.15, fx: ['자동공격', '공격력 15%'] }, { name: '네레이드의 잠수시계', auto: 0.30, fx: ['자동공격', '공격력 30%'] }, { name: '세이렌의 시계', auto: 0.50, fx: ['자동공격', '공격력 50%'] }])
+  earrings: acc('earrings', 'earring', [['등대지기의 귀걸이', 5], ['네레이드의 귀걸이', 10], ['세이렌의 귀걸이', 15]]),     // 공격 범위
+  necklaces: acc('necklaces', 'necklace', [['등대지기의 닻 목걸이', 4], ['네레이드의 목걸이', 8], ['세이렌의 눈물', 12]]), // 안정 범위
+  bracelets: acc('bracelets', 'bracelet', [['등대지기의 팔찌', 5], ['네레이드의 팔찌', 10], ['세이렌의 팔찌', 15]])        // 감지 않는 동안의 자동공격 (공격력 대비)
 };
