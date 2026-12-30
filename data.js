@@ -126,8 +126,8 @@ export const SAFE_ZONE = [25, 86];
 const wide = (a, b) => { const pct = +((a + b) / (SAFE_ZONE[1] - SAFE_ZONE[0]) * 100).toFixed(1); return { wide: [a, b], pct, fx: ['안정 범위', `+${pct}%`] }; };
 export const ACCESSORIES = {
   // aim: 공격 범위 증가
-  gloves: acc('gloves', 'glove', [
-    { name: '등대지기의 반장갑', aim: 0.10, fx: ['공격 범위', '+10%'] }, { name: '네레이드의 반장갑', aim: 0.20, fx: ['공격 범위', '+20%'] }, { name: '세이렌의 반장갑', aim: 0.30, fx: ['공격 범위', '+30%'] }]),
+  earrings: acc('earrings', 'earring', [
+    { name: '등대지기의 귀걸이', aim: 0.10, fx: ['공격 범위', '+10%'] }, { name: '네레이드의 귀걸이', aim: 0.20, fx: ['공격 범위', '+20%'] }, { name: '세이렌의 귀걸이', aim: 0.30, fx: ['공격 범위', '+30%'] }]),
   necklaces: acc('necklaces', 'necklace', [
     { name: '등대지기의 닻 목걸이', ...wide(3, 1.5) }, { name: '네레이드의 목걸이', ...wide(6, 3) }, { name: '세이렌의 눈물', ...wide(9, 4.5) }]),
   // auto: 감지 않는 동안의 자동공격 위력 (공격력 대비)

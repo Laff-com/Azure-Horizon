@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./ui.css?v=c42c078" rel="stylesheet" />
+  <link href="./ui.css?v=ear1230" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./core.js": "./core.js?v=c42c078",
-        "./data.js": "./data.js?v=c42c078",
-        "./world.js": "./world.js?v=c42c078",
-        "./lobby.js": "./lobby.js?v=c42c078",
-        "./paint.js": "./paint.js?v=c42c078",
-        "./online.js": "./online.js?v=c42c078",
-        "./quest.js": "./quest.js?v=c42c078"
+        "./core.js": "./core.js?v=ear1230",
+        "./data.js": "./data.js?v=ear1230",
+        "./world.js": "./world.js?v=ear1230",
+        "./lobby.js": "./lobby.js?v=ear1230",
+        "./paint.js": "./paint.js?v=ear1230",
+        "./online.js": "./online.js?v=ear1230",
+        "./quest.js": "./quest.js?v=ear1230"
       }
     }
   </script>
@@ -780,7 +780,7 @@
       ...ACCESSORIES
     };
     for (const cat in BOSS_GEAR) SHOP_ITEMS[cat].push(...BOSS_GEAR[cat]); // 11~13번: 보스 재료로 만드는 장비 (set: 계열)
-    const ACC_CATS = Object.keys(ACCESSORIES); // 장갑, 목걸이, 시계: 없어도 되고 뺄 수 있음
+    const ACC_CATS = Object.keys(ACCESSORIES); // 귀걸이, 목걸이, 시계: 없어도 되고 뺄 수 있음
 
     const RESTAURANTS = [
       { tier: 1, name: '동네 작은 횟집', slots: 2, timeMult: 1.00, cost: 0 },
@@ -798,8 +798,8 @@
       level: 1, xp: 0, gold: 120,
       currentMapId: 'lake',
       captainId: 'char_sera',
-      owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'], gloves: [], necklaces: [], watches: [] },
-      equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1', gloves: null, necklaces: null, watches: null },
+      owned: { rods: ['rod_1'], reels: ['reel_1'], lines: ['line_1'], boats: ['boat_1'], earrings: [], necklaces: [], watches: [] },
+      equipped: { rods: 'rod_1', reels: 'reel_1', lines: 'line_1', boats: 'boat_1', earrings: null, necklaces: null, watches: null },
       pearls: 0, pearlLog: {}, cheat: false, // cheat: 개발자 기능을 쓴 저장 데이터는 온라인 랭킹에서 제외
       // pearlLog: 진주를 이미 받은 이유 (같은 보상을 두 번 주지 않음)
       enhancements: { rods: {}, reels: {}, lines: {} },
@@ -867,18 +867,20 @@
       return o;
     }
 
-    // 신발이 목걸이로 바뀜: 갖고 있던 신발은 같은 등급의 목걸이로
-    function migrateShoes(p) {
-      const to = (id) => id && id.replace('shoes_', 'necklaces_');
-      if (p.owned?.shoes) { p.owned.necklaces = [...new Set([...(p.owned.necklaces || []), ...p.owned.shoes.map(to)])]; delete p.owned.shoes; }
-      if (p.equipped && 'shoes' in p.equipped) { p.equipped.necklaces ||= to(p.equipped.shoes); delete p.equipped.shoes; }
+    // 신발은 목걸이로, 장갑은 귀걸이로 바뀜: 갖고 있던 것은 같은 등급의 새 악세서리로
+    function migrateAcc(p) {
+      for (const [old, now] of [['shoes', 'necklaces'], ['gloves', 'earrings']]) {
+        const to = (id) => id && id.replace(old + '_', now + '_');
+        if (p.owned?.[old]) { p.owned[now] = [...new Set([...(p.owned[now] || []), ...p.owned[old].map(to)])]; delete p.owned[old]; }
+        if (p.equipped && old in p.equipped) { p.equipped[now] ||= to(p.equipped[old]); delete p.equipped[old]; }
+      }
     }
 
     function loadState() {
       try {
         const raw = localStorage.getItem(SAVE_KEY);
         if (!raw) return JSON.parse(JSON.stringify(DEFAULT_STATE));
-        const p = JSON.parse(raw); migrateShoes(p);
+        const p = JSON.parse(raw); migrateAcc(p);
         if (!MAPS.some(x => x.id === p.currentMapId)) p.currentMapId = 'lake';
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p,
@@ -2212,7 +2214,7 @@
       fishing.reeling = false; fishing.phaseTimer = 0.55;
       fishing.shadowX = 0; fishing.shadowTargetX = (Math.random() - 0.5) * 1.0; fishing.shadowTimer = 0.85;
       fishing.rodX = 0; fishing.powerRatio = ratio;
-      fishing.aimHalf = (ratio < 0.85 ? 0.18 : 0.23) * (1 + (getAcc('gloves')?.aim || 0)) * (setFx().aim || 1);
+      fishing.aimHalf = (ratio < 0.85 ? 0.18 : 0.23) * (1 + (getAcc('earrings')?.aim || 0)) * (setFx().aim || 1);
       fishing.odTimer = 0; fishing.odRest = 0; fishing.heavy = 6; fishing.rally = 0; paintTensionBar();
       fishing.saved = 0; fishing.outTimer = 0; fishing.outTold = false; fishing.haulState = '';
       fishing.skillTimer = 2.1 + Math.random() * 0.9; fishing.dashDir = null; fishing.dashTimer = 0;
@@ -3045,7 +3047,7 @@
       const fishY = h * (0.58 - distNorm * 0.22); // close -> 58% h, far -> 36% h
       const sX = toX(fishing.shadowX);
       const rX = toX(fishing.rodX);
-      const aimW = fishing.aimHalf * trackW * 0.5, aimBase = aimW / (1 + (getAcc('gloves')?.aim || 0)); // 실제 판정 폭과 같음 (toX와 같은 단위). aimBase: 장갑이 없을 때의 폭
+      const aimW = fishing.aimHalf * trackW * 0.5, aimBase = aimW / (1 + (getAcc('earrings')?.aim || 0)); // 실제 판정 폭과 같음 (toX와 같은 단위). aimBase: 귀걸이가 없을 때의 폭
       const jumpY = fishing.jumpTimer > 0 ? Math.sin((1 - fishing.jumpTimer / BAL.jump.time) * Math.PI) * h * 0.13 : 0;
 
       if (fishing.phase === 'CASTING' || fishing.phase === 'WAITING' || fishing.phase === 'BITE') {
@@ -3141,7 +3143,7 @@
         // Aiming Ellipse on Water
         fCtx.save();
         const aimH = aimW * 0.24;
-        if (aimW > aimBase + 0.5) { // 장갑으로 늘어난 부분은 황동색 테로
+        if (aimW > aimBase + 0.5) { // 귀걸이로 늘어난 부분은 황동색 테로
           fCtx.beginPath(); fCtx.ellipse(rX, fishY, aimW, aimH, 0, 0, Math.PI * 2); fCtx.ellipse(rX, fishY, aimBase, aimH * aimBase / aimW, 0, 0, Math.PI * 2);
           fCtx.fillStyle = 'rgba(255, 200, 87, 0.62)'; fCtx.fill('evenodd');
         }
@@ -3529,7 +3531,7 @@
     const glowOf = (cat, it) => it.color || BAIT_COLOR[it.id] || ACC_GRADES[it.grade] || '#6fb7c9';
 
     let gearPage = 'rods';
-    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', gloves: '장갑', necklaces: '목걸이', watches: '시계', captain: '선장', baits: '미끼' };
+    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', earrings: '귀걸이', necklaces: '목걸이', watches: '시계', captain: '선장', baits: '미끼' };
     const gradeTag = (it) => it.grade ? `<span class="badge" style="color:${ACC_GRADES[it.grade]}">${it.grade}</span>` : '';
     // 능력치를 숫자로: [이름, 값, 보여 줄 글자]
     function statNums(cat, it) {
@@ -3538,7 +3540,7 @@
       if (cat === 'reels') return [['공격속도', e.aspd, t('초당 #회')], ['감는 힘', e.pull, t('#')]];
       if (cat === 'lines') return [['텐션', e.tension, t('#%')], ['줄 길이', e.maxDist, t('#m')]];
       if (cat === 'boats') return [['속도', e.speed, t('#')], ['어창', e.cargo, t('#칸')]];
-      if (cat === 'gloves') return [['공격 범위', Math.round(it.aim * 100), t('+#%')]];
+      if (cat === 'earrings') return [['공격 범위', Math.round(it.aim * 100), t('+#%')]];
       if (cat === 'necklaces') return [['안정 범위', it.pct, t('+#%')]];
       if (cat === 'watches') return [['자동공격', Math.round(it.auto * 100), t('공격력 #%')]];
       return [];
@@ -3574,7 +3576,7 @@
         : gearPage === 'captain' ? pointsBox()
         : acc ? `<div class="card fxbox"><div class="sec">악세서리</div><p class="desc">착용 중인 악세서리를 한 번 더 누르면 벗습니다. 새 악세서리는 상점에서 진주로 살 수 있습니다.</p></div>` : '';
       return `<div class="gear"><div class="gstage"><div id="gear-view"></div>
-          <div class="gcol l">${['rods', 'reels', 'lines', 'boats'].map(slot).join('')}</div><div class="gcol r">${['gloves', 'necklaces', 'watches', 'baits'].map(slot).join('')}</div>
+          <div class="gcol l">${['rods', 'reels', 'lines', 'boats'].map(slot).join('')}</div><div class="gcol r">${['earrings', 'necklaces', 'watches', 'baits'].map(slot).join('')}</div>
           <div class="gpow"><small>장비력</small><b>${getGearPower().toLocaleString()}</b></div>
           <div class="gcap"><button onclick="window._nextCap()" title="선장 바꾸기">‹</button><div><b>${cap.name}</b><small>${cap.perk}</small></div><button onclick="window._nextCap()" title="선장 바꾸기">›</button></div></div>
         <div class="gear-main"><div class="sumbar">${sum.map(([k, v]) => `<div><small>${k}</small><b>${v}</b></div>`).join('')}</div>
@@ -3680,7 +3682,7 @@
       } else {
         const lv = acc || sk === 'boats' ? 0 : getEnhanceLv(sk, s.id);
         mid = statBars(sk, s) + (s.set ? craftHtml(sk, s) : FX_TEXT[sk] ? `<div class="memo"><div class="msec">강화 특수효과</div><div class="fxmini">${gearFxHtml(sk, own && !isBroken(sk, s.id) ? lv : 0, false, s.id)}</div></div>`
-          : acc ? `<p class="desc big2">${{ gloves: '원이 물고기에 닿은 것으로 치는 범위가 넓어져 조준이 쉬워집니다.', necklaces: '줄이 풀리거나 끊어지지 않는 안정 범위가 넓어집니다. 초록 구간은 아래로, 피해가 큰 노란 구간은 위로 늘어납니다.', watches: '줄을 감지 않는 동안에도 저절로 공격합니다.' }[sk]}</p><p class="desc">진주는 보스 첫 포획, 5레벨마다의 보상, 스토리와 주간 퀘스트에서 얻습니다.</p>`
+          : acc ? `<p class="desc big2">${{ earrings: '원이 물고기에 닿은 것으로 치는 범위가 넓어져 조준이 쉬워집니다.', necklaces: '줄이 풀리거나 끊어지지 않는 안정 범위가 넓어집니다. 초록 구간은 아래로, 피해가 큰 노란 구간은 위로 늘어납니다.', watches: '줄을 감지 않는 동안에도 저절로 공격합니다.' }[sk]}</p><p class="desc">진주는 보스 첫 포획, 5레벨마다의 보상, 스토리와 주간 퀘스트에서 얻습니다.</p>`
           : `<p class="desc big2">빠른 배일수록 먼 구역까지 금방 갑니다. 어창이 가득 차면 더 잡을 수 없으니 큰 배가 유리합니다.</p>`);
         buy = own ? `<button onclick="window._eqItem('${sk}','${s.id}')" ${eq && !acc ? 'disabled' : ''} class="btn wide ${eq ? 'on' : 'gold'}">${eq ? (acc ? '벗기' : '장착 중') : acc ? '착용하기' : '장착하기'}</button>`
           : s.set ? (() => { const ok = craftNeeds(s).every(([, h, n]) => h >= n); return `<button onclick="window._craft('${sk}','${s.id}')" ${ok ? '' : 'disabled'} class="btn gold wide">${ok ? '제작하기' : `재료를 모으는 중 (${craftRate(s)}%)`}</button>`; })()
@@ -3872,7 +3874,7 @@
     // 11. HUD UPDATES, TOASTS & UI BINDINGS
     // =========================================================================
     // 로비 왼쪽: 착용 중인 장비. 누르면 그 부위의 장비 창이 열림
-    const LOBBY_SLOTS = ['rods', 'reels', 'lines', 'boats', 'gloves', 'necklaces', 'watches'];
+    const LOBBY_SLOTS = ['rods', 'reels', 'lines', 'boats', 'earrings', 'necklaces', 'watches'];
     let slotsKey = '';
     function renderLobbySlots() {
       const el = document.getElementById('lobby-slots'); if (!el) return;
