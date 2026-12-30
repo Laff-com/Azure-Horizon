@@ -119,3 +119,24 @@ export const PEARL_FIX = 5, AMULET_PRICE = 5;              // 진주 즉시 복�
 export const DROP = { scale: [0, 1, 3], shard: [0, 1, 5], big: { S: 1, SS: 1, SSS: 2 } };
 export const PITY = 15; // 거친 이상 깊은 구역에서 이만큼 연속으로 보스가 안 나오면 다음은 보스
 export const SCALE = { lake: ['황금 비늘', '#f2c14a'], river: ['에메랄드 비늘', '#3fc28a'], coral: ['산호 비늘', '#ff8f7a'], cobalt: ['코발트 비늘', '#5b8dff'], tempest: ['폭풍 비늘', '#9fb6c8'], volcano: ['용암 비늘', '#ff7a3c'], aurora: ['오로라 비늘', '#8ff0e0'] };
+
+// ---------- 보스 고유 기술 ----------
+// 체력이 at 비율 아래로 내려갈 때마다 한 번씩 씀 (장비력이 필요한 양의 easy배를 넘으면 atEasy). 막아 내면 기절시키고 최대 체력의 reward만큼 피해
+// kind: shield 조준 유지, rapid 화살표대로 휘두르기, burrow 노란 구간 유지, leap 뛰는 순간 떼기, wave 우클릭 방어, shake 좌우로 흔들기, trial steps를 차례로
+// time: 제한 시간(초), need: 유지할 시간(초)이나 횟수, dmg: 그동안 받는 피해 배율
+export const BOSS_RULE = { at: [0.70, 0.35], atEasy: [0.5], easy: 2.5, stun: 2, reward: 0.04 };
+export const BOSS_SKILL = {
+  lake: { name: '황금 비늘', kind: 'shield', time: 8, need: 2.2, dmg: 0.2, tip: '원을 물고기에 맞추고 감아서 비늘을 깨세요', col: '#ffd95e' },
+  river: { name: '급류 돌진', kind: 'rapid', time: 6, need: 3, dmg: 0.6, tip: '화살표 방향으로 3번 휘두르세요', col: '#7fe3a8' },
+  coral: { name: '바위굴', kind: 'burrow', time: 8, need: 1.8, dmg: 0.4, tip: '노란 구간을 유지해 굴에서 끌어내세요', col: '#ffb08a' },
+  cobalt: { name: '삼단 도약', kind: 'leap', time: 9, need: 3, dmg: 0.6, tip: '뛰어오르는 순간 좌클릭을 떼세요', col: '#8fb8ff' },
+  tempest: { name: '해일', kind: 'wave', time: 5, need: 3, dmg: 0.5, tip: '우클릭을 누르고 버티세요', col: '#8fe0ff' },
+  volcano: { name: '줄 물어뜯기', kind: 'shake', time: 7, need: 5, dmg: 0.6, tip: '화살표를 따라 좌우로 흔들어 떼어 내세요', col: '#ff7a4a' },
+  aurora: { name: '성역의 시험', kind: 'trial', steps: [['wave', 1.4, 4], ['leap', 2, 6], ['shake', 3, 5]], dmg: 0.5, tip: '방어, 떼기, 휘두르기를 차례로 해내세요', col: '#b9f0ff' }
+};
+
+// ---------- 물고기 떼와 오늘의 해역 ----------
+// stock: 한 포인트에서 이만큼 잡으면 떼가 옮겨 감 [최소, 최대], fresh: 새로 옮겨 온 떼에서 큰 개체가 잘 나오는 마릿수, luck: 그 보너스
+export const SCHOOL = { stock: [5, 7], fresh: 3, luck: 0.4 };
+// 매일 새벽 5시에 갈 수 있는 해역 가운데 높은 쪽 top곳에서 하나를 뽑음. gold: 시세 배율, boss: 보스가 나올 비중, bossRough: 거친·폭풍에서의 비중
+export const TODAY = { top: 4, gold: 1.3, boss: 2, bossRough: 1.4 };

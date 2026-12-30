@@ -21,7 +21,8 @@ export function createOnline({ getNick }) {
     if (!enabled) throw new Error('off');
     const ac = new AbortController(), timer = setTimeout(() => ac.abort(), 8000);
     try {
-      const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify(args), signal: ac.signal });
+      const body = JSON.stringify(args);
+      const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body, signal: ac.signal, keepalive: body.length < 60000 });
       if (!r.ok) throw Object.assign(new Error('http'), { status: r.status });
       return await r.json();
     } finally { clearTimeout(timer); }
@@ -63,6 +64,13 @@ export function createOnline({ getNick }) {
     top: fish => cached('top_' + fish, () => rpc('rank_top', { p_uid: uid, p_fish: fish })),
     // 쿠폰: ok는 테스터 쿠폰의 주의 사항에 동의했는지
     coupon: (code, ok) => rpc('coupon_redeem', { p_uid: uid, p_code: code, p_ok: !!ok }),
+    // 서버 저장 (supabase/save.sql)
+    saveInfo: () => rpc('save_info', { p_uid: uid }),
+    saveGet: () => rpc('save_get', { p_uid: uid }),
+    savePut: (rev, save, force) => rpc('save_put', { p_uid: uid, p_rev: rev, p_save: save, p_force: !!force }),
+    saveCode: () => rpc('save_code', { p_uid: uid }),
+    saveClaim: code => rpc('save_claim', { p_uid: uid, p_code: code }),
+    useId(id) { uid = id; store.set(ID_KEY, id); cache.clear(); },
     champions: () => cached('champ', () => rpc('rank_champions', { p_uid: uid })),
     flush
   };
