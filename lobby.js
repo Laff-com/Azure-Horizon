@@ -13,13 +13,65 @@ const PIER = {
   lamps: [[525, 436], [2175, 436]]
 };
 
+// 2D 선장: char 폴더의 char_이름_full.webp(전신)와 _blink.webp(눈 감은 조각). 그림이 없으면 3D 모델을 씀
+// w·h: 그림 크기, tall: 키, foot: 두 발 가운데의 x, feet: 발마다 [바닥에 닿는 x, y, 폭], eye: 눈 조각의 자리, still: 흔들리지 않는 [얼굴 x, 다리 x], wear: 장신구 조각(acc/이름_종류_번호.webp)의 왼쪽 위
+const CAP2D = {
+  char_sera: { w: 884, h: 1800, tall: 3.04, foot: 452, feet: [[345, 1751, 150], [555, 1788, 170]], eye: [393, 131, 523, 205], still: [505, 470], wear: { necklace_1: [457, 280], necklace_2: [457, 280], necklace_3: [457, 280], watch_1: [698, 718], watch_2: [698, 718], watch_3: [698, 718] } },
+  char_kai: { w: 670, h: 1800, tall: 3.20, foot: 385, feet: [[240, 1788, 140], [510, 1737, 180]], eye: [342, 142, 465, 175], still: [400, 385], wear: { necklace_1: [335, 290], necklace_2: [335, 290], necklace_3: [335, 290], watch_1: [157, 730], watch_2: [157, 730], watch_3: [157, 730] } }
+};
+
 export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, rigU, getBounds, getCaptain, getEquippedAcc, getGear, getMapId }) {
   // ---------- 악세서리 입히기 (로비와 배 위의 선장이 함께 사용) ----------
   const texs = {}, tl = new THREE.TextureLoader();
   const loadTex = (url, flip) => texs[url] ||= assets.getCandidates(url).reduce((p, u) => p.then(t => t || tl.loadAsync(u).catch(() => null)), Promise.resolve(null)).then(t => {
     if (t) { t.colorSpace = THREE.SRGBColorSpace; t.flipY = !!flip; t.anisotropy = 8; } return t; });
+  // 그림 한 조각을 선장의 키에 맞춘 판으로 만듦. 숨쉬기, 머리카락과 옷자락의 흔들림은 정점으로 움직임
+  const U2 = D => D.tall / D.h, BASE = D => Math.max(...D.feet.map(f => f[1]));
+  function part2D(D, tex, [x0, y0, x1, y1], order, glow) {
+    const k = U2(D), w = (x1 - x0) * k, h = (y1 - y0) * k, big = h > 1, g = new THREE.PlaneGeometry(w, h, big ? 24 : 4, big ? 60 : 4);
+    g.translate(((x0 + x1) / 2 - D.foot) * k, (BASE(D) - (y0 + y1) / 2) * k, 0);
+    const m = new THREE.Mesh(g, paintMaterial({
+      map: tex, transparent: true, rim: 0, low: 1, fog: false, side: THREE.DoubleSide,
+      rig: { key: 'cap2', uniforms: { uT: rigU.uT, uStill: { value: new THREE.Vector2(...D.still.map(x => (x - D.foot) * k)) } }, head: 'uniform float uT; uniform vec2 uStill;\n', body: `
+        { float x = transformed.x, y = transformed.y, up = smoothstep(1.2, 2.6, y);
+          float hair = smoothstep(.15, .42, abs(x - uStill.x)) * smoothstep(1.75, 2.05, y) * (1. - smoothstep(2.45, 2.85, y));
+          float coat = smoothstep(.20, .62, abs(x - uStill.y)) * smoothstep(.40, .62, y) * (1. - smoothstep(.95, 1.75, y));
+          transformed.x += (sin(uT*1.5 + y*2.4 + x) * .030 + sin(uT*2.9 + y*4.) * .010) * coat + (sin(uT*1.7 + y*3.2) * .016 + sin(uT*3.1 + y*5.) * .005) * hair + sin(uT*.8) * .010 * up;
+          transformed.y += sin(uT*1.9) * .009 * up + sin(uT*1.5 + x*3.) * .010 * coat; }` },
+      ...(glow ? { fragKey: 'glow2', uniforms: { uT: rigU.uT }, fragHead: 'uniform float uT;\n', frag: 'outgoingLight += vec3(.08,.30,.95)*smoothstep(.10,.42,diffuseColor.b - max(diffuseColor.r, diffuseColor.g*.75))*(.45+.25*sin(uT*2.2));' } : {})
+    }));
+    m.renderOrder = order; m.frustumCulled = false; return m;
+  }
+  async function make2D(cap) {
+    const D = CAP2D[cap.id], t = D && await loadTex(`./char/${cap.id}_full.webp`, true); if (!t) return null;
+    const root = new THREE.Group(), body = part2D(D, t, [0, 0, D.w, D.h], 19); root.add(body); root.userData = { two: D, id: cap.id };
+    body.castShadow = true; body.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5, side: THREE.DoubleSide });
+    const lid = await loadTex(`./char/${cap.id}_blink.webp`, true);
+    if (lid) { root.userData.lid = part2D(D, lid, D.eye, 19.2); root.userData.lid.visible = false; root.add(root.userData.lid); }
+    return root;
+  }
+  async function dress2D(root) {
+    const { two: D, id } = root.userData, want = ACC_CATS.map(c => getEquippedAcc(c)).filter(it => it && D.wear[it.model]), key = want.map(w => w.id).join() || '-';
+    if (root.userData.dressed === key) return;
+    root.userData.dressed = key;
+    const g = new THREE.Group();
+    await Promise.all(want.map(async it => {
+      const t = await loadTex(`./acc/${id.replace('char_', '')}_${it.model}.webp`, true), [x, y] = D.wear[it.model]; if (!t) return;
+      g.add(part2D(D, t, [x, y, x + t.image.width, y + t.image.height], 19.1, it.tier === 3));
+    }));
+    if (root.userData.dressed !== key) return;
+    root.userData.acc?.removeFromParent(); root.userData.acc = g; root.add(g);
+  }
+  // 가끔 눈을 깜빡임 (가끔은 두 번)
+  let lidAt = 0, lidNext = 2;
+  function blink(...roots) {
+    const t = performance.now() / 1000; if (t > lidNext) { lidAt = t; lidNext = t + (Math.random() < 0.18 ? 0.30 : 2.4 + Math.random() * 3.6); }
+    for (const r of roots) if (r?.userData.lid) r.userData.lid.visible = t - lidAt < 0.13;
+  }
+
   // root: 캐릭터 GLB의 최상위 (userData.rig = { id, mid, half })
   async function dress(root) {
+    if (root?.userData.two) return dress2D(root);
     const R = root?.userData.rig; if (!R) return;
     const want = ACC_CATS.map(c => getEquippedAcc(c)).filter(Boolean), key = want.map(w => w.id).join() || '-';
     if (root.userData.dressed === key) return;
@@ -44,10 +96,11 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
   function setCaptain() {
     const cap = getCaptain(); if (heroId === cap.id) { dress(heroRoot); return; }
     heroId = cap.id;
-    makeRoot(cap).then(root => { if (!root || heroId !== cap.id) return; hero.clear(); hero.add(root); heroRoot = root; dress(root); });
+    makeRoot(cap).then(root => { if (!root || heroId !== cap.id) return; hero.clear(); hero.add(root); heroRoot = root; layFeet(feet, root); dress(root); });
   }
   // 발밑이 원점, 키가 CAPTAIN_H인 선장 하나를 새로 만듦
   async function makeRoot(cap) {
+    const two = await make2D(cap); if (two) return two;
     const g = await getGLB(cap.img.replace(/\.png$/, '.glb')); if (!g) return null;
     const root = g.scene.clone(true); root.userData = {}; root.position.set(0, 0, 0); root.rotation.set(0, 0, 0); root.scale.setScalar(1); root.updateMatrixWorld(true);
     [...root.children].forEach(c => { if (c.isGroup && c.children.every(x => x.isMesh && x.userData.cat)) c.removeFromParent(); }); // 배 위 선장이 입은 악세서리는 빼고 복제
@@ -101,6 +154,12 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
   const STAND = { reels: { x: -1.57, z: 0.42, s: 0.80 }, lines: { x: -0.90, z: 0.50, s: 0.72 } }; // 바닥에 세우는 자리와 크기
   const shadow = Object.fromEntries(Object.entries(STAND).map(([k, p]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(p.s * 0.95, p.s * 0.42), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false })); m.rotation.x = -Math.PI / 2; m.position.set(p.x, 0.015, p.z + 0.02); m.renderOrder = 15; m.visible = false; stage.add(m); return [k, m]; }));
   const feet = [[0, 0.30, 1.9, 0.80, 0.55], [-0.19, 0.34, 0.62, 0.40, 0.85], [0.19, 0.34, 0.62, 0.40, 0.85]].map(([x, z, w, d, a]) => { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false, opacity: a, fog: false })); m.rotation.x = -Math.PI / 2; m.position.set(x, 0.008, z); m.renderOrder = 12; stage.add(m); return m; });
+  // 그림 속 두 발의 자리에 맞춰 그림자를 놓음. 그림에서 높이 있는 발은 더 뒤에 있는 발
+  function layFeet(list, root) {
+    const D = root.userData.two; if (!D || !list.length) return; const k = U2(D), b = BASE(D), [a, ...two] = list, z = D.feet.map(f => 0.30 - (b - f[1]) * k / 0.24);
+    a.position.x = 0.02; a.position.z = (z[0] + z[1]) / 2 + 0.02;
+    two.forEach((m, i) => { m.position.x = (D.feet[i][0] - D.foot) * k; m.position.z = z[i]; m.scale.set(D.feet[i][2] * k * 2.1 / 0.62, 0.8, 1); });
+  }
   const aura = { color: P.uLampC.value[2], power: 0 };
   function refreshGear() {
     for (const cat of ['rods', 'reels', 'lines']) {
@@ -134,20 +193,20 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
   }
   // 장비 창에 보여 줄 작은 무대: 그림 부두 위의 선장을 해역 그림 앞에 세우고, 낮 빛으로 그림
   const pScene = new THREE.Scene(), pCam = new THREE.PerspectiveCamera(28.5, 0.86, 0.1, 80), pStage = new THREE.Group(), pHero = new THREE.Group(); pScene.add(pStage); pStage.add(pHero);
-  let pRoot = null, pId = '', pMap = '', pPier = false; const pSave = new THREE.Color(), pReg = new THREE.Color();
+  let pRoot = null, pFeet = [], pId = '', pMap = '', pPier = false; const pSave = new THREE.Color(), pReg = new THREE.Color();
   pScene.background = new THREE.Color(0x5f94b4);
   function prepPortrait() {
     const cap = getCaptain(), map = getMapId?.() || 'lake';
-    if (pId !== cap.id) { pId = cap.id; makeRoot(cap).then(r => { if (!r || pId !== cap.id) return; pHero.clear(); pHero.add(r); pRoot = r; }); }
+    if (pId !== cap.id) { pId = cap.id; makeRoot(cap).then(r => { if (!r || pId !== cap.id) return; pHero.clear(); pHero.add(r); pRoot = r; layFeet(pFeet, r); }); }
     if (pRoot) dress(pRoot);
-    if (pierOk && !pPier) { pPier = true; [...pier.children, ...feet].forEach(m => pStage.add(m.clone())); }
+    if (pierOk && !pPier) { pPier = true; pier.children.forEach(m => pStage.add(m.clone())); pFeet = feet.map(m => m.clone()); pStage.add(...pFeet); if (pRoot) layFeet(pFeet, pRoot); }
     if (pMap !== map) { pMap = map; const no = ['lake', 'river', 'coral', 'cobalt', 'tempest', 'volcano', 'aurora'].indexOf(map) + 1; loadTex(`./assets/maps/map_${no}.png`, true).then(t => { if (!t || pMap !== map) return;
       const c = document.createElement('canvas'), g = c.getContext('2d'), im = t.image; c.width = 640; c.height = 744; const s = c.height / im.height * 1.12; g.filter = 'blur(5px) saturate(1.05)'; g.drawImage(im, (c.width - im.width * s) / 2, -c.height * 0.10, im.width * s, im.height * s); pScene.background?.dispose?.(); const q = new THREE.CanvasTexture(c); q.colorSpace = THREE.SRGBColorSpace; pScene.background = q; }); }
     return !!pRoot;
   }
   function portrait(renderer, W, H, yaw) {
     if (!prepPortrait()) return false;
-    pStage.position.copy(stage.position); pHero.rotation.y = yaw; pCam.aspect = W / H; pCam.updateProjectionMatrix(); pCam.position.set(0, stage.position.y + 1.86, stage.position.z + 8.3); pCam.lookAt(0, stage.position.y + 1.50, stage.position.z);
+    pStage.position.copy(stage.position); pHero.rotation.y = pRoot.userData.two ? Math.max(-0.30, Math.min(0.30, yaw * 0.35)) : yaw; blink(pRoot); pCam.aspect = W / H; pCam.updateProjectionMatrix(); pCam.position.set(0, stage.position.y + 1.86, stage.position.z + 8.3); pCam.lookAt(0, stage.position.y + 1.50, stage.position.z);
     const night = uNight.value, pr = renderer.getPixelRatio(), full = renderer.getSize(new THREE.Vector2()), lampW = P.uLampP.value.map(v => v.w);
     pSave.copy(P.uTint.value); pReg.copy(P.uReg.value); P.uTint.value.setRGB(1, 1, 1); P.uReg.value.setRGB(1, 1, 1); uNight.value = 0; P.uLampP.value.forEach(v => { v.w = 0; });
     renderer.setViewport(0, 0, W / pr, H / pr); renderer.setScissor(0, 0, W / pr, H / pr); renderer.setScissorTest(true); renderer.render(pScene, pCam); renderer.setScissorTest(false); renderer.setViewport(0, 0, full.x, full.y);
@@ -157,7 +216,7 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
   let tick = 0;
   function update(dt, t, dark) {   // dark: 0 낮 ~ 1 밤
     if (!on) return;
-    place(t); tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
+    blink(heroRoot); place(t); tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
     world.calmPier(stage.position.z, true); // 폭풍이 쳐도 부두 둘레의 파도는 갑판 아래에 머묾
     const fl = i => 1 + Math.sin(t * 7 + i * 2) * 0.05 + Math.sin(t * 13.7 + i) * 0.03, z = stage.position.z; uNight.value = Math.min(1, dark * 1.8);
     halos.forEach((m, i) => { m.material.opacity = m.userData.k * uNight.value * fl(i >> 1); });

@@ -5,19 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./ui.css?v=9d1dffe" rel="stylesheet" />
+  <link href="./ui.css?v=c42c078" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./core.js": "./core.js?v=9d1dffe",
-        "./data.js": "./data.js?v=9d1dffe",
-        "./world.js": "./world.js?v=9d1dffe",
-        "./lobby.js": "./lobby.js?v=9d1dffe",
-        "./paint.js": "./paint.js?v=9d1dffe",
-        "./online.js": "./online.js?v=9d1dffe",
-        "./quest.js": "./quest.js?v=9d1dffe"
+        "./core.js": "./core.js?v=c42c078",
+        "./data.js": "./data.js?v=c42c078",
+        "./world.js": "./world.js?v=c42c078",
+        "./lobby.js": "./lobby.js?v=c42c078",
+        "./paint.js": "./paint.js?v=c42c078",
+        "./online.js": "./online.js?v=c42c078",
+        "./quest.js": "./quest.js?v=c42c078"
       }
     }
   </script>
@@ -238,7 +238,7 @@
   </div>
 
   <script type="module">
-    import { MAPS, GRADE_INFO, RAW_FISH_77, FISH_BOX, ACCESSORIES, ACC_GRADES } from "./data.js";
+    import { MAPS, GRADE_INFO, RAW_FISH_77, FISH_BOX, SAFE_ZONE, ACCESSORIES, ACC_GRADES } from "./data.js";
     import { AssetManager, drawBoatDeckForeground } from "./core.js";
     import * as THREE from 'three';
     import { RATE, LEVEL, POINTS, STORY_NAME, STORY, PAGES, STORY_END, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, SETS, BOSS_GEAR_OPEN, BOSS_GEAR, CRAFT, BREAK, PEARL_FIX, AMULET_PRICE, DROP, PITY, SCALE } from "./quest.js";
@@ -907,7 +907,7 @@
       state.pearlLog[why] = Date.now(); state.pearls += n; saveState(); return n;
     }
     // 텐션 구간. 목걸이는 안정 구간과 노란 구간을 함께 넓힘 (느슨 | lo 안정 | 68 노랑 | hi 위험)
-    function tensionZones() { const w = getAcc('necklaces')?.wide || [0, 0]; return { lo: 25 - w[0], hi: 86 + w[1] }; }
+    function tensionZones() { const w = getAcc('necklaces')?.wide || [0, 0]; return { lo: SAFE_ZONE[0] - w[0], hi: SAFE_ZONE[1] + w[1] }; }
     function getCaptain() { return CAPTAINS.find(c => c.id === state.captainId) || CAPTAINS[0]; }
     function getRestaurant() { return RESTAURANTS[state.restaurantTier - 1] || RESTAURANTS[0]; }
     function getCookMs(type) { return Math.round((type === 'sushi' ? 600000 : 60000) * getRestaurant().timeMult); }
@@ -3539,7 +3539,7 @@
       if (cat === 'lines') return [['텐션', e.tension, t('#%')], ['줄 길이', e.maxDist, t('#m')]];
       if (cat === 'boats') return [['속도', e.speed, t('#')], ['어창', e.cargo, t('#칸')]];
       if (cat === 'gloves') return [['공격 범위', Math.round(it.aim * 100), t('+#%')]];
-      if (cat === 'necklaces') return [['안정·노란 구간', it.wide[0] + it.wide[1], t('+#')]];
+      if (cat === 'necklaces') return [['안정 범위', it.pct, t('+#%')]];
       if (cat === 'watches') return [['자동공격', Math.round(it.auto * 100), t('공격력 #%')]];
       return [];
     }
@@ -3586,7 +3586,7 @@
     window._toShop = (c) => { activeShopCat = ACC_CATS.includes(c) ? 'acc' : setOf(c) && BOSS_GEAR_OPEN ? 'boss' : c; if (state.equipped[c]) shopSel[activeShopCat] = state.equipped[c]; activeTab = 'shop'; renderModalBody(); };
     window._gearBait = id => { state.equippedBait = id; saveState(); updateHUD(); renderModalBody(); };
     // 장비 창 속 선장: 끌면 돌아감
-    const gearCv = document.createElement('canvas'); gearCv.id = 'gear-cv'; gearCv.title = '끌어서 돌려 보기';
+    const gearCv = document.createElement('canvas'); gearCv.id = 'gear-cv'; gearCv.title = '';
     let gearYaw = 0, gearDrag = null;
     gearCv.addEventListener('pointerdown', e => { gearDrag = [e.clientX, gearYaw]; gearCv.setPointerCapture(e.pointerId); });
     gearCv.addEventListener('pointermove', e => { if (gearDrag) gearYaw = gearDrag[1] + (e.clientX - gearDrag[0]) * 0.011; });
@@ -3680,7 +3680,7 @@
       } else {
         const lv = acc || sk === 'boats' ? 0 : getEnhanceLv(sk, s.id);
         mid = statBars(sk, s) + (s.set ? craftHtml(sk, s) : FX_TEXT[sk] ? `<div class="memo"><div class="msec">강화 특수효과</div><div class="fxmini">${gearFxHtml(sk, own && !isBroken(sk, s.id) ? lv : 0, false, s.id)}</div></div>`
-          : acc ? `<p class="desc big2">${{ gloves: '원이 물고기에 닿은 것으로 치는 범위가 넓어져 조준이 쉬워집니다.', necklaces: '안정 구간은 아래로, 피해가 큰 노란 구간은 위로 넓어집니다.', watches: '줄을 감지 않는 동안에도 저절로 공격합니다.' }[sk]}</p><p class="desc">진주는 보스 첫 포획, 5레벨마다의 보상, 스토리와 주간 퀘스트에서 얻습니다.</p>`
+          : acc ? `<p class="desc big2">${{ gloves: '원이 물고기에 닿은 것으로 치는 범위가 넓어져 조준이 쉬워집니다.', necklaces: '줄이 풀리거나 끊어지지 않는 안정 범위가 넓어집니다. 초록 구간은 아래로, 피해가 큰 노란 구간은 위로 늘어납니다.', watches: '줄을 감지 않는 동안에도 저절로 공격합니다.' }[sk]}</p><p class="desc">진주는 보스 첫 포획, 5레벨마다의 보상, 스토리와 주간 퀘스트에서 얻습니다.</p>`
           : `<p class="desc big2">빠른 배일수록 먼 구역까지 금방 갑니다. 어창이 가득 차면 더 잡을 수 없으니 큰 배가 유리합니다.</p>`);
         buy = own ? `<button onclick="window._eqItem('${sk}','${s.id}')" ${eq && !acc ? 'disabled' : ''} class="btn wide ${eq ? 'on' : 'gold'}">${eq ? (acc ? '벗기' : '장착 중') : acc ? '착용하기' : '장착하기'}</button>`
           : s.set ? (() => { const ok = craftNeeds(s).every(([, h, n]) => h >= n); return `<button onclick="window._craft('${sk}','${s.id}')" ${ok ? '' : 'disabled'} class="btn gold wide">${ok ? '제작하기' : `재료를 모으는 중 (${craftRate(s)}%)`}</button>`; })()
