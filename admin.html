@@ -75,7 +75,7 @@
 
   <script type="module">
     import { RANKING } from './online-config.js';
-    import { TITLES } from './code/quest.js?v=title1231';
+    import { TITLES } from './code/quest.js?v=fx1231';
     const $ = (id) => document.getElementById(id), url = (RANKING.url || '').trim().replace(/\/+$/, ''), key = (RANKING.key || '').trim(), KEEP = 'azure_admin';
     const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = (n) => n == null ? '-' : Number(n).toLocaleString();
     const ago = (t) => { const m = Math.floor((Date.now() - new Date(t)) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }); };

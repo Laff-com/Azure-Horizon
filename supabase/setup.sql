@@ -361,7 +361,7 @@ create or replace function public.cup_fish(w date) returns text language sql imm
   select 'fish_' || (array[43,10,53,21,63,31,72,18,51,52,32,61,40,20,71,19,49,9,64,76])[1 + (((w - date '2026-12-28') / 7) % 20 + 20) % 20] $$;
 -- 순위 보상 (진주). 게임의 CUP.prize와 같은 값
 create or replace function public.cup_prize(p_place bigint, p_total bigint, p_tries int) returns int language sql immutable set search_path = '' as $$
-  select case when p_place <= 3 then 20 when p_place <= ceil(p_total * 0.1) then 15 when p_place <= ceil(p_total * 0.5) then 10 when p_tries >= 5 then 5 else 0 end $$;
+  select case when p_place <= 3 then 20 when p_place <= ceil(p_total * 0.1) then 15 when p_place <= ceil(p_total * 0.5) then 10 when p_tries >= 20 then 5 else 0 end $$;
 
 -- 한 주의 순위: 참가자 수, 내 순위, 상위 10명
 create or replace function public.cup_board(p_uid uuid, w date) returns jsonb language sql stable security definer set search_path = '' as $$
@@ -399,10 +399,10 @@ declare v_day date := public.cup_day(); w date := public.cup_week(v_day);
 begin
   perform public.cup_settle();
   return (public.cup_board(p_uid, w) || jsonb_build_object('week', w, 'ends', public.cup_ends(w), 'now', (extract(epoch from clock_timestamp()) * 1000)::bigint,
-    'left', greatest(0, 3 - (select count(*) from public.cup_tries t where t.uid = p_uid and t.day = v_day))))::json;
+    'left', greatest(0, 10 - (select count(*) from public.cup_tries t where t.uid = p_uid and t.day = v_day))))::json;
 end $$;
 
--- 도전 시작: 하루 3번. 크기는 여기서 정해짐
+-- 도전 시작: 하루 10번 (게임의 CUP.tries와 같은 값). 크기는 여기서 정해짐
 create or replace function public.cup_start(p_uid uuid, p_nick text, p_title text default '') returns json language plpgsql volatile security definer set search_path = '' as $$
 declare
   v_day date := public.cup_day(); w date := public.cup_week(v_day); v_fish text := public.cup_fish(w); v_nick text := left(btrim(regexp_replace(coalesce(p_nick, ''), '[[:cntrl:]<>]', '', 'g')), 10);
@@ -413,7 +413,7 @@ begin
   insert into public.cup_players as p (week, uid, nick, title) values (w, p_uid, coalesce(nullif(v_nick, ''), '선장'), public.title_ok(p_uid, p_title))
     on conflict (week, uid) do update set nick = excluded.nick, title = excluded.title;
   perform 1 from public.cup_players where week = w and uid = p_uid for update; -- 동시에 여러 번 시작하는 것 막기
-  v_left := 3 - (select count(*) from public.cup_tries t where t.uid = p_uid and t.day = v_day);
+  v_left := 10 - (select count(*) from public.cup_tries t where t.uid = p_uid and t.day = v_day);
   if v_left <= 0 then return json_build_object('error', 'limit'); end if;
   -- 크기 등급 C, B, A, S, SS, SSS의 확률과 범위
   k := case when r < 25 then random() * 0.30 when r < 53 then 0.30 + random() * 0.25 when r < 77 then 0.55 + random() * 0.20 when r < 91 then 0.75 + random() * 0.13 when r < 97.5 then 0.88 + random() * 0.08 else 0.96 + random() * 0.04 end;
