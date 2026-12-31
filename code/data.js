@@ -28,6 +28,8 @@ tempest: '심해아귀,🐡,심해어,1s;대왕킹크랩,🦀,갑각류,1s;바�
 volcano: '삼엽충,🪲,고대 갑각류,1s;암모나이트,🐚,고대 두족류,1s;아노말로카리스,🦐,고대 절지동물,2s;실러캔스,🐟,고대어,2m;헬리코프리온,🦈,고대 상어,3m,DASH;덩클레오스테우스,🦈,고대 갑주어,3m;아르켈론,🐢,고대 파충류,3d;엘라스모사우루스,🦕,수장룡,4d,DIVE;모사사우루스,🐊,해양 파충류,4d,DASH+DIVE;리비아탄,🐳,고대 고래,5d,DIVE+DASH;메갈로돈,👑,보스,6d,DASH+JUMP',
 aurora: '수정 산호게,🦀,신화 갑각류,1s,,2;성운 해파리,🪼,신화 생물,1s,,1;히포캄푸스,🐴,신화 수생마,2s,JUMP,3;현무,🐢,동양 신수,2m,,4;아스피도켈론,🏝️,신화 거북,3m,,5;카리브디스,🌀,신화 괴수,3m,DASH,6;크라켄,🦑,신화 두족류,3d,DIVE+DASH,10;바하무트,✨,신화 거어,4d,DASH+DIVE,9;황금 해룡,🐉,신화 용어,4d,DASH+JUMP,7;요르문간드,🐍,신화 바다뱀,5d,DASH+DIVE,8;리바이어던,👑,보스,6d,ALL,11'
 };
+// 움직임 (FISH와 같은 순서). s 유영, p 왕복, b 돌진, h 묵직, f 속임
+const FISH_MOVE = { lake: 'spsfhpbhhps', river: 'pfhbffbphhp', coral: 'pbsffhshfph', cobalt: 'bppbhsbfbhb', tempest: 'hhbpffbfshh', volcano: 'hsfhpbsfbpb', aurora: 'hsbhhpfspff' };
 // 최소cm|최대cm|도감 설명 (FISH와 같은 순서)
 const FISH_INFO = {
 lake: `2.5|4.5|논과 연못에 사는 아주 작은 물고기. 초보 선장의 첫 손님입니다.
@@ -111,7 +113,7 @@ aurora: `60|200|등에 자란 수정이 오로라를 머금은 게. 껍데기에
 export const RAW_FISH_77 = Object.entries(FISH).flatMap(([map, s]) => s.split(';').map((r, i) => {
   const [name, icon, cat, gd, gimmick = '', no = i + 1] = r.split(',');
   const [minCm, maxCm, desc] = FISH_INFO[map].split('\n')[i].split('|');
-  return [map, name, icon, cat, Object.keys(GRADE_INFO)[gd[0] - 1], { s: 'shallow', m: 'mid', d: 'deep' }[gd[1]], gimmick, desc, +minCm, +maxCm, +no];
+  return [map, name, icon, cat, Object.keys(GRADE_INFO)[gd[0] - 1], { s: 'shallow', m: 'mid', d: 'deep' }[gd[1]], gimmick, desc, +minCm, +maxCm, +no, FISH_MOVE[map][i]];
 }));
 
 // 물고기 그림(1000x1000으로 봤을 때)에서 물고기가 차지하는 자리 [왼쪽, 위, 너비, 높이]. 해역마다 | , 어종마다 ;

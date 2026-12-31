@@ -1,6 +1,7 @@
 // 3D 바다 세계: 하늘 · 물 · 먼 배경 그림 · 섬과 구조물 · 날씨
 // index.html 이 createWorld() 하나만 불러서 씀
 import * as THREE from 'three';
+import { paintMaterial, addInk } from './paint.js';
 
 // ---------------------------------------------------------------------------
 // 해역별 설정
@@ -272,7 +273,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   const fishTex = { value: null };
   function makeSpot(color) {   // 낚시 포인트: 물결을 따라 출렁이는 원 + 안쪽에서 도는 물고기 그림자
     const m = new THREE.Mesh(ringGeo, decal(`uniform vec3 col; uniform float ph; uniform sampler2D fish; uniform float hasFish;
-      float shape(vec2 c, float an, float s){ vec2 q = u-c; q = vec2(q.x*cos(an)+q.y*sin(an), -q.x*sin(an)+q.y*cos(an))/s; if (max(abs(q.x),abs(q.y))>.5) return 0.; return hasFish>.5 ? texture2D(fish, q+.5).a : 1.-smoothstep(.2,.5,length(q*vec2(1.,2.4))); }
+      float shape(vec2 c, float an, float s){ vec2 q = u-c; q = vec2(q.x*cos(an)+q.y*sin(an), -q.x*sin(an)+q.y*cos(an))/s; if (max(abs(q.x),abs(q.y))>.5) return 0.; return hasFish>.5 ? (abs(q.y*2.41)>.5 ? 0. : texture2D(fish, vec2(q.x, q.y*2.41)+.5).a) : 1.-smoothstep(.2,.5,length(q*vec2(1.,2.4))); }
       void main(){ float r = length(u); ${HAZE} float an = atan(u.y,u.x);
         float pl = fract(t*.22+ph), ring = smoothstep(.045,.0,abs(r-.955)) * (.72+.28*sin(an*40.+t*1.5)) + smoothstep(.05,0.,abs(r-pl*.9))*(1.-pl)*.45;
         float k = t*.42+ph*6.28, f1 = shape(vec2(cos(k),sin(k))*.42, k+1.5708, .46), f2 = shape(vec2(cos(-k*.8+2.),sin(-k*.8+2.))*.66, -k*.8+2.-1.5708, .30);
@@ -282,6 +283,37 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
       }`, { col: { value: new THREE.Color(color) }, ph: { value: Math.random() }, fish: fishTex, hasFish: { value: 0 } }));
     m.frustumCulled = false; m.renderOrder = 2; m.onBeforeRender = () => { m.material.uniforms.hasFish.value = fishTex.value ? 1 : 0; };
     return m;
+  }
+  // 항해 사건: 떠다니는 유리병과 상자(둘레에 반짝이는 고리), 물속을 지나가는 거대한 그림자
+  function makeDrift(kind) {
+    const g = new THREE.Group(), add = (geo, color, at = [0, 0, 0], rot = [0, 0, 0], o = {}, ink = 1.6) => { const m = new THREE.Mesh(geo, paintMaterial({ color, ...o })); m.position.set(...at); m.rotation.set(...rot); g.userData.body.add(m); if (ink) addInk(m, ink); return m; };
+    const halo = new THREE.Mesh(ringGeo, decal(`uniform vec3 col; void main(){ float r = length(u); ${HAZE} float an = atan(u.y,u.x), p = fract(t*.45);
+        float a = smoothstep(.07,0.,abs(r-p*.95))*(1.-p)*.8 + smoothstep(1.,.15,r)*.20 + smoothstep(.035,0.,abs(r-.93))*(.45+.45*sin(an*6.+t*2.));
+        gl_FragColor = vec4(col, a*hz*step(r,1.));
+        #include <colorspace_fragment>
+      }`, { col: { value: new THREE.Color(kind === 'bottle' ? 0x9dfff0 : 0xffd98a) } }));
+    halo.scale.set(7.5, 1, 7.5); halo.frustumCulled = false; halo.renderOrder = 2; g.add(halo); g.userData.body = new THREE.Group(); g.add(g.userData.body);
+    if (kind === 'bottle') {
+      const P = [[0, 0], [.78, .02], [.86, .16], [.86, 1.75], [.74, 2.1], [.34, 2.5], [.30, 3.1], [.40, 3.14], [.40, 3.32], [0, 3.32]].map(p => new THREE.Vector2(...p));
+      add(new THREE.CylinderGeometry(.42, .42, 1.7, 14), 0xfff0cf, [0, 1.05, 0], [0, 0, .16]); add(new THREE.TorusGeometry(.44, .07, 6, 18), 0xd2483c, [0, 1.05, 0], [Math.PI / 2, .16, 0], {}, 0);
+      add(new THREE.LatheGeometry(P, 20), 0x8fe3d2, [0, 0, 0], [0, 0, 0], { transparent: true }, 1.8).material.opacity = .42; add(new THREE.CylinderGeometry(.30, .26, .62, 12), 0xb98548, [0, 3.45, 0]);
+      g.userData.body.scale.setScalar(1.15);
+    } else {
+      const wood = 0xb07a45, dark = 0x7c5230, box = (x, y, z, c, at) => add(new THREE.BoxGeometry(x, y, z), c, at);
+      box(3, 2.2, 2.4, wood, [0, 1.1, 0]); for (const y of [.18, 1.1, 2.02]) box(3.12, .28, 2.52, dark, [0, y, 0]); for (const x of [-1.42, 1.42]) box(.34, 2.36, 2.62, dark, [x, 1.1, 0]);
+      add(new THREE.BoxGeometry(.8, .8, .16), 0xe2b04a, [0, 1.25, 1.32]); g.userData.body.scale.setScalar(.95);
+    }
+    return g;
+  }
+  // 그림자: 오른쪽을 보는 그림(tex)을 물결 위에 얹고 꼬리 쪽을 흔듦. 둘레에 물살
+  function makeGiant(tex, ratio) {
+    const m = new THREE.Mesh(ringGeo, decal(`uniform sampler2D fish; uniform float rt, show; void main(){ ${HAZE} vec2 q = u/.86; q.y += sin(q.x*3.2 + t*2.6)*.05*(1.-q.x)*.6; vec2 k = vec2(q.x, q.y*rt);
+        float a = max(abs(k.x),abs(k.y)) > 1. ? 0. : texture2D(fish, k*.5+.5).a, r = length(u*vec2(1.,1.5)), p = fract(t*.28);
+        float foam = smoothstep(.05,0.,abs(r-(.55+p*.42)))*(1.-p)*.5; vec3 c = mix(vec3(.75,.95,1.), vec3(.01,.03,.07), step(.02,a)*a);
+        gl_FragColor = vec4(c, max(a*.72, foam)*show*hz*step(length(u),1.));
+        #include <colorspace_fragment>
+      }`, { fish: { value: tex }, rt: { value: ratio }, show: { value: 0 } }));
+    m.frustumCulled = false; m.renderOrder = 2; return m;
   }
   // PNG는 다른 그림과 같은 규칙으로 찾음 (asset-map → 폴더 → 최상위)
   function loadTexture(path, set) {
@@ -634,5 +666,5 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     if (lobby) { light.position.set(x - 62, 120, z + 66); light.target.position.set(x, 0, z); light.target.updateMatrixWorld(); return; } // 부두에서는 왼쪽 앞에서 비춰 그림의 빛 방향과 맞춤
     const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
 
-  return { wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
+  return { wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, makeDrift, makeGiant, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
 }
