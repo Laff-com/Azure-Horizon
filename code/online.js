@@ -1,4 +1,4 @@
-// 온라인 랭킹: 잡은 물고기의 크기를 서버에 올리고 전체 순위를 받아 옴. 서버 쪽은 supabase/ranking.sql
+// 온라인 랭킹: 잡은 물고기의 크기를 서버에 올리고 전체 순위를 받아 옴. 서버 쪽은 supabase/setup.sql
 import { RANKING } from '../online-config.js';
 
 const ID_KEY = 'azure_horizon_rank_id', QUEUE_KEY = 'azure_horizon_rank_queue', GAP = 5000;
@@ -51,7 +51,7 @@ export function createOnline({ getNick }) {
     const c = cache.get(k); if (c && Date.now() - c.at < CACHE_MS) return c.v;
     const v = await load(); cache.set(k, { v, at: Date.now() }); return v;
   }
-  // 서버 시계와 이 기기 시계의 차이(밀리초). 양식장이 자란 시간을 잴 때 씀 (supabase/save.sql의 game_now)
+  // 서버 시계와 이 기기 시계의 차이(밀리초). 양식장이 자란 시간을 잴 때 씀 (setup.sql의 game_now)
   const api = {
     enabled, skew: 0, synced: false,
     async clock() { if (!enabled) return; const t0 = Date.now(), r = await rpc('game_now', {}); if (r > 1e12) { api.skew = Math.round(r - (t0 + Date.now()) / 2); api.synced = true; } },
@@ -66,13 +66,16 @@ export function createOnline({ getNick }) {
     // 순위표에 함께 보일 칭호
     setTitle: id => enabled ? rpc('title_set', { p_uid: uid, p_title: id || '' }).then(r => { cache.clear(); return r; }) : Promise.resolve(),
     top: fish => cached('top_' + fish, () => rpc('rank_top', { p_uid: uid, p_fish: fish })),
-    // 주간 낚시 대회 (supabase/contest.sql)
+    // 주간 낚시 대회
     cupInfo: () => rpc('cup_info', { p_uid: uid }),
     cupStart: title => rpc('cup_start', { p_uid: uid, p_nick: getNick(), p_title: title || '' }),
     cupFinish: (id, win) => rpc('cup_finish', { p_uid: uid, p_id: id, p_win: !!win }),
     // 쿠폰: ok는 테스터 쿠폰의 주의 사항에 동의했는지
     coupon: (code, ok) => rpc('coupon_redeem', { p_uid: uid, p_code: code, p_ok: !!ok }),
-    // 서버 저장 (supabase/save.sql)
+    // 우체통: 유저를 등록하고 선장 번호와 우편을 받아 옴. take: 우편 번호 목록을 받음
+    hello: info => rpc('player_hello', { p_uid: uid, p_nick: getNick(), p_info: info }),
+    mailTake: ids => rpc('mail_take', { p_uid: uid, p_ids: ids }),
+    // 서버 저장
     saveInfo: () => rpc('save_info', { p_uid: uid }),
     saveGet: () => rpc('save_get', { p_uid: uid }),
     savePut: (rev, save, force) => rpc('save_put', { p_uid: uid, p_rev: rev, p_save: save, p_force: !!force }),

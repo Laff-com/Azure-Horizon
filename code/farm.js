@@ -14,12 +14,13 @@ export const PEN_R = R + 1.6;
 // ---------- 성장 ----------
 // 가두리 한 칸: { id 어종, r 자란 정도(0~1), food 남은 먹이(밀리초), k 자라는 속도, at 마지막으로 계산한 시각 }
 export const newFarm = () => ({ open: FARM.slots, pens: Array(8).fill(null), beads: 0, clock: 0, week: '', pet: null, pets: [], petDay: '' });
-export function growPen(p, grade, now) {
+// speed: 테스터 모드의 배율. 먹이가 줄어드는 빠르기는 그대로이고 자라는 것만 빨라짐
+export function growPen(p, grade, now, speed = 1) {
   const dt = Math.max(0, now - p.at), eat = Math.min(dt, p.food); p.at = now;
   if (!eat) return;
-  p.food -= eat; p.r = Math.min(1, p.r + eat * (p.k || 1) / (FARM.hours[grade] * HOUR)); if (p.food < 1) { p.food = 0; p.k = 1; }
+  p.food -= eat; p.r = Math.min(1, p.r + eat * (p.k || 1) * speed / (FARM.hours[grade] * HOUR)); if (p.food < 1) { p.food = 0; p.k = 1; }
 }
-export const mealsLeft = (p, grade, to) => Math.max(0, Math.ceil((to - p.r) * FARM.hours[grade] / FARM.meal - 1e-6));
+export const mealsLeft = (p, grade, to, speed = 1) => Math.max(0, Math.ceil((to - p.r) * FARM.hours[grade] / (FARM.meal * speed) - 1e-6));
 export function feedPen(p, boost) { p.food = FARM.meal * HOUR; p.k = boost ? FARM.boost : 1; }
 
 // ---------- 3D ----------
