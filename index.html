@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./ui.css?v=head1231" rel="stylesheet" />
+  <link href="./code/ui.css?v=tidy1231" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./core.js": "./core.js?v=head1231",
-        "./data.js": "./data.js?v=head1231",
-        "./world.js": "./world.js?v=head1231",
-        "./lobby.js": "./lobby.js?v=head1231",
-        "./paint.js": "./paint.js?v=head1231",
-        "./online.js": "./online.js?v=head1231",
-        "./quest.js": "./quest.js?v=head1231",
-        "./farm.js": "./farm.js?v=head1231"
+        "./code/core.js": "./code/core.js?v=tidy1231",
+        "./code/data.js": "./code/data.js?v=tidy1231",
+        "./code/world.js": "./code/world.js?v=tidy1231",
+        "./code/lobby.js": "./code/lobby.js?v=tidy1231",
+        "./code/paint.js": "./code/paint.js?v=tidy1231",
+        "./code/online.js": "./code/online.js?v=tidy1231",
+        "./code/quest.js": "./code/quest.js?v=tidy1231",
+        "./code/farm.js": "./code/farm.js?v=tidy1231"
       }
     }
   </script>
@@ -26,7 +26,7 @@
 <body>
   <div id="app-shell">
     <!-- 시작 화면: 로비 그림과 모델이 다 올 때까지 덮어 둠 -->
-    <div id="boot"><div><img src="./icon/icon_helm.png" alt=""><h1>AZURE HORIZON</h1><div class="track"><i></i></div><p>출항을 준비하는 중</p><p class="late">불러오는 데 문제가 있는 것 같습니다. 인터넷 연결을 확인하고 새로고침(Ctrl+F5)해 주세요.</p></div></div>
+    <div id="boot"><div><img src="./img/icon/icon_helm.png" alt=""><h1>AZURE HORIZON</h1><div class="track"><i></i></div><p>출항을 준비하는 중</p><p class="late">불러오는 데 문제가 있는 것 같습니다. 인터넷 연결을 확인하고 새로고침(Ctrl+F5)해 주세요.</p></div></div>
     <script>addEventListener("error", e => { if (e.target === window || /SCRIPT|LINK/.test(e.target.tagName)) document.getElementById("boot")?.classList.add("bad"); }, true);</script>
     <div id="world-container"></div>
     <canvas id="fishing-canvas"></canvas>
@@ -52,16 +52,16 @@
           <button id="btn-dock-audio" class="btn sq" title="설정"><i data-ic="settings"></i></button>
           <button id="btn-dock-time" class="btn" title="시간대 변경"><i id="dock-time-icon" data-ic="time"></i><span id="dock-time-label">낮</span></button>
         </div>
-        <button id="dock-quest" class="panel"><img src="./icon/icon_book.png" alt=""><span><small id="dq-t"></small><b id="dq-g" class="ellip"></b><i><u id="dq-bar"></u></i></span><span id="dq-n" class="notif hidden"></span></button>
+        <button id="dock-quest" class="panel"><img src="./img/icon/icon_book.png" alt=""><span><small id="dq-t"></small><b id="dq-g" class="ellip"></b><i><u id="dq-bar"></u></i></span><span id="dq-n" class="notif hidden"></span></button>
         <div id="dock-nav-grid">
-          <button data-tab="shop" class="dock-nav-btn panel"><img src="./icon/icon_bait.png" alt=""><b>상점</b><span class="s ellip">장비 · 악세서리</span></button>
-          <button data-tab="forge" class="dock-nav-btn panel"><img src="./icon/icon_forge.png" alt=""><b>강화</b><span id="dock-bistro-sub" class="s ellip"></span></button>
-          <button data-tab="gear" class="dock-nav-btn panel"><img src="./reel/reel_5.png" alt=""><b>장비</b><span id="dock-power-sub" class="s ellip"></span></button>
-          <button data-tab="cargo" class="dock-nav-btn panel"><img src="./icon/icon_shop.png" alt=""><b>판매</b><span id="dock-cargo-sub" class="s ellip"></span><span id="dock-bistro-badge" class="notif hidden"></span></button>
-          <button data-tab="map" class="dock-nav-btn panel"><img src="./icon/icon_map.png" alt=""><b>해역</b><span id="dock-map-sub" class="s ellip"></span></button>
-          <button data-tab="farm" class="dock-nav-btn panel"><img src="./icon/icon_farm.png" alt=""><b>양식장</b><span id="dock-farm-sub" class="s ellip"></span><span id="dock-farm-badge" class="notif hidden"></span></button>
-          <button data-tab="dex" class="dock-nav-btn panel"><img src="./icon/icon_book.png" alt=""><b>도감 · 랭킹</b><span id="dock-dex-sub" class="s ellip"></span></button>
-          <button data-tab="cup" class="dock-nav-btn panel"><img src="./icon/icon_cup.png" alt=""><b>낚시 대회</b><span id="dock-cup-sub" class="s ellip"></span><span id="dock-cup-badge" class="notif hidden"></span></button>
+          <button data-tab="shop" class="dock-nav-btn panel"><img src="./img/icon/icon_bait.png" alt=""><b>상점</b><span class="s ellip">장비 · 악세서리</span></button>
+          <button data-tab="forge" class="dock-nav-btn panel"><img src="./img/icon/icon_forge.png" alt=""><b>강화</b><span id="dock-bistro-sub" class="s ellip"></span></button>
+          <button data-tab="gear" class="dock-nav-btn panel"><img src="./img/reel/reel_5.png" alt=""><b>장비</b><span id="dock-power-sub" class="s ellip"></span></button>
+          <button data-tab="cargo" class="dock-nav-btn panel"><img src="./img/icon/icon_shop.png" alt=""><b>판매</b><span id="dock-cargo-sub" class="s ellip"></span><span id="dock-bistro-badge" class="notif hidden"></span></button>
+          <button data-tab="map" class="dock-nav-btn panel"><img src="./img/icon/icon_map.png" alt=""><b>해역</b><span id="dock-map-sub" class="s ellip"></span></button>
+          <button data-tab="farm" class="dock-nav-btn panel"><img src="./img/icon/icon_farm.png" alt=""><b>양식장</b><span id="dock-farm-sub" class="s ellip"></span><span id="dock-farm-badge" class="notif hidden"></span></button>
+          <button data-tab="dex" class="dock-nav-btn panel"><img src="./img/icon/icon_book.png" alt=""><b>도감 · 랭킹</b><span id="dock-dex-sub" class="s ellip"></span></button>
+          <button data-tab="cup" class="dock-nav-btn panel"><img src="./img/icon/icon_cup.png" alt=""><b>낚시 대회</b><span id="dock-cup-sub" class="s ellip"></span><span id="dock-cup-badge" class="notif hidden"></span></button>
         </div>
         <button id="btn-set-sail"><b><i data-ic="helm"></i>출항하기</b><span id="btn-set-sail-text"></span></button>
       </div>
@@ -88,22 +88,22 @@
       <div id="cap-tag"></div><div id="dock-marker" class="hidden"><i></i><span></span></div><div id="school-marker" class="hidden"><i></i><span></span></div>
       <div id="farm-tags"></div>
       <div id="joystick-zone"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
-      <div id="pc-key-hints" class="keyhint panel"><span><kbd>W</kbd>전진</span><span><kbd>S</kbd>후진</span><span><kbd>A</kbd><kbd>D</kbd>회전</span><span class="cast"><kbd>SPACE</kbd>낚시 시작</span><span class="feed"><kbd>SPACE</kbd>먹이 주기</span><span class="feed"><kbd>클릭</kbd>물속 보기</span></div>
+      <div id="pc-key-hints" class="keyhint panel"><span><kbd>W</kbd>전진</span><span><kbd>S</kbd>후진</span><span><kbd>A</kbd><kbd>D</kbd>회전</span><span class="cast"><kbd>SPACE</kbd>낚시 시작</span><span class="feed"><kbd>SPACE</kbd><span id="farm-act-key">먹이 주기</span></span><span class="feed"><kbd>클릭</kbd>물속 보기</span></div>
       <div id="sail-action-cluster">
         <button id="btn-sail-bait" title="미끼 변경"><span class="sail-bait-circle"><span id="sail-bait-icon"></span><span id="sail-bait-count"></span></span><span id="sail-bait-pill"></span></button>
-        <button id="btn-sail-action"><img class="cast" src="./ui/ui_btn_cast.png" alt=""><img class="ring" src="./ui/ui_btn_circle.png" alt=""><img class="feed" src="./icon/icon_feed.png" alt=""><span id="sail-act-label">낚시</span></button>
+        <button id="btn-sail-action"><img class="cast" src="./img/ui/ui_btn_cast.png" alt=""><img class="ring" src="./img/ui/ui_btn_circle.png" alt=""><img class="feed" id="farm-act-icon" src="./img/icon/icon_farm.png" alt=""><span id="sail-act-label">낚시</span></button>
       </div>
       <div id="folder-backdrop" class="hidden"></div>
       <div id="folder-drawer" class="panel hidden">
         <h3>항해 메뉴<span id="folder-power-text"></span></h3>
         <div class="g2">
-          <button data-tab="quest" class="folder-tab-btn btn" style="grid-column:1/-1"><img src="./icon/icon_book.png" alt="">퀘스트 · 일지<span id="folder-quest-badge" class="notif hidden"></span></button>
-          <button data-tab="cargo" class="folder-tab-btn btn"><img src="./icon/icon_shop.png" alt="">어창 <span id="folder-cargo-cnt"></span></button>
-          <button data-tab="map" class="folder-tab-btn btn"><img src="./icon/icon_map.png" alt="">해역</button>
-          <button data-tab="gear" class="folder-tab-btn btn"><img src="./reel/reel_5.png" alt="">장비</button>
-          <button data-tab="dex" class="folder-tab-btn btn"><img src="./icon/icon_book.png" alt="">도감</button>
+          <button data-tab="quest" class="folder-tab-btn btn" style="grid-column:1/-1"><img src="./img/icon/icon_book.png" alt="">퀘스트 · 일지<span id="folder-quest-badge" class="notif hidden"></span></button>
+          <button data-tab="cargo" class="folder-tab-btn btn"><img src="./img/icon/icon_shop.png" alt="">어창 <span id="folder-cargo-cnt"></span></button>
+          <button data-tab="map" class="folder-tab-btn btn"><img src="./img/icon/icon_map.png" alt="">해역</button>
+          <button data-tab="gear" class="folder-tab-btn btn"><img src="./img/reel/reel_5.png" alt="">장비</button>
+          <button data-tab="dex" class="folder-tab-btn btn"><img src="./img/icon/icon_book.png" alt="">도감</button>
           <button id="btn-folder-help" class="btn"><i data-ic="help"></i>낚시 방법</button>
-          <button id="btn-sail-audio" class="btn"><img src="./icon/icon_settings.png" alt="">설정</button>
+          <button id="btn-sail-audio" class="btn"><img src="./img/icon/icon_settings.png" alt="">설정</button>
           <button id="btn-sail-time" class="btn"><i data-ic="time"></i>시간대 · <span id="label-sail-time">낮</span></button>
           <button id="btn-viewport-toggle" class="btn">16:9 고정</button>
         </div>
@@ -253,20 +253,20 @@
   </div>
 
   <script type="module">
-    import { MAPS, GRADE_INFO, RAW_FISH_77, FISH_BOX, SAFE_ZONE, ACCESSORIES, ACC_GRADES, accStat } from "./data.js";
-    import { AssetManager, drawBoatDeckForeground } from "./core.js";
+    import { MAPS, GRADE_INFO, RAW_FISH_77, FISH_BOX, SAFE_ZONE, ACCESSORIES, ACC_GRADES, accStat } from "./code/data.js";
+    import { AssetManager, drawBoatDeckForeground } from "./code/core.js";
     import * as THREE from 'three';
-    import { RATE, XP_NEED, LEVEL, MAX_LEVEL, POINTS, STORY_NAME, STORY, PAGES, STORY_END, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, PEARL_CATCH, SETS, BETA_XP, BOSS_GEAR, CRAFT, UPGRADE_LOSS, PEARL_FORGE, PEARL_FIX, AMULET_PRICE, DROP, PITY, SCALE, BOSS_RULE, BOSS_SKILL, SIG_FEEL, SCHOOL, TODAY, FARM, TITLES, CUP } from "./quest.js";
-    import { FARM_MAP, PENS, PEN_R, newFarm, growPen, mealsLeft, feedPen, createFarmScene, createPet } from "./farm.js";
-    import { createWorld, QUALITY } from "./world.js";
-    import { createLobby } from "./lobby.js";
-    import { P as PAINT, paintMaterial, addInk, setPaintSize, setLamps } from "./paint.js";
-    import { createOnline } from "./online.js";
+    import { RATE, XP_NEED, LEVEL, MAX_LEVEL, POINTS, STORY_NAME, STORY, PAGES, STORY_END, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, PEARL_CATCH, SETS, BETA_XP, BOSS_GEAR, CRAFT, UPGRADE_LOSS, PEARL_FORGE, PEARL_FIX, AMULET_PRICE, DROP, PITY, SCALE, BOSS_RULE, BOSS_SKILL, SIG_FEEL, SCHOOL, TODAY, FARM, TITLES, CUP } from "./code/quest.js";
+    import { FARM_MAP, PENS, PEN_R, newFarm, growPen, mealsLeft, feedPen, createFarmScene, createPet } from "./code/farm.js";
+    import { createWorld, QUALITY } from "./code/world.js";
+    import { createLobby } from "./code/lobby.js";
+    import { P as PAINT, paintMaterial, addInk, setPaintSize, setLamps } from "./code/paint.js";
+    import { createOnline } from "./code/online.js";
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
     // =========================================================================
     // 1. GITHUB PAGES / LOCAL STATIC PNG AUTO-DETECTION ASSET MANAGER
-    //    Checks ./assets/{folder}/{file}, ./assets/{file}, and ./{file} automatically
+    //    그림은 img/, 3D 모델은 model/, 소리는 audio/ 폴더에서 파일 이름으로 찾음
     // =========================================================================
     const assets = new AssetManager();
 
@@ -294,7 +294,7 @@
       back: '<path d="M14 5l-7 7 7 7M7 12h13"/>'
     };
     const IC_PNG = { anchor: 1, menu: 1, lock: 1, time: 1, helm: 1, close: 1, settings: 1 }; // 그림이 있는 아이콘
-    const ic = (n) => IC_PNG[n] ? `<img class="ic" src="./icon/icon_${n}.png" alt="">` : `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
+    const ic = (n) => IC_PNG[n] ? `<img class="ic" src="./img/icon/icon_${n}.png" alt="">` : `<svg class="ic" viewBox="0 0 24 24">${IC[n]}</svg>`;
     document.querySelectorAll('[data-ic]').forEach(e => { e.innerHTML = ic(e.dataset.ic); });
 
     function expandCandidates(paths) {
@@ -308,13 +308,8 @@
         list.forEach(add);
         const base = p.split('/').pop();
         if (base) {
-          add(`./assets/ui/frames/${base}`);
-          add(`./assets/ui/${base}`);
-          add(`./assets/icons/${base}`);
-          add(`./assets/${base}`);
-          add(`./ui/${base}`);
-          add(`./icons/${base}`);
-          add(`./${base}`);
+          add(`./img/ui/${base}`);
+          add(`./img/icon/${base}`);
         }
       }
       return out;
@@ -384,13 +379,13 @@
     async function initUiAssets() {
       const tasks = [];
       // 낚시 찌 스프라이트(ui_bobber.png) 로드
-      tasks.push(probeFirstImageMeta(['./assets/ui/ui_bobber.png', './assets/ui/bobber.png', './assets/ui/icon_bobber.png']).then(meta => {
+      tasks.push(probeFirstImageMeta(['./img/ui/ui_bobber.png', './img/ui/bobber.png', './img/ui/icon_bobber.png']).then(meta => {
         if (meta && meta.img) {
           uiAssets.bobberImg = meta.img;
         }
       }));
       // 낚시 모드 릴 베젤 프레임(ui_reel_bezel.png, 512x512) 로드
-      tasks.push(probeFirstImageMeta(['./assets/ui/ui_reel_bezel.png', './assets/reels/ui_reel_bezel.png', './ui_reel_bezel.png']).then(meta => {
+      tasks.push(probeFirstImageMeta(['./img/ui/ui_reel_bezel.png', './img/reel/ui_reel_bezel.png']).then(meta => {
         if (meta && meta.img) {
           uiAssets.reelBezelImg = meta.img;
         }
@@ -400,11 +395,7 @@
       SHOP_ITEMS.reels.forEach((r, idx) => {
         const n = idx + 1;
         const cands = [
-          `./assets/reels/reel_hud_${n}.png`,
-          `./assets/ui/reel_hud_${n}.png`,
-          `./reels/reel_hud_${n}.png`,
-          `./assets/reels/ui_reel_${n}.png`,
-          `./assets/ui/ui_reel_${n}.png`
+          `./img/reel_hud/reel_hud_${n}.png`
         ];
         (r.id === state.equipped.reels ? now : later)(() => probeFirstImageMeta(cands).then(meta => {
           if (meta && meta.img) {
@@ -415,11 +406,7 @@
       MAPS.forEach((m, idx) => {
         const cands = [
           m.thumb, m.img,
-          `./assets/maps/map_${m.id}.png`,
-          `./assets/maps/map_${idx + 1}.png`,
-          `./assets/maps/${m.id}.png`,
-          `./assets/thumbnails/map_${m.id}.png`,
-          `./assets/thumbnails/map_${idx + 1}.png`
+          `./img/map/map_${idx + 1}.png`
         ];
         later(() => probeFirstImage(cands).then(url => {
           if (url) {
@@ -429,12 +416,12 @@
         }));
       });
       // 물고기 그림자 (fish_shadow.png). 파일이 없으면 기존 타원 도형으로 그림
-      tasks.push(probeFirstImageMeta(['./fish/fish_shadow.png', './ui/fish_shadow.png', './fish_shadow.png']).then(meta => {
+      tasks.push(probeFirstImageMeta(['./img/fish/fish_shadow.png', './img/ui/fish_shadow.png']).then(meta => {
         if (meta && meta.img) uiAssets.fishShadow = meta.img;
       }));
       // Forge mode optional 2D textures & UI images (fallback to default procedural graphics if missing)
       [['bg', 'forge_bg.jpg'], ['workbench', 'forge_workbench.png'], ['furnace', 'forge_furnace.png'], ['hammer', 'forge_hammer.png'], ['lantern', 'forge_lantern.png']].forEach(([k, fn]) => {
-        later(() => probeFirstImageMeta([`./forge/${fn}`, `./forge/${fn.replace('.jpg', '.png')}`]).then(meta => {
+        later(() => probeFirstImageMeta([`./img/forge/${fn}`, `./img/forge/${fn.replace('.jpg', '.png')}`]).then(meta => {
           if (meta && meta.img) {
             uiAssets.forgeImgs[k] = meta.img;
             if (k === 'bg') uiAssets.forgeBgUrl = meta.url;
@@ -442,12 +429,12 @@
         }));
       });
       ['spark', 'impact_ring', 'crack_smoke', 'aura_glow'].forEach(k => {
-        tasks.push(probeFirstImageMeta([`./assets/forge/vfx_${k}.png`, `./assets/ui/vfx_${k}.png`, `./vfx_${k}.png`]).then(meta => {
+        tasks.push(probeFirstImageMeta([`./img/forge/vfx_${k}.png`, `./img/ui/vfx_${k}.png`]).then(meta => {
           if (meta && meta.img) uiAssets.forgeVfx[k] = meta.img;
         }));
       });
       ['success', 'great', 'hold', 'damage', 'break'].forEach(k => {
-        tasks.push(probeFirstImage([`./assets/forge/icon_result_${k}.png`, `./assets/ui/icon_result_${k}.png`, `./icon_result_${k}.png`]).then(url => {
+        tasks.push(probeFirstImage([`./img/forge/icon_result_${k}.png`, `./img/ui/icon_result_${k}.png`]).then(url => {
           if (url) uiAssets.forgeIcons[k] = url;
         }));
       });
@@ -697,19 +684,19 @@
 
     // price: 진주 값(없으면 처음부터 함께함). goldMult 골드, xpMult 경험치, crit 치명타 확률, critDmg 치명타 데미지
     const CAPTAINS = [
-      { id: 'char_sera', tall: 0.94, name: '세라', en: 'Sera', gender: '여성 선장', emoji: '👩‍✈️', color: '#3fb7b0', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, img: './assets/characters/char_sera.png', desc: '상인 조합 출신 항해사. 파는 물고기와 식당 요리의 값을 10% 더 받습니다.' },
-      { id: 'char_kai', tall: 0.99, name: '카이', en: 'Kai', gender: '남성 선장', emoji: '👨‍✈️', color: '#5f86c9', perk: '경험치 획득량 +10%', goldMult: 1.00, xpMult: 1.10, img: './assets/characters/char_kai.png', desc: '바다 생물을 연구하는 다정한 선장. 물고기를 잡을 때 경험치를 10% 더 받습니다.' },
-      { id: 'char_rose', tall: 0.945, name: '로제', en: 'Rose', gender: '여성 선장', emoji: '👩‍✈️', color: '#b9bcc4', price: 300, perk: '치명타 데미지 +40%p', goldMult: 1.00, xpMult: 1.00, critDmg: 0.4, img: './assets/characters/char_rose.png', desc: '큰 물고기만 노리는 승부사. 치명타 한 번의 피해가 커집니다. 치명타를 올려 주는 장비가 좋을수록 강해집니다.' },
-      { id: 'char_ren', tall: 1, name: '렌', en: 'Ren', gender: '남성 선장', emoji: '👨‍✈️', color: '#d0566a', price: 300, perk: '치명타 확률 +10%p', goldMult: 1.00, xpMult: 1.00, crit: 0.1, img: './assets/characters/char_ren.png', desc: '빈틈을 놓치지 않는 냉정한 사냥꾼. 치명타가 더 자주 터져 언제나 고르게 강합니다.' }
+      { id: 'char_sera', tall: 0.94, name: '세라', en: 'Sera', gender: '여성 선장', emoji: '👩‍✈️', color: '#3fb7b0', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, img: './img/char/char_sera.png', desc: '상인 조합 출신 항해사. 파는 물고기와 식당 요리의 값을 10% 더 받습니다.' },
+      { id: 'char_kai', tall: 0.99, name: '카이', en: 'Kai', gender: '남성 선장', emoji: '👨‍✈️', color: '#5f86c9', perk: '경험치 획득량 +10%', goldMult: 1.00, xpMult: 1.10, img: './img/char/char_kai.png', desc: '바다 생물을 연구하는 다정한 선장. 물고기를 잡을 때 경험치를 10% 더 받습니다.' },
+      { id: 'char_rose', tall: 0.945, name: '로제', en: 'Rose', gender: '여성 선장', emoji: '👩‍✈️', color: '#b9bcc4', price: 300, perk: '치명타 데미지 +40%p', goldMult: 1.00, xpMult: 1.00, critDmg: 0.4, img: './img/char/char_rose.png', desc: '큰 물고기만 노리는 승부사. 치명타 한 번의 피해가 커집니다. 치명타를 올려 주는 장비가 좋을수록 강해집니다.' },
+      { id: 'char_ren', tall: 1, name: '렌', en: 'Ren', gender: '남성 선장', emoji: '👨‍✈️', color: '#d0566a', price: 300, perk: '치명타 확률 +10%p', goldMult: 1.00, xpMult: 1.00, crit: 0.1, img: './img/char/char_ren.png', desc: '빈틈을 놓치지 않는 냉정한 사냥꾼. 치명타가 더 자주 터져 언제나 고르게 강합니다.' }
     ];
 
     const BAIT_GRADE_WEIGHT = { '일반': 0, '고급': 0.3, '희귀': 0.7, '영웅': 1.5, '전설': 3, '보스': 5 };
     const BAITS = [
-      { id: 'basic', name: '기본 미끼', icon: '🪱', price: 0, qty: 1, infinite: true, boost: 0.0, img: './assets/baits/bait_1.png', desc: '효과 없음 (무제한 기본 미끼).' },
-      { id: 'rare', name: '레어 미끼', icon: '🦐', price: 750, qty: 5, infinite: false, boost: 0.35, img: './assets/baits/bait_2.png', desc: '높은 등급과 큰 개체가 조금 더 잘 뭅니다. 보스 출현 약 2배.' },
-      { id: 'epic', name: '에픽 미끼', icon: '🦑', price: 6000, qty: 5, infinite: false, boost: 0.85, img: './assets/baits/bait_3.png', desc: '높은 등급과 큰 개체가 더 잘 뭅니다. 보스 출현 약 2.5배.' },
-      { id: 'unique', name: '유니크 미끼', icon: '✨', price: 5, byPearl: true, qty: 3, infinite: false, boost: 1.90, img: './assets/baits/bait_4.png', desc: '높은 등급과 큰 개체가 훨씬 잘 뭅니다. 보스 출현 약 3배. 4가지 조건 달성 시 해금.' },
-      { id: 'boss', name: '보스 미끼', icon: '👑', price: 0, qty: 1, infinite: false, gift: true, boost: 1, img: './assets/baits/bait_5.png', desc: '지금 있는 해역의 보스가 반드시 뭅니다. 상점에서는 팔지 않습니다.' } // gift: 쿠폰으로만 얻고, 가지고 있을 때만 보임
+      { id: 'basic', name: '기본 미끼', icon: '🪱', price: 0, qty: 1, infinite: true, boost: 0.0, img: './img/bait/bait_1.png', desc: '효과 없음 (무제한 기본 미끼).' },
+      { id: 'rare', name: '레어 미끼', icon: '🦐', price: 750, qty: 5, infinite: false, boost: 0.35, img: './img/bait/bait_2.png', desc: '높은 등급과 큰 개체가 조금 더 잘 뭅니다. 보스 출현 약 2배.' },
+      { id: 'epic', name: '에픽 미끼', icon: '🦑', price: 6000, qty: 5, infinite: false, boost: 0.85, img: './img/bait/bait_3.png', desc: '높은 등급과 큰 개체가 더 잘 뭅니다. 보스 출현 약 2.5배.' },
+      { id: 'unique', name: '유니크 미끼', icon: '✨', price: 5, byPearl: true, qty: 3, infinite: false, boost: 1.90, img: './img/bait/bait_4.png', desc: '높은 등급과 큰 개체가 훨씬 잘 뭅니다. 보스 출현 약 3배. 4가지 조건 달성 시 해금.' },
+      { id: 'boss', name: '보스 미끼', icon: '👑', price: 0, qty: 1, infinite: false, gift: true, boost: 1, img: './img/bait/bait_5.png', desc: '지금 있는 해역의 보스가 반드시 뭅니다. 상점에서는 팔지 않습니다.' } // gift: 쿠폰으로만 얻고, 가지고 있을 때만 보임
     ];
     const baitList = () => BAITS.filter(b => !b.gift || state.baits[b.id] > 0);
 
@@ -755,7 +742,7 @@
         const base = Math.round(Math.pow(MAPS[tier].worth * reqPower / rec, 1.35) * 0.9 + 10), price = Math.round(base * (GRADE_PRICE[grade] || 1)); // base: 등급 보너스를 뺀 값 (경험치와 퀘스트 보상의 기준)
         const stamina = Math.round(rec * FIGHT_EFF * FIGHT_SEC[grade]);
         const n = no > 11 ? no : tier * 11 + no; // 전체 번호. 78부터는 새로 더한 어종 (그림: fish_해역_12.png부터)
-        return { id: `fish_${n}`, img: `./assets/fish/fish_${n > 77 ? `${tier + 1}_${n - 66}` : `${Math.ceil(n / 11)}_${(n - 1) % 11 + 1}`}.png`,
+        return { id: `fish_${n}`, img: `./img/fish/fish_${n > 77 ? `${tier + 1}_${n - 66}` : `${Math.ceil(n / 11)}_${(n - 1) % 11 + 1}`}.png`,
           map, name, icon, category, grade, prefDepth, gimmick, desc, reqPower, price, maxCm, minCm,
           hold: Math.round(10 * Math.pow(rec * (0.72 + slot * 0.03) / 18, 0.7)), // 버티는 힘
           stamina, base, xp: Math.round(3.6 * Math.pow(base, 0.6)),
@@ -770,53 +757,53 @@
     // forge: 강화 비용의 기준값 (없으면 price). 8~10번은 구매 가격만 올리고 강화 비용은 그대로 둠
     const SHOP_ITEMS = {
       rods: [
-        { id: 'rod_1', name: '낡은 대나무대', price: 0, power: 3, color: '#a16207', img: './assets/rods/rod_1.png' },
-        { id: 'rod_2', name: '에메랄드 글래스로드', price: 240, power: 6, color: '#2f9e73', img: './assets/rods/rod_2.png' },
-        { id: 'rod_3', name: '산호초 카본대', price: 1300, power: 10.5, color: '#48a8c7', img: './assets/rods/rod_3.png' },
-        { id: 'rod_4', name: '백사장 지깅로드', price: 8500, power: 17, color: '#d4c39c', img: './assets/rods/rod_4.png' },
-        { id: 'rod_5', name: '코발트 원양대', price: 42000, power: 27, color: '#5b8fd9', img: './assets/rods/rod_5.png' },
-        { id: 'rod_6', name: '철갑 심해 트롤링대', price: 155000, power: 42, color: '#c9443a', img: './assets/rods/rod_6.png' },
-        { id: 'rod_7', name: '화산 흑요석 로드', price: 380000, power: 65, color: '#e07a3f', img: './assets/rods/rod_7.png' },
-        { id: 'rod_8', name: '고대 유물 청동대', price: 1100000, forge: 730000, power: 100, color: '#8f7447', img: './assets/rods/rod_8.png' },
-        { id: 'rod_9', name: '성운 오로라 로드', price: 3000000, forge: 1500000, power: 152.5, color: '#9c6ed1', img: './assets/rods/rod_9.png' },
-        { id: 'rod_10', name: '태초의 황금 신화대', price: 8000000, forge: 3800000, power: 230, color: '#e8cf9b', img: './assets/rods/rod_10.png' }
+        { id: 'rod_1', name: '낡은 대나무대', price: 0, power: 3, color: '#a16207', img: './img/rod/rod_1.png' },
+        { id: 'rod_2', name: '에메랄드 글래스로드', price: 240, power: 6, color: '#2f9e73', img: './img/rod/rod_2.png' },
+        { id: 'rod_3', name: '산호초 카본대', price: 1300, power: 10.5, color: '#48a8c7', img: './img/rod/rod_3.png' },
+        { id: 'rod_4', name: '백사장 지깅로드', price: 8500, power: 17, color: '#d4c39c', img: './img/rod/rod_4.png' },
+        { id: 'rod_5', name: '코발트 원양대', price: 42000, power: 27, color: '#5b8fd9', img: './img/rod/rod_5.png' },
+        { id: 'rod_6', name: '철갑 심해 트롤링대', price: 155000, power: 42, color: '#c9443a', img: './img/rod/rod_6.png' },
+        { id: 'rod_7', name: '화산 흑요석 로드', price: 380000, power: 65, color: '#e07a3f', img: './img/rod/rod_7.png' },
+        { id: 'rod_8', name: '고대 유물 청동대', price: 1100000, forge: 730000, power: 100, color: '#8f7447', img: './img/rod/rod_8.png' },
+        { id: 'rod_9', name: '성운 오로라 로드', price: 3000000, forge: 1500000, power: 152.5, color: '#9c6ed1', img: './img/rod/rod_9.png' },
+        { id: 'rod_10', name: '태초의 황금 신화대', price: 8000000, forge: 3800000, power: 230, color: '#e8cf9b', img: './img/rod/rod_10.png' }
       ],
       // pull: 감는 힘 (물고기의 버티는 힘보다 약하면 감아도 끌려옴)
       // aspd: 초당 공격 횟수 (장비력 = 공격력 x 공격속도. 둘을 반대로 같은 비율로 바꾸면 초당 피해는 그대로)
       reels: [
-        { id: 'reel_1', name: '나무 실패 릴', price: 0, aspd: 6, pull: 10, color: '#8b6a43', img: './assets/reels/reel_1.png' },
-        { id: 'reel_2', name: '민트 스피닝 릴', price: 210, aspd: 6.6, pull: 17, color: '#3c9e82', img: './assets/reels/reel_2.png' },
-        { id: 'reel_3', name: '산호 경량 릴', price: 1150, aspd: 7.2, pull: 27, color: '#48a8c7', img: './assets/reels/reel_3.png' },
-        { id: 'reel_4', name: '백사장 드랙 릴', price: 7500, aspd: 7.8, pull: 40, color: '#c9b58b', img: './assets/reels/reel_4.png' },
-        { id: 'reel_5', name: '코발트 원양 릴', price: 36000, aspd: 8.4, pull: 59, color: '#5b8fd9', img: './assets/reels/reel_5.png' },
-        { id: 'reel_6', name: '철갑 파워 릴', price: 135000, aspd: 9, pull: 84, color: '#c9443a', img: './assets/reels/reel_6.png' },
-        { id: 'reel_7', name: '흑요석 기어 릴', price: 350000, aspd: 9.6, pull: 120, color: '#e07a3f', img: './assets/reels/reel_7.png' },
-        { id: 'reel_8', name: '청동 유물 릴', price: 1000000, forge: 660000, aspd: 10.4, pull: 171, color: '#a88a54', img: './assets/reels/reel_8.png' },
-        { id: 'reel_9', name: '성운 마그네틱 릴', price: 2700000, forge: 1350000, aspd: 11.2, pull: 242, color: '#9c6ed1', img: './assets/reels/reel_9.png' },
-        { id: 'reel_10', name: '황금 신화 릴', price: 7200000, forge: 3450000, aspd: 12, pull: 339, color: '#e8cf9b', img: './assets/reels/reel_10.png' }
+        { id: 'reel_1', name: '나무 실패 릴', price: 0, aspd: 6, pull: 10, color: '#8b6a43', img: './img/reel/reel_1.png' },
+        { id: 'reel_2', name: '민트 스피닝 릴', price: 210, aspd: 6.6, pull: 17, color: '#3c9e82', img: './img/reel/reel_2.png' },
+        { id: 'reel_3', name: '산호 경량 릴', price: 1150, aspd: 7.2, pull: 27, color: '#48a8c7', img: './img/reel/reel_3.png' },
+        { id: 'reel_4', name: '백사장 드랙 릴', price: 7500, aspd: 7.8, pull: 40, color: '#c9b58b', img: './img/reel/reel_4.png' },
+        { id: 'reel_5', name: '코발트 원양 릴', price: 36000, aspd: 8.4, pull: 59, color: '#5b8fd9', img: './img/reel/reel_5.png' },
+        { id: 'reel_6', name: '철갑 파워 릴', price: 135000, aspd: 9, pull: 84, color: '#c9443a', img: './img/reel/reel_6.png' },
+        { id: 'reel_7', name: '흑요석 기어 릴', price: 350000, aspd: 9.6, pull: 120, color: '#e07a3f', img: './img/reel/reel_7.png' },
+        { id: 'reel_8', name: '청동 유물 릴', price: 1000000, forge: 660000, aspd: 10.4, pull: 171, color: '#a88a54', img: './img/reel/reel_8.png' },
+        { id: 'reel_9', name: '성운 마그네틱 릴', price: 2700000, forge: 1350000, aspd: 11.2, pull: 242, color: '#9c6ed1', img: './img/reel/reel_9.png' },
+        { id: 'reel_10', name: '황금 신화 릴', price: 7200000, forge: 3450000, aspd: 12, pull: 339, color: '#e8cf9b', img: './img/reel/reel_10.png' }
       ],
       // tension: 안정(초록) 구간에서 게이지가 움직이는 속도를 줄여 주는 비율(%), maxDist: 줄 길이(m)
       lines: [
-        { id: 'line_1', name: '나일론 1호줄', price: 0, tension: 0, color: '#e9e4d2', maxDist: 75, img: './assets/lines/line_1.png' },
-        { id: 'line_2', name: '모노필라멘트줄', price: 180, tension: 6, color: '#8fd3c0', maxDist: 95, img: './assets/lines/line_2.png' },
-        { id: 'line_3', name: '플로로카본줄', price: 1000, tension: 12, color: '#9fd8ff', maxDist: 120, img: './assets/lines/line_3.png' },
-        { id: 'line_4', name: '연안 합사줄', price: 6600, tension: 18, color: '#f0c98a', maxDist: 145, img: './assets/lines/line_4.png' },
-        { id: 'line_5', name: '코발트 PE줄', price: 32000, tension: 24, color: '#5b8fd9', maxDist: 175, img: './assets/lines/line_5.png' },
-        { id: 'line_6', name: '강철 와이어줄', price: 120000, tension: 30, color: '#aab4bd', maxDist: 215, img: './assets/lines/line_6.png' },
-        { id: 'line_7', name: '내열 흑요석줄', price: 300000, tension: 36, color: '#ff8a4c', maxDist: 260, img: './assets/lines/line_7.png' },
-        { id: 'line_8', name: '룬 각인 로프', price: 880000, forge: 590000, tension: 42, color: '#d2a24a', maxDist: 320, img: './assets/lines/line_8.png' },
-        { id: 'line_9', name: '성운 섬유줄', price: 2400000, forge: 1200000, tension: 48, color: '#b88cf0', maxDist: 390, img: './assets/lines/line_9.png' },
-        { id: 'line_10', name: '신화의 황금줄', price: 6500000, forge: 3100000, tension: 54, color: '#ffd75e', maxDist: 490, img: './assets/lines/line_10.png' }
+        { id: 'line_1', name: '나일론 1호줄', price: 0, tension: 0, color: '#e9e4d2', maxDist: 75, img: './img/line/line_1.png' },
+        { id: 'line_2', name: '모노필라멘트줄', price: 180, tension: 6, color: '#8fd3c0', maxDist: 95, img: './img/line/line_2.png' },
+        { id: 'line_3', name: '플로로카본줄', price: 1000, tension: 12, color: '#9fd8ff', maxDist: 120, img: './img/line/line_3.png' },
+        { id: 'line_4', name: '연안 합사줄', price: 6600, tension: 18, color: '#f0c98a', maxDist: 145, img: './img/line/line_4.png' },
+        { id: 'line_5', name: '코발트 PE줄', price: 32000, tension: 24, color: '#5b8fd9', maxDist: 175, img: './img/line/line_5.png' },
+        { id: 'line_6', name: '강철 와이어줄', price: 120000, tension: 30, color: '#aab4bd', maxDist: 215, img: './img/line/line_6.png' },
+        { id: 'line_7', name: '내열 흑요석줄', price: 300000, tension: 36, color: '#ff8a4c', maxDist: 260, img: './img/line/line_7.png' },
+        { id: 'line_8', name: '룬 각인 로프', price: 880000, forge: 590000, tension: 42, color: '#d2a24a', maxDist: 320, img: './img/line/line_8.png' },
+        { id: 'line_9', name: '성운 섬유줄', price: 2400000, forge: 1200000, tension: 48, color: '#b88cf0', maxDist: 390, img: './img/line/line_9.png' },
+        { id: 'line_10', name: '신화의 황금줄', price: 6500000, forge: 3100000, tension: 54, color: '#ffd75e', maxDist: 490, img: './img/line/line_10.png' }
       ],
       boats: [
-        { id: 'boat_1', name: '낡은 목조 조각배', price: 0, speed: 15, cargo: 8, tier: 1, img: './assets/boats/boat_1.png' },
-        { id: 'boat_2', name: '민트 강변 모터보트', price: 400, speed: 19, cargo: 12, tier: 2, img: './assets/boats/boat_2.png' },
-        { id: 'boat_3', name: '연안 목조 트롤선', price: 2500, speed: 24, cargo: 16, tier: 3, img: './assets/boats/boat_3.png' },
-        { id: 'boat_4', name: '산호초 스포츠 크루저', price: 13000, speed: 29, cargo: 22, tier: 4, img: './assets/boats/boat_4.png' },
-        { id: 'boat_5', name: '코발트 원양 트롤선', price: 60000, speed: 35, cargo: 30, tier: 5, img: './assets/boats/boat_5.png' },
-        { id: 'boat_6', name: '중장갑 심해 탐사선', price: 240000, speed: 42, cargo: 42, tier: 6, img: './assets/boats/boat_6.png' },
-        { id: 'boat_7', name: '고대 유물 탐사함', price: 650000, speed: 50, cargo: 56, tier: 7, img: './assets/boats/boat_7.png' },
-        { id: 'boat_8', name: '오로라 신화 함선', price: 2000000, speed: 60, cargo: 80, tier: 8, img: './assets/boats/boat_8.png' }
+        { id: 'boat_1', name: '낡은 목조 조각배', price: 0, speed: 15, cargo: 8, tier: 1, img: './img/boat/boat_1.png' },
+        { id: 'boat_2', name: '민트 강변 모터보트', price: 400, speed: 19, cargo: 12, tier: 2, img: './img/boat/boat_2.png' },
+        { id: 'boat_3', name: '연안 목조 트롤선', price: 2500, speed: 24, cargo: 16, tier: 3, img: './img/boat/boat_3.png' },
+        { id: 'boat_4', name: '산호초 스포츠 크루저', price: 13000, speed: 29, cargo: 22, tier: 4, img: './img/boat/boat_4.png' },
+        { id: 'boat_5', name: '코발트 원양 트롤선', price: 60000, speed: 35, cargo: 30, tier: 5, img: './img/boat/boat_5.png' },
+        { id: 'boat_6', name: '중장갑 심해 탐사선', price: 240000, speed: 42, cargo: 42, tier: 6, img: './img/boat/boat_6.png' },
+        { id: 'boat_7', name: '고대 유물 탐사함', price: 650000, speed: 50, cargo: 56, tier: 7, img: './img/boat/boat_7.png' },
+        { id: 'boat_8', name: '오로라 신화 함선', price: 2000000, speed: 60, cargo: 80, tier: 8, img: './img/boat/boat_8.png' }
       ],
       ...ACCESSORIES
     };
@@ -1484,7 +1471,7 @@
     // 끝까지 받은 그림만 돌려줌 (받는 도중에 그리면 빈 그림이 남음). 실패하면 3초 뒤 다시 받음
     function deckImg(n) {
       const old = deckImgs[n]; if (old && !(old.bad && performance.now() - old.bad > 3000)) return old.ok ? old.im : null;
-      const path = `./deck/deck_${n}.webp`, rec = deckImgs[n] = { im: new Image(), ok: false, bad: 0 };
+      const path = `./img/deck/deck_${n}.webp`, rec = deckImgs[n] = { im: new Image(), ok: false, bad: 0 };
       rec.im.onload = () => { rec.ok = true; }; rec.im.onerror = () => { rec.bad = performance.now(); };
       rec.im.src = assets.getCandidates(path)[0] || path; return null;
     }
@@ -1952,14 +1939,14 @@
     }
     const cupLeft = () => { const m = Math.max(0, Math.floor((cupInfo.ends - Date.now() - online.skew) / 60000)), d = Math.floor(m / 1440), h = Math.floor(m / 60) % 24; return d ? `${d}일 ${h}시간` : h ? `${h}시간 ${m % 60}분` : `${m}분`; };
     function renderCup() {
-      const say = (t) => `<div class="cupv one"><div class="card cupmsg"><img src="./icon/icon_cup.png" alt=""><p>${t}</p></div></div>`;
+      const say = (t) => `<div class="cupv one"><div class="card cupmsg"><img src="./img/icon/icon_cup.png" alt=""><p>${t}</p></div></div>`;
       if (state.level < CUP.lv) return say(`주간 낚시 대회는 레벨 ${CUP.lv}에 열립니다`);
       if (Date.now() - cupAt > 30000) cupLoad();
       const f = cupFish(); if (!f) return say({ off: '대회 서버를 준비하고 있습니다', fail: '대회 서버에 연결하지 못했습니다' }[cupOff] || '대회 정보를 불러오는 중...');
       const r = cupInfo, m = MAPS.find(x => x.id === f.map), [t, e] = CUP.gear[m.id], g = [['rods', `rod_${t}`], ['reels', `reel_${t}`], ['lines', `line_${t}`]].map(([c, id]) => SHOP_ITEMS[c].find(x => x.id === id));
       const can = (r.left > 0 || state.cheat) && !cupBusy, L = cupLast;
       const res = L ? `<div class="cupres ${L.win ? 'ok' : ''}">${L.win ? `<span>이번 도전</span><b>${fmtCm(L.cm)}</b>${rankBadge(sizeRank(L.f, L.cm))}<small>${L.try ? '연습이라 순위에는 오르지 않습니다' : L.wait ? '기록을 올리는 중...' : L.err ? '서버에 연결하지 못해 기록을 올리지 못했습니다' : r.me && r.me.cm <= L.cm + 0.01 ? `최고 기록! 지금 ${r.me.place.toLocaleString()}위` : '이번 주 최고 기록보다 작습니다'}</small>` : `<span>이번 도전</span><b>놓쳤습니다</b><small>${L.msg}</small>`}</div>` : '';
-      return `<div class="cupv"><div class="cupl"><div class="cuppic">${pic(`./assets/maps/map_${MAPS.indexOf(m) + 1}.png`)}<span class="cupend">마감까지 <b>${cupLeft()}</b></span><div class="cupfish">${fishPic(f.img, f.icon)}</div><div class="cupcap"><small>이번 주 대상 어종 · ${m.name}</small><h3>${f.name}</h3><p>${fmtCm(f.minCm)} ~ ${fmtCm(f.maxCm)}${getHabits(f).length ? ` · ${getHabits(f).map(k => HABITS[k]).join(', ')}` : ''}</p></div></div>
+      return `<div class="cupv"><div class="cupl"><div class="cuppic">${pic(`./img/map/map_${MAPS.indexOf(m) + 1}.png`)}<span class="cupend">마감까지 <b>${cupLeft()}</b></span><div class="cupfish">${fishPic(f.img, f.icon)}</div><div class="cupcap"><small>이번 주 대상 어종 · ${m.name}</small><h3>${f.name}</h3><p>${fmtCm(f.minCm)} ~ ${fmtCm(f.maxCm)}${getHabits(f).length ? ` · ${getHabits(f).map(k => HABITS[k]).join(', ')}` : ''}</p></div></div>
           <div class="card cupgear"><div><b>모두 같은 장비로 겨룹니다</b><small>장비, 강화, 악세서리, 선장 포인트에 상관없이 빌려주는 장비를 씁니다. 가장 큰 한 마리가 기록입니다</small></div>${g.map(x => `<span>${pic(x.img, '')}<i>${t}단계${e ? ` +${e}` : ''}</i></span>`).join('')}</div>
           <button class="btn gold wide cupgo" ${can ? 'onclick="window._cupGo()"' : 'disabled'}>${state.cheat ? '연습하기<small>개발자 기능을 쓴 기록은 순위에 오르지 않습니다</small>' : cupBusy ? '준비하는 중...' : r.left > 0 ? `도전하기<small>오늘 ${r.left}번 남음</small>` : '오늘 도전을 모두 했습니다<small>새벽 5시에 다시 3번</small>'}</button></div>
         <div class="cupr">${res}<div class="card cuprank"><div class="msec">이번 주 순위<small>기록 ${r.total.toLocaleString()}명</small></div><ol class="ranks scroll">${rankRows(f, r, 10)}</ol></div>
@@ -2053,7 +2040,8 @@
       PENS.forEach((p, i) => { const d = Math.hypot(p.x - boat.x, p.z - boat.z), ahead = ((p.x - boat.x) * Math.sin(boat.angle) - (p.z - boat.z) * Math.cos(boat.angle)) / d, k = d - ahead * 7; if (k < best) { best = k; near = i; } });
       const s = near >= 0 ? penInfo(near) : null; if (near !== farmNear) { farmNear = near; drawFarmTags(); }
       farmScene.mark(near, !s ? 0 : s.lock ? 0x9fb0bb : s.done || s.hungry ? 0xffd447 : 0x6de0b3);
-      document.getElementById('sail-act-label').textContent = !s ? '물속 보기' : s.lock ? '가두리 열기' : !s.f ? '물고기 넣기' : s.done ? '거두기' : '먹이 주기';
+      const [act, icon] = !s ? ['물속 보기', 'farm'] : s.lock ? ['가두리 열기', 'lock'] : !s.f ? ['물고기 넣기', 'put'] : s.done ? ['거두기', 'net'] : ['먹이 주기', 'feed'], el = document.getElementById('farm-act-icon');
+      document.getElementById('sail-act-label').textContent = document.getElementById('farm-act-key').textContent = act; if (el.dataset.k !== icon) { el.dataset.k = icon; el.src = `./img/icon/icon_${icon}.png`; }
       if (performance.now() - farmSec > 1000) { farmSec = performance.now(); farmTickSec(); }
     }
     function farmTickSec() { farmStep(); state.farm.pens.forEach((p, i) => { if (p) { const s = penInfo(i); farmScene.setGrow(i, p.r, s.done, s.hungry); } }); if (farmOn) drawFarmTags(); farmHud(); if (isOpen('farm-view')) renderFarm(); }
@@ -2066,7 +2054,7 @@
       const hungry = state.farm.pens.filter((p, i) => p && penInfo(i).hungry).length, done = state.farm.pens.filter((p, i) => p && penInfo(i).done).length, tag = document.getElementById('sail-depth-tag');
       document.getElementById('sail-sea-name').textContent = '내 양식장'; document.getElementById('sail-zone-dot').style.background = FARM_MAP.dot; tag.textContent = `가두리 ${used} / ${state.farm.open}`; tag.style.color = '#8ff0c4';
       document.querySelector('#sail-quest b').textContent = done ? '다 자란 물고기' : hungry ? '먹이가 필요한 가두리' : '물결 구슬'; document.querySelector('#sail-quest span').textContent = done ? `${done}칸` : hungry ? `${hungry}칸` : `${state.farm.beads}개`;
-      document.getElementById('minimap-status').textContent = '내 양식장'; document.getElementById('sail-bait-icon').innerHTML = '<img src="./icon/icon_feed.png" alt="">'; document.getElementById('sail-bait-count').textContent = `×${hungry}`; document.getElementById('sail-bait-pill').textContent = '모두 주기';
+      document.getElementById('minimap-status').textContent = '내 양식장'; document.getElementById('sail-bait-icon').innerHTML = '<img src="./img/icon/icon_feedall.png" alt="">'; document.getElementById('sail-bait-count').textContent = `×${hungry}`; document.getElementById('sail-bait-pill').textContent = '모두 주기';
     }
     // 가까운 가두리에서 할 일
     function farmAct() {
@@ -2120,7 +2108,7 @@
       if (i < 0) { showToast('빈 가두리가 필요합니다.', 'crimson'); return; }
       state.farm.beads -= FARM.fry.bead; state.farm.pens[i] = { id: b.id, r: 0, food: 0, k: 1, at: farmNow() }; feedPen(state.farm.pens[i]); farmPen = i; farmMode = 'pen'; audio.playSplash(); saveState(); farmSwap(i); renderFarm(); updateHUD();
     };
-    const beadIc = '<img class="bead" src="./icon/icon_bead.png" alt="물결 구슬">';
+    const beadIc = '<img class="bead" src="./img/icon/icon_bead.png" alt="물결 구슬">';
     function farmSide(s) {
       if (farmMode === 'shop') {
         const rows = FARM.shop.map((it, k) => { const b = BAITS.find(x => x.id === it.bait), left = it.week ? it.week - farmBought(k) : 1; return `<div class="fx-row"><span class="pic">${pic(b.img)}</span><div><b>${b.name} ${it.n}개</b><small>${it.week ? `이번 주 ${left}번 남음` : '횟수 제한 없음'}</small></div><button class="btn" onclick="window._farmBuy(${k})" ${state.farm.beads < it.bead || left < 1 ? 'disabled' : ''}>${beadIc}${it.bead}</button></div>`; }).join('');
@@ -2184,7 +2172,7 @@
     }
     function returnToDock() {
       const fee = getTowFee();
-      if (farmOn) { closeFarm(); farmOn = false; document.getElementById('sail-hud').classList.remove('farm'); buildMapEnvironment(state.currentMapId); }
+      if (farmOn) { closeFarm(); farmOn = false; document.getElementById('farm-tags').replaceChildren(); tagEls = []; document.getElementById('sail-hud').classList.remove('farm'); buildMapEnvironment(state.currentMapId); }
       if (fee > 0) { state.gold -= fee; saveState(); showToast(`예인선으로 귀항했습니다. 예인비 -${fee.toLocaleString()} G (얕은 구역에서는 무료)`, 'brass'); }
       enterDock();
     }
@@ -2196,7 +2184,7 @@
     }
 
     // 전투 중에 처음 뜨는 틀이 늦게 나타나지 않도록 출항할 때 미리 받아 둠
-    let battleArt = null; const preloadBattle = () => { battleArt ||= ['ui_skill_dash_left', 'ui_skill_dash_right', 'ui_skill_dive', 'ui_skill_boss', 'ui_warning'].map(n => Object.assign(new Image(), { src: `./ui/${n}.png` })); };
+    let battleArt = null; const preloadBattle = () => { battleArt ||= ['ui_skill_dash_left', 'ui_skill_dash_right', 'ui_skill_dive', 'ui_skill_boss', 'ui_warning'].map(n => Object.assign(new Image(), { src: `./img/ui/${n}.png` })); };
     function setSail() {
       preloadBattle();
       audio.init();
@@ -2221,7 +2209,7 @@
     // 7. 360° JOYSTICK, FOLDER MENU & DEV MODE
     // =========================================================================
     // 항해 조작: turn 회전 속도(라디안/초), reverse 후진 속도 비율, follow 카메라가 방향을 따라가는 빠르기
-    const SAIL = { turn: 1.5, reverse: 0.35, follow: 3.2 };
+    const SAIL = { turn: 1.5, reverse: 0.35, follow: 3.2, farm: 24 }; // farm: 양식장에서의 속도 (모든 배가 같음)
     const joystick = { active: false, dx: 0, dy: 0, mag: 0 };
     const joyBase = document.getElementById('joystick-base');
     const joyKnob = document.getElementById('joystick-knob');
@@ -3462,7 +3450,7 @@
       document.getElementById('catch-kai-tag').classList.toggle('hidden', cap.xpMult <= 1);
       const xb = document.getElementById('catch-beta-tag'); xb.classList.toggle('hidden', xpBoost() <= 1); xb.textContent = `베타 ${xpBoost()}배`;
       document.getElementById('catch-modal').style.setProperty('--g', gi.color);
-      document.getElementById('catch-bg').innerHTML = pic(`./assets/maps/map_${MAPS.findIndex(x => x.id === f.map) + 1}.png`);
+      document.getElementById('catch-bg').innerHTML = pic(`./img/map/map_${MAPS.findIndex(x => x.id === f.map) + 1}.png`);
       const cm_ = document.getElementById('catch-modal');
       cm_.dataset.boss = f.grade === '보스' ? (f.img.match(/fish_(\d+)_/) || [])[1] || '' : '';
       cm_.classList.toggle('boss', !!cm_.dataset.boss);
@@ -3986,7 +3974,7 @@
     const gem = (c) => `<svg class="gem" viewBox="0 0 20 22" style="--c:${c}"><path d="M10 1c5 3 9 7 8 13-1 5-5 7-8 7s-7-2-8-7C1 8 5 4 10 1z"/><path d="M10 3.500c3 2.500 5.500 5.500 5 10-2 1-4-3-5-10z"/></svg>`;
     // 비늘과 조각은 그림으로, 그 밖의 재료는 색 비늘 모양으로
     const MAT_PIC = { ...Object.fromEntries(Object.entries(SCALE).map(([k, [n]]) => [n, `scale_${k}`])), ...Object.fromEntries(Object.entries(SETS).map(([k, x]) => [`${x.name} 조각`, `shard_${k}`])) };
-    const matIcon = (name, c) => MAT_PIC[name] ? `<img class="gem" src="./icon/mat_${MAT_PIC[name]}.png" alt="">` : gem(c);
+    const matIcon = (name, c) => MAT_PIC[name] ? `<img class="gem" src="./img/icon/mat_${MAT_PIC[name]}.png" alt="">` : gem(c);
     const coinTag = (n, pearl) => `<span class="rw"><span class="coin ${pearl ? 'pearl' : ''}"></span>${n.toLocaleString()}</span>`;
     const baitTag = ([id, n]) => { const b = BAITS.find(x => x.id === id); return `<span class="rw">${pic(b.img, b.icon)}${n}개</span>`; };
     function pushNote(n) { notes.push(n); nextNote(); }
@@ -4005,9 +3993,9 @@
     window._closeNote = closeNote;
     const lines = (t) => t.split('\n').map(x => x ? `<p>${x}</p>` : '<br>').join('');
     function noteHtml(n) {
-      if (n.kind === 'page') { const p = PAGES[n.page]; return `<div class="book jnote"><div class="jl"><div class="jpic">${pic(`./assets/maps/map_${MAPS.findIndex(m => m.id === p.map) + 1}.png`)}</div>${p.scene ? `<p>${p.scene}</p>` : `<p>${MAPS.find(m => m.id === p.map).name}에서 찾은 종이. 가장자리가 젖어 있습니다.</p>`}</div><div class="jr"><h3>${p.t}</h3><div class="jt">${lines(p.text)}</div><button class="btn gold" onclick="window._closeNote()">${notes[1]?.kind === 'page' ? '다음 장' : '덮기'}</button></div></div>`; }
+      if (n.kind === 'page') { const p = PAGES[n.page]; return `<div class="book jnote"><div class="jl"><div class="jpic">${pic(`./img/map/map_${MAPS.findIndex(m => m.id === p.map) + 1}.png`)}</div>${p.scene ? `<p>${p.scene}</p>` : `<p>${MAPS.find(m => m.id === p.map).name}에서 찾은 종이. 가장자리가 젖어 있습니다.</p>`}</div><div class="jr"><h3>${p.t}</h3><div class="jt">${lines(p.text)}</div><button class="btn gold" onclick="window._closeNote()">${notes[1]?.kind === 'page' ? '다음 장' : '덮기'}</button></div></div>`; }
       if (n.kind === 'ask') return `<div class="box panel nbox"><h3>${n.title}</h3><p>${n.text}</p><div class="g2"><button class="btn" onclick="window._closeNote()">취소</button><button class="btn gold" onclick="window._closeNote(1)">계속하기</button></div></div>`;
-      if (n.kind === 'level') { const u = MAPS.find(m => m.id === n.unl), k = state.level - n.from; return `<div class="box panel nbox lvbox"><div class="lvn"><small>레벨 업</small><b>${state.level}</b></div>${u ? `<div class="lvmap">${pic(`./assets/maps/map_${MAPS.indexOf(u) + 1}.png`)}<span>새 해역<b>${u.name}</b></span></div>` : ''}
+      if (n.kind === 'level') { const u = MAPS.find(m => m.id === n.unl), k = state.level - n.from; return `<div class="box panel nbox lvbox"><div class="lvn"><small>레벨 업</small><b>${state.level}</b></div>${u ? `<div class="lvmap">${pic(`./img/map/map_${MAPS.indexOf(u) + 1}.png`)}<span>새 해역<b>${u.name}</b></span></div>` : ''}
         <div class="rws">${coinTag(n.gold)}${n.pearls ? coinTag(n.pearls, 1) : ''}<span class="rw">선장 포인트 +${k}</span></div><button class="btn gold wide" onclick="window._closeNote()">받기</button></div>`; }
       return `<div class="box panel nbox"><h3>${n.title}</h3><ul>${n.got.map(x => `<li>${x}</li>`).join('')}</ul>${n.text ? `<p>${n.text}</p>` : ''}<button class="btn gold wide" onclick="window._closeNote()">확인</button></div>`;
     }
@@ -4028,11 +4016,11 @@
         const ch = MAPS.map((m, i) => { const L = STORY.filter(x => x.map === m.id); return `<div class="qch ${s?.map === m.id ? 'now' : ''}"><small>${i + 1}장</small><b class="ellip">${m.name}</b><span>${L.map(x => { const k = STORY.indexOf(x); return `<i class="${k < state.story ? 'on' : k === state.story ? 'cur' : ''}"></i>`; }).join('')}</span></div>`; }).join('');
         if (s) {
           const [a, b] = goalNow(s.goal), ok = a >= b, i = MAPS.findIndex(m => m.id === s.map);
-          body = `<div class="qstory"><div class="qpic">${pic(`./assets/maps/map_${i + 1}.png`)}<div class="qcap"><small>${STORY_NAME} · ${i + 1}장</small><h3>${s.t}</h3><div class="qsay"><b>${s.who}</b><p>${s.say}</p></div></div></div>
+          body = `<div class="qstory"><div class="qpic">${pic(`./img/map/map_${i + 1}.png`)}<div class="qcap"><small>${STORY_NAME} · ${i + 1}장</small><h3>${s.t}</h3><div class="qsay"><b>${s.who}</b><p>${s.say}</p></div></div></div>
             <div class="qside"><div class="card"><div class="msec">목표</div><p class="qgoal">${goalText(s)}</p><div class="gauge ${ok ? 'ok' : ''}"><i style="width:${100 * a / b}%"></i></div><p class="qnum">${a.toLocaleString()} / ${b.toLocaleString()}</p></div>
               <div class="card"><div class="msec">보상</div><div class="rws">${coinTag(s.g)}${s.p ? coinTag(s.p, 1) : ''}${s.b ? baitTag(s.b) : ''}${s.page ? '<span class="rw">일지 한 장</span>' : ''}</div></div>
               <button class="btn ${ok ? 'gold' : ''} wide" ${ok ? 'onclick="window._storyClaim()"' : 'disabled'}>${ok ? '보상 받기' : '진행 중'}</button><div class="card qchs">${ch}</div></div></div>`;
-        } else body = `<div class="qstory"><div class="qpic">${pic('./assets/maps/map_7.png')}<div class="qcap"><small>${STORY_NAME}</small><h3>다음 등대를 기다리며</h3><div class="qsay"><p>${STORY_END}</p></div></div></div><div class="qside"><div class="card qchs">${ch}</div></div></div>`;
+        } else body = `<div class="qstory"><div class="qpic">${pic('./img/map/map_7.png')}<div class="qcap"><small>${STORY_NAME}</small><h3>다음 등대를 기다리며</h3><div class="qsay"><p>${STORY_END}</p></div></div></div><div class="qside"><div class="card qchs">${ch}</div></div></div>`;
       } else if (questTab === 'day') {
         const row = (r, def, k, i, rw) => { const d = def[r[0]]; if (!d) return ''; const ok = r[1] >= d.n; return `<div class="qrow card ${r[2] ? 'got' : ok ? 'ok' : ''}"><div><b>${d.t}</b><div class="gauge ${ok ? 'ok' : ''}"><i style="width:${100 * r[1] / d.n}%"></i></div></div><span class="qc">${r[1]} / ${d.n}</span><div class="rws">${rw(d)}</div><button class="btn ${ok && !r[2] ? 'gold' : ''}" ${ok && !r[2] ? `onclick="window._questClaim('${k}',${i})"` : 'disabled'}>${r[2] ? '완료' : ok ? '받기' : '진행 중'}</button></div>`; };
         const all = (L, got, k, rw) => { const n = L.filter(r => r[2]).length, ok = n === L.length && L.length; return `<div class="qrow card all ${got ? 'got' : ''}"><div><b>${k === 'daily' ? '일일' : '주간'} 퀘스트 모두 완료</b></div><span class="qc">${n} / ${L.length}</span><div class="rws">${rw}</div><button class="btn ${ok && !got ? 'gold' : ''}" ${ok && !got ? `onclick="window._questAll('${k}')"` : 'disabled'}>${got ? '완료' : ok ? '받기' : '진행 중'}</button></div>`; };
@@ -4258,7 +4246,7 @@
       const cur = getCurMap(), m = MAPS.find(x => x.id === mapSel) || cur, idx = MAPS.indexOf(m), atDock = gameState === 'DOCK', unl = mapOpen(m), max = roughMax(m.id), lv = roughLv(m.id), need = mapNeed(m), pow = getGearPower(), pull = getEquipped('reels').pull;
       const P = MAPS.map(x => CHART[x.id]), last = MAPS.findLastIndex(mapOpen);
       const leg = (i) => { const [x0, y0] = P[i], [x1, y1] = P[i + 1], b = i % 2 ? -5 : 6; return `<path class="${i < last ? 'on' : ''}" d="M${x0} ${y0 * 0.827} Q${(x0 + x1) / 2 + b} ${((y0 + y1) / 2 + b) * 0.827} ${x1} ${y1 * 0.827}"/>`; };
-      const marks = MAPS.map((x, i) => { const [l, t, w] = CHART[x.id], o = mapOpen(x); return `<button class="lm ${x.id === m.id ? 'sel' : ''} ${o ? '' : 'lock'} ${x.id === cur.id ? 'cur' : ''} ${isToday(x.id) ? 'today' : ''}" style="left:${l}%;top:${t}%;width:${w}%" onclick="window._mapSel('${x.id}')"><img src="./bg/bg_${i + 1}b.png" alt=""><span class="lmn"><b>${o ? i + 1 : ic('lock')}</b>${x.name}</span></button>`; }).join('');
+      const marks = MAPS.map((x, i) => { const [l, t, w] = CHART[x.id], o = mapOpen(x); return `<button class="lm ${x.id === m.id ? 'sel' : ''} ${o ? '' : 'lock'} ${x.id === cur.id ? 'cur' : ''} ${isToday(x.id) ? 'today' : ''}" style="left:${l}%;top:${t}%;width:${w}%" onclick="window._mapSel('${x.id}')"><img src="./img/bg/bg_${i + 1}b.png" alt=""><span class="lmn"><b>${o ? i + 1 : ic('lock')}</b>${x.name}</span></button>`; }).join('');
       const boss = bossOf(m.id), got = FISH_DB.filter(f => f.map === m.id && state.dex[f.id]).length, bd = state.dex[boss.id];
       const g = (a, b) => `<div class="gauge ${a >= b ? 'ok' : 'low'}"><i style="width:${Math.min(100, 100 * a / b)}%"></i></div>`;
       const R = ROUGH[lv];
@@ -4273,7 +4261,7 @@
     }
 
     // ---------- 상점: 진열대와 크게 보기 ----------
-    const SHOP_CATS = { rods: ['낚싯대', './assets/rods/rod_5.png'], reels: ['릴', './assets/reels/reel_5.png'], lines: ['낚싯줄', './assets/lines/line_5.png'], boats: ['배', './assets/boats/boat_2.png'], baits: ['미끼', './assets/baits/bait_2.png'], acc: ['악세서리', './acc/necklace_3.png'], captain: ['선장', './assets/characters/char_sera.png'] };
+    const SHOP_CATS = { rods: ['낚싯대', './img/rod/rod_5.png'], reels: ['릴', './img/reel/reel_5.png'], lines: ['낚싯줄', './img/line/line_5.png'], boats: ['배', './img/boat/boat_2.png'], baits: ['미끼', './img/bait/bait_2.png'], acc: ['악세서리', './img/acc/necklace_3.png'], captain: ['선장', './img/char/char_sera.png'] };
     const shopSel = {};
     const goodsOf = (c) => c === 'acc' ? ACC_CATS.flatMap(k => SHOP_ITEMS[k].map(it => [k, it])) : c === 'baits' ? baitList().map(b => ['baits', b]) : c === 'captain' ? CAPTAINS.map(x => ['captain', x]) : SHOP_ITEMS[c].map(it => [c, it]);
     function pickedGood(c) {   // 고른 것이 없으면 다음에 살 물건부터 보여 줌
@@ -4356,7 +4344,7 @@
       return `${notice}<div class="cargo"><div class="hold"><div class="chead"><h3>어창</h3><span>${n} / ${maxC}칸</span><div class="bar"><div style="width:${Math.min(100, 100 * n / maxC)}%"></div></div></div>
           <div class="fgrid scroll">${fish || `<div class="empty">어창이 비어 있습니다.<br><small>바다에 나가 물고기를 잡아 오세요.</small></div>`}</div></div>
         <div class="cside"><div class="card total"><small>전부 일반 판매하면</small><div class="price"><span class="coin"></span><b>${sum.toLocaleString()}</b></div><button onclick="window._sellAll()" ${!atDock || !n ? 'disabled' : ''} class="btn gold wide">전체 판매</button></div>
-          <div class="card bistro"><div class="chead"><img src="./icon/icon_cook.png" alt=""><h3>${rest.name}</h3><span class="${full ? 'no' : ''}">${state.cookingJobs.length} / ${rest.slots}칸</span></div><div class="pans scroll">${pans}</div>
+          <div class="card bistro"><div class="chead"><img src="./img/icon/icon_cook.png" alt=""><h3>${rest.name}</h3><span class="${full ? 'no' : ''}">${state.cookingJobs.length} / ${rest.slots}칸</span></div><div class="pans scroll">${pans}</div>
             ${ready > 1 ? `<button onclick="window._collectAll()" ${dis} class="btn gold wide">모두 수령 (${ready})</button>` : ''}
             ${next ? `<div class="up"><p class="desc">확장하면 조리 칸 ${next.slots}개, 조리 시간 ${Math.round((1 - next.timeMult) * 100)}% 단축</p><button onclick="window._upBistro()" ${canUp ? '' : 'disabled'} class="btn"><span class="coin"></span>${next.cost.toLocaleString()} 확장</button></div>` : '<p class="desc" style="text-align:center">더 확장할 곳이 없는 최고의 식당입니다</p>'}</div></div></div>`;
     }
@@ -4878,7 +4866,8 @@
           steer = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
           gas = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
         }
-        const maxSpd = getEquipped('boats').speed;
+        const maxSpd = farmOn ? SAIL.farm : getEquipped('boats').speed;
+        if (boat.speed < (gas < -0.08 ? 1 : -0.5)) steer = -steer; // 뒤로 갈 때: A를 누르면 왼쪽 뒤, D를 누르면 오른쪽 뒤
         boat.turnVel += (steer * SAIL.turn - boat.turnVel) * Math.min(1, dt * 5);
         boat.angle += boat.turnVel * dt;
         if (gas > 0.08) boat.speed += (maxSpd * gas - boat.speed) * Math.min(1, dt * 3);
@@ -5232,8 +5221,7 @@
       forgeRodPngs[rodId] = null;
       const rod = SHOP_ITEMS[gearCat(rodId)]?.find(x => x.id === rodId);
       if (!rod) return;
-      const base = rod.img.split('/').pop();
-      const cands = [rod.img, `./assets/rods/${base}`, `./rods/${base}`, `./assets/${base}`, `./${base}`];
+      const cands = [rod.img];
       probeFirstImageMeta(cands).then(meta => {
         if (meta && meta.img) {
           const trimmed = trimTransparentToCanvas(meta);
@@ -6034,7 +6022,7 @@
       setTimeout(open, 25000);
     }
     // 메뉴를 처음 열 때 그림이 늦게 뜨지 않도록 미리 받아 둠
-    function warmUi() { setTimeout(loadLater, 400); setTimeout(() => lobby.prepPortrait(), 300); ['wall.jpg', 'shelf.webp', 'slot.webp', 'tag.webp', 'ice.jpg', 'book.webp', 'chart.jpg'].forEach((n, i) => setTimeout(() => { new Image().src = `./ui/ui_${n}`; }, 600 + i * 250)); }
+    function warmUi() { setTimeout(loadLater, 400); setTimeout(() => lobby.prepPortrait(), 300); ['wall.jpg', 'shelf.webp', 'slot.webp', 'tag.webp', 'ice.jpg', 'book.webp', 'chart.jpg'].forEach((n, i) => setTimeout(() => { new Image().src = `./img/ui/ui_${n}`; }, 600 + i * 250)); }
 
     window.onload = async () => {
       watchBoot();
