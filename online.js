@@ -51,8 +51,10 @@ export function createOnline({ getNick }) {
     const c = cache.get(k); if (c && Date.now() - c.at < CACHE_MS) return c.v;
     const v = await load(); cache.set(k, { v, at: Date.now() }); return v;
   }
-  return {
-    enabled,
+  // 서버 시계와 이 기기 시계의 차이(밀리초). 양식장이 자란 시간을 잴 때 씀 (supabase/save.sql의 game_now)
+  const api = {
+    enabled, skew: 0, synced: false,
+    async clock() { if (!enabled) return; const t0 = Date.now(), r = await rpc('game_now', {}); if (r > 1e12) { api.skew = Math.round(r - (t0 + Date.now()) / 2); api.synced = true; } },
     // 결과: { now 이번 크기의 순위, total 기록한 유저 수, me { place, cm }, top [{ place, nick, cm, me }] }
     async submit(rec) {
       if (!enabled) return null;
@@ -61,7 +63,13 @@ export function createOnline({ getNick }) {
       try { const r = await send(rec); if (r.error) { if (r.error === 'slow') later(rec); return r; } setTimeout(flush, GAP); return r; }
       catch (e) { later(rec); throw e; }
     },
+    // 순위표에 함께 보일 칭호
+    setTitle: id => enabled ? rpc('title_set', { p_uid: uid, p_title: id || '' }).then(r => { cache.clear(); return r; }) : Promise.resolve(),
     top: fish => cached('top_' + fish, () => rpc('rank_top', { p_uid: uid, p_fish: fish })),
+    // 주간 낚시 대회 (supabase/contest.sql)
+    cupInfo: () => rpc('cup_info', { p_uid: uid }),
+    cupStart: title => rpc('cup_start', { p_uid: uid, p_nick: getNick(), p_title: title || '' }),
+    cupFinish: (id, win) => rpc('cup_finish', { p_uid: uid, p_id: id, p_win: !!win }),
     // 쿠폰: ok는 테스터 쿠폰의 주의 사항에 동의했는지
     coupon: (code, ok) => rpc('coupon_redeem', { p_uid: uid, p_code: code, p_ok: !!ok }),
     // 서버 저장 (supabase/save.sql)
@@ -74,4 +82,5 @@ export function createOnline({ getNick }) {
     champions: () => cached('champ', () => rpc('rank_champions', { p_uid: uid })),
     flush
   };
+  return api;
 }

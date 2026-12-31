@@ -7,6 +7,7 @@ create table if not exists public.rank_fish (id text primary key, name text not 
 -- 유저: uid는 브라우저마다 만들어지는 비밀 번호 같은 값이라 밖으로 내보내지 않음
 create table if not exists public.rank_players (uid uuid primary key, nick text not null, last_at timestamptz not null default now(), day date not null default current_date, day_count int not null default 0);
 -- 기록: 유저마다 어종별 최대 크기 하나만 보관
+alter table public.rank_players add column if not exists title text not null default ''; -- 달고 있는 칭호 (게임의 TITLES id)
 create table if not exists public.rank_records (
   fish text not null references public.rank_fish(id), uid uuid not null references public.rank_players(uid) on delete cascade,
   cm numeric(9,1) not null, rough smallint not null default 0, at timestamptz not null default clock_timestamp(), primary key (fish, uid));
@@ -26,17 +27,17 @@ language sql stable security definer set search_path = '' as $$
   select json_build_object(
     'total', (select count(*) from public.rank_records r where r.fish = p_fish),
     'me', (select json_build_object('cm', m.cm, 'place', 1 + (select count(*) from public.rank_records r where r.fish = p_fish and (r.cm > m.cm or (r.cm = m.cm and r.at < m.at)))) from mine m),
-    'top', coalesce((select json_agg(json_build_object('place', t.n, 'nick', t.nick, 'cm', t.cm, 'me', t.uid = p_uid) order by t.n) from (
-      select row_number() over (order by r.cm desc, r.at) as n, p.nick, r.cm, r.uid
+    'top', coalesce((select json_agg(json_build_object('place', t.n, 'nick', t.nick, 'title', t.title, 'cm', t.cm, 'me', t.uid = p_uid) order by t.n) from (
+      select row_number() over (order by r.cm desc, r.at) as n, p.nick, p.title, r.cm, r.uid
       from public.rank_records r join public.rank_players p on p.uid = r.uid where r.fish = p_fish order by r.cm desc, r.at limit 10) t), '[]'::json));
 $$;
 
 -- 모든 어종의 1위와 내 순위
 create or replace function public.rank_champions(p_uid uuid) returns json
 language sql stable security definer set search_path = '' as $$
-  select coalesce(json_agg(json_build_object('fish', f.id, 'nick', c.nick, 'cm', c.cm, 'champ', c.uid = p_uid, 'total', c.total, 'place', m.place)), '[]'::json)
+  select coalesce(json_agg(json_build_object('fish', f.id, 'nick', c.nick, 'title', c.title, 'cm', c.cm, 'champ', c.uid = p_uid, 'total', c.total, 'place', m.place)), '[]'::json)
   from public.rank_fish f
-  join lateral (select p.nick, r.cm, r.uid, (select count(*) from public.rank_records x where x.fish = f.id) as total
+  join lateral (select p.nick, p.title, r.cm, r.uid, (select count(*) from public.rank_records x where x.fish = f.id) as total
     from public.rank_records r join public.rank_players p on p.uid = r.uid where r.fish = f.id order by r.cm desc, r.at limit 1) c on true
   left join lateral (select 1 + (select count(*) from public.rank_records x where x.fish = f.id and (x.cm > r.cm or (x.cm = r.cm and x.at < r.at))) as place
     from public.rank_records r where r.fish = f.id and r.uid = p_uid) m on true;
@@ -70,6 +71,14 @@ begin
     on conflict (fish, uid) do update set cm = excluded.cm, rough = excluded.rough, at = clock_timestamp() where r.cm < excluded.cm;
   return (public.rank_top(p_uid, p_fish)::jsonb || jsonb_build_object('now', v_now))::json;
 end $$;
+
+-- 칭호 바꾸기. 기록을 한 번이라도 올린 유저만 순위표에 보이므로 없는 유저는 넘어감
+create or replace function public.title_set(p_uid uuid, p_title text) returns json language plpgsql volatile security definer set search_path = '' as $$
+begin
+  update public.rank_players set title = case when p_title ~ '^[a-z0-9]{0,12}$' then p_title else '' end where uid = p_uid; return json_build_object('ok', found);
+end $$;
+revoke execute on function public.title_set(uuid, text) from public;
+grant execute on function public.title_set(uuid, text) to anon, authenticated;
 
 revoke execute on function public.rank_top(uuid, text), public.rank_champions(uuid), public.rank_submit(uuid, text, text, numeric, int) from public;
 grant execute on function public.rank_top(uuid, text), public.rank_champions(uuid), public.rank_submit(uuid, text, text, numeric, int) to anon, authenticated;

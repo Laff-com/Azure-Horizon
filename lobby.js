@@ -14,15 +14,19 @@ const PIER = {
 };
 
 // 2D 선장: char 폴더의 char_이름_full.webp(전신)와 _blink.webp(눈 감은 조각). 그림이 없으면 3D 모델을 씀
-// w·h: 그림 크기, tall: 키, foot: 두 발 가운데의 x, feet: 발마다 [바닥에 닿는 x, y, 폭], eye: 눈 조각의 자리, still: 흔들리지 않는 [얼굴 x, 다리 x], wear: 장신구 조각(acc/이름_종류_번호.webp)의 왼쪽 위
+// w·h: 그림 크기, tall: 키, foot: 두 발 가운데의 x, feet: 발마다 [바닥에 닿는 x, y, 폭], eye: 눈 조각의 자리, still: 흔들리지 않는 [얼굴 x, 다리 x], wear: 장신구 조각(acc/이름_종류_번호.webp)의 왼쪽 위 (종류마다)
 // 항해 화면의 뒷모습: char_이름_back.webp. 3D 모델(char_이름.glb)을 불러오지 못했을 때만 씀. 값의 뜻은 CAP2D와 같음
 const BACK2D = {
   char_sera: { w: 336, h: 724, tall: 3.45, foot: 143, feet: [[84, 711, 40], [203, 711, 40]], still: [146, 143] },
-  char_kai: { w: 326, h: 724, tall: 3.60, foot: 133, feet: [[66, 711, 40], [187, 711, 40]], still: [124, 133] }
+  char_kai: { w: 474, h: 724, tall: 3.60, foot: 236, feet: [[164, 723, 40], [308, 723, 40]], still: [236, 236] },
+  char_rose: { w: 440, h: 724, tall: 3.45, foot: 219, feet: [[173, 722, 36], [265, 723, 36]], still: [219, 219] },
+  char_ren: { w: 477, h: 724, tall: 3.62, foot: 238, feet: [[163, 722, 40], [313, 722, 40]], still: [238, 238] }
 };
 const CAP2D = {
-  char_sera: { w: 884, h: 1800, tall: 3.04, foot: 452, feet: [[345, 1751, 150], [555, 1788, 170]], eye: [393, 131, 523, 205], still: [505, 470], wear: { earring_1: [517, 168], earring_2: [517, 168], earring_3: [517, 168], necklace_1: [457, 240], necklace_2: [457, 240], necklace_3: [457, 240], bracelet_1: [698, 728], bracelet_2: [698, 728], bracelet_3: [698, 728] } },
-  char_kai: { w: 670, h: 1800, tall: 3.20, foot: 385, feet: [[240, 1788, 140], [510, 1737, 180]], eye: [342, 142, 465, 175], still: [400, 385], wear: { earring_1: [302, 181], earring_2: [302, 181], earring_3: [302, 181], necklace_1: [327, 250], necklace_2: [327, 250], necklace_3: [327, 250], bracelet_1: [166, 750], bracelet_2: [166, 750], bracelet_3: [166, 750] } }
+  char_sera: { w: 783, h: 1503, tall: 3.04, foot: 400, feet: [[300, 1470, 110], [478, 1497, 140]], eye: [320, 117, 433, 181], still: [388, 395], wear: { earring: [420, 154], necklace: [384, 248], bracelet: [616, 658] } },
+  char_kai: { w: 556, h: 1503, tall: 3.20, foot: 262, feet: [[108, 1495, 100], [380, 1480, 130]], eye: [223, 114, 336, 160], still: [280, 262], wear: { earring: [299, 148], necklace: [243, 216], bracelet: [62, 664] } },
+  char_rose: { w: 563, h: 1505, tall: 3.06, foot: 283, feet: [[139, 1498, 84], [410, 1475, 130]], eye: [239, 126, 360, 163], still: [300, 285], wear: { earring: [204, 157], necklace: [253, 237], bracelet: [475, 639] } },
+  char_ren: { w: 583, h: 1500, tall: 3.24, foot: 282, feet: [[128, 1491, 95], [410, 1468, 140]], eye: [295, 99, 387, 154], still: [341, 285], wear: { earring: [233, 138], necklace: [245, 224], bracelet: [134, 596] } }
 };
 
 export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, rigU, getBounds, getCaptain, getEquippedAcc, getGear, getMapId }) {
@@ -63,12 +67,12 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     world.reflect(root); return root;
   }
   async function dress2D(root) {
-    const { two: D, id } = root.userData, want = ACC_CATS.map(c => getEquippedAcc(c)).filter(it => it && D.wear[it.model]), key = want.map(w => w.id).join() || '-';
+    const { two: D, id } = root.userData, want = ACC_CATS.map(c => getEquippedAcc(c)).filter(it => it && D.wear[it.model.split('_')[0]]), key = want.map(w => w.id).join() || '-';
     if (root.userData.dressed === key) return;
     root.userData.dressed = key;
     const g = new THREE.Group();
     await Promise.all(want.map(async it => {
-      const t = await loadTex(`./acc/${id.replace('char_', '')}_${it.model}.webp`, true), [x, y] = D.wear[it.model]; if (!t) return;
+      const t = await loadTex(`./acc/${id.replace('char_', '')}_${it.model}.webp`, true), [x, y] = D.wear[it.model.split('_')[0]]; if (!t) return;
       g.add(part2D(D, t, [x, y, x + t.image.width, y + t.image.height], 19.1, it.tier === 3));
     }));
     if (root.userData.dressed !== key) return;
@@ -103,6 +107,17 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     root.userData.rig = { id: cap.id, mid: c, half: dim.y / 2 };
     root.traverse(o => { if (o.isMesh && !o.userData.ink) { o.castShadow = true; rigCaptain(o, root.userData.rig); } });
     root.scale.setScalar(k); root.position.set(-c.x * k, -box.min.y * k, -c.z * k); return root;
+  }
+
+  // 펫: 선장 곁에 물방울을 타고 떠 있음
+  let petBox = null, petKey = ''; const petAt = [1.22, 2.16, 0.55];
+  async function setPet(f, load) {
+    if ((f?.id || '') === petKey) return; petKey = f?.id || ''; petBox?.removeFromParent(); petBox = null; if (!f) return; const map = await load(f.img); if (!map || petKey !== f.id) return;
+    const g = new THREE.PlaneGeometry(1, 1), u = g.attributes.uv, [x, y, w, h] = f.box; for (let i = 0; i < 4; i++) u.setXY(i, (x + u.getX(i) * w) / 1000, 1 - (y + (1 - u.getY(i)) * h) / 1000);
+    const S = 0.80, k = S / Math.max(w, h), fish = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, depthWrite: false })); fish.scale.set(w * k, h * k, 1); fish.renderOrder = 23;
+    const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = 256; const d = q.createRadialGradient(128, 128, 70, 128, 128, 124); d.addColorStop(0, 'rgba(190,240,255,.10)'); d.addColorStop(0.72, 'rgba(190,240,255,.20)'); d.addColorStop(0.94, 'rgba(235,252,255,.72)'); d.addColorStop(1, 'rgba(235,252,255,0)'); q.fillStyle = d; q.beginPath(); q.arc(128, 128, 126, 0, 7); q.fill();
+    q.fillStyle = 'rgba(255,255,255,.85)'; q.beginPath(); q.ellipse(84, 66, 24, 12, -0.7, 0, 7); q.fill(); q.beginPath(); q.arc(190, 186, 7, 0, 7); q.fill(); const bt = new THREE.CanvasTexture(c); bt.colorSpace = THREE.SRGBColorSpace;
+    const bub = new THREE.Mesh(new THREE.PlaneGeometry(S * 1.34, S * 1.34), new THREE.MeshBasicMaterial({ map: bt, transparent: true, fog: false, depthWrite: false })); bub.renderOrder = 24; petBox = new THREE.Group(); petBox.add(fish, bub); petBox.position.set(...petAt); stage.add(petBox);
   }
 
   // ---------- 그림 부두 ----------
@@ -210,12 +225,12 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
   let tick = 0;
   function update(dt, t, dark) {   // dark: 0 낮 ~ 1 밤
     if (!on) return;
-    blink(heroRoot); place(t); tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
+    blink(heroRoot); place(t); if (petBox) { petBox.position.y = petAt[1] + Math.sin(t * 1.3) * 0.07; petBox.children[0].rotation.z = Math.sin(t * 1.7) * 0.06; petBox.children.forEach(m => m.material.color.copy(P.uTint.value)); } tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
     world.calmPier(stage.position.z, true); // 폭풍이 쳐도 부두 둘레의 파도는 갑판 아래에 머묾
     const fl = i => 1 + Math.sin(t * 7 + i * 2) * 0.05 + Math.sin(t * 13.7 + i) * 0.03, z = stage.position.z; uNight.value = Math.min(1, dark * 1.8);
     halos.forEach((m, i) => { m.material.opacity = m.userData.k * uNight.value * fl(i >> 1); });
     setLamps([...lampAt.map(([x, y], i) => [x, DECK_Y + y, z + PIER.backZ + 0.35, uNight.value * 0.95 * fl(i)]), [-1.2, DECK_Y + 1.2, z + 0.75, aura.power * 0.055 * (0.8 + 0.2 * Math.sin(t * 3)) * (0.5 + 0.7 * dark)]]);
     sunShade.material.opacity = 0.44 * (1 - 0.6 * dark);
   }
-  return { setOn, update, dress, setCaptain, makeBack, refreshGear, parkBoat, portrait, prepPortrait, get on() { return on; }, get hero() { return heroRoot; } };
+  return { setOn, update, dress, setCaptain, setPet, makeBack, refreshGear, parkBoat, portrait, prepPortrait, get on() { return on; }, get hero() { return heroRoot; } };
 }

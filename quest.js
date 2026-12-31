@@ -1,13 +1,16 @@
 // 레벨 보상 · 퀘스트 · 스토리 · 보스 장비의 내용과 숫자. 게임 규칙은 index.html에 있고, 여기는 글과 수치만 모아 둠
 
-// 전체 진행 속도. 지금은 테스트용으로 빠른 값. gold 0.4, xp 0.5로 낮추면 전체가 약 2배 느려짐 (gold: 어획물 시세, xp: 경험치)
+// 전체 진행 속도. 1이면 하루 25분 낚시로 약 10주에 골드 장비(10단계)를 완성. 모든 내용을 빨리 확인하고 싶으면 둘 다 올리면 됨 (예: 5로 하면 약 2주)
+// gold: 어획물·양식·퀘스트의 골드 배율, xp: 경험치 배율
 export const RATE = { gold: 1, xp: 1 };
+// 다음 레벨까지 필요한 경험치 [레벨, 양]. 사이의 레벨은 부드럽게 이어짐 (해역이 열리는 레벨: 3, 5, 8, 12, 16, 20)
+export const XP_NEED = [[1, 260], [2, 1100], [3, 1900], [5, 5500], [8, 17000], [12, 47000], [16, 120000], [20, 195000], [30, 240000], [40, 450000], [50, 800000]];
 // 베타 테스터 경험치 쿠폰(xp 배율). 정식 출시 때 false로 바꾸면 이미 받은 사람에게도 더는 적용되지 않음
 export const BETA_XP = true;
 
 // ---------- 레벨 보상 ----------
 // 매 레벨: 갈 수 있는 가장 먼 해역의 평균 물고기 fish마리 값의 골드 + 선장 포인트 1개. every레벨마다(pearlTop까지) 진주
-export const LEVEL = { fish: 3, every: 5, pearl: 10, pearlTop: 30 };
+export const LEVEL = { fish: 8, every: 5, pearl: 10, pearlTop: 30 };
 // 최대 레벨. 나중에 올리면 포인트와 경험치도 그만큼 이어짐
 export const MAX_LEVEL = 50;
 // 선장 포인트: 레벨마다 1개(1레벨부터). 항목마다 max단계, step은 한 단계의 상승량(%)
@@ -39,25 +42,25 @@ export const PAGES = {
 export const STORY = [
   { id: 's1', map: 'lake', t: '첫 손님', who: '항구 주인', say: '등대가 다시 켜졌다더니 자네였군. 우선 손부터 풀게. 이 호수 물고기들은 새 얼굴을 좋아한다네.', goal: ['total', 3], g: 60 },
   { id: 's2', map: 'lake', t: '손에 맞는 도구', who: '항구 주인', say: '그 낡은 대나무대로는 오래 못 버텨. 상점에서 뭐든 하나 새로 장만하게.', goal: ['own', 1], g: 120, b: ['rare', 5] },
-  { id: 's3', map: 'lake', t: '황금빛 주인', who: '항구 주인', say: '부두 밑에 황금 잉어가 있어. 윤슬이 매일 밤 말을 걸던 녀석이지. 비늘 사이에 종이 같은 게 끼어 있던데.', goal: ['boss', 1, 'lake'], g: 400, p: 10, page: ['lake'] },
-  { id: 's4', map: 'river', t: '협곡의 물길', who: '협곡 뱃사공', say: '등대지기는 비만 오면 이 협곡에 왔어요. 폭포 뒤를 한참 바라보다 갔죠. 이곳 물고기부터 익혀 보세요.', goal: ['kind', 4, 'river'], g: 500 },
-  { id: 's5', map: 'river', t: '망치 소리', who: '대장장이', say: '윤슬도 처음엔 여기서 낚싯대를 두드렸지. 뭐든 +3까지 올려 와 봐. 그 다음부터 물건이 달라져.', goal: ['forge', 3], g: 700, b: ['rare', 5] },
-  { id: 's6', map: 'river', t: '폭포 뒤의 그림자', who: '협곡 뱃사공', say: '피라루쿠가 또 같은 자리를 돌아요. 무언가를 지키는 것처럼요.', goal: ['boss', 1, 'river'], g: 1500, p: 10, page: ['river'] },
-  { id: 's7', map: 'coral', t: '햇살 연안', who: '항구 주인', say: '연안에서 이상한 손님을 봤다는 소문이 돌아. 발자국이 바다에서 시작해서 바다로 끝난다더군.', goal: ['kind', 5, 'coral'], g: 2000 },
-  { id: 's8', map: 'coral', t: '따뜻한 식탁', who: '횟집 요리사', say: '윤슬은 늘 두 사람 몫을 시켰어요. 한 접시는 꼭 바닷가에 두고 갔죠. 식당을 조금 넓히면 저도 도울 수 있을 것 같아요.', goal: ['rest', 2], g: 2500, b: ['epic', 3] },
-  { id: 's9', map: 'coral', t: '산호의 왕', who: '네레이드', say: '대왕바리를 찾고 있군요. 그를 이기면 종이는 돌려받겠지만, 잃는 것도 있을 거예요.', goal: ['boss', 1, 'coral'], g: 5000, p: 10, page: ['coral'] },
-  { id: 's10', map: 'cobalt', t: '먼바다로', who: '원양 선장', say: '요즘 파도가 이상해. 바람도 없는데 높아져. 먼바다 물고기들도 안절부절못한다네.', goal: ['kind', 5, 'cobalt'], g: 6000 },
-  { id: 's11', map: 'cobalt', t: '거칠어진 물결', who: '원양 선장', say: '한 번 잡힌 큰 놈들이 돌아왔어. 전보다 훨씬 사나워져서. 거친 바다로 나가 직접 확인해 보게.', goal: ['rough', 1], g: 8000, b: ['epic', 5] },
-  { id: 's12', map: 'cobalt', t: '푸른 돛', who: '네레이드', say: '돛새치는 먼바다의 문지기예요. 문지기가 쓰러지면 문은 어떻게 될까요?', goal: ['boss', 1, 'cobalt'], g: 14000, p: 10, page: ['cobalt'] },
-  { id: 's13', map: 'tempest', t: '폭풍 속으로', who: '원양 선장', say: '저 너머에서 노래가 들려. 선원들은 귀를 막는데, 이상하게 나는 자꾸 졸리단 말이야.', goal: ['kind', 5, 'tempest'], g: 24000 },
-  { id: 's14', map: 'tempest', t: '노래를 듣는 법', who: '세이렌', say: '내 노래가 들리는구나. 그렇다면 증명해 봐. 큰 숨을 가진 것들을 만나고 오면 가사를 알려 줄게.', goal: ['rankS', 10], g: 30000, b: ['epic', 5] },
-  { id: 's15', map: 'tempest', t: '심장의 박자', who: '세이렌', say: '고래의 심장이 느려지고 있어. 그 박자가 멈추면 자장가도 끝나.', goal: ['boss', 1, 'tempest'], g: 50000, p: 10, page: ['tempest'] },
-  { id: 's16', map: 'volcano', t: '불의 해구', who: '대장장이', say: '여기 돌은 스스로 달아올라. 바다 밑에서 뭔가가 뒤척이는 것 같지 않나?', goal: ['kind', 5, 'volcano'], g: 55000 },
-  { id: 's17', map: 'volcano', t: '버티는 쇠', who: '대장장이', say: '해구의 주인을 상대하려면 +7은 돼야 해. 윤슬의 마지막 낚싯대도 +7이었어.', goal: ['forge', 7], g: 70000, b: ['epic', 5] },
-  { id: 's18', map: 'volcano', t: '가장 오래된 이빨', who: '세이렌', say: '이제 여섯 번째야. 아직도 저들이 괴물로 보여?', goal: ['boss', 1, 'volcano'], g: 110000, p: 10, page: ['volcano'] },
-  { id: 's19', map: 'aurora', t: '거울 바다', who: '네레이드', say: '여기까지 왔네요. 이곳의 물은 등대 불빛을 그대로 비춰요. 그가 그 빛을 보고 있거든요.', goal: ['kind', 5, 'aurora'], g: 130000 },
-  { id: 's20', map: 'aurora', t: '바다가 기억하는 이름', who: '세이렌', say: '바다에 사는 것들의 이름을 알아야 해. 그래야 다시 재울 때 하나씩 불러 줄 수 있으니까.', goal: ['dex', 60], g: 160000, b: ['unique', 3] },
-  { id: 's21', map: 'aurora', t: '마지막 자물쇠', who: '네레이드', say: '리바이어던이에요. 이기더라도 불은 끄지 마세요. 그에게는 아직 그 빛이 필요해요.', goal: ['boss', 1, 'aurora'], g: 300000, p: 10, page: ['aurora', 'chart'] }
+  { id: 's3', map: 'lake', t: '황금빛 주인', who: '항구 주인', say: '부두 밑에 황금 잉어가 있어. 윤슬이 매일 밤 말을 걸던 녀석이지. 비늘 사이에 종이 같은 게 끼어 있던데.', goal: ['boss', 1, 'lake'], g: 600, p: 10, page: ['lake'] },
+  { id: 's4', map: 'river', t: '협곡의 물길', who: '협곡 뱃사공', say: '등대지기는 비만 오면 이 협곡에 왔어요. 폭포 뒤를 한참 바라보다 갔죠. 이곳 물고기부터 익혀 보세요.', goal: ['kind', 4, 'river'], g: 900 },
+  { id: 's5', map: 'river', t: '망치 소리', who: '대장장이', say: '윤슬도 처음엔 여기서 낚싯대를 두드렸지. 뭐든 +3까지 올려 와 봐. 그 다음부터 물건이 달라져.', goal: ['forge', 3], g: 1500, b: ['rare', 5] },
+  { id: 's6', map: 'river', t: '폭포 뒤의 그림자', who: '협곡 뱃사공', say: '피라루쿠가 또 같은 자리를 돌아요. 무언가를 지키는 것처럼요.', goal: ['boss', 1, 'river'], g: 4000, p: 10, page: ['river'] },
+  { id: 's7', map: 'coral', t: '햇살 연안', who: '항구 주인', say: '연안에서 이상한 손님을 봤다는 소문이 돌아. 발자국이 바다에서 시작해서 바다로 끝난다더군.', goal: ['kind', 5, 'coral'], g: 6000 },
+  { id: 's8', map: 'coral', t: '따뜻한 식탁', who: '횟집 요리사', say: '윤슬은 늘 두 사람 몫을 시켰어요. 한 접시는 꼭 바닷가에 두고 갔죠. 식당을 조금 넓히면 저도 도울 수 있을 것 같아요.', goal: ['rest', 2], g: 10000, b: ['epic', 3] },
+  { id: 's9', map: 'coral', t: '산호의 왕', who: '네레이드', say: '대왕바리를 찾고 있군요. 그를 이기면 종이는 돌려받겠지만, 잃는 것도 있을 거예요.', goal: ['boss', 1, 'coral'], g: 20000, p: 10, page: ['coral'] },
+  { id: 's10', map: 'cobalt', t: '먼바다로', who: '원양 선장', say: '요즘 파도가 이상해. 바람도 없는데 높아져. 먼바다 물고기들도 안절부절못한다네.', goal: ['kind', 5, 'cobalt'], g: 25000 },
+  { id: 's11', map: 'cobalt', t: '거칠어진 물결', who: '원양 선장', say: '한 번 잡힌 큰 놈들이 돌아왔어. 전보다 훨씬 사나워져서. 거친 바다로 나가 직접 확인해 보게.', goal: ['rough', 1], g: 35000, b: ['epic', 5] },
+  { id: 's12', map: 'cobalt', t: '푸른 돛', who: '네레이드', say: '돛새치는 먼바다의 문지기예요. 문지기가 쓰러지면 문은 어떻게 될까요?', goal: ['boss', 1, 'cobalt'], g: 50000, p: 10, page: ['cobalt'] },
+  { id: 's13', map: 'tempest', t: '폭풍 속으로', who: '원양 선장', say: '저 너머에서 노래가 들려. 선원들은 귀를 막는데, 이상하게 나는 자꾸 졸리단 말이야.', goal: ['kind', 5, 'tempest'], g: 60000 },
+  { id: 's14', map: 'tempest', t: '노래를 듣는 법', who: '세이렌', say: '내 노래가 들리는구나. 그렇다면 증명해 봐. 큰 숨을 가진 것들을 만나고 오면 가사를 알려 줄게.', goal: ['rankS', 10], g: 80000, b: ['epic', 5] },
+  { id: 's15', map: 'tempest', t: '심장의 박자', who: '세이렌', say: '고래의 심장이 느려지고 있어. 그 박자가 멈추면 자장가도 끝나.', goal: ['boss', 1, 'tempest'], g: 120000, p: 10, page: ['tempest'] },
+  { id: 's16', map: 'volcano', t: '불의 해구', who: '대장장이', say: '여기 돌은 스스로 달아올라. 바다 밑에서 뭔가가 뒤척이는 것 같지 않나?', goal: ['kind', 5, 'volcano'], g: 130000 },
+  { id: 's17', map: 'volcano', t: '버티는 쇠', who: '대장장이', say: '해구의 주인을 상대하려면 +7은 돼야 해. 윤슬의 마지막 낚싯대도 +7이었어.', goal: ['forge', 7], g: 180000, b: ['epic', 5] },
+  { id: 's18', map: 'volcano', t: '가장 오래된 이빨', who: '세이렌', say: '이제 여섯 번째야. 아직도 저들이 괴물로 보여?', goal: ['boss', 1, 'volcano'], g: 250000, p: 10, page: ['volcano'] },
+  { id: 's19', map: 'aurora', t: '거울 바다', who: '네레이드', say: '여기까지 왔네요. 이곳의 물은 등대 불빛을 그대로 비춰요. 그가 그 빛을 보고 있거든요.', goal: ['kind', 5, 'aurora'], g: 300000 },
+  { id: 's20', map: 'aurora', t: '바다가 기억하는 이름', who: '세이렌', say: '바다에 사는 것들의 이름을 알아야 해. 그래야 다시 재울 때 하나씩 불러 줄 수 있으니까.', goal: ['dex', 60], g: 400000, b: ['unique', 3] },
+  { id: 's21', map: 'aurora', t: '마지막 자물쇠', who: '네레이드', say: '리바이어던이에요. 이기더라도 불은 끄지 마세요. 그에게는 아직 그 빛이 필요해요.', goal: ['boss', 1, 'aurora'], g: 1000000, p: 10, page: ['aurora', 'chart'] }
 ];
 export const STORY_END = '일곱 바다의 불은 지켜졌습니다. 다음 등대의 불빛이 보이면 이야기가 이어집니다.';
 export const GOAL_TEXT = {
@@ -71,26 +74,27 @@ export const RESET_HOUR = 5; // 새벽 5시에 바뀜
 export const DAILY = [
   { id: 'd1', ev: 'catch', n: 10, t: '물고기 10마리 낚기' }, { id: 'd2', ev: 'combo', n: 30, top: 1, t: '한 번에 30콤보 달성하기' }, { id: 'd3', ev: 'rankA', n: 3, t: 'A등급 이상 3마리 낚기' },
   { id: 'd4', ev: 'counter', n: 5, t: '대쉬에 5번 반격하기' }, { id: 'd5', ev: 'perfect', n: 3, t: 'PERFECT 챔질 3번 하기' }, { id: 'd6', ev: 'spot', n: 5, t: '낚시 포인트에서 5마리 낚기' },
-  { id: 'd7', ev: 'rare', n: 4, t: '희귀 등급 이상 4마리 낚기', lv: 3 }, { id: 'd8', ev: 'sushi', n: 1, t: '초밥 1개 만들기', lv: 2 }, { id: 'd9', ev: 'forge', n: 3, t: '장비 3번 강화하기', lv: 4 }, { id: 'd10', ev: 'guard', n: 3, t: '잠수를 3번 막아 내기', lv: 5 }
+  { id: 'd7', ev: 'rare', n: 4, t: '희귀 등급 이상 4마리 낚기', lv: 3 }, { id: 'd8', ev: 'sushi', n: 1, t: '초밥 1개 만들기', lv: 2 }, { id: 'd9', ev: 'forge', n: 3, t: '장비 3번 강화하기', lv: 4 }, { id: 'd10', ev: 'guard', n: 3, t: '잠수를 3번 막아 내기', lv: 5 },
+  { id: 'd11', ev: 'feed', n: 3, t: '가두리에 먹이 3번 주기', lv: 5 }
 ];
 export const DAILY_REWARD = { fish: 6, bait: ['rare', 3], bait2: ['epic', 2], lv2: 12, pearl: 3 }; // fish: 하나당 골드(평균 물고기 몇 마리 값), 셋 다 하면 미끼와 진주
 // 주간은 줄마다 하나씩 뽑음. p: 진주
 export const WEEKLY = [
   [{ id: 'w1', ev: 'catch', n: 60, p: 5, t: '물고기 60마리 낚기' }, { id: 'w2', ev: 'sell', n: 50, p: 5, t: '어획물 50마리 판매하기' }],
   [{ id: 'w3', ev: 'rankS', n: 6, p: 5, t: 'S등급 이상 6마리 낚기' }, { id: 'w4', ev: 'hero', n: 10, p: 5, t: '영웅 등급 이상 10마리 낚기' }, { id: 'w5', ev: 'counter', n: 40, p: 5, t: '대쉬에 40번 반격하기' }],
-  [{ id: 'w6', ev: 'boss', n: 3, p: 10, t: '보스 3마리 잡기' }, { id: 'w7', ev: 'roughBoss', n: 2, p: 10, rough: 1, t: "'거친' 이상에서 보스 2마리 잡기" }]
+  [{ id: 'w6', ev: 'boss', n: 3, p: 10, t: '보스 3마리 잡기' }, { id: 'w7', ev: 'roughBoss', n: 2, p: 10, rough: 1, t: "'거친' 이상에서 보스 2마리 잡기" }, { id: 'w8', ev: 'sig', n: 4, p: 10, t: '보스 기술 4번 막아 내기' }]
 ];
 export const WEEKLY_REWARD = { fish: 25, bait: ['unique', 2], shard: 1, pearl: 10 }; // 셋 다 하면 유니크 미끼, 계열 조각, 진주 (한 주에 진주 30개)
 
 // ---------- 낚시로 얻는 진주 ----------
-// p: 얻을 확률, n: [개수, 비중]. rough: [잔잔, 거친, 폭풍]에서의 확률 배율, many: 한 번에 얻는 개수 배율. 갈 수 있는 해역 가운데 높은 쪽 top곳을 뺀 낮은 해역은 확률에 low를 곱함
-export const PEARL_CATCH = { grade: { '영웅': { p: 0.10, n: [[1, 1]] }, '전설': { p: 0.60, n: [[1, 0.7], [2, 0.3]] }, '보스': { p: 0.50, n: [[1, 0.3], [2, 0.6], [3, 0.1]] } }, rough: [1, 1.5, 2], many: [1, 1, 2], top: 3, low: 0.5 };
+// day: 낚시로는 하루에 이만큼까지 (퀘스트·양식장·첫 보스 보상은 따로). p: 얻을 확률, n: [개수, 비중]. rough: [잔잔, 거친, 폭풍]에서의 확률 배율, many: 한 번에 얻는 개수 배율. 갈 수 있는 해역 가운데 높은 쪽 top곳을 뺀 낮은 해역은 확률에 low를 곱함
+export const PEARL_CATCH = { day: 10, grade: { '영웅': { p: 0.10, n: [[1, 1]] }, '전설': { p: 0.60, n: [[1, 0.7], [2, 0.3]] }, '보스': { p: 0.50, n: [[1, 0.3], [2, 0.6], [3, 0.1]] } }, rough: [1, 1.5, 2], many: [1, 1, 2], top: 3, low: 0.5 };
 
 // ---------- 보스 장비 ----------
-// 계열. two·three: 2부위·3부위 세트 효과 (aspd 공격속도, dmg 피해, crit 치명타 피해, calm 노란 구간부터의 텐션 상승, aim 조준 범위, over 폭주에 필요한 콤보)
+// 계열. two·three: 2부위·3부위 세트 효과 (aspd 공격속도, dmg 피해, crit 치명타 데미지, calm 노란 구간부터의 텐션 상승, aim 조준 범위, over 폭주에 필요한 콤보)
 export const SETS = {
   storm: { name: '폭풍', color: '#6fb2ff', boss: 'tempest', style: '안정', two: { calm: 0.88 }, three: { calm: 0.75, aim: 1.2 }, text2: '노란 구간부터 텐션이 12% 천천히 오름', text3: '노란 구간부터 텐션이 25% 천천히 오르고 조준 범위 +20%' },
-  abyss: { name: '심연', color: '#c46bff', boss: 'volcano', style: '한 방', two: { crit: 0.3 }, three: { crit: 0.3, aspd: 0.65, dmg: 1.8 }, text2: '치명타 피해 +0.3배', text3: '공격속도가 35% 느려지는 대신 피해 +80%' },
+  abyss: { name: '심연', color: '#c46bff', boss: 'volcano', style: '한 방', two: { crit: 0.3 }, three: { crit: 0.3, aspd: 0.65, dmg: 1.8 }, text2: '치명타 데미지 +0.3배', text3: '공격속도가 35% 느려지는 대신 피해 +80%' },
   light: { name: '등대', color: '#ffd98a', boss: 'aurora', style: '속도', two: { aspd: 1.1 }, three: { aspd: 1.2, over: 40 }, text2: '공격속도 +10%', text3: '공격속도 +20%, 폭주가 40콤보마다 발동' }
 };
 // 능력치는 계열마다 [공격력, 공격속도, 감는 힘, 텐션, 줄 길이]. 등대 > 심연 > 폭풍
@@ -105,9 +109,9 @@ export const BOSS_GEAR = {
 // 제작과 승급. 비늘은 앞에서부터 maps곳의 해역마다 scale개, 계열 조각 shard개. from: 같은 부위의 이 계열 장비를 승급해서 만듦
 // 승급하면 강화는 UPGRADE_LOSS단계 낮아져 새 장비로 옮겨 가고, 이전 장비는 +0으로 남음
 export const CRAFT = {
-  storm: { maps: 5, scale: 5, shard: 40, gold: 1500000, pearl: 300 },
-  abyss: { maps: 6, scale: 7, shard: 60, gold: 2500000, pearl: 200, from: 'storm' },
-  light: { maps: 7, scale: 10, shard: 80, gold: 4000000, pearl: 300, from: 'abyss' }
+  storm: { maps: 5, scale: 8, shard: 80, gold: 8000000, pearl: 100 },
+  abyss: { maps: 6, scale: 12, shard: 130, gold: 18000000, pearl: 100, from: 'storm' },
+  light: { maps: 7, scale: 18, shard: 160, gold: 40000000, pearl: 150, from: 'abyss' }
 };
 export const UPGRADE_LOSS = 1;
 
@@ -121,22 +125,79 @@ export const PITY = 15; // 거친 이상 깊은 구역에서 이만큼 연속으
 export const SCALE = { lake: ['황금 비늘', '#f2c14a'], river: ['에메랄드 비늘', '#3fc28a'], coral: ['산호 비늘', '#ff8f7a'], cobalt: ['코발트 비늘', '#5b8dff'], tempest: ['폭풍 비늘', '#9fb6c8'], volcano: ['용암 비늘', '#ff7a3c'], aurora: ['오로라 비늘', '#8ff0e0'] };
 
 // ---------- 보스 고유 기술 ----------
-// 체력이 at 비율 아래로 내려갈 때마다 한 번씩 씀 (장비력이 필요한 양의 easy배를 넘으면 atEasy). 막아 내면 기절시키고 최대 체력의 reward만큼 피해
-// kind: shield 조준 유지, rapid 화살표대로 휘두르기, burrow 노란 구간 유지, leap 뛰는 순간 떼기, wave 우클릭 방어, shake 좌우로 흔들기, trial steps를 차례로
-// time: 제한 시간(초), need: 유지할 시간(초)이나 횟수, dmg: 그동안 받는 피해 배율
-export const BOSS_RULE = { at: [0.70, 0.35], atEasy: [0.5], easy: 2.5, stun: 2, reward: 0.04 };
+// 체력이 at 비율 아래로 내려갈 때마다 한 번씩 씀 (장비력이 필요한 양의 easy배를 넘으면 atEasy)
+// 막아 내면 stun초 기절하고 최대 체력의 reward만큼 피해. 못 막으면 fail: [줄 내구도(%), 멀어지는 거리(줄 길이 비율), 보스가 회복하는 체력 비율]
+// intro: 기술을 알리는 동안 시간이 멈추는 길이(초) [첫 번째, 두 번째부터, 다음 단계], rough: [잔잔, 거친, 폭풍]에서의 제한 시간 배율
+export const BOSS_RULE = { at: [0.70, 0.35], atEasy: [0.5], easy: 2.5, stun: 2.5, reward: 0.05, fail: [13, 0.09, 0.03], intro: [1.5, 0.9, 0.7], rough: [1, 0.93, 0.86] };
+// kind: shield 조준 유지, rapid 화살표대로 휘두르기, burrow 노란 구간 유지, leap 뛰는 순간 떼기, chase 달리는 보스를 맞춰 우클릭, shake 좌우로 흔들기
+// time: 제한 시간(초), need: 유지할 시간(초)이나 횟수, dmg: 그동안 받는 피해 배율, steps: 여러 기술을 차례로 [kind, need, time]
 export const BOSS_SKILL = {
-  lake: { name: '황금 비늘', kind: 'shield', time: 8, need: 2.2, dmg: 0.2, tip: '원을 물고기에 맞추고 감아서 비늘을 깨세요', col: '#ffd95e' },
-  river: { name: '급류 돌진', kind: 'rapid', time: 6, need: 3, dmg: 0.6, tip: '화살표 방향으로 3번 휘두르세요', col: '#7fe3a8' },
-  coral: { name: '바위굴', kind: 'burrow', time: 8, need: 1.8, dmg: 0.4, tip: '노란 구간을 유지해 굴에서 끌어내세요', col: '#ffb08a' },
-  cobalt: { name: '삼단 도약', kind: 'leap', time: 9, need: 3, dmg: 0.6, tip: '뛰어오르는 순간 좌클릭을 떼세요', col: '#8fb8ff' },
-  tempest: { name: '해일', kind: 'wave', time: 5, need: 3, dmg: 0.5, tip: '우클릭을 누르고 버티세요', col: '#8fe0ff' },
-  volcano: { name: '줄 물어뜯기', kind: 'shake', time: 7, need: 5, dmg: 0.6, tip: '화살표를 따라 좌우로 흔들어 떼어 내세요', col: '#ff7a4a' },
-  aurora: { name: '성역의 시험', kind: 'trial', steps: [['wave', 1.4, 4], ['leap', 2, 6], ['shake', 3, 5]], dmg: 0.5, tip: '방어, 떼기, 휘두르기를 차례로 해내세요', col: '#b9f0ff' }
+  lake: { name: '황금 비늘', kind: 'shield', time: 9, need: 2.0, dmg: 0.2, col: '#ffd95e' },
+  river: { name: '급류 돌진', kind: 'rapid', time: 7, need: 4, dmg: 0.6, col: '#7fe3a8' },
+  coral: { name: '바위굴', kind: 'burrow', time: 8, need: 2.5, dmg: 0.4, col: '#ffb08a' },
+  cobalt: { name: '삼단 도약', kind: 'leap', time: 9.5, need: 3, dmg: 0.6, col: '#8fb8ff' },
+  tempest: { name: '번개 유영', kind: 'chase', time: 7.5, need: 3, dmg: 0.5, col: '#8fe0ff' },
+  volcano: { name: '줄 물어뜯기', kind: 'shake', time: 7.5, need: 6, dmg: 0.6, col: '#ff7a4a' },
+  aurora: { name: '성역의 시험', steps: [['chase', 2, 6.5], ['leap', 2, 7], ['shake', 4, 6.5]], dmg: 0.5, col: '#b9f0ff' }
 };
+// 기술마다의 손맛. chase: 맞힐 때마다 speed(1초에 움직이는 거리)가 빨라지고, 멈춰 숨을 고르는 rest(초)가 짧아짐. miss 빗맞혔을 때 줄 내구도
+// leap: 뛰어오른 뒤 late초가 지나도 감고 있으면 줄 내구도 line만큼 상함, shake: 1초마다 상하는 줄 내구도, burrow: 텐션이 출렁이는 세기
+export const SIG_FEEL = { chase: { speed: [2.4, 3.0, 3.6], rest: [0.75, 0.55, 0.42], miss: 3 }, leap: { late: 0.45, line: 8 }, shake: { line: 1.8 }, burrow: { sway: 28 } };
 
 // ---------- 물고기 떼와 오늘의 해역 ----------
 // stock: 한 포인트에서 이만큼 잡으면 떼가 옮겨 감 [최소, 최대], fresh: 새로 옮겨 온 떼에서 큰 개체가 잘 나오는 마릿수, luck: 그 보너스
 export const SCHOOL = { stock: [5, 7], fresh: 3, luck: 0.4 };
 // 매일 새벽 5시에 갈 수 있는 해역 가운데 높은 쪽 top곳에서 하나를 뽑음. gold: 시세 배율, boss: 보스가 나올 비중, bossRough: 거친·폭풍에서의 비중
 export const TODAY = { top: 4, gold: 1.3, boss: 2, bossRough: 1.4 };
+
+// ---------- 양식장 ----------
+// 레벨 lv(산호초 해역이 열리는 때)부터. slots: 처음 칸 수, cost: 칸마다 여는 값(골드), meal: 먹이 한 번으로 자라는 시간, boost: 레어 미끼를 먹였을 때의 속도, sell: 자연산 대비 값
+// hours: 가장 작은 개체가 가장 크게 자랄 때까지 먹이를 먹어야 하는 시간 (하루 두 번 먹이면 16시간씩 자람)
+// bead·pearl: SSS까지 키워 놓아주면 받는 물결 구슬과 진주
+export const FARM = {
+  lv: 5, slots: 3, cost: [0, 0, 0, 60000, 200000, 600000, 1500000, 3000000], meal: 8, boost: 1.5, sell: 0.8,
+  hours: { '일반': 32, '고급': 32, '희귀': 64, '영웅': 112, '전설': 160, '보스': 224 },
+  bead: { '일반': 1, '고급': 1, '희귀': 3, '영웅': 6, '전설': 10 }, pearl: { '영웅': 1, '전설': 2 },
+  // 물결 구슬로 바꾸는 것. week: 한 주에 바꿀 수 있는 횟수. fry: 같은 보스를 need번 잡으면 치어를 받을 수 있음
+  shop: [{ bait: 'rare', n: 5, bead: 3 }, { bait: 'unique', n: 1, bead: 8 }, { bait: 'boss', n: 1, bead: 20, week: 1 }], fry: { bead: 30, need: 5 },
+  pet: ['rare', 1] // 데리고 다니는 펫이 하루에 한 번 물어 오는 미끼
+};
+
+// ---------- 칭호 ----------
+// 능력치는 없고 이름 위에 붙는 자랑거리. t: 이름, k: 등급(1 동, 2 은, 3 금, 4 무지개), how: 얻는 방법, need: [조건, 값, 해역]
+// 새 칭호는 끝에 추가. id는 저장 데이터와 순위표에 쓰이므로 바꾸지 말 것. 조건의 뜻은 index.html의 titleOk
+export const TITLES = [
+  { id: 'fish1', t: '첫 항해의 선장', k: 1, how: '물고기 1마리 낚기', need: ['total', 1] },
+  { id: 'fish2', t: '부지런한 낚시꾼', k: 1, how: '물고기 300마리 낚기', need: ['total', 300] },
+  { id: 'fish3', t: '바다의 일꾼', k: 2, how: '물고기 2,000마리 낚기', need: ['total', 2000] },
+  { id: 'fish4', t: '만 마리의 전설', k: 4, how: '물고기 10,000마리 낚기', need: ['total', 10000] },
+  { id: 'lake', t: '호숫가의 벗', k: 1, how: '비취빛 고요 호수 도감 완성', need: ['map', 11, 'lake'] },
+  { id: 'river', t: '협곡의 길잡이', k: 1, how: '에메랄드 협곡 강 도감 완성', need: ['map', 11, 'river'] },
+  { id: 'coral', t: '산호초 산책가', k: 1, how: '산호초 햇살 연안 도감 완성', need: ['map', 11, 'coral'] },
+  { id: 'cobalt', t: '수평선의 항해사', k: 2, how: '코발트 수평선 외해 도감 완성', need: ['map', 11, 'cobalt'] },
+  { id: 'tempest', t: '폭풍을 걷는 자', k: 2, how: '폭풍우 심연 해역 도감 완성', need: ['map', 11, 'tempest'] },
+  { id: 'volcano', t: '불의 해구 탐험가', k: 2, how: '태고의 화산 해구 도감 완성', need: ['map', 11, 'volcano'] },
+  { id: 'aurora', t: '오로라의 목격자', k: 3, how: '오로라 신화 성역 도감 완성', need: ['map', 11, 'aurora'] },
+  { id: 'dex', t: '바다의 백과사전', k: 4, how: '도감 77종 완성', need: ['dex', 77] },
+  { id: 'boss', t: '일곱 바다의 사냥꾼', k: 3, how: '보스 7종 모두 잡기', need: ['boss', 7] },
+  { id: 'whale', t: '번개를 붙잡은 손', k: 3, how: "'폭풍' 난이도에서 흰긴수염고래 잡기", need: ['storm', 2, 'tempest'] },
+  { id: 'dragon', t: '리바이어던의 맞수', k: 4, how: "'폭풍' 난이도에서 리바이어던 잡기", need: ['storm', 2, 'aurora'] },
+  { id: 'sss', t: '대물 수집가', k: 3, how: 'SSS 크기를 기록한 어종 20종', need: ['sss', 20] },
+  { id: 'forge', t: '장인의 손', k: 2, how: '장비 하나를 +15까지 강화', need: ['forge', 15] },
+  { id: 'set', t: '등불을 잇는 자', k: 4, how: '등대 계열 낚싯대, 릴, 낚싯줄 모으기', need: ['set', 3, 'light'] },
+  { id: 'chef', t: '황실 요리사', k: 2, how: '식당을 5단계로 확장', need: ['rest', 5] },
+  { id: 'farm', t: '바다로 보내는 마음', k: 2, how: '다 키운 물고기 20마리 놓아주기', need: ['freed', 20] },
+  { id: 'pet', t: '보스의 친구', k: 3, how: '펫 1마리 부화', need: ['pet', 1] },
+  { id: 'pets', t: '일곱 벗과 함께', k: 4, how: '펫 7마리 부화', need: ['pet', 7] },
+  { id: 'story', t: '꺼지지 않는 불빛', k: 3, how: "이야기 '꺼지지 않는 등대' 끝내기", need: ['story', 1] },
+  { id: 'king', t: '이번 주의 낚시왕', k: 4, how: '주간 낚시 대회 1~3위 (다음 대회가 끝날 때까지)', need: ['king', 1] },
+  { id: 'alpha', t: '첫 물결의 동료', k: 3, how: '알파 테스트 참여', need: ['gift', 1] }
+];
+
+// ---------- 주간 낚시 대회 ----------
+// 모두 같은 장비로 하루 tries번 도전해 가장 큰 한 마리를 겨룸. 대상 어종, 물고기 크기, 순위는 서버가 정함 (supabase/contest.sql)
+// lv: 참가할 수 있는 레벨, hp: 대회 물고기의 체력 배율, gear: 해역마다 빌려주는 장비 [단계, 강화], prize: [누구에게, 진주, 칭호] (바꿀 때는 contest.sql의 cup_prize도 함께)
+export const CUP = {
+  lv: 5, tries: 3, hp: 1.6, gear: { lake: [2, 0], river: [3, 4], coral: [5, 0], cobalt: [6, 4], tempest: [7, 6], volcano: [9, 0], aurora: [10, 0] },
+  prize: [['1~3위', 20, 'king'], ['상위 10%', 15], ['상위 50%', 10], ['5번 이상 도전', 5]]
+};

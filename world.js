@@ -10,8 +10,9 @@ import * as THREE from 'three';
 // ---------------------------------------------------------------------------
 const RAIN = (n, bolt = 0, tint) => ({ kind: 'rain', n, bolt, tint });
 const CALM = {}, SPRAY = { kind: 'spray', n: 0.75 };
+const LAKE = { no: 1, pics: { n: 9, w: 420 }, landmark: { w: 92, x: -34, far: 62 }, cloud: 0.42, tex: ['cliff', 'meadow'], stone: 0xfff6e6, turf: 0xe9f2c6, hill: 0.55, shore: 0.5, cover: 0.12, weather: [CALM, SPRAY, RAIN(1, 1)] };
 const REGIONS = {
-  lake: { no: 1, pics: { n: 9, w: 420 }, landmark: { w: 92, x: -34, far: 62 }, cloud: 0.42, tex: ['cliff', 'meadow'], stone: 0xfff6e6, turf: 0xe9f2c6, hill: 0.55, shore: 0.5, cover: 0.12, weather: [CALM, SPRAY, RAIN(1, 1)] },
+  lake: LAKE, farm: LAKE, // farm: 양식장은 호수의 풍경을 빌려 씀
   river: { no: 2, pics: { n: 9, w: 400 }, landmark: { w: 128, x: 0, far: 84 }, cloud: 0.48, tex: ['cliff', 'meadow'], stone: 0xffffff, turf: 0xd9e6b4, hill: 1.05, shore: 1.3, weather: [CALM, SPRAY, RAIN(1, 1)] },
   coral: { no: 3, pics: { n: 6, w: 430 }, landmark: { w: 150, x: 62, far: 105 }, cloud: 0.4, tex: ['cliff', 'sand'], stone: 0xffecd0, turf: 0xfff4e0, hill: 0.42, shore: 0, cover: 0.42, weather: [CALM, SPRAY, RAIN(1, 1)] },
   cobalt: { no: 4, pics: { n: 5, w: 470 }, landmark: { w: 165, x: -78, far: 150 }, cloud: 0.44, tex: ['rock', 'grass'], stone: 0xffffff, turf: 0xd5e0a8, hill: 1, shore: 1.3, weather: [CALM, SPRAY, RAIN(1, 1)] },
@@ -479,7 +480,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
       for (let i = 0; i < n; i++) {
         const a = R2(0, 6.28), q = Math.sqrt(rnd()) * r * 0.56, px = x + Math.cos(a) * q, pz = z + Math.sin(a) * q, y = topY(h) - 0.35, ry = R2(0, 6.28), s = R2(0.8, 1.25);
         const spire = (names, k) => put(pick(...names), px, pz, { y: y - 1, ry, s: s * r * k, tint: rockTint() }), lit = R2(0.86, 1.12);
-        if (cfg.id === 'lake') rnd() < 0.65 ? put('tree', px, pz, { y, ry, s: s * 0.95, lit }) : put('pine', px, pz, { y, ry, s, lit });
+        if (cfg.id === 'lake' || cfg.id === 'farm') rnd() < 0.65 ? put('tree', px, pz, { y, ry, s: s * 0.95, lit }) : put('pine', px, pz, { y, ry, s, lit });
         else if (cfg.id === 'river') i % 4 === 3 ? spire(['cliff_a', 'cliff_b'], 0.06) : put('pine', px, pz, { y, ry, s: s * 1.2, lit });
         else if (cfg.id === 'coral') put('palm', px, pz, { y, ry, s: s * 1.05, lit });
         else if (cfg.id === 'cobalt') rnd() < 0.62 ? spire(['cliff_a', 'cliff_b', 'cliff_c'], 0.075) : put('tree', px, pz, { y, ry, s: s * 0.72, lit });
@@ -494,7 +495,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
       put('pier', 0, z, { tint: { volcano: 0x9c8478, tempest: 0xa9a196, aurora: 0xbcc6dc }[cfg.id] }); put('pier_props', 0, z);
       put('lobby', 0, bounds.southZ - LOBBY_Z, { tint: { volcano: 0xb79c90, tempest: 0xb9b1a6, aurora: 0xc6cfe2 }[cfg.id] });
       put('lighthouse', -7.2, z + 1, { y: 1.6, ry: 2.6 }); put('hut', 6.2, z - 0.5, { y: 1.9, ry: Math.PI - 0.25 }); beams.push([-7.2, 13.0, z + 1]);
-      const deco = { lake: 'tree', river: 'pine', coral: 'palm', cobalt: 'tree', tempest: 'cliff_c', volcano: 'cliff_c', aurora: 'snowpine' }[cfg.id], stone = deco === 'cliff_c';
+      const deco = { lake: 'tree', farm: 'tree', river: 'pine', coral: 'palm', cobalt: 'tree', tempest: 'cliff_c', volcano: 'cliff_c', aurora: 'snowpine' }[cfg.id], stone = deco === 'cliff_c';
       [[1.5, 8, 0.8], [-12, -3, 0.62], [11.5, 5, 0.75], [-4, 9.5, 0.7]].forEach(([x, dz, s], i) => put(deco, x, z + dz, { y: stone ? 1.4 : 1.7, s: stone ? s * 0.62 : s, ry: i * 1.7, tint: stone ? rockTint() : undefined, lit: 0.95 + i * 0.04 })); }
 
     // 항로의 섬들
@@ -504,6 +505,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     // 물 위의 소품과 암초
     const scatter = (n, r, fn, inner = 0) => { for (let i = 0, tries = 0; i < n && tries < n * 14; tries++) { const x = R2(-hw - 10, hw + 10), z = R2(-hh, bounds.southZ - 26), side = Math.sign(x) || 1; if (Math.abs(x) < inner || !free(x, z, r)) continue; fn(x, z, side, i); i++; } };
     const area = hw * hh / 1000, reef = (n, lo, hi, ...names) => scatter(n, hi * 3.2, (x, z) => { const s = R2(lo, hi); put(names.length ? pick(...names) : pick('cliff_a', 'cliff_b'), x, z, { s, ry: R2(0, 6.28), rz: R2(-0.08, 0.08), y: -0.8 * s, tint: rockTint() }); solid(x, z, s * 3.1); });
+    if (cfg.id === 'farm') [[-11, -32], [11, -32], [-22, -40], [22, -40]].forEach(([x, z], i) => put('buoy', x, bounds.southZ + z, { float: 1, s: 0.8, tint: i % 2 ? 0xe04a38 : 0xffc130 }));
     if (cfg.id === 'lake') { scatter(16, 3, (x, z) => put('lily', x, z, { s: R2(0.8, 1.25), ry: R2(0, 6), float: 0.35 })); scatter(12, 2, (x, z) => put('reed', x, z, { y: -0.25, ry: R2(0, 6), s: R2(0.8, 1.35), lit: R2(0.9, 1.1) }), hw * 0.55); reef(4, 0.7, 1.1, 'cliff_c'); }
     if (cfg.id === 'river') { reef(9, 1.0, 1.9); reef(6, 0.8, 1.3, 'cliff_c'); scatter(8, 2, (x, z) => put('reed', x, z, { y: -0.25, ry: R2(0, 6), s: R2(0.8, 1.35), lit: R2(0.9, 1.1) }), hw * 0.6); }
     if (cfg.id === 'coral') { scatter(26, 4, (x, z, sd, i) => put('coral', x, z, { y: -1.0, s: R2(0.8, 1.3), ry: R2(0, 6), hue: [0, -0.62, 0.62, -0.28][i % 4], lit: R2(0.95, 1.15) })); reef(5, 0.8, 1.2, 'cliff_c'); scatter(4, 3, (x, z, sd, i) => put('buoy', x, z, { float: 1, s: 0.9, tint: i % 2 ? 0xffc23d : 0xe0523f })); }

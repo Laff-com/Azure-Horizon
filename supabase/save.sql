@@ -99,6 +99,11 @@ end $$;
 revoke execute on function public.save_num(jsonb, text, numeric), public.save_info(uuid), public.save_get(uuid), public.save_put(uuid, int, jsonb, boolean), public.save_code(uuid), public.save_claim(uuid, text) from public, anon, authenticated;
 grant execute on function public.save_info(uuid), public.save_get(uuid), public.save_put(uuid, int, jsonb, boolean), public.save_code(uuid), public.save_claim(uuid, text) to anon, authenticated;
 
+-- 서버 시계: 양식장의 물고기가 자란 시간을 기기 시계 대신 이것으로 잼 (기기 시계를 앞으로 돌려도 자라지 않음)
+create or replace function public.game_now() returns bigint language sql volatile security definer set search_path = '' as $$ select (extract(epoch from clock_timestamp()) * 1000)::bigint $$;
+revoke execute on function public.game_now() from public;
+grant execute on function public.game_now() to anon, authenticated;
+
 -- 관리: 진주가 이상하게 늘어난 기록 보기
 --   select uid, lv, gold, pearls, watch, at from public.game_saves where watch > 0 order by watch desc;
 -- 관리: 어제 기록으로 되돌리기 (유저 번호를 바꿔서 실행)
