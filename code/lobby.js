@@ -36,7 +36,13 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     if (t) { t.colorSpace = THREE.SRGBColorSpace; t.flipY = !!flip; t.anisotropy = 8; } return t; });
   // 그림 한 조각을 선장의 키에 맞춘 판으로 만듦. 숨쉬기, 머리카락과 옷자락의 흔들림은 정점으로 움직임
   const U2 = D => D.tall / D.h, BASE = D => Math.max(...D.feet.map(f => f[1]));
-  function part2D(D, tex, [x0, y0, x1, y1], order, glow) {
+  // 로비의 선장(과 펫)이 받는 빛. 어두운 해역이나 밤에도 얼굴과 옷이 잘 보이도록 밝기를 지키고, 그 바다의 색은 살짝만 묻어나게 함
+  const heroTint = { value: new THREE.Color(1, 1, 1) }, HERO_LIGHT = { uTint: heroTint, uReg: { value: new THREE.Color(1, 1, 1) } };
+  function lightHero() {
+    const a = P.uTint.value, b = P.uReg.value, c = ['r', 'g', 'b'].map(k => a[k] * b[k]), L = Math.max(0.02, c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11), k = L >= 1 ? 1 : 1 - (1 - L) * 0.13; // k: 밝기
+    heroTint.value.setRGB(...c.map(v => Math.min(1.12, (1 + (v / L - 1) * 0.28) * Math.min(1.05, k))));
+  }
+  function part2D(D, tex, [x0, y0, x1, y1], order, glow, own) {
     const k = U2(D), w = (x1 - x0) * k, h = (y1 - y0) * k, big = h > 1, g = new THREE.PlaneGeometry(w, h, big ? 24 : 4, big ? 60 : 4);
     g.translate(((x0 + x1) / 2 - D.foot) * k, (BASE(D) - (y0 + y1) / 2) * k, 0);
     const m = new THREE.Mesh(g, paintMaterial({
@@ -47,16 +53,16 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
           float coat = smoothstep(.20, .62, abs(x - uStill.y)) * smoothstep(.40, .62, y) * (1. - smoothstep(.95, 1.75, y));
           transformed.x += (sin(uT*1.5 + y*2.4 + x) * .030 + sin(uT*2.9 + y*4.) * .010) * coat + (sin(uT*1.7 + y*3.2) * .016 + sin(uT*3.1 + y*5.) * .005) * hair + sin(uT*.8) * .010 * up;
           transformed.y += sin(uT*1.9) * .009 * up + sin(uT*1.5 + x*3.) * .010 * coat; }` },
-      ...(glow ? { fragKey: 'glow2', uniforms: { uT: rigU.uT }, fragHead: 'uniform float uT;\n', frag: 'outgoingLight += vec3(.08,.30,.95)*smoothstep(.10,.42,diffuseColor.b - max(diffuseColor.r, diffuseColor.g*.75))*(.45+.25*sin(uT*2.2));' } : {})
+      ...(glow ? { fragKey: 'glow2', uniforms: { uT: rigU.uT, ...HERO_LIGHT }, fragHead: 'uniform float uT;\n', frag: 'outgoingLight += vec3(.08,.30,.95)*smoothstep(.10,.42,diffuseColor.b - max(diffuseColor.r, diffuseColor.g*.75))*(.45+.25*sin(uT*2.2));' } : own ? { uniforms: HERO_LIGHT } : {})
     }));
     m.renderOrder = order; m.frustumCulled = false; return m;
   }
   async function make2D(cap) {
     const D = CAP2D[cap.id], t = D && await loadTex(`./img/char/${cap.id}_full.webp`, true); if (!t) return null;
-    const root = new THREE.Group(), body = part2D(D, t, [0, 0, D.w, D.h], 19); root.add(body); root.userData = { two: D, id: cap.id };
+    const root = new THREE.Group(), body = part2D(D, t, [0, 0, D.w, D.h], 19, false, true); root.add(body); root.userData = { two: D, id: cap.id };
     body.castShadow = true; body.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: t, alphaTest: 0.5, side: THREE.DoubleSide });
     const lid = await loadTex(`./img/char/${cap.id}_blink.webp`, true);
-    if (lid) { root.userData.lid = part2D(D, lid, D.eye, 19.2); root.userData.lid.visible = false; root.add(root.userData.lid); }
+    if (lid) { root.userData.lid = part2D(D, lid, D.eye, 19.2, false, true); root.userData.lid.visible = false; root.add(root.userData.lid); }
     return root;
   }
   // 배 위에 세울 뒷모습
@@ -73,7 +79,7 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     const g = new THREE.Group();
     await Promise.all(want.map(async it => {
       const t = await loadTex(`./img/acc/${id.replace('char_', '')}_${it.model}.webp`, true), [x, y] = D.wear[it.model.split('_')[0]]; if (!t) return;
-      g.add(part2D(D, t, [x, y, x + t.image.width, y + t.image.height], 19.1, it.tier === 3));
+      g.add(part2D(D, t, [x, y, x + t.image.width, y + t.image.height], 19.1, it.tier === 3, true));
     }));
     if (root.userData.dressed !== key) return;
     root.userData.acc?.removeFromParent(); root.userData.acc = g; root.add(g);
@@ -217,15 +223,16 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     if (!prepPortrait()) return false;
     pStage.position.copy(stage.position); pHero.rotation.y = pRoot.userData.two ? Math.max(-0.30, Math.min(0.30, yaw * 0.35)) : yaw; blink(pRoot); pCam.aspect = W / H; pCam.updateProjectionMatrix(); pCam.position.set(0, stage.position.y + 1.86, stage.position.z + 8.3); pCam.lookAt(0, stage.position.y + 1.50, stage.position.z);
     const night = uNight.value, pr = renderer.getPixelRatio(), full = renderer.getSize(new THREE.Vector2()), lampW = P.uLampP.value.map(v => v.w);
+    const hSave = heroTint.value.clone(); heroTint.value.setRGB(1, 1, 1);
     pSave.copy(P.uTint.value); pReg.copy(P.uReg.value); P.uTint.value.setRGB(1, 1, 1); P.uReg.value.setRGB(1, 1, 1); uNight.value = 0; P.uLampP.value.forEach(v => { v.w = 0; });
     renderer.setViewport(0, 0, W / pr, H / pr); renderer.setScissor(0, 0, W / pr, H / pr); renderer.setScissorTest(true); renderer.render(pScene, pCam); renderer.setScissorTest(false); renderer.setViewport(0, 0, full.x, full.y);
-    P.uTint.value.copy(pSave); P.uReg.value.copy(pReg); uNight.value = night; P.uLampP.value.forEach((v, i) => { v.w = lampW[i]; });
+    heroTint.value.copy(hSave); P.uTint.value.copy(pSave); P.uReg.value.copy(pReg); uNight.value = night; P.uLampP.value.forEach((v, i) => { v.w = lampW[i]; });
     return true;
   }
   let tick = 0;
   function update(dt, t, dark) {   // dark: 0 낮 ~ 1 밤
     if (!on) return;
-    blink(heroRoot); place(t); if (petBox) { petBox.position.y = petAt[1] + Math.sin(t * 1.3) * 0.07; petBox.children[0].rotation.z = Math.sin(t * 1.7) * 0.06; petBox.children.forEach(m => m.material.color.copy(P.uTint.value)); } tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
+    blink(heroRoot); place(t); if (petBox) { petBox.position.y = petAt[1] + Math.sin(t * 1.3) * 0.07; petBox.children[0].rotation.z = Math.sin(t * 1.7) * 0.06; petBox.children.forEach(m => m.material.color.copy(heroTint.value)); } lightHero(); tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
     world.calmPier(stage.position.z, true); // 폭풍이 쳐도 부두 둘레의 파도는 갑판 아래에 머묾
     const fl = i => 1 + Math.sin(t * 7 + i * 2) * 0.05 + Math.sin(t * 13.7 + i) * 0.03, z = stage.position.z; uNight.value = Math.min(1, dark * 1.8);
     halos.forEach((m, i) => { m.material.opacity = m.userData.k * uNight.value * fl(i >> 1); });

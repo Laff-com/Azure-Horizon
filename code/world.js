@@ -84,7 +84,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     t: { value: 0 }, amp: { value: 0.2 }, chop: { value: 0 }, noise: { value: makeNoiseTexture() },
     hor: { value: new THREE.Color() }, top: { value: new THREE.Color() }, sunC: { value: new THREE.Color() }, sun: { value: new THREE.Vector3(0, 1, 0) },
     dens: { value: 0.002 }, uVolcano: { value: 0 }, uAurora: { value: 0 }, uStorm: { value: 0 }, uFlash: { value: 0 }, flashC: { value: new THREE.Color(0xc8e4ff) },
-    tint: { value: new THREE.Color(1, 1, 1) }, wind: { value: new THREE.Vector2() }, cover: { value: 0.4 }, cloudC: { value: new THREE.Color() }, cloudEm: { value: new THREE.Color() }, foamK: { value: 1 }, lampK: { value: 0 }, dusk: { value: 1 }, calm: { value: new THREE.Vector3(0, 0, 0) } // calm: 부두 자리(x, z)와 파도를 낮추는 정도
+    tint: { value: new THREE.Color(1, 1, 1) }, wind: { value: new THREE.Vector2() }, cover: { value: 0.4 }, cloudC: { value: new THREE.Color() }, cloudEm: { value: new THREE.Color() }, foamK: { value: 1 }, lampK: { value: 0 }, dusk: { value: 1 }, boatL: { value: new THREE.Vector4(0, 0, 0, 6) }, boatD: { value: new THREE.Vector2(0, -1) }, calm: { value: new THREE.Vector3(0, 0, 0) } // boatL: 배의 등불 [x, z, 세기, 배 길이], boatD: 뱃머리 방향, calm: 부두 자리(x, z)와 파도를 낮추는 정도
   };
   const calmAt = (x, z) => { const c = U.calm.value; if (!c.z) return 1; const k = Math.max(0, Math.min(1, (Math.hypot(x - c.x, z - c.y) - 16) / 58)); return 1 - c.z * (1 - k * k * (3 - 2 * k)); };
   const wave = (x, z, t) => (Math.sin(x * 0.07 + t * 1.7) * 0.55 + Math.cos(z * 0.06 + t * 1.4) * 0.45 + Math.sin((x * 0.8 + z * 0.6) * 0.13 + t * 2.2) * 0.30 * U.chop.value) * U.amp.value * calmAt(x, z);
@@ -144,7 +144,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   const waterMat = new THREE.ShaderMaterial({
     defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 } },
     vertexShader: `${WAVE} varying vec3 w; varying float hgt; varying vec4 sp; void main(){ vec4 p = modelMatrix*vec4(position,1.); float d = length(p.xz-cameraPosition.xz); hgt = wave(p.xz); p.y += hgt*(1.-smoothstep(420.,900.,d)); w = p.xyz; sp = projectionMatrix*viewMatrix*vec4(p.x, 0., p.z, 1.); gl_Position = projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `uniform sampler2D refl; uniform float reflK; varying vec4 sp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
+    fragmentShader: `uniform sampler2D refl; uniform float reflK; varying vec4 sp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
       float step4(float x, float n, float k){ x = x*n + k; float f = fract(x); return (floor(x) + smoothstep(.36,.64,f))/n; }
       void main(){
         vec2 p = w.xz; float d = length(cameraPosition-w), near = exp(-d*.016), mid = exp(-d*.0045);
@@ -193,6 +193,14 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         float cap = smoothstep(.70,.97,hh)*smoothstep(.45,.62,c3.a*.45+b.a*.55)*min(chop,1.6)*(.12+.80*lace);
         vec3 fc = mix(hor, vec3(1.), .55)*(.94-.34*uStorm);
         col = mix(col, fc, clamp((foam+cap)*(.25+.75*mid)*(1.-.45*near)*foamK, 0., .85));
+        // 배의 등불: 뱃머리 앞으로 퍼지는 빛줄기와 배 둘레의 둥근 빛. 가장자리는 붓 자국처럼 흔들림
+        if (boatL.z > .01) {
+          vec2 q = p-boatL.xy; float al = dot(q, boatD), ac = dot(q, vec2(-boatD.y, boatD.x)), rr = dot(q,q), bl = boatL.w, wd = bl*.26 + max(al,0.)*.46, ed = jit*.45 + (c3.a-.5)*.45 + (b.a-.5)*.35;
+          float cone = smoothstep(1.10,.05, abs(ac)/wd + ed*.40) * smoothstep(-.5, bl*.8, al) * exp(-max(al-bl*.5,0.)*.0155), pool = exp(-rr/(bl*bl*1.15))*.60;
+          float L = clamp(max(cone, pool) + min(cone,pool)*.35, 0., 1.); L = mix(L, step4(L, 7., ed*.9), .30) * boatL.z;
+          col = col*(1.+.55*L) + (surf*.40 + vec3(1.05,.62,.20)) * L * (.10 + .50*clamp(body,0.,1.) + .16*(lace+cap));
+          col += vec3(1.,.72,.34) * smoothstep(.50,.72, .30 + (c3.a-.5)*.95 + (c4.b-.4)*.75 + (hh-.5)*.15) * L * .42;
+        }
         col += flashC*uFlash*(.14+.40*f);
         col = mix(col, hor, 1.-exp(-dens*dens*d*d));
         gl_FragColor = vec4(col, 1.);
@@ -558,6 +566,14 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   const beam = new THREE.Mesh(new THREE.ConeGeometry(4, 58, 28, 1, true).translate(0, -29, 0).rotateX(Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } },
     vertexShader: 'varying float v; varying vec3 n, e; void main(){ v = abs(position.z)/58.; vec4 q = modelViewMatrix*vec4(position,1.); n = normalMatrix*normal; e = -q.xyz; gl_Position = projectionMatrix*q; }', fragmentShader: 'uniform float k; varying float v; varying vec3 n, e; void main(){ float s = abs(dot(normalize(n), normalize(e))); gl_FragColor = vec4(1.,.9,.62, k*pow(1.-v,1.8)*s*s*.24*smoothstep(8.,30.,length(e))); }' }));
   beam.frustumCulled = false; beam.renderOrder = 3; scene.add(beam);
+  // 배의 등불에서 앞으로 뻗는 빛줄기 (비나 안개 속에서 은은하게)
+  const boatBeam = new THREE.Mesh(new THREE.ConeGeometry(11, 46, 28, 1, true).translate(0, -23, 0).rotateX(Math.PI / 2), beam.material.clone()); boatBeam.material.fragmentShader = beam.material.fragmentShader.replace('1.-v,1.8', '1.-v,1.5').replace('v)*s*s*.24', 'v)*s*s*.24').replace('smoothstep(8.,30.,length(e))', 'smoothstep(4.,16.,length(e))').replace(/58\./g, '46.');
+  boatBeam.material.vertexShader = beam.material.vertexShader.replace('/58.', '/46.'); boatBeam.frustumCulled = false; boatBeam.renderOrder = 3; boatBeam.visible = false; boatBeam.rotation.order = 'YXZ'; scene.add(boatBeam);
+  // k: 세기 0~1, at: 등불의 자리
+  function boatLight(k, boat, at, show) {
+    U.boatL.value.set(boat.x, boat.z, k, boat.len || 6); U.boatD.value.set(Math.sin(boat.angle), -Math.cos(boat.angle));
+    boatBeam.visible = show && k > 0.02; if (boatBeam.visible) { boatBeam.position.copy(at); boatBeam.rotation.set(-0.06, -boat.angle, 0); boatBeam.material.uniforms.k.value = k * 0.55; }
+  }
 
   // ---------------- 비 · 눈 · 재 · 불씨 · 물보라 ----------------
   const BOX = [80, 38, 80];
@@ -666,5 +682,5 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     if (lobby) { light.position.set(x - 62, 120, z + 66); light.target.position.set(x, 0, z); light.target.updateMatrixWorld(); return; } // 부두에서는 왼쪽 앞에서 비춰 그림의 빛 방향과 맞춤
     const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
 
-  return { wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, makeDrift, makeGiant, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
+  return { wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, makeDrift, makeGiant, boatLight, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
 }

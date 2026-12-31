@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0101" rel="stylesheet" />
+  <link href="./code/ui.css?v=fx0104" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./code/core.js": "./code/core.js?v=fx0101",
-        "./code/data.js": "./code/data.js?v=fx0101",
-        "./code/world.js": "./code/world.js?v=fx0101",
-        "./code/lobby.js": "./code/lobby.js?v=fx0101",
-        "./code/paint.js": "./code/paint.js?v=fx0101",
-        "./code/online.js": "./code/online.js?v=fx0101",
-        "./code/quest.js": "./code/quest.js?v=fx0101",
-        "./code/story.js": "./code/story.js?v=fx0101",
-        "./code/farm.js": "./code/farm.js?v=fx0101",
-        "./code/skillfx.js": "./code/skillfx.js?v=fx0101"
+        "./code/core.js": "./code/core.js?v=fx0104",
+        "./code/data.js": "./code/data.js?v=fx0104",
+        "./code/world.js": "./code/world.js?v=fx0104",
+        "./code/lobby.js": "./code/lobby.js?v=fx0104",
+        "./code/paint.js": "./code/paint.js?v=fx0104",
+        "./code/online.js": "./code/online.js?v=fx0104",
+        "./code/quest.js": "./code/quest.js?v=fx0104",
+        "./code/story.js": "./code/story.js?v=fx0104",
+        "./code/farm.js": "./code/farm.js?v=fx0104",
+        "./code/skillfx.js": "./code/skillfx.js?v=fx0104"
       }
     }
   </script>
@@ -77,7 +77,7 @@
         <div class="row"><button id="btn-sail-lv" tabindex="-1"><span id="sail-lv-pill" class="badge">Lv.1</span></button><div class="bar"><div id="sail-xp-bar"></div></div></div>
         <div class="row"><span class="goldtxt"><span class="coin"></span><span id="sail-gold">0</span></span><span class="pearltxt"><span class="coin pearl"></span><span id="sail-pearl">0</span></span><span class="sub" style="margin-left:auto;font-weight:700">어창 <span id="sail-cargo"></span></span></div>
         <div id="sail-sea-pill" class="row"><span id="sail-zone-dot"></span><span id="sail-sea-name" class="ellip"></span><span id="sail-depth-tag"></span></div>
-        <button id="sail-quest" title="퀘스트"><b class="ellip"></b><span></span></button>
+        <button id="sail-quest" title="퀘스트"><b class="ellip"></b><span></span><small></small></button>
       </div>
       <div id="sail-right">
         <div class="row">
@@ -181,7 +181,7 @@
     <div id="dev-dock" class="hidden">
       <button id="btn-dev-toggle" class="btn gold">DEV</button>
       <div id="dev-panel" class="panel hidden">
-        <button id="dev-gold" class="btn">+100,000 G</button><button id="dev-pearl" class="btn">+500 진주</button><button id="dev-lv" class="btn">+3 레벨</button><button id="dev-forge" class="btn">강화 확률 100%: 꺼짐</button><button id="dev-legend" class="btn">보스 즉시 입질</button>
+        <button id="dev-gold" class="btn">+100,000 G</button><button id="dev-pearl" class="btn">+500 진주</button><button id="dev-lv" class="btn">+3 레벨</button><button id="dev-forge" class="btn">강화 확률 100%: 꺼짐</button><button id="dev-legend" class="btn">보스 즉시 입질</button><button id="dev-title" class="btn">칭호 골라 달기</button><button id="dev-story" class="btn">이야기 골라 보기</button>
         <button id="dev-cook" class="btn">요리 즉시 완료</button><button id="dev-reset" class="btn red">세이브 초기화</button>
       </div>
     </div>
@@ -955,7 +955,7 @@
           ...migrateRough(p),
           ...(p.storyVer === 2 ? {} : { storyVer: 2, story: 0, heard: 0, pages: [], letters: [] }), // 이야기를 새로 쓴 뒤의 첫 실행: 1장부터 (이미 이룬 목표는 바로 완료로 봄)
           lesson: p.lesson ?? (p.tutorialVer === 2 || Object.keys(p.dex || {}).length ? 3 : 0),
-          farm: { ...newFarm(), ...(p.farm || {}) }, rec: { ...DEFAULT_STATE.rec, v: 0, ...(p.rec || {}) }, mail: { ...(p.mail || {}) }, ...(p.couponVer === COUPON_VER ? {} : { couponVer: COUPON_VER, coupons: {}, forgeBoost: 0, xpBoost: 1, useBoost: true }), titles: (p.titles || []).filter(id => TITLES.some(t => t.id === id)), title: (p.titles || []).includes(p.title) && TITLES.some(t => t.id === p.title) ? p.title : '',
+          farm: { ...newFarm(), ...(p.farm || {}) }, rec: { ...DEFAULT_STATE.rec, v: 0, ...(p.rec || {}) }, mail: { ...(p.mail || {}) }, ...(p.couponVer === COUPON_VER ? {} : { couponVer: COUPON_VER, coupons: {}, forgeBoost: 0, xpBoost: 1, useBoost: true }), titles: (p.titles || []).filter(id => TITLES.some(t => t.id === id)), title: (p.devMode || (p.titles || []).includes(p.title)) && TITLES.some(t => t.id === p.title) ? p.title : '',
           captains: [...new Set([...DEFAULT_STATE.captains, ...(p.captains || [])])],
           baits: { ...DEFAULT_STATE.baits, ...(p.baits || {}) }, points: p.ptVer === 2 ? { ...(p.points || {}) } : {}, ptVer: 2, // 포인트 항목이 바뀌어 예전에 찍은 포인트는 모두 돌려줌
          
@@ -1192,8 +1192,27 @@
       return [Math.min(v, n), n];
     }
     const storyNow = () => STORY[state.story] || null;
-    const storyAway = (s = storyNow()) => !!s?.at && state.heard <= state.story && state.currentMapId !== s.map ? MAPS.find(m => m.id === s.map) : null; // 그 해역에 가야 시작되는 퀘스트: 아직 안 갔으면 갈 곳
-    const storyDone = (s = storyNow()) => { if (!s || state.heard <= state.story) return false; const [a, b] = goalNow(s.goal); return a >= b; };
+    const storyAway = (s = storyNow()) => !!s?.at && !state.devMode && state.heard <= state.story && state.currentMapId !== s.map ? MAPS.find(m => m.id === s.map) : null; // 그 해역에 가야 시작되는 퀘스트: 아직 안 갔으면 갈 곳
+    const storyDone = (s = storyNow()) => { if (!s || state.heard <= state.story) return false; const [a, b] = goalNow(s.goal); return a >= b || state.devMode; }; // 개발자 모드에서는 목표를 채우지 않아도 넘어갈 수 있음
+    // 퀘스트를 어떻게 하는지. tip: 바다에서 보여 줄 한 줄, how: 퀘스트 창의 설명, go: [단추 글, 할 일] (부두에서만)
+    function questHelp(s = storyNow()) {
+      if (!s) return null; const [type, n, id] = s.goal, m = MAPS.find(x => x.id === (storyAway(s)?.id || id)), here = !m || m.id === state.currentMapId, sail = ['출항하기', () => { closeModal(); setSail(); }], go = m && !here ? ['이 해역으로 이동', () => window._travel(m.id)] : sail, off = m && !here ? `${m.name}에서 해야 합니다. ` : '', G = (v) => v.toLocaleString();
+      if (storyAway(s)) return state.level < m.unlockLv ? { tip: `레벨 ${m.unlockLv}에 열립니다`, how: `물고기를 낚아 레벨 ${m.unlockLv}을 만들면 열립니다. 지금은 레벨 ${state.level}입니다.`, go: sail } : { tip: '부두의 해역 지도에서 이동하세요', how: '부두의 해역 지도에서 골라 이동하면 이야기가 이어집니다.', go };
+      const left = (id) => FISH_DB.filter(f => f.map === id && !state.dex[f.id]), zone = (L) => ['shallow', 'mid', 'deep'].map(z => [z, L.filter(f => f.prefDepth === z).length]).filter(x => x[1]).map(([z, k]) => `${{ shallow: '얕은', mid: '중간', deep: '깊은' }[z]} 구역 ${k}종`).join(', ');
+      return {
+        letter: () => ({ tip: sea?.kind === 'bottle' ? '청록색 표시를 따라가 배를 가까이 대세요' : '곧 배 앞쪽에 유리병이 떠내려옵니다', how: '어느 바다든 출항하면 몇 초 안에 배 앞쪽에 나타납니다. 청록색 유리병 표시를 따라가 배를 가까이 대면 저절로 건져집니다. 건질 때까지 사라지지 않습니다.', go: sail }),
+        total: () => ({ tip: '빛나는 원 안에서 낚시를 시작하세요', how: '출항해서 물 위의 빛나는 원으로 간 다음 낚시 단추나 Space를 누르세요. 첫 세 마리는 하는 법을 하나씩 알려 줍니다.', go: sail }),
+        own: () => { const c = Math.min(...['rods', 'reels', 'lines', 'boats'].flatMap(c => SHOP_ITEMS[c].filter(x => !x.set && !state.owned[c].includes(x.id)).map(x => x.price))); return { tip: '부두의 상점에서 장비를 하나 사세요', how: `상점에서 낚싯대, 릴, 낚싯줄, 배 가운데 하나를 사면 됩니다. 가장 싼 것은 ${G(c)} G입니다.${state.gold < c ? ` 잡은 물고기를 부두에서 팔아 ${G(c - state.gold)} G를 더 모으세요.` : ''}`, go: state.gold < c && state.cargo.length ? ['물고기 팔러 가기', () => openModal('cargo')] : state.gold < c ? sail : ['상점으로 가기', () => { activeShopCat = 'rods'; openModal('shop'); }] }; },
+        kind: () => { const z = zone(left(id)); return { tip: off || `남은 어종: ${z}`, how: `${off}아직 못 만난 어종은 ${z}입니다. 부두에서 멀어질수록 깊은 구역입니다.`, go }; },
+        boss: () => { const b = bossOf(id), P = getGearPower(); return { tip: off || '거대한 그림자를 쫓거나 깊은 구역에서 낚으세요', how: `${off}항해 중 '거대한 그림자' 알림이 뜨면 붉은 표시를 따라가 낚시하세요. 깊은 구역에서도 가끔 뭅니다. 추천 장비력 ${G(b.reqPower)}, 지금 ${G(P)}.${P < b.reqPower * 0.85 ? ' 장비부터 키우세요.' : ''}`, go }; },
+        rough: () => ({ tip: "해역 지도에서 '거친'을 고르고 보스를 낚으세요", how: "해역 지도에서 보스를 잡아 본 바다를 고른 뒤 난이도를 '거친'으로 바꾸세요. 그 바다에서 보스를 잡으면 됩니다. 처음이라면 호수가 가장 쉽습니다.", go: ['해역 지도 열기', () => openModal('map')] }),
+        forge: () => ({ tip: `부두의 강화 공방에서 +${n}까지 올리세요`, how: `강화 공방에서 낚싯대, 릴, 낚싯줄 가운데 하나만 +${n}까지 올리면 됩니다. 지금 가장 높은 것은 +${goalNow(s.goal)[0]}입니다.`, go: ['강화 공방으로 가기', () => { closeModal(); openModal('forge'); }] }),
+        rest: () => { const c = RESTAURANTS.slice(state.restaurantTier, n).reduce((a, r) => a + r.cost, 0); return { tip: '부두의 판매 창에서 식당을 확장하세요', how: `부두의 판매 창에서 식당을 확장할 수 있습니다. ${n}단계까지 ${G(c)} G가 듭니다.${state.gold < c ? ` ${G(c - state.gold)} G가 더 필요합니다.` : ''}`, go: ['식당으로 가기', () => openModal('cargo')] }; },
+        rankS: () => ({ tip: '빛나는 원에서 좋은 미끼로 큰 물고기를 노리세요', how: `크기 등급이 S, SS, SSS인 물고기를 서로 다른 ${n}종 낚으면 됩니다. 빛나는 원 안에서, 희귀 이상의 미끼를 쓰면 큰 물고기가 더 잘 뭅니다. 도감에서 어종마다 가장 좋은 등급을 볼 수 있습니다.`, go: ['도감 보기', () => openModal('dex')] }),
+        dex: () => { const L = MAPS.filter(x => x.unlockLv <= state.level).map(x => [x.name, left(x.id).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 3); return { tip: '못 만난 어종이 남은 바다를 찾아가세요', how: `못 만난 어종이 많이 남은 곳은 ${L.map(([a, k]) => `${a} ${k}종`).join(', ')}입니다.`, go: ['해역 지도 열기', () => openModal('map')] }; }
+      }[type]();
+    }
+    window._questGo = () => { const h = questHelp(); if (h?.go && gameState === 'DOCK') h.go[1](); };
     const goalText = (s) => { const [type, n, map] = s.goal, m = MAPS.find(x => x.id === map); return GOAL_TEXT[type](n, type === 'boss' ? bossOf(map).name : m?.name); };
     // 퀘스트 골드의 기준: 갈 수 있는 해역 가운데 (물고기 평균 값 x 열어 둔 난이도의 시세)가 가장 큰 곳
     const questFish = () => Math.max(...MAPS.filter(m => m.unlockLv <= state.level).map(m => mapFishGold(m) * (ROUGH[roughMax(m.id)]?.gold || 1))) * RATE.gold;
@@ -1454,11 +1473,11 @@
       showToast('물고기 떼가 옮겨 갔습니다! 갈매기가 모인 곳으로 가세요', 'brass');
     }
     // ---------- 항해 사건: 유리병 편지, 표류 상자, 거대한 그림자. 바다에 있는 동안 한 번에 하나씩 ----------
-    // gap: 다음 사건까지(초), first: 게임을 켜고 첫 사건까지, letter: 이야기가 편지를 기다릴 때, stay: 머무는 시간, near: 닿는 거리
-    const SEA = { gap: [100, 150], first: 50, letter: 15, stay: { bottle: 300, crate: 120, giant: 45 }, near: { bottle: 9, crate: 9, giant: 21 }, name: { bottle: '유리병', crate: '표류 상자', giant: '거대한 그림자' } };
+    // gap: 다음 사건까지(초), first: 게임을 켜고 첫 사건까지, letter: 이야기가 편지를 기다릴 때 (바로 나오고, 건질 때까지 사라지지 않음), stay: 머무는 시간, near: 닿는 거리
+    const SEA = { gap: [100, 150], first: 50, letter: 3, stay: { bottle: 1e9, crate: 120, giant: 45 }, near: { bottle: 9, crate: 9, giant: 21 }, name: { bottle: '유리병', crate: '표류 상자', giant: '거대한 그림자' } };
     let sea = null, seaWait = SEA.first;
-    const letterNow = () => { const s = storyNow(); return s?.goal[0] === 'letter' && !storyDone(s) ? s.goal[2] : ''; };
-    function clearSea() { if (sea) { mapGroup.remove(sea.mesh); sea = null; seaWait = SEA.gap[0] + Math.random() * (SEA.gap[1] - SEA.gap[0]); } }
+    const letterNow = () => { const s = storyNow(); return s?.goal[0] === 'letter' && !state.letters.includes(s.goal[2]) ? s.goal[2] : ''; };
+    function clearSea() { if (sea) { mapGroup.remove(sea.mesh); sea = null; seaWait = SEA.gap[0] + Math.random() * (SEA.gap[1] - SEA.gap[0]); renderQuestHud(); } }
     const seaGiant = () => !!sea && sea.kind === 'giant' && Math.hypot(sea.x - boat.x, sea.z - boat.z) < SEA.near.giant;
     // 거대한 그림자의 정체: 장비가 되면 그 해역의 보스, 아니면 상대할 수 있는 가장 높은 등급
     function giantFish() {
@@ -1466,9 +1485,9 @@
       const L = FISH_DB.filter(f => f.map === state.currentMapId && f.grade !== '보스'), top = L.filter(f => P >= f.reqPower * 0.85); return (top.length ? top : L.slice(0, 5)).at(-1);
     }
     function startSea(kind) {
-      const v = getEquipped('boats').speed, [a, b] = kind === 'giant' ? [8, 13] : [5, 11]; let at = null;
+      const v = getEquipped('boats').speed, [a, b] = kind === 'giant' ? [8, 13] : kind === 'bottle' ? [3.5, 5.5] : [5, 11]; let at = null;
       for (let i = 0; i < 80 && !at; i++) {
-        const an = Math.random() * 6.283, d = Math.max(34, v * (a + Math.random() * (b - a)) * (1 - i / 160)), x = boat.x + Math.cos(an) * d, z = boat.z + Math.sin(an) * d;
+        const an = kind === 'bottle' && i < 50 ? boat.angle - Math.PI / 2 + (Math.random() - 0.5) * (0.5 + i * 0.06) : Math.random() * 6.283, d = Math.max(34, v * (a + Math.random() * (b - a)) * (1 - i / 160)), x = boat.x + Math.cos(an) * d, z = boat.z + Math.sin(an) * d;
         if (Math.abs(x) > mapBounds.halfW - 14 || z < mapBounds.northZ + 6 || z > mapBounds.southZ - 12 || [...islands, ...solids].some(o => Math.hypot(o.x - x, o.z - z) < o.radius + 10)) continue;
         at = [x, z];
       }
@@ -1477,9 +1496,9 @@
       if (kind === 'giant') { const f = giantFish(), art = fishShadowArt(f); if (!art) { seaWait = 1.5; return; } // 그림을 받는 중
         const tex = new THREE.CanvasTexture(art); mesh = world.makeGiant(tex, art.width / art.height); const L = f.grade === '보스' ? 10 + bodySize(f) * 6 : 12; mesh.scale.set(L, 1, L); }
       else mesh = world.makeDrift(kind);
-      sea = { kind, x: at[0], z: at[1], t: SEA.stay[kind], a: Math.random() * 6.283, mesh, age: 0 }; mapGroup.add(mesh); moveSea(0);
+      sea = { kind, x: at[0], z: at[1], t: SEA.stay[kind], a: Math.random() * 6.283, mesh, age: 0 }; mapGroup.add(mesh); moveSea(0); renderQuestHud();
       if (kind === 'giant') { audio.playDive(); audio.tone(92, 1.3, 'sine', 0.16, 46); showToast(`거대한 그림자가 지나갑니다! ${SEA.stay.giant}초 안에 따라가서 낚시하세요`, 'brass'); }
-      else { audio.tone(1180, 0.4, 'sine', 0.07, 1570); showToast(kind === 'bottle' ? '물결 사이로 유리병이 반짝입니다' : '표류 상자가 떠내려옵니다. 건져 볼까요?', 'brass'); }
+      else { audio.tone(1180, 0.4, 'sine', 0.07, 1570); showToast(kind === 'bottle' ? '유리병이 떠내려왔습니다! 청록색 표시를 따라가 배를 가까이 대세요' : '표류 상자가 떠내려옵니다. 건져 볼까요?', 'brass'); }
     }
     function moveSea(dt) {
       const s = sea, t = performance.now() / 1000; s.age += dt;
@@ -1503,7 +1522,7 @@
         const L = letterNow(); seaWait = Math.min(seaWait - dt, L ? SEA.letter : 999); if (seaWait > 0 || state.lesson < LESSONS.length) return;
         startSea(L ? 'bottle' : Math.random() < 0.55 ? 'giant' : 'crate'); return;
       }
-      if (sea.kind === 'crate' && letterNow()) sea.t = Math.min(sea.t, 20); // 편지를 기다리는 중이면 상자는 일찍 떠내려감
+      if (sea.kind === 'crate' && letterNow()) return clearSea(); // 편지가 먼저
       sea.t -= dt; moveSea(dt);
       if (sea.kind !== 'giant' && Math.hypot(sea.x - boat.x, sea.z - boat.z) < SEA.near[sea.kind]) return takeSea();
       if (sea.t <= 0) { if (sea.kind === 'giant') showToast('거대한 그림자가 깊은 곳으로 사라졌습니다', 'crimson'); clearSea(); }
@@ -1614,10 +1633,34 @@
 
     const boatLantern = new THREE.PointLight(0xfde047, 0, 26);
     boatLantern.position.set(0, 3.6, -1.2); boatVisual.add(boatLantern);
-    const boatSpot = new THREE.SpotLight(0xfffbeb, 0, 90, Math.PI / 5, 0.5, 1.2);
+    const boatSpot = new THREE.SpotLight(0xffdc9c, 0, 95, Math.PI / 7, 0.7, 1.35);
     boatSpot.position.set(0, 2.8, -2.8);
     const spotTarget = new THREE.Object3D(); spotTarget.position.set(0, 0, -28);
     boatVisual.add(spotTarget); boatSpot.target = spotTarget; boatVisual.add(boatSpot);
+
+    // 뱃머리의 등불. 밤이거나 어두운 바다에서만 켜짐. 배마다 뱃머리 갑판의 높이를 재서 그 위에 세움
+    const bowLamp = new THREE.Group(), bowGlow = (() => {
+      const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128;
+      const R = g.createRadialGradient(64, 64, 0, 64, 64, 64); R.addColorStop(0, 'rgba(255,240,200,1)'); R.addColorStop(0.18, 'rgba(255,214,130,.75)'); R.addColorStop(0.5, 'rgba(255,180,80,.20)'); R.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = R; g.fillRect(0, 0, 128, 128);
+      return new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); })();
+    { const brass = new THREE.MeshStandardMaterial({ color: 0xb98a45, roughness: 0.6 }), add = (g, m, y) => { const o = new THREE.Mesh(g, m); o.position.y = y; bowLamp.add(o); };
+      add(new THREE.CylinderGeometry(0.05, 0.07, 0.75, 8), brass, 0.36); add(new THREE.CylinderGeometry(0.20, 0.22, 0.08, 10), brass, 0.76); add(new THREE.CylinderGeometry(0.15, 0.15, 0.34, 10), new THREE.MeshBasicMaterial({ color: 0xffe9b0 }), 0.96); add(new THREE.ConeGeometry(0.24, 0.20, 10), brass, 1.22);
+      bowGlow.position.y = 0.98; bowGlow.renderOrder = 7; bowLamp.add(bowGlow); bowLamp.visible = false; boatVisual.add(bowLamp); }
+    const _ray = new THREE.Raycaster(), _bowV = new THREE.Vector3(), _down = new THREE.Vector3();
+    function fitBowLamp() {
+      const h = boatModelHolder, key = h.userData.shown || h.children.length; if (bowLamp.userData.key === key || !h.children.length) return; bowLamp.userData.key = key; h.updateWorldMatrix(true, true);
+      const L = boat.len; let at = [0, 1.2, -L * 0.36];
+      for (const z of [0.42, 0.39, 0.36, 0.33, 0.30]) { _bowV.set(0, 14, -L * z); boatVisual.localToWorld(_bowV); _down.set(0, -1, 0).transformDirection(boatVisual.matrixWorld); _ray.set(_bowV, _down); const hit = _ray.intersectObject(h, true)[0]; if (hit) { boatVisual.worldToLocal(_bowV.copy(hit.point)); if (_bowV.y > 0.3) { at = [0, _bowV.y - 0.05, -L * z]; break; } } }
+      bowLamp.position.set(...at); bowLamp.scale.setScalar(0.8 + L * 0.035);
+    }
+    // 등불의 세기: 낮의 밝은 바다 0, 노을 0.6, 밤·폭풍우·화산·오로라 1
+    const boatLampK = () => gameState === 'DOCK' ? 0 : Math.max(0, Math.min(1, (timeBlend.lamp - 0.5) / 1.7));
+    function updateBoatLamp(t) {
+      const k = boatLampK(), f = 1 + Math.sin(t * 6.3) * 0.03 + Math.sin(t * 14.1) * 0.02, sail = gameState === 'SAILING';
+      bowLamp.visible = k > 0.02 && boatModelHolder.children.length > 0; if (bowLamp.visible) { fitBowLamp(); bowGlow.scale.setScalar(4.6 * k * f); bowGlow.material.opacity = 0.9 * k; }
+      bowLamp.updateWorldMatrix(true, false); _bowV.set(0, 0.98, 0).applyMatrix4(bowLamp.matrixWorld);
+      boatSpot.intensity = k * 190 * f; world.boatLight(k * f, boat, _bowV, sail);
+    }
 
     const _lampAt = new THREE.Vector3(), boatModelHolder = new THREE.Group();
     const captainHolder = new THREE.Group();
@@ -1977,7 +2020,7 @@
     const titleBy = (id) => TITLES.find(t => t.id === id);
     const titleHtml = (t) => t ? `<span class="tchip c-${t.plate}" title="${t.t}">${t.t}</span>` : ''; // 순위표처럼 좁은 곳
     const plateHtml = (t, c = '') => `<span class="plate p-${t.plate} ${t.kind === 'base' ? '' : 'rare'} ${c}"><b>${t.t}</b></span>`; // 명패
-    const titleNow = () => state.titles.includes(state.title) ? titleBy(state.title) : null;
+    const titleNow = () => state.devMode || state.titles.includes(state.title) ? titleBy(state.title) : null; // 개발자 모드에서는 모든 칭호를 달 수 있음
     const caught = () => Object.values(state.dex).reduce((a, r) => a + (r.count || 1), 0);
     const LINE_NOW = { catch: caught, big: () => state.rec.big, dex: () => Object.keys(state.dex).length, boss: () => MAPS.reduce((a, m) => a + (state.dex[bossOf(m.id).id]?.count || 0), 0),
       smith: () => [state.rec.top, state.rec.forge], cook: () => state.rec.cook, grow: () => state.rec.grown };
@@ -2006,6 +2049,13 @@
     let titleTab = 'base';
     window._titleTab = (t) => { titleTab = t; drawTitles(); };
     const short = (n) => n >= 1e8 ? `${+(n / 1e8).toFixed(1)}억` : n >= 1e4 ? `${Math.floor(n / 1e4).toLocaleString()}만` : Math.floor(n).toLocaleString();
+    // 개발자 모드: 일반은 등급별로, 스페셜과 테스터도 모두 골라 달 수 있음
+    const DEV_TABS = [...TIERS.map(([k, n], i) => ['t' + i, n]), ['special', '스페셜'], ['tester', '테스터']];
+    function devTitles() {
+      const L = TITLES.filter(t => titleTab[0] === 't' && titleTab !== 'tester' ? t.kind === 'base' && t.tier === +titleTab[1] : t.kind === titleTab);
+      const how = (t) => { if (t.kind !== 'base') return t.how; const l = TITLE_LINES.find(x => x.id === t.line), n = l.n[t.tier]; return Array.isArray(n) ? `강화 +${n[0]}, 강화에 쓴 골드 ${short(n[1])}` : `${l.how} ${n.toLocaleString()}${l.unit}`; };
+      return `<p class="tnone dev">개발자 모드에서는 얻지 않은 칭호도 달아 볼 수 있습니다. 모드를 끄면 실제로 얻은 칭호로 바뀝니다.</p>` + L.map(t => `<button type="button" class="trow ${state.title === t.id ? 'on' : ''}" onclick="window._title('${t.id}')"><span class="tp">${plateHtml(t)}</span><span class="ti"><span><b>${how(t)}</b>${state.title === t.id ? '<em>달고 있음</em>' : ''}</span></span></button>`).join('');
+    }
     function drawTitles() {
       const own = (t) => state.titles.includes(t.id), kinds = [['base', '일반'], ['special', '스페셜'], ...(TEST.open || TITLES.some(t => t.kind === 'tester' && own(t)) ? [['tester', '테스터']] : [])];
       const row = (t, has, side) => `<button type="button" class="trow ${has ? '' : 'un'} ${has && state.title === t.id ? 'on' : ''}" ${has ? `onclick="window._title('${t.id}')"` : 'disabled'}><span class="tp">${plateHtml(t)}</span>${side}</button>`, wear = (t) => state.title === t.id ? '<em>달고 있음</em>' : '';
@@ -2015,13 +2065,14 @@
         return row(t, !!has, `<span class="ti"><span><b>${l.name}</b><small>${l.how}</small>${wear(t)}<i>${num}</i></span><span class="gauge t-${TIERS[Math.min(4, k)][0]}"><i style="width:${pct}%"></i></span><span class="tn">${n ? `다음 칭호 ${l.t[k]}` : ''}<u>${TIERS.map((x, i) => `<i class="t-${x[0]} ${i < k ? 'on' : ''}"></i>`).join('')}</u></span></span>`);
       };
       const left = (t) => { if (t.id !== 'king' || !own(t)) return ''; const h = Math.max(1, Math.ceil((state.king - Date.now() - online.skew) / 36e5)); return `<small>${h >= 24 ? `${Math.floor(h / 24)}일 ${h % 24 ? `${h % 24}시간 ` : ''}` : `${h}시간 `}남음</small>`; };
-      document.getElementById('title-tabs').innerHTML = kinds.map(([k, t]) => `<button type="button" class="${titleTab === k ? 'on' : ''}" onclick="window._titleTab('${k}')"><b>${t}</b></button>`).join('');
-      document.getElementById('title-list').innerHTML = titleTab === 'base' ? TITLE_LINES.map(line).join('') : TITLES.filter(t => t.kind === titleTab).map(t => row(t, own(t), `<span class="ti"><span><b>${t.how}</b>${wear(t)}</span>${left(t)}</span>`)).join('') + (titleTab === 'special' ? '<p class="tnone">스페셜 칭호는 낚시 대회와 이벤트에서 우체통으로 드립니다</p>' : '');
+      if (state.devMode ? !DEV_TABS.some(x => x[0] === titleTab) : !kinds.some(x => x[0] === titleTab)) titleTab = state.devMode ? 't0' : 'base';
+      document.getElementById('title-tabs').className = `ctabs ${state.devMode ? 'dev' : ''}`; document.getElementById('title-tabs').innerHTML = (state.devMode ? DEV_TABS : kinds).map(([k, t]) => `<button type="button" class="${titleTab === k ? 'on' : ''}" onclick="window._titleTab('${k}')"><b>${t}</b></button>`).join('');
+      document.getElementById('title-list').innerHTML = state.devMode ? devTitles() : titleTab === 'base' ? TITLE_LINES.map(line).join('') : TITLES.filter(t => t.kind === titleTab).map(t => row(t, own(t), `<span class="ti"><span><b>${t.how}</b>${wear(t)}</span>${left(t)}</span>`)).join('') + (titleTab === 'special' ? '<p class="tnone">스페셜 칭호는 낚시 대회와 이벤트에서 우체통으로 드립니다</p>' : '');
     }
     window._title = (id) => { state.title = state.title === id ? '' : id; audio.playCoin(); saveState(); syncTitle(); updateHUD(); drawTitles(); };
     // 순위표의 칭호: 서버에 내 기록이 생긴 뒤에야 저장되므로, 받아들여질 때까지 기록을 올릴 때마다 다시 보냄
     let titleSent = null;
-    function syncTitle() { const t = state.title; if (titleSent !== t && online.enabled) online.setTitle(t).then(r => { if (r?.ok) titleSent = t; }).catch(() => {}); }
+    function syncTitle() { const t = state.title; if (state.devMode && t && !state.titles.includes(t)) return; /* 얻지 않은 칭호는 서버에 보내지 않음 */ if (titleSent !== t && online.enabled) online.setTitle(t).then(r => { if (r?.ok) titleSent = t; }).catch(() => {}); }
     // 항해할 때 선장 머리 위의 이름표
     const _capV = new THREE.Vector3(), capTag = document.getElementById('cap-tag');
     function moveCapTag() {
@@ -2400,10 +2451,12 @@
     });
 
     function deactivateDevMode() {
-      state.devMode = false; devForge = false; saveState(); updateHUD();
+      state.devMode = false; devForge = false; if (state.title && !state.titles.includes(state.title)) state.title = bestTitle(); saveState(); updateHUD();
       document.getElementById('dev-dock').classList.add('hidden');
       showToast('개발자 모드를 껐습니다.', 'brass');
     }
+    // 개발자 모드에서 열어 두는 것: 모든 선장과 악세서리. 이미 켜 둔 저장에도 적용
+    function devUnlock() { state.captains = CAPTAINS.map(c => c.id); ACC_CATS.forEach(c => { state.owned[c] = SHOP_ITEMS[c].map(i => i.id); }); }
     function activateDevMode() {
       audio.init(); audio.playFanfare();
       state.devMode = true; state.cheat = true;
@@ -2412,7 +2465,7 @@
       state.restaurantTier = 5;
       state.legendCaught = Math.max(state.legendCaught, 5);
       ['rods', 'reels', 'lines', 'boats'].forEach(cat => state.owned[cat] = SHOP_ITEMS[cat].map(i => i.id));
-      state.pearls += 1000;
+      state.pearls += 1000; devUnlock();
       MAPS.forEach(m => { state.mats.scale[m.id] = 99; }); Object.keys(SETS).forEach(k => { state.mats.shard[k] = 500; });
       state.baits.rare += 99; state.baits.epic += 99; state.baits.unique += 99;
       FISH_DB.forEach(f => { if (!state.dex[f.id]) state.dex[f.id] = { count: 1, maxCm: f.maxCm }; });
@@ -4165,18 +4218,18 @@
     // ---------- 이야기 창: 대사, 장면, 카드, 일지, 편지를 한 장씩 ----------
     // 줄은 story.js의 [말하는 사람, 글, 그림]. map: 배경으로 쓸 해역
     let taleType = 0, taleText = '', noteAt = -1e9; // noteAt: 이야기를 닫은 때. 넘기던 Space가 바로 낚시로 이어지지 않게 함
-    const taleItems = (lines, map) => { let h = ''; return lines.flatMap(([w, t, p]) => w === '제목' ? (h = t, []) : [{ w, t: (w === '끝' ? t.replaceAll('. ', '.\n') : t).replaceAll('[닉네임]', state.nickname || '선장'), pic: STORY_PIC[p] || '', map, h }]); };
+    const taleItems = (lines, map) => { let h = ''; return lines.flatMap(([w, t, p]) => w === '제목' ? (h = t, []) : [{ w, t: (w === '끝' ? t.replaceAll('. ', '.\n') : t).replaceAll('[닉네임]', state.nickname || '선장'), pic: STORY_PIC[p === 'photo' ? 'ship' : p] || p === 'cave' && STORY_PIC.door || '', old: p === 'photo' && !!STORY_PIC.ship, map, h }]); };
     const mapPic = (id) => `./img/map/map_${MAPS.findIndex(m => m.id === id) + 1}.png`, isPage = (x) => x.w === '일지' || x.w === '편지';
     function pushTale(items, end) { if (items.length) pushNote({ kind: 'story', items, i: 0, end }); }
     // 유리병 그림 (편지의 왼쪽 면)
     const BOTTLE = '<svg viewBox="0 0 220 300" aria-hidden="true"><path d="M10 236q25-16 50 0t50 0 50 0 50 0v54H10z" fill="#7fb9b2" opacity=".55"/><g transform="rotate(14 110 150)"><rect x="88" y="16" width="44" height="34" rx="6" fill="#a8763f" stroke="#5a3a1a" stroke-width="5"/><path d="M90 50h40v36c0 14 26 22 26 52v104c0 12-8 20-20 20H84c-12 0-20-8-20-20V138c0-30 26-38 26-52z" fill="#a9ddcf" fill-opacity=".75" stroke="#3f6b62" stroke-width="5"/><rect x="84" y="132" width="52" height="112" rx="10" fill="#fff3d6" stroke="#8a6a3c" stroke-width="4"/><path d="M84 184h52" stroke="#c0392b" stroke-width="9"/><path d="M76 146v80" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".7"/></g><path d="M0 252q28-18 55 0t55 0 55 0 55 0v48H0z" fill="#8cc7bf" opacity=".8"/></svg>';
     function taleHtml(x, last) {
-      const btn = `<button class="btn gold" onclick="window._tale()">${last ? '덮기' : '다음'}</button>`;
+      const btn = `<span class="jbtns">${notes[0]?.free ? '<button class="btn" onclick="window._taleSkip()">그만 보기</button>' : ''}<button class="btn gold" onclick="window._tale()">${last ? '덮기' : '다음'}</button></span>`;
       if (x.w === '일지') { const p = PAGES[x.t]; return `<div class="book jnote"><div class="jl"><div class="jpic">${pic(x.t === 'chart' && STORY_PIC.chart || mapPic(p.map))}</div><p>${x.t === 'open' ? '탁자 위에 놓여 있던 일지의 앞장입니다.' : x.t === 'chart' ? '일지 뒤에 접혀 있던 낡은 해도입니다.' : `${MAPS.find(m => m.id === p.map).name}의 파수꾼이 맡아 두었던 종이입니다.`}</p></div><div class="jr"><h3>${p.t}</h3><div class="jt scroll">${lines(p.text)}</div>${btn}</div></div>`; }
       if (x.w === '편지') { const [t, text] = LETTERS[x.t]; return `<div class="book jnote letter"><div class="jl"><div class="jpic">${BOTTLE}</div><p>물결에 실려 온 유리병에 들어 있던 편지입니다.</p></div><div class="jr"><h3>${t}</h3><div class="jt scroll">${lines(text)}</div>${btn}</div></div>`; }
       const [role, col] = WHO[x.w] || ['', ''], card = x.w === '카드';
-      return `<div class="tale ${x.w === '끝' ? 'end' : ''}" onclick="window._tale()">${pic(x.pic || mapPic(x.map))}${x.h ? `<h4>${x.h}</h4>` : ''}${card ? `<div class="tcard">${esc(x.t).replaceAll('★ ', '★\n').split('\n').map(l => `<p>${l}</p>`).join('')}</div>` : ''}
-        <div class="tbox ${role ? '' : 'scene'} ${card ? 'none' : ''}">${role ? `<div class="tname" style="--c:${col}"><b>${x.w}</b><small>${role}</small></div>` : ''}<p></p><i></i></div><button class="btn tskip" onclick="event.stopPropagation();window._taleSkip()">건너뛰기</button></div>`;
+      return `<div class="tale ${x.w === '끝' ? 'end' : ''} ${x.old ? 'old' : ''}" onclick="window._tale()">${pic(x.pic || mapPic(x.map))}${x.h ? `<h4>${x.h}</h4>` : ''}${card ? `<div class="tcard">${esc(x.t).replaceAll('★ ', '★\n').split('\n').map(l => `<p>${l}</p>`).join('')}</div>` : ''}
+        <div class="tbox ${role ? '' : 'scene'} ${card ? 'none' : ''}">${role ? `<div class="tname" style="--c:${col}"><b>${x.w}</b><small>${role}</small></div>` : ''}<p></p><i></i></div><button class="btn tskip" onclick="event.stopPropagation();window._taleSkip()">${notes[0]?.free ? '그만 보기' : '건너뛰기'}</button></div>`;
     }
     function paintTale() {
       const n = notes[0], x = n.items[n.i]; clearInterval(taleType); taleType = 0; const box = document.getElementById('note-body'); box.innerHTML = taleHtml(x, n.i === n.items.length - 1);
@@ -4193,7 +4246,7 @@
       if (isModalOpen) renderModalBody(); nextNote();
     }
     window._tale = taleNext;
-    window._taleSkip = () => { const n = notes[0]; if (n?.kind !== 'story') return; clearInterval(taleType); taleType = 0; const k = n.items.findIndex((x, i) => i > n.i && isPage(x)); n.i = (k < 0 ? n.items.length : k) - 1; taleNext(); }; // 일지와 편지는 건너뛰지 않음
+    window._taleSkip = () => { const n = notes[0]; if (n?.kind !== 'story') return; clearInterval(taleType); taleType = 0; if (n.free) { n.i = n.items.length - 1; return taleNext(); } const k = n.items.findIndex((x, i) => i > n.i && isPage(x)); n.i = (k < 0 ? n.items.length : k) - 1; taleNext(); }; // 일지와 편지는 건너뛰지 않음
     // 지금 퀘스트의 시작 장면. 장의 첫 퀘스트면 도착 장면부터. 그 해역에 가야 하는 퀘스트는 도착할 때까지 미룸
     function startLines() {
       const s = storyNow(); if (!s || state.heard > state.story || storyAway(s)) return [];
@@ -4201,6 +4254,10 @@
       if (first && s.map === 'lake') state.pages = [...new Set([...state.pages, 'open'])];
       return taleItems([...(first ? CHAPTERS[s.map].arrive : []), ...s.start], s.map);
     }
+    // 개발자 모드의 이야기 골라 보기. 진행과 보상은 그대로 둠. to가 없으면 하나만
+    const questLines = (i) => { const s = STORY[i], first = STORY.findIndex(x => x.map === s.map) === i; return taleItems([['제목', `${s.id} ${s.t}`], ...(first ? CHAPTERS[s.map].arrive : []), ...s.start, ...(s.goal[0] === 'letter' ? [['편지', s.goal[2]]] : []), ...s.done], s.map); };
+    window._devTale = (i, to = i) => { const L = []; for (let k = i; k <= to; k++) L.push(...questLines(k)); if (to === STORY.length - 1) L.push(...taleItems(ENDING, 'aurora')); pushNote({ kind: 'story', items: L, i: 0, free: true }); };
+    window._devEnding = () => pushNote({ kind: 'story', items: taleItems(ENDING, 'aurora'), i: 0, free: true });
     function tellStart() { const L = startLines(); if (!L.length) return; saveState(); pushTale(L, () => { updateHUD(); storyPing(); }); }
 
     // ---------- 퀘스트 ----------
@@ -4214,17 +4271,21 @@
     function renderQuest() {
       rollQuests();
       const q = state.quest, s = storyNow(), nS = storyDone() ? 1 : 0, nD = questReady() - nS;
-      const tabs = `<div class="ctabs q3">${[['story', '스토리', nS], ['day', '일일 · 주간', nD], ['pages', '일지와 편지', 0]].map(([k, t, n]) => `<button onclick="window._questTab('${k}')" class="${questTab === k ? 'on' : ''}"><b>${t}</b>${n ? `<span class="notif">${n}</span>` : ''}</button>`).join('')}</div>`;
-      let body = '';
-      if (questTab === 'story') {
+      const tabs = `<div class="ctabs q3 ${state.devMode ? 'q4' : ''}">${[['story', '스토리', nS], ['day', '일일 · 주간', nD], ['pages', '일지와 편지', 0], ...(state.devMode ? [['dev', '이야기 골라 보기', 0]] : [])].map(([k, t, n]) => `<button onclick="window._questTab('${k}')" class="${questTab === k ? 'on' : ''}"><b>${t}</b>${n ? `<span class="notif">${n}</span>` : ''}</button>`).join('')}</div>`;
+      let body = ''; if (questTab === 'dev' && !state.devMode) questTab = 'story';
+      if (questTab === 'dev') {
+        const n = STORY.length;
+        body = `<div class="devtale scroll"><div class="ghead"><h3>이야기 골라 보기</h3><span>개발자 모드 전용입니다. 보아도 진행과 보상은 바뀌지 않습니다.</span><button class="btn gold" onclick="window._devTale(0,${n - 1})">처음부터 끝까지</button></div>${MAPS.map((m, c) => { const L = STORY.map((s, i) => [s, i]).filter(([s]) => s.map === m.id); return `<div class="card dtc"><div><b>${c + 1}장 ${CHAPTERS[m.id].t}</b><small>${m.name}</small><button class="btn" onclick="window._devTale(${L[0][1]},${L.at(-1)[1]})">이 장 이어 보기</button></div><span>${L.map(([s, i]) => `<button class="btn" onclick="window._devTale(${i})"><small>${s.id}</small>${s.t}</button>`).join('')}</span></div>`; }).join('')}
+          <div class="card dtc"><div><b>마지막 장면</b><small>1부의 끝</small></div><span><button class="btn" onclick="window._devEnding()">마지막 장면만 보기</button></span></div></div>`;
+      } else if (questTab === 'story') {
         const ch = MAPS.map((m, i) => { const L = STORY.filter(x => x.map === m.id); return `<div class="qch ${s?.map === m.id ? 'now' : ''}"><small>${i + 1}장</small><b class="ellip">${m.name}</b><span>${L.map(x => { const k = STORY.indexOf(x); return `<i class="${k < state.story ? 'on' : k === state.story ? 'cur' : ''}"></i>`; }).join('')}</span></div>`; }).join('');
         if (s) {
-          const [a, b] = goalNow(s.goal), ok = storyDone(s), i = MAPS.findIndex(m => m.id === s.map), to = storyAway(s), last = s.start.findLast(x => WHO[x[0]]);
+          const [a, b] = goalNow(s.goal), ok = storyDone(s), i = MAPS.findIndex(m => m.id === s.map), to = storyAway(s), last = s.start.findLast(x => WHO[x[0]]), help = questHelp(s), dock = gameState === 'DOCK';
           const [who, text] = to ? ['', state.level < to.unlockLv ? `레벨 ${to.unlockLv}이 되면 ${to.name}에 갈 수 있습니다. 그곳에 도착하면 이야기가 이어집니다.` : `${josa(to.name, '으로', '로')} 가면 이야기가 이어집니다.`] : last;
           body = `<div class="qstory"><div class="qpic">${pic(`./img/map/map_${i + 1}.png`)}<div class="qcap"><small>${STORY_NAME} · ${i + 1}장 ${CHAPTERS[s.map].t}</small><h3>${s.t}</h3><div class="qsay">${who ? `<b>${who}</b>` : ''}<p>${text}</p></div></div></div>
-            <div class="qside"><div class="card"><div class="msec">목표</div><p class="qgoal">${to ? `${to.name} 가기` : goalText(s)}</p><div class="gauge ${ok ? 'ok' : ''}"><i style="width:${to ? 0 : 100 * a / b}%"></i></div><p class="qnum">${to ? '0 / 1' : `${a.toLocaleString()} / ${b.toLocaleString()}`}</p></div>
+            <div class="qside"><div class="card"><div class="msec">목표</div><p class="qgoal">${to ? `${to.name} 가기` : goalText(s)}</p><div class="gauge ${ok ? 'ok' : ''}"><i style="width:${to ? 0 : 100 * a / b}%"></i></div><p class="qnum">${to ? '0 / 1' : `${a.toLocaleString()} / ${b.toLocaleString()}`}</p>${ok ? '' : `<p class="qhow">${help.how}</p>`}</div>
               <div class="card"><div class="msec">보상</div><div class="rws">${coinTag(s.g)}${s.p ? coinTag(s.p, 1) : ''}${s.b ? baitTag(s.b) : ''}${s.done.some(x => x[0] === '일지') ? '<span class="rw">일지 한 장</span>' : ''}</div></div>
-              <button class="btn ${ok ? 'gold' : ''} wide" ${ok ? 'onclick="window._storyClaim()"' : to && state.level >= to.unlockLv && gameState === 'DOCK' ? `onclick="window._travel('${to.id}')"` : 'disabled'}>${ok ? '보상 받기' : to ? (state.level < to.unlockLv ? `레벨 ${to.unlockLv} 필요` : gameState === 'DOCK' ? '이 해역으로 이동' : '부두에서 이동할 수 있습니다') : '진행 중'}</button><div class="card qchs">${ch}</div></div></div>`;
+              <button class="btn ${ok ? 'gold' : ''} wide" ${ok ? 'onclick="window._storyClaim()"' : dock ? 'onclick="window._questGo()"' : 'disabled'}>${ok ? '보상 받기' : dock ? help.go[0] : '진행 중'}</button><div class="card qchs">${ch}</div></div></div>`;
         } else body = `<div class="qstory"><div class="qpic">${pic('./img/map/map_7.png')}<div class="qcap"><small>${STORY_NAME}</small><h3>다음 등대를 기다리며</h3><div class="qsay"><p>${STORY_END}</p></div></div></div><div class="qside"><div class="card qchs">${ch}</div></div></div>`;
       } else if (questTab === 'day') {
         const row = (r, def, k, i, rw) => { const d = def[r[0]]; if (!d) return ''; const ok = r[1] >= d.n; return `<div class="qrow card ${r[2] ? 'got' : ok ? 'ok' : ''}"><div><b>${d.t}</b><div class="gauge ${ok ? 'ok' : ''}"><i style="width:${100 * r[1] / d.n}%"></i></div></div><span class="qc">${r[1]} / ${d.n}</span><div class="rws">${rw(d)}</div><button class="btn ${ok && !r[2] ? 'gold' : ''}" ${ok && !r[2] ? `onclick="window._questClaim('${k}',${i})"` : 'disabled'}>${r[2] ? '완료' : ok ? '받기' : '진행 중'}</button></div>`; };
@@ -4233,8 +4294,8 @@
         body = `<div class="qlists scroll"><div class="ghead"><h3>일일 퀘스트</h3><span>매일 새벽 ${RESET_HOUR}시에 바뀝니다</span><span class="pday">오늘 낚시로 얻은 진주 <b><span class="coin pearl"></span>${Math.min(pearlDay(), q.pearl || 0)} / ${pearlDay()}</b></span></div>${q.daily.map((r, i) => row(r, DAY_DEF, 'daily', i, () => coinTag(dayGold()))).join('')}${all(q.daily, q.dayAll, 'daily', coinTag(DAILY_REWARD.pearl * testX(), 1) + baitTag(dB))}
           <div class="ghead"><h3>주간 퀘스트</h3><span>월요일 새벽 ${RESET_HOUR}시에 바뀝니다</span></div>${q.weekly.map((r, i) => row(r, WEEK_DEF, 'weekly', i, d => coinTag(weekGold()) + coinTag(d.p * testX(), 1))).join('')}${all(q.weekly, q.weekAll, 'weekly', coinTag(WEEKLY_REWARD.pearl * testX(), 1) + baitTag(WEEKLY_REWARD.bait) + Object.values(SETS).map(x => `<span class="rw">${gem(x.color)}${WEEKLY_REWARD.shard * testX()}</span>`).join(''))}</div>`;
       } else {
-        const LP = pageTab === 'letters', ids = Object.keys(LP ? LETTERS : PAGES), got = LP ? state.letters : state.pages, name = k => LP ? LETTERS[k][0] : PAGES[k].t, sel = got.includes(pageSel) ? pageSel : got.at(-1);
-        body = `<div class="book jbook"><div class="jl"><div class="jtabs">${[['pages', '윤슬의 일지', state.pages.length, Object.keys(PAGES).length], ['letters', '유리병 편지', state.letters.length, Object.keys(LETTERS).length]].map(([k, t, n, m]) => `<button class="${pageTab === k ? 'on' : ''}" onclick="window._pageTab('${k}')">${t}<small>${n} / ${m}</small></button>`).join('')}</div><div class="jlist scroll">${ids.map(k => got.includes(k) ? `<button class="${k === sel ? 'on' : ''}" onclick="window._page('${k}')">${name(k)}</button>` : `<button disabled>${LP ? '아직 오지 않은 편지' : '찾지 못한 장'}</button>`).join('')}</div></div>
+        const LP = pageTab === 'letters', ids = Object.keys(LP ? LETTERS : PAGES), got = state.devMode ? ids : LP ? state.letters : state.pages, name = k => LP ? LETTERS[k][0] : PAGES[k].t, sel = got.includes(pageSel) ? pageSel : got.at(-1);
+        body = `<div class="book jbook"><div class="jl"><div class="jtabs">${[['pages', '윤슬의 일지', state.devMode ? Object.keys(PAGES).length : state.pages.length, Object.keys(PAGES).length], ['letters', '유리병 편지', state.devMode ? Object.keys(LETTERS).length : state.letters.length, Object.keys(LETTERS).length]].map(([k, t, n, m]) => `<button class="${pageTab === k ? 'on' : ''}" onclick="window._pageTab('${k}')">${t}<small>${n} / ${m}</small></button>`).join('')}</div><div class="jlist scroll">${ids.map(k => got.includes(k) ? `<button class="${k === sel ? 'on' : ''}" onclick="window._page('${k}')">${name(k)}</button>` : `<button disabled>${LP ? '아직 오지 않은 편지' : '찾지 못한 장'}</button>`).join('')}</div></div>
           <div class="jr">${sel ? `<h3>${name(sel)}</h3><div class="jt scroll">${lines(LP ? LETTERS[sel][1] : PAGES[sel].text)}</div>` : `<div class="jt"><p>${LP ? '아직 건져 올린 편지가 없습니다.' : '아직 모은 장이 없습니다.'}</p></div>`}</div></div>`;
       }
       return `<div class="shop quest">${tabs}${body}</div>`;
@@ -4242,6 +4303,7 @@
     const giveBait = ([k, n]) => { state.baits[k] = (state.baits[k] || 0) + n; };
     window._storyClaim = (before = []) => {
       const s = storyNow(); if (!s || !storyDone(s)) return;
+      if (s.goal[0] === 'letter' && !state.letters.includes(s.goal[2])) { state.letters.push(s.goal[2]); before = [['편지', s.goal[2]]]; } // 개발자 모드에서 건지지 않고 넘어갈 때
       state.gold += s.g; if (s.p) gainPearl('story_' + s.id, s.p); if (s.b) giveBait(s.b);
       state.pages = [...new Set([...state.pages, ...s.done.filter(x => x[0] === '일지').map(x => x[1])])]; state.story++;
       const items = [...taleItems([...before, ...s.done], s.map), ...(storyNow() ? startLines() : taleItems(ENDING, 'aurora'))];
@@ -4264,7 +4326,7 @@
       rollQuests();
       const el = (id) => document.getElementById(id), s = storyNow(), n = questReady(), to = storyAway(s), [a, b] = to ? [0, 1] : s ? goalNow(s.goal) : [1, 1], t = to ? `${to.name} 가기` : s ? goalText(s) : '오늘의 퀘스트를 확인하세요';
       el('dq-t').textContent = s ? `퀘스트 · ${s.t}` : '퀘스트'; el('dq-g').textContent = t; el('dq-bar').style.width = `${100 * a / b}%`;
-      const sq = el('sail-quest'); sq.firstElementChild.textContent = t; sq.lastElementChild.textContent = s ? (a >= b ? '완료' : `${a}/${b}`) : '';
+      const sq = el('sail-quest'); sq.firstElementChild.textContent = t; sq.querySelector('span').textContent = s ? (a >= b ? '완료' : `${a}/${b}`) : ''; sq.querySelector('small').textContent = !s ? '' : a >= b ? '여기를 눌러 보상을 받으세요' : questHelp(s).tip;
       for (const [id, v] of [['dq-n', n], ['folder-quest-badge', n], ['dock-pt', ptLeft()]]) { el(id).textContent = v; el(id).classList.toggle('hidden', !v); }
     }
 
@@ -4330,7 +4392,7 @@
         post.off = false; setMeta({ no: r.no }); post.list = r.mails; state.king = r.king || 0; const ids = new Set(r.mails.map(m => String(m.id))); for (const k in state.mail) if (!ids.has(k)) delete state.mail[k];
         // 스페셜과 테스터 칭호는 서버의 목록이 기준 (기록을 초기화해도 돌아오고, 취소된 것은 사라짐)
         const was = state.titles.join(); state.titles = [...state.titles.filter(x => titleBy(x)?.kind === 'base'), ...r.titles.filter(x => titleBy(x) && titleBy(x).kind !== 'base')];
-        const worn = state.title; if (worn && !state.titles.includes(worn)) state.title = bestTitle(); if (was !== state.titles.join() || worn !== state.title) { saveState(); updateHUD(); syncTitle(); }
+        const worn = state.title; if (worn && !state.devMode && !state.titles.includes(worn)) state.title = bestTitle(); if (was !== state.titles.join() || worn !== state.title) { saveState(); updateHUD(); syncTitle(); }
         const n = post.list.filter(mailNew).length, top = post.list.filter(mailNew)[0]?.id; if (post.told !== null && n && top > post.told && gameState === 'DOCK' && !isOpen('mail-modal')) showToast('우체통에 새 편지가 왔습니다', 'brass'); post.told = Math.max(post.told || 0, top || 0);
       } catch (e) { post.off = e.status === 404; } finally { post.busy = false; }
       postHud(); if (isOpen('mail-modal')) drawMail(); showNo();
@@ -5056,6 +5118,8 @@
       e.currentTarget.textContent = `강화 확률 100%: ${devForge ? '켜짐' : '꺼짐'}`; e.currentTarget.classList.toggle('gold', devForge);
       if (forgeActive) renderForgeUI();
     });
+    document.getElementById('dev-title').addEventListener('click', () => { document.getElementById('dev-panel').classList.add('hidden'); drawTitles(); titleModal.classList.remove('hidden'); });
+    document.getElementById('dev-story').addEventListener('click', () => { if (gameState === 'FISHING') return; document.getElementById('dev-panel').classList.add('hidden'); questTab = 'dev'; openModal('quest'); });
     document.getElementById('dev-legend').addEventListener('click', () => { if (!fishing.active) startFishing(null, true); });
     document.getElementById('dev-cook').addEventListener('click', () => { state.cookingJobs.forEach(j => j.startTime = Date.now() - j.durationMs - 1000); saveState(); updateReadyBadges(); showToast('요리 즉시 완료!', 'brass'); });
     document.getElementById('dev-reset').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); });
@@ -5148,7 +5212,6 @@
       hemiLight.groundColor.copy(timeBlend.hGnd);
       hemiLight.intensity = timeBlend.hI + weather.flash * 0.9;
       boatLantern.intensity = timeBlend.lamp;
-      boatSpot.intensity = timeBlend.lamp * 1.45;
 
       PAINT.uReg.value.set(REGION_LIGHT[cfgMap.id] || 0xffffff);
       world.aimSun(sunLight, gameState === 'DOCK' ? 0 : boat.x + Math.sin(camYaw) * 14, gameState === 'DOCK' ? mapBounds.southZ - 14 : boat.z - Math.cos(camYaw) * 14, gameState === 'DOCK');
@@ -5255,7 +5318,8 @@
 
       const fwdX = Math.sin(camYaw), fwdZ = -Math.cos(camYaw); // 카메라가 보는 방향
       // Camera: Scenic Dock View / Water-Focused Fishing View / Horizon-Showing Sailing View
-      if (gameState !== 'DOCK') { boatLantern.getWorldPosition(_lampAt); setLamps([[_lampAt.x, _lampAt.y, _lampAt.z, timeBlend.lamp * 0.22]]); }
+      if (gameState !== 'DOCK') { boatLantern.getWorldPosition(_lampAt); setLamps([[_lampAt.x, _lampAt.y, _lampAt.z, Math.max(timeBlend.lamp * 0.22, boatLampK() * 0.95)]]); }
+      updateBoatLamp(elapsed);
       if (gameState === 'DOCK') {
         lobby.update(dt, elapsed, Math.min(1, timeBlend.lamp / 6));
       } else if (gameState === 'FISHING') {
@@ -6338,7 +6402,7 @@
       world.setQuality(state.gfx, sunLight);
       buildMapEnvironment(state.currentMapId);
       if (state.devMode) {
-        document.getElementById('dev-dock').classList.remove('hidden');
+        devUnlock(); document.getElementById('dev-dock').classList.remove('hidden');
       }
       enterDock();
       animate();
