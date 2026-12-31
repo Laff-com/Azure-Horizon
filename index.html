@@ -5,20 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./ui.css?v=farm1231" rel="stylesheet" />
+  <link href="./ui.css?v=head1231" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./core.js": "./core.js?v=farm1231",
-        "./data.js": "./data.js?v=farm1231",
-        "./world.js": "./world.js?v=farm1231",
-        "./lobby.js": "./lobby.js?v=farm1231",
-        "./paint.js": "./paint.js?v=farm1231",
-        "./online.js": "./online.js?v=farm1231",
-        "./quest.js": "./quest.js?v=farm1231",
-        "./farm.js": "./farm.js?v=farm1231"
+        "./core.js": "./core.js?v=head1231",
+        "./data.js": "./data.js?v=head1231",
+        "./world.js": "./world.js?v=head1231",
+        "./lobby.js": "./lobby.js?v=head1231",
+        "./paint.js": "./paint.js?v=head1231",
+        "./online.js": "./online.js?v=head1231",
+        "./quest.js": "./quest.js?v=head1231",
+        "./farm.js": "./farm.js?v=head1231"
       }
     }
   </script>
@@ -697,10 +697,10 @@
 
     // price: 진주 값(없으면 처음부터 함께함). goldMult 골드, xpMult 경험치, crit 치명타 확률, critDmg 치명타 데미지
     const CAPTAINS = [
-      { id: 'char_sera', name: '세라', en: 'Sera', gender: '여성 선장', emoji: '👩‍✈️', color: '#3fb7b0', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, img: './assets/characters/char_sera.png', desc: '상인 조합 출신 항해사. 파는 물고기와 식당 요리의 값을 10% 더 받습니다.' },
-      { id: 'char_kai', name: '카이', en: 'Kai', gender: '남성 선장', emoji: '👨‍✈️', color: '#5f86c9', perk: '경험치 획득량 +10%', goldMult: 1.00, xpMult: 1.10, img: './assets/characters/char_kai.png', desc: '바다 생물을 연구하는 다정한 선장. 물고기를 잡을 때 경험치를 10% 더 받습니다.' },
-      { id: 'char_rose', name: '로제', en: 'Rose', gender: '여성 선장', emoji: '👩‍✈️', color: '#b9bcc4', price: 300, perk: '치명타 데미지 +40%p', goldMult: 1.00, xpMult: 1.00, critDmg: 0.4, img: './assets/characters/char_rose.png', desc: '큰 물고기만 노리는 승부사. 치명타 한 번의 피해가 커집니다. 치명타를 올려 주는 장비가 좋을수록 강해집니다.' },
-      { id: 'char_ren', name: '렌', en: 'Ren', gender: '남성 선장', emoji: '👨‍✈️', color: '#d0566a', price: 300, perk: '치명타 확률 +10%p', goldMult: 1.00, xpMult: 1.00, crit: 0.1, img: './assets/characters/char_ren.png', desc: '빈틈을 놓치지 않는 냉정한 사냥꾼. 치명타가 더 자주 터져 언제나 고르게 강합니다.' }
+      { id: 'char_sera', tall: 0.94, name: '세라', en: 'Sera', gender: '여성 선장', emoji: '👩‍✈️', color: '#3fb7b0', perk: '골드 획득량 +10%', goldMult: 1.10, xpMult: 1.00, img: './assets/characters/char_sera.png', desc: '상인 조합 출신 항해사. 파는 물고기와 식당 요리의 값을 10% 더 받습니다.' },
+      { id: 'char_kai', tall: 0.99, name: '카이', en: 'Kai', gender: '남성 선장', emoji: '👨‍✈️', color: '#5f86c9', perk: '경험치 획득량 +10%', goldMult: 1.00, xpMult: 1.10, img: './assets/characters/char_kai.png', desc: '바다 생물을 연구하는 다정한 선장. 물고기를 잡을 때 경험치를 10% 더 받습니다.' },
+      { id: 'char_rose', tall: 0.945, name: '로제', en: 'Rose', gender: '여성 선장', emoji: '👩‍✈️', color: '#b9bcc4', price: 300, perk: '치명타 데미지 +40%p', goldMult: 1.00, xpMult: 1.00, critDmg: 0.4, img: './assets/characters/char_rose.png', desc: '큰 물고기만 노리는 승부사. 치명타 한 번의 피해가 커집니다. 치명타를 올려 주는 장비가 좋을수록 강해집니다.' },
+      { id: 'char_ren', tall: 1, name: '렌', en: 'Ren', gender: '남성 선장', emoji: '👨‍✈️', color: '#d0566a', price: 300, perk: '치명타 확률 +10%p', goldMult: 1.00, xpMult: 1.00, crit: 0.1, img: './assets/characters/char_ren.png', desc: '빈틈을 놓치지 않는 냉정한 사냥꾼. 치명타가 더 자주 터져 언제나 고르게 강합니다.' }
     ];
 
     const BAIT_GRADE_WEIGHT = { '일반': 0, '고급': 0.3, '희귀': 0.7, '영웅': 1.5, '전설': 3, '보스': 5 };
@@ -4295,7 +4295,7 @@
       const good = ([k, it]) => {
         const own = has(k, it), eq = on(k, it), money = ACC_CATS.includes(k) || k === 'captain' ? 'pearls' : 'gold', poor = it.set ? craftRate(k, it) < 100 : state[money] < it.price;
         const tag = k === 'baits' ? (it.infinite ? '무제한' : `${(state.baits[it.id] || 0).toLocaleString()}개 보유`) : eq ? (k === 'captain' ? '함께 출항 중' : money === 'pearls' ? '착용 중' : '장착 중') : own ? (k === 'captain' ? '함께함' : '보유') : it.set ? `재료 ${craftRate(k, it)}%` : `<span class="coin ${money === 'pearls' ? 'pearl' : ''}"></span>${it.price.toLocaleString()}`;
-        return `<button class="good ${it.id === s.id ? 'sel' : ''} ${k}" style="--g:${glowOf(k, it)}" onclick="window._pick('${it.id}')"><span class="art">${k === 'captain' ? pic(it.img.replace('.png', '_full.webp')) : itemArt(k, it, it.icon)}</span><b class="nm ellip">${it.name}${k === 'baits' || k === 'captain' ? '' : plusTag(k, it.id)}</b><span class="ptag ${eq ? 'eq' : own || k === 'baits' ? 'own' : poor ? 'poor' : ''}">${tag}</span></button>`;
+        return `<button class="good ${it.id === s.id ? 'sel' : ''} ${k}" style="--g:${glowOf(k, it)}${it.tall ? `;--tall:${it.tall}` : ''}" onclick="window._pick('${it.id}')"><span class="art">${k === 'captain' ? pic(it.img.replace('.png', '_full.webp')) : itemArt(k, it, it.icon)}</span><b class="nm ellip">${it.name}${k === 'baits' || k === 'captain' ? '' : plusTag(k, it.id)}</b><span class="ptag ${eq ? 'eq' : own || k === 'baits' ? 'own' : poor ? 'poor' : ''}">${tag}</span></button>`;
       };
       const long = all.length > per * 3 || per === 4 && all.length > 8, rows = []; for (let i = 0; i < all.length; i += per) rows.push(`<div class="shelf">${all.slice(i, i + per).map(good).join('')}${long ? '<i class="good"></i>'.repeat(Math.max(0, i + per - all.length)) : ''}</div>`);
       // 크게 보기

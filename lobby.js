@@ -24,9 +24,9 @@ const BACK2D = {
 };
 const CAP2D = {
   char_sera: { w: 783, h: 1503, tall: 3.04, foot: 400, feet: [[300, 1470, 110], [478, 1497, 140]], eye: [320, 117, 433, 181], still: [388, 395], wear: { earring: [420, 154], necklace: [384, 248], bracelet: [616, 658] } },
-  char_kai: { w: 556, h: 1503, tall: 3.20, foot: 262, feet: [[108, 1495, 100], [380, 1480, 130]], eye: [223, 114, 336, 160], still: [280, 262], wear: { earring: [299, 148], necklace: [243, 216], bracelet: [62, 664] } },
-  char_rose: { w: 563, h: 1505, tall: 3.06, foot: 283, feet: [[139, 1498, 84], [410, 1475, 130]], eye: [239, 126, 360, 163], still: [300, 285], wear: { earring: [204, 157], necklace: [253, 237], bracelet: [475, 639] } },
-  char_ren: { w: 583, h: 1500, tall: 3.24, foot: 282, feet: [[128, 1491, 95], [410, 1468, 140]], eye: [295, 99, 387, 154], still: [341, 285], wear: { earring: [233, 138], necklace: [245, 224], bracelet: [134, 596] } }
+  char_kai: { w: 556, h: 1543, tall: 3.20, foot: 262, feet: [[108, 1535, 100], [380, 1520, 130]], eye: [220, 140, 339, 185], still: [280, 262], wear: { earring: [332, 178], necklace: [249, 269], bracelet: [78, 725] } },
+  char_rose: { w: 563, h: 1533, tall: 3.06, foot: 283, feet: [[139, 1526, 84], [410, 1503, 130]], eye: [238, 147, 362, 179], still: [300, 285], wear: { earring: [220, 180], necklace: [259, 264], bracelet: [493, 689] } },
+  char_ren: { w: 585, h: 1534, tall: 3.24, foot: 284, feet: [[130, 1525, 95], [412, 1502, 140]], eye: [300, 119, 391, 173], still: [347, 287], wear: { earring: [251, 165], necklace: [250, 265], bracelet: [154, 647] } }
 };
 
 export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, rigU, getBounds, getCaptain, getEquippedAcc, getGear, getMapId }) {
