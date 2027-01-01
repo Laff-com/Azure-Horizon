@@ -142,9 +142,9 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   { const p = waterGeo.attributes.position, f = v => Math.sign(v) * (0.10 * Math.abs(v) + 0.90 * Math.pow(Math.abs(v), 2.6)) * WATER; // 가까운 곳은 촘촘하게
     for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); }
   const waterMat = new THREE.ShaderMaterial({
-    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 } },
-    vertexShader: `${WAVE} varying vec3 w; varying float hgt; varying vec4 sp; void main(){ vec4 p = modelMatrix*vec4(position,1.); float d = length(p.xz-cameraPosition.xz); hgt = wave(p.xz); p.y += hgt*(1.-smoothstep(420.,900.,d)); w = p.xyz; sp = projectionMatrix*viewMatrix*vec4(p.x, 0., p.z, 1.); gl_Position = projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `uniform sampler2D refl; uniform float reflK; varying vec4 sp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD, boatH; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
+    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 }, swimT: { value: null }, swimK: { value: 0 }, swimG: { value: new THREE.Color(0) }, swimB: { value: 0.001 } }, // swim: 낚시할 때 물속의 물고기 그림(fish3d.js), 보일지, 둘레 빛, 흐림
+    vertexShader: `${WAVE} varying vec3 w; varying float hgt; varying vec4 sp, cp; void main(){ vec4 p = modelMatrix*vec4(position,1.); float d = length(p.xz-cameraPosition.xz); hgt = wave(p.xz); p.y += hgt*(1.-smoothstep(420.,900.,d)); w = p.xyz; sp = projectionMatrix*viewMatrix*vec4(p.x, 0., p.z, 1.); gl_Position = cp = projectionMatrix*viewMatrix*p; }`,
+    fragmentShader: `uniform sampler2D refl, swimT; uniform float reflK, swimK, swimB; uniform vec3 swimG; varying vec4 sp, cp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD, boatH; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
       float step4(float x, float n, float k){ x = x*n + k; float f = fract(x); return (floor(x) + smoothstep(.36,.64,f))/n; }
       void main(){
         vec2 p = w.xz; float d = length(cameraPosition-w), near = exp(-d*.016), mid = exp(-d*.0045);
@@ -161,19 +161,26 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         float jit = (c3.b-.5)*.20 + (c4.a-.5)*.16*near;
         float body = .07 + .43*hh*(.4+.6*mid) - .05*near + .9*clamp(dot(n.xz, -normalize(v.xz)), -.2, .35) + (a.a-.5)*.30 + (c4.b-.4)*.16*near;
         vec3 col = mix(deep, surf, mix(clamp(body, 0., 1.), step4(clamp(body, 0., 1.), 5., jit), .72*mid + .10));
+        // 물속의 물고기: 물결의 기울기만큼 꺾여 보이고, 그 위를 반사와 거품이 덮음
+        float fishA = 0.;
+        if (swimK > .5) {
+          vec2 q = cp.xy/cp.w*.5+.5 + n.xz*vec2(.034,-.050)*(.30+.70*near), e = swimB*vec2(1., 1.7); vec4 F = texture2D(swimT, q)*.28 + (texture2D(swimT, q+e) + texture2D(swimT, q-e) + texture2D(swimT, q+vec2(e.x,-e.y)) + texture2D(swimT, q+vec2(-e.x,e.y)))*.18;
+          vec2 o = vec2(.009,.016); float ga = (texture2D(swimT, q+o).a + texture2D(swimT, q-o).a + texture2D(swimT, q+vec2(o.x,-o.y)).a + texture2D(swimT, q+vec2(-o.x,o.y)).a)*.25; // 둘레로 번진 정도
+          col = col*(1.-.26*ga) + swimG*ga; col = col*(1.-F.a) + F.rgb; fishA = F.a;
+        }
         vec3 r = reflect(-v, n); r.y = abs(r.y);
         float up = pow(clamp(r.y*2.1,0.,1.), .62); vec3 sky = mix(hor, top, mix(up, step4(up, 6., jit), .70*mid));
         float rk = clamp(f*.80, 0., .72);
         if (reflK > .5) { vec2 q = sp.xy/sp.w*vec2(.5,-.5)+.5; q += n.xz*vec2(.050,-.085)*(.22+.78*mid); vec4 m = texture2D(refl, clamp(q, .002, .998)); m.rgb /= max(m.a,.001); float mk = m.a*(1.-.55*min(chop,1.)); sky = mix(sky, m.rgb, mk); rk = mix(rk, clamp(rk+.20, 0., .74), mk); }
-        col = mix(col, sky, rk);
+        col = mix(col, sky, rk*(1.-.72*fishA));
         // 붓 자국: 물결을 따라 얹은 밝은 색면과 어두운 색면
         #if Q > 0
-        float s1 = texture2D(noise, p*vec2(.030,.052) + (b.xy-.5)*.34 + t*vec2(.010,.012)).a, s2 = texture2D(noise, p*vec2(.085,.15) + (c3.xy-.5)*.20 - t*vec2(.014,.012)).a, sk = s1*.58 + s2*.42 + (hh-.5)*.10*min(chop,1.), sf = .85*near + .30*mid;
+        float s1 = texture2D(noise, p*vec2(.030,.052) + (b.xy-.5)*.34 + t*vec2(.010,.012)).a, s2 = texture2D(noise, p*vec2(.085,.15) + (c3.xy-.5)*.20 - t*vec2(.014,.012)).a, sk = s1*.58 + s2*.42 + (hh-.5)*.10*min(chop,1.), sf = (.85*near + .30*mid)*(1.-.60*fishA);
         col = mix(col, mix(surf, hor, .35), smoothstep(.565,.590,sk)*.17*sf); col = mix(col, mix(surf, hor, .62), smoothstep(.635,.655,sk)*.26*sf);
         col = mix(col, deep*.80, smoothstep(.430,.405,sk)*.26*sf);
         #endif
-        if (uVolcano > .01) col += vec3(.95,.30,.07) * (smoothstep(.45,.02,texture2D(noise, p*.019 + (b.xy-.5)*.10 + (c3.xy-.5)*.05 - t*.004).b)*smoothstep(.42,.72,a.a)*.42*mid + pow(hh,3.)*.10 + .30*f) * uVolcano;
-        if (uAurora > .01) col += mix(vec3(.08,.80,.58), vec3(.50,.26,.92), .5+.5*sin(p.x*.02+t*.5+a.a*6.)) * (.022+.36*f) * uAurora;
+        if (uVolcano > .01) col += (1.-.72*fishA) * vec3(.95,.30,.07) * (smoothstep(.45,.02,texture2D(noise, p*.019 + (b.xy-.5)*.10 + (c3.xy-.5)*.05 - t*.004).b)*smoothstep(.42,.72,a.a)*.42*mid + pow(hh,3.)*.10 + .30*f) * uVolcano;
+        if (uAurora > .01) col += mix(vec3(.08,.80,.58), vec3(.50,.26,.92), .5+.5*sin(p.x*.02+t*.5+a.a*6.)) * (.022+.36*f) * uAurora * (1.-.5*fishA);
         // 햇빛 반짝임
         float g = max(dot(r, sun), 0.);
         col += sunC * (smoothstep(.30,.42, pow(g,300.) + jit*.30)*.40 + smoothstep(.34,.44, pow(g,70.) + jit*.7)*.13 + pow(g,10.)*.05) * (1.-uStorm*.85);
@@ -198,15 +205,15 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         float cap = smoothstep(.70,.97,hh)*smoothstep(.45,.62,c3.a*.45+b.a*.55)*min(chop,1.6)*(.12+.80*lace);
         vec3 fc = mix(hor, vec3(1.), .55)*(.94-.34*uStorm);
         col = mix(col, fc, clamp((foam+cap)*(.25+.75*mid)*(1.-.45*near)*foamK, 0., .85));
-        // 배의 전조등: 뱃머리 양옆에서 앞으로 뻗어 멀리서 하나로 겹치는 두 줄기와, 배 둘레의 옅은 빛. 가장자리는 붓 자국처럼 흔들림
+        // 배의 빛: 뱃머리 양옆에서 앞으로 뻗어 멀리서 하나로 겹치는 두 줄기와, 배 둘레의 옅은 빛. 가장자리는 붓 자국처럼 흔들림
         if (boatL.z > .01) {
           vec2 q = p-boatL.xy; float al = dot(q, boatD), ac = dot(q, vec2(-boatD.y, boatD.x)), bl = boatL.w, ed = jit*.45 + (c3.a-.5)*.45 + (b.a-.5)*.35;
           float r = max(al-boatH.y, 0.), wd = .60 + r*.155, off = boatH.x + r*.095;
           float c1 = smoothstep(1.08,.34, abs(ac-off)/wd + ed*.32), c2 = smoothstep(1.08,.34, abs(ac+off)/wd + ed*.32);
-          float cone = (max(c1,c2) + min(c1,c2)*.40) * smoothstep(-.4, 2.4, al-boatH.y) * exp(-max(r-8.,0.)*.0140), pool = exp(-dot(q,q)/(bl*bl*.80))*.38;
+          float cone = (max(c1,c2) + min(c1,c2)*.40) * smoothstep(-.6, 6., al-boatH.y) * exp(-max(r-8.,0.)*.0140), pool = exp(-dot(q,q)/(bl*bl*.80))*.38;
           float L = clamp(max(cone, pool), 0., 1.25); L = mix(L, step4(L, 7., ed*.9), .30) * boatL.z;
-          col = col*(1.+.70*L) + (surf*.38 + vec3(1.02,.74,.36)) * L * (.13 + .52*clamp(body,0.,1.) + .18*(lace+cap));
-          col += vec3(1.,.80,.46) * smoothstep(.50,.72, .30 + (c3.a-.5)*.95 + (c4.b-.4)*.75 + (hh-.5)*.15) * L * .42;
+          col = col*(1.+.70*L*(1.-.8*fishA)) + (surf*.38 + vec3(1.02,.74,.36)) * L * (.13 + .52*clamp(body,0.,1.) + .18*(lace+cap)) * (1.-.90*fishA);
+          col += vec3(1.,.80,.46) * smoothstep(.50,.72, .30 + (c3.a-.5)*.95 + (c4.b-.4)*.75 + (hh-.5)*.15) * L * .42 * (1.-.75*fishA);
         }
         col += flashC*uFlash*(.14+.40*f);
         col = mix(col, hor, 1.-exp(-dens*dens*d*d));
@@ -573,10 +580,10 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   const beam = new THREE.Mesh(new THREE.ConeGeometry(4, 58, 28, 1, true).translate(0, -29, 0).rotateX(Math.PI / 2), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, uniforms: { k: { value: 0 } },
     vertexShader: 'varying float v; varying vec3 n, e; void main(){ v = abs(position.z)/58.; vec4 q = modelViewMatrix*vec4(position,1.); n = normalMatrix*normal; e = -q.xyz; gl_Position = projectionMatrix*q; }', fragmentShader: 'uniform float k; varying float v; varying vec3 n, e; void main(){ float s = abs(dot(normalize(n), normalize(e))); gl_FragColor = vec4(1.,.9,.62, k*pow(1.-v,1.8)*s*s*.24*smoothstep(8.,30.,length(e))); }' }));
   beam.frustumCulled = false; beam.renderOrder = 3; scene.add(beam);
-  // 배의 전조등 두 개에서 앞으로 뻗는 빛줄기 (비나 안개 속에서 은은하게)
-  const beamMat = beam.material.clone(); beamMat.vertexShader = beam.material.vertexShader.replace('/58.', '/44.'); beamMat.fragmentShader = beam.material.fragmentShader.replace('1.-v,1.8', '1.-v,1.35').replace('s*s*.24', 's*s*.34').replace('smoothstep(8.,30.,length(e))', 'smoothstep(3.,14.,length(e))').replace('1.,.9,.62', '1.,.91,.70');
+  // 뱃머리에서 앞으로 뻗는 두 줄기 빛. 배에 기구가 없으므로 뱃머리에서 조금 떨어진 곳부터 서서히 밝아짐
+  const beamMat = beam.material.clone(); beamMat.vertexShader = beam.material.vertexShader.replace('/58.', '/44.'); beamMat.fragmentShader = beam.material.fragmentShader.replace('1.-v,1.8', '1.-v,1.35').replace('s*s*.24', 's*s*.34').replace('smoothstep(8.,30.,length(e))', 'smoothstep(3.,14.,length(e))').replace('1.,.9,.62', '1.,.91,.70').replace('k*pow', 'k*smoothstep(.03,.30,v)*pow');
   const boatBeams = [-1, 1].map(side => { const m = new THREE.Mesh(new THREE.ConeGeometry(5.6, 44, 24, 1, true).translate(0, -22, 0).rotateX(Math.PI / 2), beamMat); m.userData.side = side; m.frustumCulled = false; m.renderOrder = 3; m.visible = false; m.rotation.order = 'YXZ'; scene.add(m); return m; });
-  // k: 세기 0~1, at: 전조등 두 개의 자리(왼쪽, 오른쪽), gap·front: 배 가운데에서 전조등까지 옆으로, 앞으로 떨어진 거리
+  // k: 세기 0~1, at: 빛이 시작되는 두 자리(왼쪽, 오른쪽), gap·front: 배 가운데에서 그 자리까지 옆으로, 앞으로 떨어진 거리
   function boatLight(k, boat, at, show, gap, front) {
     U.boatL.value.set(boat.x, boat.z, k, boat.len || 6); U.boatD.value.set(Math.sin(boat.angle), -Math.cos(boat.angle)); U.boatH.value.set(gap, front); beamMat.uniforms.k.value = k * 0.62;
     boatBeams.forEach((m, i) => { m.visible = show && k > 0.02; if (m.visible) { m.position.copy(at[i]); m.rotation.set(-0.05, -boat.angle - m.userData.side * 0.085, 0); } });
@@ -690,5 +697,5 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     if (lobby) { light.position.set(x - 62, 120, z + 66); light.target.position.set(x, 0, z); light.target.updateMatrixWorld(); return; } // 부두에서는 왼쪽 앞에서 비춰 그림의 빛 방향과 맞춤
     const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
 
-  return { wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, makeDrift, makeGiant, boatLight, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
+  return { U, water: waterMat.uniforms, wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, makeDrift, makeGiant, boatLight, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
 }

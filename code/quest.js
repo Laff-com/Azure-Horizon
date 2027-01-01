@@ -122,15 +122,29 @@ export const TODAY = { top: 4, gold: 1.3, boss: 2, bossRough: 1.4 };
 // ---------- 양식장 ----------
 // 레벨 lv(산호초 해역이 열리는 때)부터. slots: 처음 칸 수, cost: 칸마다 여는 값(골드), meal: 먹이 한 번으로 자라는 시간, boost: 레어 미끼를 먹였을 때의 속도, sell: 자연산 대비 값
 // hours: 가장 작은 개체가 가장 크게 자랄 때까지 먹이를 먹어야 하는 시간 (하루 두 번 먹이면 16시간씩 자람)
-// bead·pearl: SSS까지 키워 놓아주면 받는 물결 구슬과 진주
+// bead·pearl: SSS까지 키워 놓아주면 받는 물결 구슬과 진주. sea: 그 물고기가 사는 해역에 따라 구슬에 곱하는 배율 (해역 순서대로)
 export const FARM = {
   lv: 5, slots: 3, cost: [0, 0, 0, 45000, 130000, 350000, 800000, 1600000], meal: 8, boost: 1.5, sell: 0.8,
-  hours: { '일반': 32, '고급': 32, '희귀': 64, '영웅': 112, '전설': 160, '보스': 224 },
-  bead: { '일반': 1, '고급': 1, '희귀': 3, '영웅': 6, '전설': 10 }, pearl: { '영웅': 1, '전설': 2 },
-  // 물결 구슬로 바꾸는 것. week: 한 주에 바꿀 수 있는 횟수. fry: 같은 보스를 need번 잡으면 치어를 받을 수 있음
-  shop: [{ bait: 'rare', n: 5, bead: 3 }, { bait: 'unique', n: 1, bead: 8 }, { bait: 'boss', n: 1, bead: 20, week: 1 }], fry: { bead: 30, need: 5 },
-  pet: ['rare', 1] // 데리고 다니는 펫이 하루에 한 번 물어 오는 미끼
+  hours: { '일반': 32, '고급': 32, '희귀': 64, '영웅': 112, '전설': 160 },
+  bead: { '일반': 1, '고급': 1, '희귀': 3, '영웅': 6, '전설': 10 }, sea: [1, 1, 1.2, 1.2, 1.4, 1.4, 1.6], pearl: { '영웅': 1, '전설': 2 },
+  // 구슬 상점. id는 한 주에 산 횟수를 적는 이름이므로 바꾸지 말 것. week: 한 주에 살 수 있는 횟수
+  shop: [{ id: 'egg', egg: 1, bead: 30 }, { id: 'amulet', amulet: 1, bead: 15, week: 3 }, { id: 'rare', bait: 'rare', n: 5, bead: 3 }, { id: 'unique', bait: 'unique', n: 1, bead: 8 }, { id: 'boss', bait: 'boss', n: 1, bead: 20, week: 1 }]
 };
+export const beadOf = (grade, sea) => Math.round((FARM.bead[grade] || 0) * (FARM.sea[sea] || 1));
+
+// ---------- 펫 ----------
+// 구슬로 산 신비의 알에서 나옴. star: 가장 높은 별, sure: 가장 드문 펫이 이만큼 안 나오면 다음 알에서 반드시 나옴(그 알까지 세어서), back: 별이 다 찬 펫이 또 나왔을 때 돌려받는 구슬
+// 싸움에서는 물속에서 달려들어 한 번 더 때림. first: 첫 공격까지(초), every: 그다음 공격까지(초)
+export const PET = { star: 5, sure: 20, back: 10, first: 4, every: 10 };
+// rate: 나올 확률(%). 아래는 별 1~5개일 때의 값. dmg: 지난번 공격 뒤로 준 피해의 몇 %를 더하는지, line: 공격할 때 낚싯줄 내구도를 얼마나 되돌리는지(%), luck: 빙결·침묵·기절 확률에 곱하는 배율
+// fish: 3D 모델이 들어오기 전까지 바다에서 쓰는 그림, pic: 얼굴 그림 (img/pet)
+export const PETS = [
+  { id: 'shark', name: '꼬마 상어', rate: 60, hit: '물어뜯기', dmg: [4, 5, 6, 7, 8], fish: '6_11', col: '#ffb46a' },
+  { id: 'whale', name: '꼬마 고래', rate: 30, hit: '물기둥', dmg: [3, 3.5, 4, 4.5, 5], line: [2, 2.5, 3, 3.5, 4], fish: '5_11', col: '#8fd6ff' },
+  { id: 'dragon', name: '꼬마 해룡', rate: 10, hit: '오로라 숨결', dmg: [3, 3.5, 4, 4.5, 5], luck: [1.3, 1.325, 1.35, 1.375, 1.4], fish: '7_11', col: '#a6f5dc' }
+];
+// 알 하나를 엶. miss: 가장 드문 펫이 안 나온 알의 수, roll: 0~1의 무작위 수
+export function hatch(miss, roll) { const rare = PETS.at(-1); if (miss >= PET.sure - 1) return rare; let k = roll * 100; return PETS.find(p => (k -= p.rate) < 0) || rare; }
 
 // ---------- 칭호 ----------
 // 능력치는 없고 이름 위에 붙는 자랑거리. 명패 그림은 img/plate/plate_이름.webp, 명패마다의 글자색과 자리는 ui.css의 .p-이름

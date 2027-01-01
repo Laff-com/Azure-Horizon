@@ -13,7 +13,14 @@ export const PEN_R = R + 1.6;
 
 // ---------- 성장 ----------
 // 가두리 한 칸: { id 어종, r 자란 정도(0~1), food 남은 먹이(밀리초), k 자라는 속도, at 마지막으로 계산한 시각 }
-export const newFarm = () => ({ open: FARM.slots, pens: Array(8).fill(null), beads: 0, clock: 0, week: '', pet: null, pets: [], petDay: '' });
+// pet: 데리고 다니는 펫, stars: 얻은 펫과 별의 수, eggs: 가진 알, opened: 지금까지 연 알, miss: 가장 드문 펫이 안 나온 알의 수, gift: 첫 알을 선물로 받았는지
+export const newFarm = () => ({ v: 2, open: FARM.slots, pens: Array(8).fill(null), beads: 0, clock: 0, week: '', buy: {}, pet: null, stars: {}, eggs: 0, opened: 0, miss: 0, gift: 0 });
+// 저장 데이터 불러오기. 예전 방식(보스 치어를 키워 얻던 펫)으로 얻은 펫은 알로 바꾸고, 자라던 치어는 치어 값 30구슬로 돌려줌
+export function loadFarm(f, isBoss) {
+  const F = { ...newFarm(), ...(f || {}) }; F.stars = { ...F.stars }; F.buy = { ...F.buy }; F.pens = F.pens.map(p => p && { ...p });
+  if (f && !(f.v >= 2)) { F.v = 2; F.eggs = (f.pets || []).length; F.pet = null; F.buy = {}; F.pens = F.pens.map(p => { if (!p || !isBoss(p.id)) return p; F.beads += 30; return null; }); delete F.pets; delete F.petDay; }
+  return F;
+}
 // speed: 테스터 모드의 배율. 먹이가 줄어드는 빠르기는 그대로이고 자라는 것만 빨라짐
 export function growPen(p, grade, now, speed = 1) {
   const dt = Math.max(0, now - p.at), eat = Math.min(dt, p.food); p.at = now;

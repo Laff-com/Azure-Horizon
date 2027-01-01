@@ -35,15 +35,15 @@ export function createSplash() {
       up(x, y + 8 * U, 190 * k * U, 165 * k * U, 0.62 + 0.14 * k); if (k > 0.5) { up(x - 34 * k * U, y + 7 * U, 130 * k * U, 100 * k * U, 0.55); up(x + 36 * k * U, y + 9 * U, 135 * k * U, 92 * k * U, 0.6); }
       spray(x, y, Math.round((low ? 9 : 24) * Math.min(2, k + 0.3)), k, U);
     },
-    // e: 힘쓰는 정도 (0~1.6), size: 물고기 크기, dir: 가는 방향
+    // e: 힘쓰는 정도 (0~1.6), size: 물고기 크기, dir: 가는 방향. 물속의 몸이 가려지지 않게 거품은 꼬리 뒤에, 튀는 물은 입 앞에만 생김
     wake(x, y, e, size, dir, U, dt, low) {
-      if (e < 0.12) return; const k = size * (0.55 + 0.45 * e);
-      trail += dt * (5 + 7 * e); if (trail > 1) { trail %= 1; foams.push({ c: any(F), x: x - dir * 14 * size * U + rnd(-8, 8) * U, y: y + rnd(-3, 5) * U, r: rnd(34, 50) * k * U, t: 0, d: rnd(0.9, 1.3) }); }
-      beat += dt * (3.2 + 6 * e) * (low ? 0.6 : 1); if (beat > 1) { beat %= 1; const s = k * rnd(0.6, 1.1); up(x + dir * rnd(4, 30) * size * U, y + 5 * U, 82 * s * U, 74 * s * U, rnd(0.34, 0.5)); spray(x + dir * 16 * size * U, y, low ? 2 : Math.round(3 + 5 * e), 0.5 * k, U, -dir); }
+      if (e < 0.22) return; const k = size * (0.55 + 0.45 * e), hard = Math.max(0, e - 0.55); // hard: 내달리거나 팽팽하게 버틸 때
+      trail += dt * (3 + 6 * e); if (trail > 1) { trail %= 1; foams.push({ c: any(F), x: x - dir * rnd(108, 150) * size * U, y: y + rnd(-7, 7) * U, r: rnd(20, 34) * k * U, t: 0, d: rnd(0.8, 1.2), a: Math.min(0.75, 0.28 + 0.45 * hard) }); }
+      if (!hard) return; beat += dt * (1.5 + 7 * hard) * (low ? 0.6 : 1); if (beat > 1) { beat %= 1; const s = k * rnd(0.5, 0.95); up(x + dir * rnd(112, 142) * size * U, y + 5 * U, 74 * s * U, 66 * s * U, rnd(0.32, 0.46)); spray(x + dir * 126 * size * U, y, low ? 2 : Math.round(2 + 6 * hard), 0.5 * k, U, -dir); }
     },
     draw(g, dt, U) {
       g.save();
-      for (let i = foams.length - 1; i >= 0; i--) { const p = foams[i]; p.t += dt / p.d; if (p.t >= 1) { foams.splice(i, 1); continue; } const r = p.r * (0.55 + 0.75 * Math.sqrt(p.t)); g.globalAlpha = 0.82 * Math.pow(1 - p.t, 1.2); g.drawImage(p.c, p.x - r, p.y - r * 0.36, r * 2, r * 0.72); }
+      for (let i = foams.length - 1; i >= 0; i--) { const p = foams[i]; p.t += dt / p.d; if (p.t >= 1) { foams.splice(i, 1); continue; } const r = p.r * (0.55 + 0.75 * Math.sqrt(p.t)); g.globalAlpha = (p.a || 0.82) * Math.pow(1 - p.t, 1.2); g.drawImage(p.c, p.x - r, p.y - r * 0.36, r * 2, r * 0.72); }
       for (let i = plumes.length - 1; i >= 0; i--) {
         const p = plumes[i]; p.t += dt / p.d; if (p.t >= 1) { plumes.splice(i, 1); continue; }
         const rise = Math.sin(Math.PI * Math.pow(Math.min(1, 0.06 + p.t * 0.94), 0.62)), w = p.w * (0.62 + 0.55 * p.t), h = p.h * Math.max(0.05, rise); // 빠르게 솟고 천천히 무너짐

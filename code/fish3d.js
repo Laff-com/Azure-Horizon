@@ -1,0 +1,124 @@
+// 낚시할 때 물속에 보이는 물고기(3D). 어종과 상관없이 모두 같은 모습이고 크기만 다름
+// 물고기를 따로 그려 두고(RT), 바다 셰이더(world.js의 swimT)가 그것을 물결에 일렁이게 해서 물빛·반사·거품 아래에 섞음. 그래서 정말 물속에 있는 것처럼 보임
+import * as THREE from 'three';
+
+// ---------- 모양 ----------
+// 몸: [코에서 떨어진 정도, 등 높이, 배 깊이, 반 폭]. 몸길이(꼬리 끝까지)를 1로 봄
+const BODY = [[0, 0, 0, 0], [0.006, 0.011, 0.010, 0.010], [0.025, 0.027, 0.023, 0.022], [0.060, 0.049, 0.040, 0.036], [0.110, 0.077, 0.064, 0.052], [0.170, 0.103, 0.087, 0.064], [0.250, 0.125, 0.108, 0.073], [0.340, 0.133, 0.117, 0.074],
+  [0.440, 0.125, 0.111, 0.069], [0.540, 0.104, 0.093, 0.058], [0.630, 0.077, 0.069, 0.044], [0.710, 0.052, 0.047, 0.030], [0.780, 0.034, 0.032, 0.018], [0.830, 0.029, 0.028, 0.011], [0.862, 0.031, 0.030, 0.005]];
+const END = BODY.at(-1)[0];
+// 점 사이를 매끄럽게 이음 (넘치지 않는 3차 곡선)
+function curve(k) {
+  const n = BODY.length, x = BODY.map(b => b[0]), y = BODY.map(b => b[k]), d = [], m = [];
+  for (let i = 0; i < n - 1; i++) d.push((y[i + 1] - y[i]) / (x[i + 1] - x[i]));
+  for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 / (1 / d[i - 1] + 1 / d[i]));
+  return (s) => { let i = 0; while (i < n - 2 && s > x[i + 1]) i++; const h = x[i + 1] - x[i], t = Math.max(0, Math.min(1, (s - x[i]) / h)), u = 1 - t; return u * u * (1 + 2 * t) * y[i] + t * u * u * h * m[i] + t * t * (3 - 2 * t) * y[i + 1] - t * t * u * h * m[i + 1]; };
+}
+// info: [코에서 떨어진 정도, 종류(0 몸, 1 지느러미, 2 가슴지느러미), 몸은 위아래(-1~1)·지느러미는 뿌리에서 끝(0~1)]
+function buildFish() {
+  const top = curve(1), low = curve(2), wide = curve(3), P = [], I = [], idx = [], put = (s, y, z, kind, v) => { P.push(0.5 - s, y, z); I.push(s, kind, v); return P.length / 3 - 1; };
+  const N = 46, M = 26; // 몸통
+  for (let i = 0; i < N; i++) { const s = END * Math.pow(i / (N - 1), 1.35); for (let j = 0; j < M; j++) { const a = j / M * Math.PI * 2, sn = Math.sin(a), cs = Math.cos(a), lens = 1 - 0.16 * Math.abs(sn) * sn * sn; put(s, sn * (sn > 0 ? top(s) : low(s)) - 0.004 * (1 - s), cs * wide(s) * lens, 0, sn); } }
+  for (let i = 0; i < N - 1; i++) for (let j = 0; j < M; j++) { const a = i * M + j, b = i * M + (j + 1) % M, c = a + M, d = b + M; idx.push(a, c, b, b, c, d); }
+  // 지느러미: 살(뿌리 → 끝)을 이어 붙인 막
+  const fin = (rays, kind = 1, rows = 5, bulge = 0) => { const at = P.length / 3; rays.forEach(([a, b], i) => { const e = Math.sin(i / (rays.length - 1) * Math.PI); for (let k = 0; k <= rows; k++) { const v = k / rows, q = v * v * 0.35 + v * 0.65; put(a[0] + (b[0] - a[0]) * v, a[1] + (b[1] - a[1]) * q, a[2] + (b[2] - a[2]) * v + bulge * e * Math.sin(v * Math.PI), kind, v); } });
+    for (let i = 0; i < rays.length - 1; i++) for (let k = 0; k < rows; k++) { const a = at + i * (rows + 1) + k, b = a + rows + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); } };
+  const dorsal = [0.022, 0.066, 0.088, 0.070, 0.082, 0.060, 0.070, 0.048, 0.056, 0.060, 0.056, 0.044, 0.020];
+  fin(dorsal.map((h, i) => { const s = 0.285 + i * 0.0335, y = top(s) - 0.012; return [[s, y, 0], [s + 0.012 + h * 0.62, y + 0.008 + h, 0]]; }));
+  fin([0.020, 0.052, 0.054, 0.044, 0.030, 0.016].map((h, i) => { const s = 0.615 + i * 0.026, y = -low(s) + 0.006; return [[s, y, 0], [s + 0.010 + h * 0.85, y - 0.006 - h, 0]]; }));
+  fin(Array.from({ length: 17 }, (_, i) => { const t = i / 8 - 1, a = Math.abs(t); return [[END - 0.012, t * 0.027, 0], [0.922 + 0.078 * Math.pow(a, 1.5) - 0.012 * (a > 0.97 ? 1 : 0), t * (0.066 + 0.070 * a), 0]]; }), 1, 6);
+  for (const z of [1, -1]) {
+    fin([0, 1, 2, 3, 4, 5].map(i => { const t = i / 5, l = [0.118, 0.142, 0.138, 0.118, 0.090, 0.060][i]; return [[0.232 + t * 0.006, -0.018 - t * 0.030, z * (wide(0.235) * 0.95)], [0.240 + l * (0.94 - 0.10 * t), -0.030 - 0.020 * t - l * (0.18 + 0.62 * t), z * (wide(0.235) + l * (0.62 - 0.26 * t))]]; }), 2, 5, z * 0.008);
+    fin([0, 1, 2, 3].map(i => { const t = i / 3, l = [0.088, 0.090, 0.070, 0.046][i]; return [[0.318 + t * 0.030, -low(0.33) + 0.012, z * 0.020], [0.330 + t * 0.026 + l * 0.78, -low(0.33) - l * (0.62 - 0.12 * t), z * (0.026 + l * 0.38)]]; }), 1, 4);
+  }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('info', new THREE.Float32BufferAttribute(I, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+
+// ---------- 재질 ----------
+// uPh: 꼬리를 흔드는 위상, uAmp: 흔드는 폭, uBend: 돌 때 몸이 휘는 정도, uTint: 분노·빙결의 빛깔과 세기, uA: 짙기
+const VERT = `uniform float uPh, uAmp, uBend, uFlap; attribute vec3 info; varying vec3 vN, vW, vI;
+  float lat(float s){ float q = s-.20; return uAmp*(.045*(1.-s) + pow(max(s,0.), 1.9))*sin(uPh - s*4.4) + uBend*q*abs(q); }
+  void main(){ vec3 p = position; float s = info.x, d = lat(s), dd = (lat(s+.01)-d)/.01, l = inversesqrt(1.+dd*dd), c = l, k = -dd*l; // 몸의 단면을 휜 방향으로 돌림
+    if (info.y > 1.5) { float w = info.z*info.z*uFlap; p.y += w*.055; p.x -= abs(w)*.02; }
+    vec3 q = vec3(p.x - p.z*k, p.y, d + p.z*c), n = vec3(normal.x*c - normal.z*k, normal.y, normal.x*k + normal.z*c);
+    vec4 w = modelMatrix*vec4(q, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix)*n); vI = info; gl_Position = projectionMatrix*viewMatrix*w; }`;
+const FRAG = `uniform vec3 deep, surf, hor, sun, sunC; uniform sampler2D noise; uniform float t, uStorm, dusk, uA, uSeed, uBig; uniform vec4 uTint; varying vec3 vN, vW, vI;
+  void main(){
+    vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 v = normalize(cameraPosition - vW); float s = vI.x, fin = step(.5, vI.y), cy = vI.z, up = n.y*.5+.5;
+    vec2 b = vec2(s*5.2, cy*.9 + uSeed); float m1 = texture2D(noise, b*.31).a, m2 = texture2D(noise, b*vec2(.9,.5) + .37).b;
+    // 몸빛: 등은 어둡고 배는 밝음. 어느 어종인지 알 수 없게 물빛에 가까운 검푸른 색
+    vec3 back = vec3(.010,.026,.033), side = vec3(.040,.074,.080), belly = vec3(.17,.215,.205), c = mix(belly, side, smoothstep(-.95,-.30, cy + (m1-.5)*.35)); c = mix(c, back, smoothstep(-.22,.60, cy + (m1-.5)*.75));
+    c *= .86 + .30*m2;
+    float seen = smoothstep(.16,.30,s)*smoothstep(.86,.74,s); vec2 g = vec2(s*58., asin(clamp(cy,-1.,1.))*9.5); g.x += .5*mod(floor(g.y), 2.); vec2 f = fract(g)-.5; // 비늘
+    c *= 1. - .34*seen*smoothstep(.20,.52, length(f*vec2(1.,.86) + vec2(.16,0.)));
+    c *= 1. - .55*smoothstep(.010,.0, abs(s - .222 - .026*(1.-cy*cy)))*step(-.8,cy)*step(cy,.75); // 아가미
+    float e = length(vec2((s-.083)*1., (cy-.30)*.062)); c = mix(c, vec3(.20,.21,.15), smoothstep(.0165,.0140,e)); c = mix(c, vec3(.002,.004,.006), smoothstep(.0112,.0090,e)); c += vec3(.25)*smoothstep(.0042,.0025,length(vec2(s-.079, (cy-.37)*.062))); // 눈
+    if (fin > .5) { float ray = .5+.5*sin(s*330. + cy*18.); c = mix(back*1.5, side*1.15, .35+.35*ray) * (1.15 - .35*cy); }
+    // 빛: 물 위에서 내려오는 빛과, 물결을 지나며 모여 등에 일렁이는 빛 그물
+    vec2 q = vW.xz*.115; float w1 = 1.-smoothstep(.02,.30, texture2D(noise, q + t*vec2(.018,.012)).b), w2 = 1.-smoothstep(.02,.34, texture2D(noise, q.yx*1.37 - t*vec2(.014,.021)).b), net = (w1*.65 + w2*.55)*smoothstep(-.05,.75,n.y);
+    float L = .26 + .62*up*up + .50*max(dot(n, normalize(sun+vec3(0.,.35,0.))), 0.)*(1.-.65*uStorm);
+    vec3 amb = surf*1.05 + hor*.36, lit = sunC*.55*(1.-.7*uStorm)*dusk; vec3 col = c*(amb*L*1.9 + lit*L) + (surf*.9 + sunC*.30*dusk)*net*(.075+.70*c.g)*(1.-.6*uStorm);
+    vec3 hv = normalize(v + normalize(sun+vec3(0.,.6,0.))); float sheen = pow(max(dot(n,hv),0.), 16.)*(1.-.5*fin)*(.55+.45*m2); col += (sunC*.16*dusk*(1.-.7*uStorm) + hor*.10)*sheen + surf*.10*smoothstep(.35,1.,up)*(1.-fin); // 젖은 비늘에 번지는 빛
+    // 물속: 깊을수록, 비스듬히 볼수록 물빛에 잠김. 어두운 바다에서는 몸의 테두리가 물빛으로 옅게 빛나 알아볼 수 있음
+    float ndv = abs(dot(n,v)), dim = 1.-smoothstep(.06,.34, dot(surf, vec3(.3,.5,.2))), depth = max(-vW.y, 0.), fog = 1.-exp(-depth*.085/(1.+.5*uBig)); vec3 wat = mix(deep, surf, .22);
+    float top = max(wat.r, max(wat.g, wat.b)) + .002, blue = smoothstep(.10,.55, (wat.b-wat.g)/top)*(1.-dim); col *= mix(vec3(1.), wat/top, .30+.45*blue)*(1.-.38*blue); // 몸빛을 그 바다의 색으로 물들임. 푸른 바다에서는 더 어두운 실루엣이 되어 또렷해짐
+    col = mix(col, wat, clamp(fog*.55 + pow(1.-ndv, 3.)*.16*(1.-fin), 0., .92));
+    col += (surf*1.6 + hor*.55 + vec3(.010,.022,.030))*dim*(pow(1.-ndv, 2.2)*.55 + .16*up*up);
+    col = mix(col, uTint.rgb*(.30+.85*L), uTint.a*.72) + uTint.rgb*pow(1.-ndv, 2.)*uTint.a*.9;
+    float a = uA*(1.-.12*fin - .26*fin*cy)*(1.-.48*(1.-exp(-max(depth-1.8-uBig,0.)*.15)));
+    gl_FragColor = vec4(col*a, a);
+  }`;
+
+// U: world.js의 공용 값(물빛, 해, 시간), water: 바다 셰이더의 값
+export function createFish3D({ renderer, camera, U, water }) {
+  const scene = new THREE.Scene(), pick = (o, k) => ({ [k]: o[k] }), uni = { ...pick(U, 't'), ...pick(U, 'noise'), ...pick(U, 'hor'), ...pick(U, 'sun'), ...pick(U, 'sunC'), ...pick(U, 'uStorm'), ...pick(U, 'dusk'), deep: water.deep, surf: water.surf,
+    uPh: { value: 0 }, uAmp: { value: 0.1 }, uBend: { value: 0 }, uFlap: { value: 0 }, uSeed: { value: 0 }, uBig: { value: 0 }, uA: { value: 0.98 }, uTint: { value: new THREE.Vector4() } };
+  const fish = new THREE.Mesh(buildFish(), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending })); fish.frustumCulled = false; fish.rotation.order = 'YZX'; scene.add(fish);
+  const st = { face: 1, lean: 0, bend: 0, deep: 0, tilt: 0, len: 0, was: 1 }, mouth = { x: 0, y: 0 }, size = new THREE.Vector2(), dir = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), nose = new THREE.Vector3(), cc = new THREE.Color();
+  let rt = null, want = null, res = 0.62, flap = 0;
+  // ---------- 싸울 때 달려드는 펫 ----------
+  const petU = { deep: water.deep, surf: water.surf, hor: U.hor, sunC: U.sunC, dusk: U.dusk, map: { value: null }, box: { value: new THREE.Vector4(0, 0, 1, 1) }, uPh: { value: 0 }, uA: { value: 1 } };
+  const pet = new THREE.Mesh(new THREE.PlaneGeometry(1, 1, 28, 1), new THREE.ShaderMaterial({ uniforms: petU, side: THREE.DoubleSide, transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    vertexShader: 'uniform float uPh; varying vec2 u; void main(){ u = uv; vec3 p = position; float k = uv.x*uv.x; p.y += sin(uPh - uv.x*4.2)*.045*k; p.x -= (1.-cos(uPh - uv.x*4.2))*.020*k; gl_Position = projectionMatrix*modelViewMatrix*vec4(p, 1.); }',
+    fragmentShader: 'uniform sampler2D map; uniform vec4 box; uniform vec3 deep, surf, hor, sunC; uniform float uA, dusk; varying vec2 u; void main(){ vec4 c = texture2D(map, box.xy + u*box.zw); if (c.a < .02) discard; vec3 l = max(surf*.55 + hor*.30 + sunC*.45*dusk + .10, vec3(.40)); float a = c.a*uA*.97; gl_FragColor = vec4(mix(c.rgb*l, mix(deep, surf, .35), .14)*a, a); }' }));
+  pet.visible = false; pet.frustumCulled = false; scene.add(pet); let petKey = '', petS = null, petAsp = 0.6;
+  async function setPet(L, load) { // L: { id, img, box } 또는 null
+    const key = L?.id || ''; if (key === petKey) return; petKey = key; petU.map.value = null; if (!L) return;
+    const map = await load(L.img); if (!map || petKey !== key) return; const [x, y, w, h] = L.box; petU.map.value = map; petU.box.value.set(x / 1000, 1 - (y + h) / 1000, w / 1000, h / 1000); petAsp = h / w;
+  }
+  // { x, y 화면 자리, len 길이(화면 높이에 대한 비율), dir 가는 쪽, a 짙기, tilt 머리를 든 각도, back 물고기 뒤로 지나가는지 }
+  const petAt = (s) => { petS = s; };
+  function drawPet(h) {
+    pet.visible = !!(petS && petU.map.value); if (!pet.visible) return; const s = petS, C = camera.position;
+    dir.set(s.x * 2 - 1, 1 - s.y * 2, 0.5).unproject(camera).sub(C).normalize(); const at = (C.y + 0.8) / Math.max(0.06, -dir.y), L = s.len * 2 * at * dir.dot(camera.getWorldDirection(nose)) * h;
+    pet.position.copy(C).addScaledVector(dir, at); pet.quaternion.copy(camera.quaternion); pet.rotateZ(s.tilt * s.dir); pet.scale.set(-L * s.dir, L * petAsp, 1); pet.renderOrder = s.back ? -1 : 2; petU.uA.value = s.a; petU.uPh.value = U.t.value * 15; // 그림은 모두 왼쪽을 보고 있음
+  }
+  const reset = () => { Object.assign(st, { face: 1, lean: 0, bend: 0, deep: 0, tilt: 0, len: 0, was: 1 }); mouth.x = mouth.y = 0; };
+  // s: { x, y 화면 자리(0~1, 왼쪽 위가 0), len 길이(화면 높이에 대한 비율), dir 헤엄치는 쪽(1 오른쪽, -1 왼쪽), pull 끌려오면 -1·달아나면 1, dive 잠수(0~1), air 뛰어오름(0~1), ph 꼬리 위상, amp 꼬리 폭, tint [색, 세기], glow 둘레 빛 색, dt }
+  const set = (s) => { want = s; petS = null; };
+  // on: 싸우는 중인지. 화면이 잠깐 멈추는 동안에는 마지막 모습을 그대로 보여 줌
+  function render(on) {
+    const s = want; if (!on || !s) { want = null; water.swimK.value = 0; if (st.len) reset(); return; }
+    const k = (r) => 1 - Math.exp(-s.dt * r), h = Math.tan(camera.fov * Math.PI / 360);
+    camera.updateMatrixWorld(); const C = camera.position; dir.set(s.x * 2 - 1, 1 - s.y * 2, 0.5).unproject(camera).sub(C).normalize(); camera.getWorldDirection(fwd);
+    const down = Math.max(0.06, -dir.y), at = C.y / down, z = at * dir.dot(fwd), L = s.len * 2 * z * h; // 화면에서의 길이가 len이 되는 실제 길이
+    if (!st.len) { st.face = s.dir; st.len = L; } st.len += (L - st.len) * k(6);
+    st.was = st.face; st.face += (s.dir - st.face) * k(7.5 / Math.sqrt(Math.max(1, s.len * 4.5))); st.lean += (s.pull * 0.46 - st.lean) * k(2.6); st.deep += (s.dive - st.deep) * k(3.2);
+    const turn = s.dt > 0 ? (st.face - st.was) / s.dt : 0; st.bend += (Math.max(-0.5, Math.min(0.5, turn * 0.075)) - st.bend) * k(9);
+    const tilt = (s.dive - st.deep) * -0.85 + Math.cos(Math.min(1, s.air) * Math.PI) * (s.air > 0 ? 0.5 : 0); st.tilt += (tilt - st.tilt) * k(8);
+    const D = 0.45 + st.len * 0.165 + st.deep * (2.6 + st.len * 0.22) - Math.sin(Math.min(1, s.air) * Math.PI) * st.len * 0.05; // 등이 수면 바로 아래에 오는 깊이
+    fish.position.copy(C).addScaledVector(dir, (C.y + D) / down); fish.scale.setScalar(st.len);
+    // 도는 동안에는 배에서 먼 쪽으로 머리를 돌림. 끌려오면 배 쪽을, 달아나면 먼 쪽을 봄
+    const yaw = (1 - st.face) * Math.PI / 2 + st.lean * st.face + Math.sin(U.t.value * 0.9) * 0.06; fwd.y = 0; fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
+    nose.copy(right).multiplyScalar(Math.cos(yaw)).addScaledVector(fwd, Math.sin(yaw)); fish.rotation.set(-st.bend * 0.55 + Math.sin(U.t.value * 1.7) * 0.03, Math.atan2(-nose.z, nose.x), st.tilt);
+    flap += s.dt * 3.1; uni.uPh.value = s.ph; uni.uAmp.value = s.amp; uni.uBend.value = st.bend; uni.uBig.value = Math.max(0, st.len * 0.11 - 0.7); uni.uFlap.value = Math.sin(flap) * 0.7 + 0.15;
+    if (s.tint) { cc.set(s.tint[0]); uni.uTint.value.set(cc.r, cc.g, cc.b, s.tint[1]); } else uni.uTint.value.w = 0;
+    water.swimG.value.set(s.glow || 0); water.swimB.value = 0.0008 + 0.0040 * st.deep; water.swimK.value = 1;
+    // 낚싯줄이 걸리는 입의 자리: 물고기 가운데에서 떨어진 정도(화면 비율)
+    s.dt = 0; fish.updateMatrixWorld(); nose.set(0.49, -0.008, 0).applyMatrix4(fish.matrixWorld).project(camera); mouth.x = (nose.x + 1) / 2 - s.x; mouth.y = (1 - nose.y) / 2 - s.y;
+    drawPet(h); const cv = renderer.domElement, W = Math.max(320, Math.round(cv.width * res)), H = Math.max(180, Math.round(cv.height * res));
+    if (!rt) { rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }); water.swimT.value = rt.texture; } else if (rt.width !== W || rt.height !== H) rt.setSize(W, H);
+    const old = renderer.getRenderTarget(), al = renderer.getClearAlpha(), au = renderer.shadowMap.autoUpdate; renderer.getClearColor(cc); renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(old); renderer.setClearColor(cc, al); renderer.shadowMap.autoUpdate = au;
+  }
+  return { set, render, mouth, setPet, petAt, setQuality: (q) => { res = { high: 0.62, mid: 0.5 }[q] || 0.4; } };
+}
