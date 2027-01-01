@@ -16,24 +16,24 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0114" rel="stylesheet" />
+  <link href="./code/ui.css?v=fx0115" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./code/core.js": "./code/core.js?v=fx0114",
-        "./code/data.js": "./code/data.js?v=fx0114",
-        "./code/world.js": "./code/world.js?v=fx0114",
-        "./code/lobby.js": "./code/lobby.js?v=fx0114",
-        "./code/paint.js": "./code/paint.js?v=fx0114",
-        "./code/online.js": "./code/online.js?v=fx0114",
-        "./code/quest.js": "./code/quest.js?v=fx0114",
-        "./code/items.js": "./code/items.js?v=fx0114",
-        "./code/splash.js": "./code/splash.js?v=fx0114",
-        "./code/story.js": "./code/story.js?v=fx0114",
-        "./code/farm.js": "./code/farm.js?v=fx0114",
-        "./code/skillfx.js": "./code/skillfx.js?v=fx0114"
+        "./code/core.js": "./code/core.js?v=fx0115",
+        "./code/data.js": "./code/data.js?v=fx0115",
+        "./code/world.js": "./code/world.js?v=fx0115",
+        "./code/lobby.js": "./code/lobby.js?v=fx0115",
+        "./code/paint.js": "./code/paint.js?v=fx0115",
+        "./code/online.js": "./code/online.js?v=fx0115",
+        "./code/quest.js": "./code/quest.js?v=fx0115",
+        "./code/items.js": "./code/items.js?v=fx0115",
+        "./code/splash.js": "./code/splash.js?v=fx0115",
+        "./code/story.js": "./code/story.js?v=fx0115",
+        "./code/farm.js": "./code/farm.js?v=fx0115",
+        "./code/skillfx.js": "./code/skillfx.js?v=fx0115"
       }
     }
   </script>
@@ -41,7 +41,7 @@
 <body>
   <div id="app-shell">
     <!-- 시작 화면: 로비 그림과 모델이 다 올 때까지 덮어 둠 -->
-    <div id="boot"><div><img src="./img/icon/icon_helm.png" alt=""><h1>AZURE HORIZON</h1><div class="track"><i></i></div><p>출항을 준비하는 중</p><p class="late">불러오는 데 문제가 있는 것 같습니다. 인터넷 연결을 확인하고 새로고침(Ctrl+F5)해 주세요.</p></div></div>
+    <div id="boot"><div><img src="./img/ui/ui_logo.webp" alt="AZURE HORIZON"><div class="track"><i></i></div><p>출항을 준비하는 중</p><p class="late">불러오는 데 문제가 있는 것 같습니다. 인터넷 연결을 확인하고 새로고침(Ctrl+F5)해 주세요.</p></div></div>
     <script>addEventListener("error", e => { if (e.target === window || /SCRIPT|LINK/.test(e.target.tagName)) document.getElementById("boot")?.classList.add("bad"); }, true);</script>
     <div id="world-container"></div>
     <canvas id="fishing-canvas"></canvas>
