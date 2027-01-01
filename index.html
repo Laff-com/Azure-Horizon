@@ -5,22 +5,23 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0108" rel="stylesheet" />
+  <link href="./code/ui.css?v=fx0109" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./code/core.js": "./code/core.js?v=fx0108",
-        "./code/data.js": "./code/data.js?v=fx0108",
-        "./code/world.js": "./code/world.js?v=fx0108",
-        "./code/lobby.js": "./code/lobby.js?v=fx0108",
-        "./code/paint.js": "./code/paint.js?v=fx0108",
-        "./code/online.js": "./code/online.js?v=fx0108",
-        "./code/quest.js": "./code/quest.js?v=fx0108",
-        "./code/story.js": "./code/story.js?v=fx0108",
-        "./code/farm.js": "./code/farm.js?v=fx0108",
-        "./code/skillfx.js": "./code/skillfx.js?v=fx0108"
+        "./code/core.js": "./code/core.js?v=fx0109",
+        "./code/data.js": "./code/data.js?v=fx0109",
+        "./code/world.js": "./code/world.js?v=fx0109",
+        "./code/lobby.js": "./code/lobby.js?v=fx0109",
+        "./code/paint.js": "./code/paint.js?v=fx0109",
+        "./code/online.js": "./code/online.js?v=fx0109",
+        "./code/quest.js": "./code/quest.js?v=fx0109",
+        "./code/items.js": "./code/items.js?v=fx0109",
+        "./code/story.js": "./code/story.js?v=fx0109",
+        "./code/farm.js": "./code/farm.js?v=fx0109",
+        "./code/skillfx.js": "./code/skillfx.js?v=fx0109"
       }
     }
   </script>
@@ -293,6 +294,7 @@
     import { AssetManager, drawBoatDeckForeground } from "./code/core.js";
     import * as THREE from 'three';
     import { RATE, BUY_LV, XP_NEED, LEVEL, MAX_LEVEL, POINTS, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, PEARL_CATCH, SETS, TEST, BETA_XP, BOSS_GEAR, CRAFT, UPGRADE_LOSS, PEARL_FORGE, PEARL_FIX, AMULET_PRICE, DROP, PITY, SCALE, BOSS_RULE, BOSS_SKILL, SIG_FEEL, SCHOOL, TODAY, FARM, TITLES, TITLE_LINES, TIERS, CUP } from "./code/quest.js";
+    import { SHOP_ITEMS, CAPTAINS, giftName } from "./code/items.js";
     import { STORY_NAME, STORY, STORY_PIC, STORY_END, WHO, CHAPTERS, PAGES, LETTERS, ENDING } from "./code/story.js";
     import { FARM_MAP, PENS, PEN_R, newFarm, growPen, mealsLeft, feedPen, createFarmScene, createPet } from "./code/farm.js";
     import { createSkillFx } from "./code/skillfx.js";
@@ -723,13 +725,6 @@
 
     
 
-    // price: 진주 값(없으면 처음부터 함께함). perk 능력 설명(없으면 능력 없음), crit 치명타 확률, critDmg 치명타 데미지
-    const CAPTAINS = [
-      { id: 'char_sera', tall: 0.94, name: '세라', en: 'Sera', gender: '여성 선장', emoji: '👩‍✈️', color: '#3fb7b0',  img: './img/char/char_sera.png', desc: '상인 조합을 떠나 바다로 나온 선장. 거친 물살 앞에서도 미소를 잃지 않습니다.' },
-      { id: 'char_kai', tall: 0.99, name: '카이', en: 'Kai', gender: '남성 선장', emoji: '👨‍✈️', color: '#5f86c9',  img: './img/char/char_kai.png', desc: '바다 생물을 연구하는 다정한 선장. 처음 보는 물고기 앞에서는 시간 가는 줄 모릅니다.' },
-      { id: 'char_rose', tall: 0.945, name: '로제', en: 'Rose', gender: '여성 선장', emoji: '👩‍✈️', color: '#b9bcc4', price: 300, perk: '치명타 데미지 +40%p', critDmg: 0.4, img: './img/char/char_rose.png', desc: '큰 물고기만 노리는 승부사. 치명타 한 번의 피해가 커집니다.' },
-      { id: 'char_ren', tall: 1, name: '렌', en: 'Ren', gender: '남성 선장', emoji: '👨‍✈️', color: '#d0566a', price: 300, perk: '치명타 확률 +10%p', crit: 0.1, img: './img/char/char_ren.png', desc: '빈틈을 놓치지 않는 냉정한 사냥꾼. 치명타가 더 자주 터집니다.' }
-    ];
 
     const BAIT_GRADE_WEIGHT = { '일반': 0, '고급': 0.3, '희귀': 0.7, '영웅': 1.5, '전설': 3, '보스': 5 };
     const BAITS = [
@@ -797,60 +792,6 @@
     const getHabits = (f) => (f.gimmick === 'ALL' ? Object.keys(HABITS) : (f.gimmick || '').split('+')).filter(k => HABITS[k]);
     const FISH_DB = buildSpeciesDB();
 
-    // forge: 강화 비용의 기준값 (없으면 price). 8~10번은 구매 가격만 올리고 강화 비용은 그대로 둠
-    const SHOP_ITEMS = {
-      rods: [
-        { id: 'rod_1', name: '낡은 대나무대', price: 0, power: 3, color: '#a16207', img: './img/rod/rod_1.png' },
-        { id: 'rod_2', name: '에메랄드 글래스로드', price: 240, power: 6, color: '#2f9e73', img: './img/rod/rod_2.png' },
-        { id: 'rod_3', name: '산호초 카본대', price: 1300, power: 10.5, color: '#48a8c7', img: './img/rod/rod_3.png' },
-        { id: 'rod_4', name: '백사장 지깅로드', price: 7500, power: 17, color: '#d4c39c', img: './img/rod/rod_4.png' },
-        { id: 'rod_5', name: '코발트 원양대', price: 26000, power: 27, color: '#5b8fd9', img: './img/rod/rod_5.png' },
-        { id: 'rod_6', name: '철갑 심해 트롤링대', price: 85000, power: 42, color: '#c9443a', img: './img/rod/rod_6.png' },
-        { id: 'rod_7', name: '화산 흑요석 로드', price: 200000, power: 65, color: '#e07a3f', img: './img/rod/rod_7.png' },
-        { id: 'rod_8', name: '고대 유물 청동대', price: 480000, forge: 320000, power: 100, color: '#8f7447', img: './img/rod/rod_8.png' },
-        { id: 'rod_9', name: '성운 오로라 로드', price: 1250000, forge: 620000, power: 152.5, color: '#9c6ed1', img: './img/rod/rod_9.png' },
-        { id: 'rod_10', name: '태초의 황금 신화대', price: 3000000, forge: 1400000, power: 230, color: '#e8cf9b', img: './img/rod/rod_10.png' }
-      ],
-      // pull: 감는 힘 (물고기의 버티는 힘보다 약하면 감아도 끌려옴)
-      // aspd: 초당 공격 횟수 (장비력 = 공격력 x 공격속도. 둘을 반대로 같은 비율로 바꾸면 초당 피해는 그대로)
-      reels: [
-        { id: 'reel_1', name: '나무 실패 릴', price: 0, aspd: 6, pull: 10, color: '#8b6a43', img: './img/reel/reel_1.png' },
-        { id: 'reel_2', name: '민트 스피닝 릴', price: 210, aspd: 6.6, pull: 17, color: '#3c9e82', img: './img/reel/reel_2.png' },
-        { id: 'reel_3', name: '산호 경량 릴', price: 1150, aspd: 7.2, pull: 27, color: '#48a8c7', img: './img/reel/reel_3.png' },
-        { id: 'reel_4', name: '백사장 드랙 릴', price: 6800, aspd: 7.8, pull: 40, color: '#c9b58b', img: './img/reel/reel_4.png' },
-        { id: 'reel_5', name: '코발트 원양 릴', price: 23000, aspd: 8.4, pull: 59, color: '#5b8fd9', img: './img/reel/reel_5.png' },
-        { id: 'reel_6', name: '철갑 파워 릴', price: 76000, aspd: 9, pull: 84, color: '#c9443a', img: './img/reel/reel_6.png' },
-        { id: 'reel_7', name: '흑요석 기어 릴', price: 180000, aspd: 9.6, pull: 120, color: '#e07a3f', img: './img/reel/reel_7.png' },
-        { id: 'reel_8', name: '청동 유물 릴', price: 430000, forge: 290000, aspd: 10.4, pull: 171, color: '#a88a54', img: './img/reel/reel_8.png' },
-        { id: 'reel_9', name: '성운 마그네틱 릴', price: 1100000, forge: 560000, aspd: 11.2, pull: 242, color: '#9c6ed1', img: './img/reel/reel_9.png' },
-        { id: 'reel_10', name: '황금 신화 릴', price: 2700000, forge: 1300000, aspd: 12, pull: 339, color: '#e8cf9b', img: './img/reel/reel_10.png' }
-      ],
-      // tension: 안정(초록) 구간에서 게이지가 움직이는 속도를 줄여 주는 비율(%), maxDist: 줄 길이(m)
-      lines: [
-        { id: 'line_1', name: '나일론 1호줄', price: 0, tension: 0, color: '#e9e4d2', maxDist: 75, img: './img/line/line_1.png' },
-        { id: 'line_2', name: '모노필라멘트줄', price: 180, tension: 6, color: '#8fd3c0', maxDist: 95, img: './img/line/line_2.png' },
-        { id: 'line_3', name: '플로로카본줄', price: 1000, tension: 12, color: '#9fd8ff', maxDist: 120, img: './img/line/line_3.png' },
-        { id: 'line_4', name: '연안 합사줄', price: 6000, tension: 18, color: '#f0c98a', maxDist: 145, img: './img/line/line_4.png' },
-        { id: 'line_5', name: '코발트 PE줄', price: 21000, tension: 24, color: '#5b8fd9', maxDist: 175, img: './img/line/line_5.png' },
-        { id: 'line_6', name: '강철 와이어줄', price: 68000, tension: 30, color: '#aab4bd', maxDist: 215, img: './img/line/line_6.png' },
-        { id: 'line_7', name: '내열 흑요석줄', price: 160000, tension: 36, color: '#ff8a4c', maxDist: 260, img: './img/line/line_7.png' },
-        { id: 'line_8', name: '룬 각인 로프', price: 380000, forge: 260000, tension: 42, color: '#d2a24a', maxDist: 320, img: './img/line/line_8.png' },
-        { id: 'line_9', name: '성운 섬유줄', price: 1000000, forge: 500000, tension: 48, color: '#b88cf0', maxDist: 390, img: './img/line/line_9.png' },
-        { id: 'line_10', name: '신화의 황금줄', price: 2400000, forge: 1100000, tension: 54, color: '#ffd75e', maxDist: 490, img: './img/line/line_10.png' }
-      ],
-      boats: [
-        { id: 'boat_1', name: '낡은 목조 조각배', price: 0, speed: 15, cargo: 8, tier: 1, img: './img/boat/boat_1.png' },
-        { id: 'boat_2', name: '민트 강변 모터보트', price: 400, speed: 19, cargo: 12, tier: 2, img: './img/boat/boat_2.png' },
-        { id: 'boat_3', name: '연안 목조 트롤선', price: 2200, speed: 24, cargo: 16, tier: 3, img: './img/boat/boat_3.png' },
-        { id: 'boat_4', name: '산호초 스포츠 크루저', price: 10000, speed: 29, cargo: 22, tier: 4, img: './img/boat/boat_4.png' },
-        { id: 'boat_5', name: '코발트 원양 트롤선', price: 40000, speed: 35, cargo: 30, tier: 5, img: './img/boat/boat_5.png' },
-        { id: 'boat_6', name: '중장갑 심해 탐사선', price: 140000, speed: 42, cargo: 42, tier: 6, img: './img/boat/boat_6.png' },
-        { id: 'boat_7', name: '고대 유물 탐사함', price: 380000, speed: 50, cargo: 56, tier: 7, img: './img/boat/boat_7.png' },
-        { id: 'boat_8', name: '오로라 신화 함선', price: 1100000, speed: 60, cargo: 80, tier: 8, img: './img/boat/boat_8.png' }
-      ],
-      ...ACCESSORIES
-    };
-    for (const cat in BOSS_GEAR) SHOP_ITEMS[cat].push(...BOSS_GEAR[cat]); // 11~13번: 보스 재료로 만들고 승급하는 장비 (set: 계열)
     const ACC_CATS = Object.keys(ACCESSORIES); // 귀걸이, 목걸이, 팔찌: 없어도 되고 뺄 수 있음
 
     const RESTAURANTS = [
@@ -867,6 +808,7 @@
     const SAVE_KEY = 'azure_horizon_v2_save';
     const COUPON_VER = 2; // 올리면 예전 쿠폰의 사용 기록과 강화 확률·경험치 효과가 사라짐
     const DEFAULT_STATE = {
+      era: -1, // 서버의 전체 초기화 번호. -1은 아직 서버에 물어보기 전의 새 기록
       level: 1, xp: 0, gold: 120,
       currentMapId: 'lake',
       captainId: 'char_sera',
@@ -963,7 +905,7 @@
         if (!MAPS.some(x => x.id === p.currentMapId)) p.currentMapId = 'lake';
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p,
-          owned: { ...DEFAULT_STATE.owned, ...(p.owned || {}) },
+          era: Math.max(0, p.era || 0), owned: { ...DEFAULT_STATE.owned, ...(p.owned || {}) },
           equipped: { ...DEFAULT_STATE.equipped, ...(p.equipped || {}) },
           enhancements: { ...DEFAULT_STATE.enhancements, ...(p.enhancements || {}) }, level: Math.min(MAX_LEVEL, p.level || 1),
           broken: { rods: {}, reels: {}, lines: {}, ...(p.broken || {}) },
@@ -1245,6 +1187,19 @@
 
     // ---------- 쿠폰 ----------
     // r: 서버가 준 보상 (우편도 같은 모양). tester가 있으면 진행 상태를 그 단계까지 끌어올리고, 온라인 랭킹에서 제외
+    // 우편으로 온 아이템 하나. 이미 가진 장비는 더 높은 강화 단계일 때만 바뀜
+    function giveItem([k, id, n]) {
+      const name = giftName([k, id, n]); if (!name) return '';
+      if (k === 'amulet') state.amulet += n; else if (k === 'bead') state.farm.beads += n;
+      else if (k === 'scale' || k === 'shard') state.mats[k][id] = matN(k, id) + n;
+      else {
+        const own = k === 'captains' ? state.captains : state.owned[k], had = own.includes(id), E = state.enhancements[k], up = E && Math.min(maxEnh(k, id), n) > (E[id] || 0);
+        if (had && !up) return `${name} (이미 가지고 있음)`;
+        if (!had) own.push(id); if (up) E[id] = Math.min(maxEnh(k, id), n); if (up && state.broken[k]) state.broken[k][id] = false;
+        if (k === 'rods' || k === 'reels') rebuildRodGLB();
+      }
+      return name;
+    }
     function applyCoupon(r) {
       const got = [], up = (o, k, v) => { o[k] = Math.max(o[k] || 0, v); };
       if (r.tester) state.cheat = true;
@@ -1259,6 +1214,7 @@
       if (r.gold) { state.gold += r.gold; got.push(`${r.gold.toLocaleString()} G`); }
       if (r.pearls) { state.pearls += r.pearls; got.push(`진주 ${r.pearls.toLocaleString()}개`); }
       for (const [k, n] of Object.entries(r.bait || {})) if (k in state.baits) { state.baits[k] += n; got.push(`${BAITS.find(b => b.id === k).name} ${n.toLocaleString()}개`); }
+      for (const x of r.items || []) got.push(giveItem(x)); if (r.items) for (let i = got.length; i--;) if (!got[i]) got.splice(i, 1);
       if (r.boost) { state.forgeBoost = r.boost; state.useBoost = true; got.push(`강화 확률 ${r.boost}배 (강화 공방에서 켜고 끌 수 있음)`); }
       if (r.xp > 1) { state.xpBoost = Math.min(10, r.xp); got.push(`경험치 ${state.xpBoost}배 (베타 테스트 기간 동안 계속 적용)`); }
       if (r.ship) { state.gifts.ship = r.ship; got.push('이벤트 배 1척 (준비 중 · 업데이트되면 자동 지급)'); }
@@ -2078,11 +2034,11 @@
     function devTitles() {
       const L = TITLES.filter(t => titleTab[0] === 't' && titleTab !== 'tester' ? t.kind === 'base' && t.tier === +titleTab[1] : t.kind === titleTab);
       const how = (t) => { if (t.kind !== 'base') return t.how; const l = TITLE_LINES.find(x => x.id === t.line), n = l.n[t.tier]; return Array.isArray(n) ? `강화 +${n[0]}, 강화에 쓴 골드 ${short(n[1])}` : `${l.how} ${n.toLocaleString()}${l.unit}`; };
-      return `<p class="tnone dev">개발자 모드에서는 얻지 않은 칭호도 달아 볼 수 있습니다. 모드를 끄면 실제로 얻은 칭호로 바뀝니다.</p>` + L.map(t => `<button type="button" class="trow ${state.title === t.id ? 'on' : ''}" onclick="window._title('${t.id}')"><span class="tp">${plateHtml(t)}</span><span class="ti"><span><b>${how(t)}</b>${state.title === t.id ? '<em>달고 있음</em>' : ''}</span></span></button>`).join('');
+      return `<p class="tnone dev">개발자 모드에서는 얻지 않은 칭호도 달아 볼 수 있습니다. 모드를 끄면 실제로 얻은 칭호로 바뀝니다.</p>` + L.map(t => `<button type="button" class="trow ${state.title === t.id ? 'on' : ''}" onclick="window._title('${t.id}')"><span class="tp">${plateHtml(t)}</span><span class="ti"><span><b>${how(t)}</b>${state.title === t.id ? '<em>장착됨</em>' : ''}</span></span></button>`).join('');
     }
     function drawTitles() {
       const own = (t) => state.titles.includes(t.id), kinds = [['base', '일반'], ['special', '스페셜'], ...(TEST.open || TITLES.some(t => t.kind === 'tester' && own(t)) ? [['tester', '테스터']] : [])];
-      const row = (t, has, side) => `<button type="button" class="trow ${has ? '' : 'un'} ${has && state.title === t.id ? 'on' : ''}" ${has ? `onclick="window._title('${t.id}')"` : 'disabled'}><span class="tp">${plateHtml(t)}</span>${side}</button>`, wear = (t) => state.title === t.id ? '<em>달고 있음</em>' : '';
+      const row = (t, has, side) => `<button type="button" class="trow ${has ? '' : 'un'} ${has && state.title === t.id ? 'on' : ''}" ${has ? `onclick="window._title('${t.id}')"` : 'disabled'}><span class="tp">${plateHtml(t)}</span>${side}</button>`, wear = (t) => state.title === t.id ? '<em>장착됨</em>' : '';
       const line = (l) => {
         const k = lineTier(l), has = state.titles.map(titleBy).find(t => t?.line === l.id), t = has || titleBy(l.id + 1), v = LINE_NOW[l.id](), n = l.n[k], two = Array.isArray(v), pct = !n ? 100 : 100 * (two ? Math.min(...n.map((x, i) => Math.min(1, v[i] / x))) : Math.min(1, v / n));
         const num = !n ? '가장 높은 등급' : two ? `+${v[0]}<s>/ +${n[0]}</s> · ${short(v[1])}<s>/ ${short(n[1])} G</s>` : `${v.toLocaleString()}<s>/ ${n.toLocaleString()}${l.unit}</s>`;
@@ -4424,7 +4380,7 @@
       if (!online.enabled || !state.nickname || post.busy || !force && Date.now() - post.at < 60000) return; // 이름을 정하기 전에는 서버에 등록하지 않음
       post.busy = true; post.at = Date.now();
       try {
-        const r = await online.hello({ lv: state.level, sold: Math.round(state.rec.sold), caught: caught(), cheat: !!state.cheat }); if (r.error) return;
+        const r = await online.hello({ lv: state.level, sold: Math.round(state.rec.sold), caught: caught(), cheat: !!state.cheat }); if (r.error === 'gone') return goneNote(); if (r.error || eraOld(r)) return;
         post.off = false; setMeta({ no: r.no, pw: r.pw || '' }); post.list = r.mails; state.king = r.king || 0; const ids = new Set(r.mails.map(m => String(m.id))); for (const k in state.mail) if (!ids.has(k)) delete state.mail[k];
         // 스페셜과 테스터 칭호는 서버의 목록이 기준 (기록을 초기화해도 돌아오고, 취소된 것은 사라짐)
         const was = state.titles.join(); state.titles = [...state.titles.filter(x => titleBy(x)?.kind === 'base'), ...r.titles.filter(x => titleBy(x) && titleBy(x).kind !== 'base')];
@@ -4447,7 +4403,12 @@
       else if (ok) audio.playCoin();
       postHud(); if (isOpen('mail-modal')) drawMail();
     }
-    const rewardTags = (r) => [r.gold && coinTag(r.gold), r.pearls && coinTag(r.pearls, 1), ...Object.entries(r.bait || {}).map(baitTag), r.scale && `<span class="rw">${matIcon(SCALE.lake[0], SCALE.lake[1])}모든 비늘 ${r.scale}개</span>`, r.shard && `<span class="rw">${gem('#8fe9ff')}모든 계열 조각 ${r.shard}개</span>`].filter(Boolean).join('');
+    const giftTag = (x) => {
+      const [k, id] = x, name = giftName(x); if (!name) return '';
+      const s = k === 'scale' ? SCALE[id] : k === 'shard' ? [`${SETS[id].name} 조각`, SETS[id].color] : null, it = k === 'captains' ? CAPTAINS.find(c => c.id === id) : SHOP_ITEMS[k]?.find(i => i.id === id);
+      return `<span class="rw">${s ? matIcon(...s) : it ? `<span class="gi">${pic(it.img)}</span>` : k === 'bead' ? '<img src="./img/icon/icon_bead.png" alt="">' : gem('#8fe9ff')}${name}</span>`;
+    };
+    const rewardTags = (r) => [r.gold && coinTag(r.gold), r.pearls && coinTag(r.pearls, 1), ...Object.entries(r.bait || {}).map(baitTag), r.scale && `<span class="rw">${matIcon(SCALE.lake[0], SCALE.lake[1])}모든 비늘 ${r.scale}개</span>`, r.shard && `<span class="rw">${gem('#8fe9ff')}모든 계열 조각 ${r.shard}개</span>`, ...(r.items || []).map(giftTag)].filter(Boolean).join('');
     function drawMail() {
       const L = post.list, m = L.find(x => x.id === post.sel) || L.find(mailNew) || L[0], day = (t) => new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }), left = (t) => Math.max(1, Math.ceil((new Date(t) - Date.now() - online.skew) / 864e5));
       document.getElementById('mail-list').innerHTML = L.map(x => `<button class="mrow ${x === m ? 'sel' : ''} ${mailNew(x) ? 'new' : ''}" onclick="window._mail(${x.id})"><img src="./img/icon/${mailNew(x) ? mailHas(x) ? 'icon_gift' : 'icon_mail' : 'icon_mail_open'}.png" alt=""><span><b class="ellip">${esc(x.title)}</b><small>${day(x.at)} · ${left(x.ends)}일 남음</small></span></button>`).join('');
@@ -4752,7 +4713,7 @@
       try {
         const r = await online.savePut(cloudMeta().rev || 0, state, force);
         if (r.rev && !r.conflict) { setMeta({ rev: r.rev, at: Date.now() }); return true; }
-        cloud.dirty = true; if (r.conflict) askCloud(r); else if (r.error === 'slow') cloud.next = Date.now() + 5000;
+        cloud.dirty = true; if (r.error === 'gone') goneNote(); else if (r.error === 'era') eraOld(r); else if (r.conflict) askCloud(r); else if (r.error === 'slow') cloud.next = Date.now() + 5000;
       } catch (e) { cloud.dirty = true; cloudFail(e); } finally { cloud.busy = false; showCloud(); }
       return false;
     }
@@ -4760,6 +4721,31 @@
     async function cloudLoad() {
       const r = await online.saveGet(); if (!r.save) throw new Error('none');
       saveOff = true; localStorage.setItem(SAVE_KEY, JSON.stringify(r.save)); setMeta({ rev: r.rev, at: Date.now() }); location.reload();
+    }
+    // 관리자가 전체 초기화를 했으면(era가 바뀜) 서버의 기록으로 바꿈. 닉네임과 화면·소리 설정은 그대로
+    function eraOld(r) {
+      if (!(r?.era >= 0) || r.era === state.era) return false;
+      if (state.era < 0) { state.era = r.era; saveState(); cloud.next = Date.now() + 5000; return false; }
+      eraLoad(r.era); return true;
+    }
+    async function eraLoad(era) {
+      if (saveOff || cloud.asking) return; cloud.asking = true;
+      try {
+        const g = await online.saveGet(), s = g.save || {}, back = s.level > 1 || s.story > 0; saveOff = true;
+        localStorage.setItem(SAVE_KEY, JSON.stringify({ nickname: state.nickname, ...s, gfx: state.gfx, vol: state.vol, noFlash: state.noFlash, era })); localStorage.removeItem('azure_horizon_rank_queue');
+        setMeta({ rev: g.rev || 0, at: Date.now(), told: back ? 'back' : 'reset' }); if (gameState !== 'DOCK') { showToast('기록이 새로 바뀌어 게임을 다시 엽니다', 'brass'); await new Promise(r => setTimeout(r, 2500)); } location.reload();
+      } catch (e) { cloud.asking = false; saveOff = false; cloudFail(e); }
+    }
+    function eraTold() {
+      const t = cloudMeta().told; if (!t) return; setMeta({ told: '' });
+      pushNote({ kind: 'got', title: t === 'back' ? '기록을 되돌려 놓았습니다' : '모든 선장의 기록을 초기화했습니다', got: [t === 'back' ? '초기화하기 전의 기록으로 돌아왔습니다' : '선장 번호, 닉네임, 비밀번호, 받은 특별 칭호는 그대로입니다'] });
+    }
+    // 관리자가 지운 유저: 이 기기의 기록은 그대로 두고 알리기만 함 (복구되면 새로 고쳐서 이어 할 수 있음)
+    function goneNote() {
+      if (cloud.gone) return; cloud.gone = cloud.asking = true; const no = cloudMeta().no, $ = (id) => document.getElementById(id);
+      $('cloud-title').textContent = '더 이상 쓸 수 없는 선장입니다'; $('cloud-sides').innerHTML = ''; $('cloud-warn').textContent = `관리자가 이 선장의 기록을 삭제했습니다. 잘못되었다면 개발자에게 ${no ? `선장 번호 ${no}번을` : '닉네임을'} 알려 주세요. 새로 시작하면 이 기기에 남은 기록은 사라집니다.`;
+      $('btn-cloud-no').textContent = '다시 확인'; $('btn-cloud-yes').textContent = '새로 시작하기'; $('cloud-modal').classList.remove('hidden');
+      $('btn-cloud-no').onclick = () => location.reload(); $('btn-cloud-yes').onclick = () => { saveOff = true; [SAVE_KEY, CLOUD_KEY, 'azure_horizon_rank_id', 'azure_horizon_rank_queue'].forEach(k => localStorage.removeItem(k)); location.reload(); };
     }
     const cloudLine = (r) => `레벨 ${r.lv}<br>골드 ${Number(r.gold).toLocaleString()}<br>진주 ${Number(r.pearls).toLocaleString()}${r.at ? `<br><small>${new Date(r.at).toLocaleString('ko-KR')}</small>` : ''}`;
     // 두 기록 가운데 고르기. keep: 이 기기 기록을 남길 때 할 일
@@ -4777,8 +4763,8 @@
     async function cloudStart() {
       if (!online.enabled) { cloud.off = true; return showCloud(); }
       try {
-        const r = await online.saveInfo(), rev = cloudMeta().rev || 0;
-        if (r.none) { setMeta({ rev: 0 }); if (state.level > 1 || state.story > 0) await cloudPush(); }
+        const r = await online.saveInfo(), rev = cloudMeta().rev || 0; if (r.gone) return goneNote(); const old = eraOld(r);
+        if (old); else if (r.none) { setMeta({ rev: 0 }); if (state.level > 1 || state.story > 0) await cloudPush(); }
         else if (r.rev !== rev) askCloud(r); else cloud.dirty = true;
       } catch (e) { cloudFail(e); }
       showCloud();
@@ -6494,7 +6480,7 @@
       cupHud(); cupLoad(true);
       setInterval(() => { if (gameState === 'DOCK' && !document.hidden) postLoad(Date.now() - post.at > 180000); }, 30000);
       if (old) { updateHUD(); showToast(`그동안의 보스·레벨 보상으로 진주 ${old}개를 받았습니다!`, 'brass'); }
-      begin();
+      eraTold(); begin();
     };
   </script>
 </body>

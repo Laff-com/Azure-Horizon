@@ -1,7 +1,28 @@
--- Azure Horizon 서버 (Supabase). 이 파일 하나에 모두 들어 있습니다: 랭킹, 서버 저장, 쿠폰, 낚시 대회, 우체통, 관리자
+-- Azure Horizon 서버 (Supabase). 이 파일 하나에 모두 들어 있습니다: 랭킹, 서버 저장, 쿠폰, 낚시 대회, 우체통, 관리자, 유저 분석
 -- 사용법: Supabase 대시보드 > SQL Editor > New query 에 이 파일 내용을 모두 붙여 넣고 Run 을 누르세요. 맨 아래에 '설치 완료'가 나오면 끝입니다.
 -- 여러 번 실행해도 기록은 지워지지 않습니다. 파일이 바뀌면 다시 한 번 실행하면 됩니다.
 -- 깃허브는 누구나 볼 수 있으니 쿠폰 코드, 비밀번호, 비밀 키는 이 파일에 적지 마세요.
+
+-- =====================================================================
+-- 0. 지운 유저와 전체 초기화 (관리자 화면에서 씀. 함수는 6번에)
+-- =====================================================================
+-- 설정값. test: 테스트 기간, reset: {"era": 몇 번째 초기화, "at": 초기화한 시각, "n": 유저 수, "undo": 되돌릴 수 있는지}
+create table if not exists public.game_config (key text primary key, val jsonb not null);
+-- 지운 유저의 보관함. data에 그 유저의 모든 기록이 들어 있어 그대로 되돌릴 수 있음
+create table if not exists public.game_trash (uid uuid primary key, no int not null, nick text not null, lv int not null default 1, era int not null default 0, at timestamptz not null default clock_timestamp(), data jsonb not null);
+-- 마지막 전체 초기화 바로 전의 기록 (되돌리기용). 다시 초기화하면 새것으로 바뀜
+create table if not exists public.game_before (uid uuid primary key, data jsonb not null);
+-- 유저가 접속한 날 (새벽 5시에 바뀜). secs: 그날 접속해 있던 시간, lv: 그날의 마지막 레벨
+create table if not exists public.game_visits (uid uuid not null, day date not null, secs int not null default 0, lv int not null default 1, at timestamptz not null default clock_timestamp(), primary key (uid, day));
+alter table public.game_config enable row level security;
+alter table public.game_trash enable row level security;
+alter table public.game_before enable row level security;
+alter table public.game_visits enable row level security;
+revoke all on public.game_config, public.game_trash, public.game_before, public.game_visits from anon, authenticated;
+create or replace function public.game_gone(p_uid uuid) returns boolean language sql stable security definer set search_path = '' as $$ select exists (select 1 from public.game_trash t where t.uid = p_uid) $$;
+-- 몇 번째 초기화인지. 게임은 저장 데이터의 era가 이것과 다르면 서버의 기록을 다시 받아 감
+create or replace function public.game_era() returns int language sql stable security definer set search_path = '' as $$ select coalesce((select (c.val->>'era')::int from public.game_config c where c.key = 'reset'), 0) $$;
+revoke execute on function public.game_gone(uuid), public.game_era() from public, anon, authenticated;
 
 -- =====================================================================
 -- 1. 온라인 랭킹
@@ -57,6 +78,7 @@ declare
   v_now bigint;
 begin
   if p_uid is null or p_cm is null then return json_build_object('error', 'bad'); end if;
+  if public.game_gone(p_uid) then return json_build_object('error', 'gone'); end if;
   if not exists (select 1 from public.rank_fish f where f.id = p_fish and v_cm between f.min_cm - 0.1 and f.max_cm + 0.1) then return json_build_object('error', 'range'); end if;
   if v_nick = '' then v_nick := '선장'; end if;
 
@@ -199,6 +221,15 @@ alter table public.game_pass enable row level security;
 alter table public.game_pass_tries enable row level security;
 revoke all on public.game_saves, public.game_saves_daily, public.game_pass, public.game_pass_tries from anon, authenticated;
 
+-- 접속한 날과 접속해 있던 시간 적기. 게임이 저장하거나 우체통을 열 때마다 부르고, 6분 넘게 끊겼으면 자리를 비운 것으로 봄
+create or replace function public.visit_mark(p_uid uuid, p_lv int) returns void language plpgsql volatile security definer set search_path = '' as $$
+declare v_now timestamptz := clock_timestamp();
+begin
+  insert into public.game_visits as v (uid, day, lv, at) values (p_uid, public.cup_day(), p_lv, v_now) on conflict (uid, day) do update
+    set secs = v.secs + case when v_now - v.at < interval '6 minutes' then greatest(0, extract(epoch from v_now - v.at))::int else 0 end, lv = excluded.lv, at = v_now;
+end $$;
+revoke execute on function public.visit_mark(uuid, int) from public, anon, authenticated;
+
 create or replace function public.save_num(p jsonb, k text, top numeric) returns numeric
 language sql immutable set search_path = '' as $$
   select case when jsonb_typeof(p->k) = 'number' then least(top, greatest(0, (p->>k)::numeric)) else 0 end;
@@ -207,7 +238,8 @@ $$;
 -- 서버 기록의 정보만
 create or replace function public.save_info(p_uid uuid) returns json
 language sql stable security definer set search_path = '' as $$
-  select coalesce((select json_build_object('rev', s.rev, 'at', s.at, 'lv', s.lv, 'gold', s.gold, 'pearls', s.pearls) from public.game_saves s where s.uid = p_uid), json_build_object('none', true));
+  select (coalesce((select jsonb_build_object('rev', s.rev, 'at', s.at, 'lv', s.lv, 'gold', s.gold, 'pearls', s.pearls) from public.game_saves s where s.uid = p_uid), '{"none": true}'::jsonb)
+    || jsonb_build_object('era', public.game_era()) || case when public.game_gone(p_uid) then '{"gone": true}'::jsonb else '{}'::jsonb end)::json;
 $$;
 
 -- 서버 기록 전체
@@ -224,12 +256,14 @@ declare
 begin
   if p_uid is null or p_save is null or jsonb_typeof(p_save) <> 'object' or jsonb_typeof(p_save->'owned') is distinct from 'object' then return json_build_object('error', 'bad'); end if;
   if octet_length(p_save::text) > 120000 then return json_build_object('error', 'big'); end if;
+  if public.game_gone(p_uid) then return json_build_object('error', 'gone'); end if;
+  if (case when jsonb_typeof(p_save->'era') = 'number' then (p_save->>'era')::numeric else 0 end) <> public.game_era() then return json_build_object('error', 'era', 'era', public.game_era()); end if; -- 전체 초기화 전의 기록은 받지 않음
   v_lv := greatest(1, public.save_num(p_save, 'level', 99))::int; v_gold := public.save_num(p_save, 'gold', 1e15); v_pearl := public.save_num(p_save, 'pearls', 1e9);
 
   select * into s from public.game_saves where uid = p_uid for update;
   if not found then
     insert into public.game_saves (uid, save, lv, gold, pearls) values (p_uid, p_save, v_lv, v_gold, v_pearl) on conflict (uid) do nothing;
-    if found then return json_build_object('rev', 1, 'at', v_now); end if;
+    if found then perform public.visit_mark(p_uid, v_lv); return json_build_object('rev', 1, 'at', v_now); end if;
     select * into s from public.game_saves where uid = p_uid for update;
   end if;
   if s.rev is distinct from p_rev and not coalesce(p_force, false) then
@@ -243,6 +277,7 @@ begin
     delete from public.game_saves_daily d where d.uid = p_uid and d.day < (v_now at time zone 'Asia/Seoul')::date - 7;
   end if;
   update public.game_saves set save = p_save, rev = s.rev + 1, lv = v_lv, gold = v_gold, pearls = v_pearl, watch = s.watch + v_bad, at = v_now where uid = p_uid;
+  perform public.visit_mark(p_uid, v_lv);
   return json_build_object('rev', s.rev + 1, 'at', v_now);
 end $$;
 
@@ -337,7 +372,7 @@ declare
   c public.coupons;
   v_mine int;
 begin
-  if p_uid is null then return json_build_object('error', 'none'); end if;
+  if p_uid is null or public.game_gone(p_uid) then return json_build_object('error', 'none'); end if;
   -- 마구 넣어 보는 것 막기: 10분에 20번까지
   delete from public.coupon_tries where at < clock_timestamp() - interval '10 minutes';
   if (select count(*) from public.coupon_tries t where t.uid = p_uid) >= 20 then return json_build_object('error', 'slow'); end if;
@@ -432,7 +467,7 @@ declare
   v_day date := public.cup_day(); w date := public.cup_week(v_day); v_fish text := public.cup_fish(w); v_nick text := left(btrim(regexp_replace(coalesce(p_nick, ''), '[[:cntrl:]<>]', '', 'g')), 10);
   f public.rank_fish; r numeric := random() * 100; k numeric; v_cm numeric; v_id uuid; v_left int;
 begin
-  if p_uid is null then return json_build_object('error', 'bad'); end if;
+  if p_uid is null or public.game_gone(p_uid) then return json_build_object('error', 'bad'); end if;
   select * into f from public.rank_fish where id = v_fish; if not found then return json_build_object('error', 'fish'); end if;
   insert into public.cup_players as p (week, uid, nick, title) values (w, p_uid, coalesce(nullif(v_nick, ''), '선장'), public.title_ok(p_uid, p_title))
     on conflict (week, uid) do update set nick = excluded.nick, title = excluded.title;
@@ -484,17 +519,16 @@ create index if not exists game_players_seen on public.game_players (seen_at des
 create table if not exists public.game_mail (
   id bigint generated always as identity primary key, key text unique, to_uid uuid, title text not null, body text not null default '', reward jsonb not null default '{}'::jsonb,
   at timestamptz not null default clock_timestamp(), ends_at timestamptz not null, off boolean not null default false, by_admin boolean not null default false);
+alter table public.game_mail add column if not exists held jsonb; -- 전체 초기화 때 거두어 둔 아이템과 재화 (칭호가 없는 우편은 통째로 취소하고 빈 값을 적음)
 create index if not exists game_mail_to on public.game_mail (to_uid, ends_at);
 create table if not exists public.game_mail_got (mail bigint not null references public.game_mail(id) on delete cascade, uid uuid not null, at timestamptz not null default clock_timestamp(), primary key (mail, uid));
 create index if not exists game_mail_got_who on public.game_mail_got (uid);
 create table if not exists public.game_admins (uid uuid primary key, email text not null default '');
-create table if not exists public.game_config (key text primary key, val jsonb not null);
 alter table public.game_players enable row level security;
 alter table public.game_mail enable row level security;
 alter table public.game_mail_got enable row level security;
 alter table public.game_admins enable row level security;
-alter table public.game_config enable row level security;
-revoke all on public.game_players, public.game_mail, public.game_mail_got, public.game_admins, public.game_config from anon, authenticated;
+revoke all on public.game_players, public.game_mail, public.game_mail_got, public.game_admins from anon, authenticated;
 
 -- 순위표에 보일 칭호가 맞는지. 일반 칭호는 그대로, 스페셜과 테스터 칭호는 우편으로 받은 사람만
 create or replace function public.title_ok(p_uid uuid, p_title text) returns text language sql stable security definer set search_path = '' as $$
@@ -513,22 +547,25 @@ language plpgsql volatile security definer set search_path = '' as $$
 declare
   p public.game_players; v_nick text := left(btrim(regexp_replace(coalesce(p_nick, ''), '[[:cntrl:]<>]', '', 'g')), 10);
   v_day date := public.cup_day(); v_on boolean := public.test_on(); r text := 't' || (public.test_now()->>'round') || '_'; v_info jsonb := coalesce(p_info, '{}'::jsonb);
-  v_lv int; v_sold numeric; v_caught int; n int; v_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; v_keep timestamptz := clock_timestamp() + interval '30 days';
+  v_lv int; v_sold numeric; v_caught int; n int; v_no int; v_ms bigint := (extract(epoch from clock_timestamp()) * 1000)::bigint; v_keep timestamptz := clock_timestamp() + interval '30 days';
 begin
   if p_uid is null then return json_build_object('error', 'bad'); end if;
+  if public.game_gone(p_uid) then return json_build_object('error', 'gone'); end if;
   if v_nick = '' then v_nick := '선장'; end if;
   perform public.cup_settle();
   v_lv := greatest(1, public.save_num(v_info, 'lv', 99))::int; v_sold := public.save_num(v_info, 'sold', 1e15); v_caught := public.save_num(v_info, 'caught', 1e9)::int;
   -- 선장 번호: 100000~999999에서 비어 있는 번호
   for i in 1..30 loop
     exit when exists (select 1 from public.game_players x where x.uid = p_uid);
-    insert into public.game_players (uid, no, nick) values (p_uid, 100000 + floor(random() * 900000)::int, v_nick) on conflict do nothing;
+    v_no := 100000 + floor(random() * 900000)::int; continue when exists (select 1 from public.game_trash t where t.no = v_no); -- 지운 유저의 번호는 복구할 수 있게 비워 둠
+    insert into public.game_players (uid, no, nick) values (p_uid, v_no, v_nick) on conflict do nothing;
   end loop;
   select * into p from public.game_players where uid = p_uid for update;
   update public.game_players x set nick = v_nick, lv = v_lv, sold = v_sold, caught = v_caught, cheat = coalesce(v_info->'cheat' = 'true'::jsonb, false), seen_at = clock_timestamp(),
     sold0 = case when v_on then coalesce(x.sold0, v_sold) else x.sold0 end, caught0 = case when v_on then coalesce(x.caught0, v_caught) else x.caught0 end,
     days = case when v_on and x.day is distinct from v_day then x.days + 1 else x.days end, day = case when v_on then v_day else x.day end
     where x.uid = p_uid returning * into p;
+  perform public.visit_mark(p_uid, v_lv);
 
   if v_on then
     insert into public.game_mail (key, to_uid, title, body, reward, ends_at) values (r || 'alpha_' || p_uid, p_uid, '테스트에 와 주셔서 감사합니다',
@@ -556,7 +593,7 @@ begin
     end if;
   end if;
 
-  return json_build_object('no', p.no, 'test', v_on, 'days', p.days, 'pw', (select case when g.temp then 'temp' else 'set' end from public.game_pass g where g.uid = p_uid), -- pw: 비밀번호를 정했는지
+  return json_build_object('no', p.no, 'era', public.game_era(), 'test', v_on, 'days', p.days, 'pw', (select case when g.temp then 'temp' else 'set' end from public.game_pass g where g.uid = p_uid), -- pw: 비밀번호를 정했는지
     'mails', coalesce((select json_agg(json_build_object('id', t.id, 'title', t.title, 'body', t.body, 'reward', t.reward, 'at', t.at, 'ends', t.ends_at, 'got', t.got_at is not null, 'again', t.got_at > clock_timestamp() - interval '10 minutes') order by t.id desc) from (
       select m.*, g.at as got_at from public.game_mail m left join public.game_mail_got g on g.mail = m.id and g.uid = p_uid
       where (m.to_uid = p_uid or m.to_uid is null) and not m.off and m.ends_at > clock_timestamp() order by m.id desc limit 60) t), '[]'::json),
@@ -571,7 +608,7 @@ create or replace function public.mail_take(p_uid uuid, p_ids jsonb) returns jso
 language plpgsql volatile security definer set search_path = '' as $$
 declare m public.game_mail; v_out jsonb := '[]'::jsonb; v_at timestamptz; v_id bigint;
 begin
-  if p_uid is null or jsonb_typeof(p_ids) is distinct from 'array' then return json_build_object('error', 'bad'); end if;
+  if p_uid is null or public.game_gone(p_uid) or jsonb_typeof(p_ids) is distinct from 'array' then return json_build_object('error', 'bad'); end if;
   for v_id in select x::bigint from jsonb_array_elements_text(p_ids) x where x ~ '^[0-9]{1,15}$' limit 60 loop
     select * into m from public.game_mail g where g.id = v_id and (g.to_uid = p_uid or g.to_uid is null) and not g.off and g.ends_at > clock_timestamp();
     if not found then continue; end if;
@@ -598,7 +635,7 @@ create or replace function public.admin_home() returns json language plpgsql sta
 declare t jsonb := public.test_now(); r text := 't' || (t->>'round') || '_'; w date := public.cup_week(public.cup_day());
 begin
   if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
-  return json_build_object('test', t, 'on', public.test_on(),
+  return json_build_object('test', t, 'on', public.test_on(), 'reset', (select c.val from public.game_config c where c.key = 'reset'), 'trash', (select count(*) from public.game_trash),
     'total', (select count(*) from public.game_players), 'today', (select count(*) from public.game_players p where p.seen_at > ((public.cup_day() + time '05:00') at time zone 'Asia/Seoul')), 'now', (select count(*) from public.game_players p where p.seen_at > clock_timestamp() - interval '10 minutes'),
     'cup', json_build_object('fish', (select f.name from public.rank_fish f where f.id = public.cup_fish(w)), 'total', (select count(*) from public.cup_players c where c.week = w and c.cm is not null)),
     'dawn', coalesce((select json_agg(json_build_object('no', p.no, 'nick', p.nick) order by m.id) from public.game_mail m join public.game_players p on p.uid = m.to_uid where starts_with(m.key, r || 'dawn_')), '[]'::json),
@@ -621,6 +658,29 @@ begin
     from (select * from public.game_players p where q = '' or p.no::text = q or position(q in lower(p.nick)) > 0 order by p.seen_at desc limit 60) t left join public.game_saves s on s.uid = t.uid), '[]'::json);
 end $$;
 
+-- 우편에 넣는 아이템이 맞는지. [["종류", "아이템", 강화 단계나 개수], ...] 최대 12개. 하나라도 이상하면 null (게임의 code/items.js와 같은 이름)
+create or replace function public.mail_items(p jsonb) returns jsonb language plpgsql immutable set search_path = '' as $$
+declare x jsonb; k text; i text; n numeric; v_out jsonb := '[]'::jsonb; ok boolean;
+begin
+  if jsonb_typeof(p) is distinct from 'array' or jsonb_array_length(p) > 12 then return null; end if;
+  for x in select * from jsonb_array_elements(p) loop
+    if jsonb_typeof(x) is distinct from 'array' or jsonb_typeof(x->2) is distinct from 'number' then return null; end if;
+    k := x->>0; i := x->>1; n := (x->>2)::numeric; if n <> floor(n) then return null; end if;
+    ok := case
+      when k in ('rods', 'reels', 'lines') then i ~ ('^' || left(k, -1) || '_([1-9]|1[0-3])$') and n between 0 and (case when i ~ '_1[1-3]$' then 9 else 16 end)
+      when k in ('earrings', 'necklaces', 'bracelets') then i ~ ('^' || k || '_[1-3]$') and n between 0 and 9
+      when k = 'boats' then i ~ '^boat_[1-8]$' and n = 1
+      when k = 'captains' then i ~ '^char_[a-z]{1,12}$' and n = 1
+      when k = 'scale' then i in ('lake', 'river', 'coral', 'cobalt', 'tempest', 'volcano', 'aurora') and n between 1 and 999
+      when k = 'shard' then i in ('storm', 'abyss', 'light') and n between 1 and 999
+      when k = 'amulet' then i = 'amulet' and n between 1 and 999
+      when k = 'bead' then i = 'bead' and n between 1 and 9999 else false end;
+    if ok is not true then return null; end if;
+    v_out := v_out || jsonb_build_array(jsonb_build_array(k, i, n::int));
+  end loop;
+  return v_out;
+end $$;
+
 -- 우편 보내기. p_to: 선장 번호 목록, 비우면 모두에게. 보낸 수를 돌려줌
 create or replace function public.admin_send(p_to jsonb, p_title text, p_body text, p_reward jsonb, p_days int default 30) returns json language plpgsql volatile security definer set search_path = '' as $$
 declare v_reward jsonb := '{}'::jsonb; v_bait jsonb := '{}'::jsonb; k text; v numeric; n int; v_ends timestamptz := clock_timestamp() + make_interval(days => greatest(1, least(365, coalesce(p_days, 30))));
@@ -635,6 +695,10 @@ begin
     v := floor(public.save_num(coalesce(p_reward->'bait', '{}'::jsonb), k, 9999)); if v > 0 then v_bait := v_bait || jsonb_build_object(k, v); end if;
   end loop;
   if v_bait <> '{}'::jsonb then v_reward := v_reward || jsonb_build_object('bait', v_bait); end if;
+  if p_reward ? 'items' then
+    if public.mail_items(p_reward->'items') is null then return json_build_object('error', 'item'); end if;
+    if jsonb_array_length(p_reward->'items') > 0 then v_reward := v_reward || jsonb_build_object('items', public.mail_items(p_reward->'items')); end if;
+  end if;
   if (p_reward->>'title') ~ '^[a-z0-9]{1,12}$' then v_reward := v_reward || jsonb_build_object('title', p_reward->>'title'); end if;
   if p_to is null or jsonb_typeof(p_to) = 'null' then
     insert into public.game_mail (title, body, reward, ends_at, by_admin) values (left(btrim(p_title), 60), left(coalesce(p_body, ''), 2000), v_reward, v_ends, true); return json_build_object('sent', (select count(*) from public.game_players), 'all', true);
@@ -648,13 +712,13 @@ end $$;
 create or replace function public.admin_mails() returns json language plpgsql stable security definer set search_path = '' as $$
 begin
   if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
-  return coalesce((select json_agg(json_build_object('id', m.id, 'to', p.no, 'nick', p.nick, 'title', m.title, 'reward', m.reward, 'at', m.at, 'ends', m.ends_at, 'off', m.off, 'got', (select count(*) from public.game_mail_got g where g.mail = m.id)) order by m.id desc)
+  return coalesce((select json_agg(json_build_object('id', m.id, 'to', p.no, 'nick', p.nick, 'title', m.title, 'reward', m.reward, 'at', m.at, 'ends', m.ends_at, 'off', m.off, 'held', m.held is not null, 'got', (select count(*) from public.game_mail_got g where g.mail = m.id)) order by m.id desc)
     from (select * from public.game_mail x where x.by_admin order by x.id desc limit 100) m left join public.game_players p on p.uid = m.to_uid), '[]'::json);
 end $$;
 create or replace function public.admin_mail_off(p_id bigint) returns json language plpgsql volatile security definer set search_path = '' as $$
 begin
   if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
-  update public.game_mail set off = true where id = p_id and by_admin; return json_build_object('ok', found);
+  update public.game_mail set off = true, held = null where id = p_id and by_admin; return json_build_object('ok', found);
 end $$;
 
 -- 선착순과 순위에서 빼기 (만드는 사람의 계정 등). 이미 나간 선착순 칭호는 거두어들여 다음 사람에게 자리가 돌아감
@@ -710,8 +774,151 @@ begin
   return json_build_object('error', 'bad');
 end $$;
 
-revoke execute on function public.admin_ok(), public.test_rank(text, int), public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_pass(int), public.admin_test(text) from public, anon, authenticated;
-grant execute on function public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_pass(int), public.admin_test(text) to authenticated;
+-- ---------- 유저 지우기, 복구, 전체 초기화 ----------
+-- 한 유저의 기록을 하나로 묶기. p_all: 비밀번호와 우편까지 (지우기), 아니면 진행도만 (전체 초기화)
+create or replace function public.user_pack(p_uid uuid, p_all boolean) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_strip_nulls(jsonb_build_object(
+    'player', (select to_jsonb(x) from public.game_players x where x.uid = p_uid), 'rank', (select to_jsonb(x) from public.rank_players x where x.uid = p_uid),
+    'records', (select jsonb_agg(to_jsonb(x)) from public.rank_records x where x.uid = p_uid), 'cup', (select jsonb_agg(to_jsonb(x)) from public.cup_players x where x.uid = p_uid),
+    'tries', (select jsonb_agg(to_jsonb(x)) from public.cup_tries x where x.uid = p_uid), 'coupons', (select jsonb_agg(to_jsonb(x)) from public.coupon_uses x where x.uid = p_uid),
+    'visits', (select jsonb_agg(to_jsonb(x)) from public.game_visits x where x.uid = p_uid)))
+    || jsonb_build_object('save', (select to_jsonb(x) from public.game_saves x where x.uid = p_uid), 'daily', (select jsonb_agg(to_jsonb(x)) from public.game_saves_daily x where x.uid = p_uid))
+    || case when p_all then jsonb_build_object('pass', (select to_jsonb(x) from public.game_pass x where x.uid = p_uid), 'mail', (select jsonb_agg(to_jsonb(x)) from public.game_mail x where x.to_uid = p_uid),
+      'got', (select jsonb_agg(to_jsonb(x)) from public.game_mail_got x where x.uid = p_uid)) else '{}'::jsonb end $$;
+-- 묶음에서 표로 되돌리기
+create or replace function public.pack_list(p jsonb, k text) returns jsonb language sql immutable set search_path = '' as $$ select case jsonb_typeof(p->k) when 'array' then p->k when 'object' then jsonb_build_array(p->k) else '[]'::jsonb end $$;
+create or replace function public.user_unpack(p jsonb) returns void language plpgsql volatile security definer set search_path = '' as $$
+begin
+  insert into public.game_players as g select r.* from jsonb_populate_recordset(null::public.game_players, public.pack_list(p, 'player')) r
+    on conflict (uid) do update set lv = excluded.lv, sold = excluded.sold, caught = excluded.caught, sold0 = excluded.sold0, caught0 = excluded.caught0, day = excluded.day, days = excluded.days, cheat = excluded.cheat;
+  insert into public.game_saves as g select r.* from jsonb_populate_recordset(null::public.game_saves, public.pack_list(p, 'save')) r
+    on conflict (uid) do update set save = excluded.save, rev = g.rev + 1, lv = excluded.lv, gold = excluded.gold, pearls = excluded.pearls, watch = excluded.watch;
+  insert into public.game_saves_daily select r.* from jsonb_populate_recordset(null::public.game_saves_daily, public.pack_list(p, 'daily')) r on conflict do nothing;
+  insert into public.game_pass select r.* from jsonb_populate_recordset(null::public.game_pass, public.pack_list(p, 'pass')) r on conflict do nothing;
+  insert into public.rank_players select r.* from jsonb_populate_recordset(null::public.rank_players, public.pack_list(p, 'rank')) r on conflict do nothing;
+  insert into public.rank_records select r.* from jsonb_populate_recordset(null::public.rank_records, public.pack_list(p, 'records')) r on conflict do nothing;
+  insert into public.cup_players select r.* from jsonb_populate_recordset(null::public.cup_players, public.pack_list(p, 'cup')) r on conflict do nothing;
+  insert into public.cup_tries select r.* from jsonb_populate_recordset(null::public.cup_tries, public.pack_list(p, 'tries')) r on conflict do nothing;
+  insert into public.coupon_uses select r.* from jsonb_populate_recordset(null::public.coupon_uses, public.pack_list(p, 'coupons')) r where exists (select 1 from public.coupons c where c.code = r.code);
+  insert into public.game_visits select r.* from jsonb_populate_recordset(null::public.game_visits, public.pack_list(p, 'visits')) r on conflict do nothing;
+  insert into public.game_mail overriding system value select r.* from jsonb_populate_recordset(null::public.game_mail, public.pack_list(p, 'mail')) r on conflict do nothing;
+  insert into public.game_mail_got select r.* from jsonb_populate_recordset(null::public.game_mail_got, public.pack_list(p, 'got')) r where exists (select 1 from public.game_mail m where m.id = r.mail) on conflict do nothing;
+end $$;
+-- 진행도만 지우기. 선장 번호, 비밀번호, 우편은 남음
+create or replace function public.user_clear(p_uid uuid) returns void language plpgsql volatile security definer set search_path = '' as $$
+begin
+  delete from public.rank_records where uid = p_uid; delete from public.rank_players where uid = p_uid; delete from public.cup_players where uid = p_uid; delete from public.cup_tries where uid = p_uid;
+  delete from public.coupon_uses where uid = p_uid; delete from public.game_saves_daily where uid = p_uid; delete from public.game_visits where uid = p_uid;
+end $$;
+
+-- 유저 지우기: 모든 기록을 보관함으로 옮김. 접속해도 저장되지 않고 순위와 목록에서 사라짐. p_nos: 선장 번호 목록
+create or replace function public.admin_delete(p_nos jsonb) returns json language plpgsql volatile security definer set search_path = '' as $$
+declare p public.game_players; n int := 0;
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  if jsonb_typeof(p_nos) is distinct from 'array' then return json_build_object('error', 'bad'); end if;
+  for p in select g.* from public.game_players g where g.no::text in (select x from jsonb_array_elements_text(p_nos) x) for update loop
+    insert into public.game_trash (uid, no, nick, lv, era, data) values (p.uid, p.no, p.nick, p.lv, public.game_era(), public.user_pack(p.uid, true)) on conflict (uid) do nothing;
+    perform public.user_clear(p.uid);
+    delete from public.game_saves where uid = p.uid; delete from public.game_mail_got where uid = p.uid; delete from public.game_mail where to_uid = p.uid; delete from public.game_players where uid = p.uid; n := n + 1;
+  end loop;
+  return json_build_object('n', n);
+end $$;
+-- 지운 유저 목록. old: 마지막 전체 초기화보다 먼저 지운 유저 (복구하면 초기화 전의 기록이 그대로 돌아옴)
+create or replace function public.admin_trash() returns json language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  return coalesce((select json_agg(json_build_object('no', t.no, 'nick', t.nick, 'lv', t.lv, 'at', t.at, 'gold', (t.data->'save'->>'gold')::numeric, 'pearls', (t.data->'save'->>'pearls')::numeric, 'old', t.era < public.game_era()) order by t.at desc)
+    from (select * from public.game_trash x order by x.at desc limit 200) t), '[]'::json);
+end $$;
+create or replace function public.admin_restore(p_no int) returns json language plpgsql volatile security definer set search_path = '' as $$
+declare t public.game_trash;
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  delete from public.game_trash x where x.no = p_no returning * into t; if not found then return json_build_object('error', 'none'); end if;
+  perform public.user_unpack(t.data);
+  update public.game_saves set save = save || jsonb_build_object('era', public.game_era()), rev = rev + case when t.era < public.game_era() then 1 else 0 end where uid = t.uid;
+  return json_build_object('ok', true);
+end $$;
+
+-- 전체 초기화: 모든 유저의 진행도, 장비, 재화, 순위, 대회 기록, 쿠폰 사용, 접속 기록을 처음으로. 우편으로 보낸 아이템과 재화도 거둠
+-- 남는 것: 선장 번호, 닉네임, 비밀번호, 화면과 소리 설정, 우편으로 준 칭호, 제외한 계정 표시
+create or replace function public.admin_reset(p_word text) returns json language plpgsql volatile security definer set search_path = '' as $$
+declare v_era int; n int;
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  if btrim(coalesce(p_word, '')) <> '초기화' then return json_build_object('error', 'word'); end if;
+  perform pg_advisory_xact_lock(73120273); v_era := public.game_era() + 1;
+  lock table public.game_players, public.game_saves, public.game_mail, public.game_mail_got in share row exclusive mode; -- 하는 동안 들어오는 저장은 잠시 기다림
+  delete from public.game_before where true;
+  insert into public.game_before (uid, data) select u.uid, public.user_pack(u.uid, false) from (select g.uid from public.game_players g union select s.uid from public.game_saves s union select r.uid from public.rank_players r union select c.uid from public.cup_players c) u;
+  get diagnostics n = row_count;
+  delete from public.rank_records where true; delete from public.rank_players where true; delete from public.cup_players where true; delete from public.cup_tries where true;
+  delete from public.coupon_uses where true; update public.coupons set used = 0 where used > 0; delete from public.game_saves_daily where true; delete from public.game_visits where true;
+  update public.game_players set lv = 1, sold = 0, caught = 0, cheat = false, day = null, days = 0, sold0 = case when public.test_on() then 0 end, caught0 = case when public.test_on() then 0 end where true;
+  update public.game_saves s set rev = s.rev + 1, lv = 1, gold = 120, pearls = 0, watch = 0, at = clock_timestamp() - interval '1 minute',
+    save = jsonb_strip_nulls(jsonb_build_object('era', v_era, 'level', 1, 'nickname', s.save->'nickname', 'gfx', s.save->'gfx', 'vol', s.save->'vol', 'noFlash', s.save->'noFlash')) where true;
+  -- 우편: 칭호는 남기고 아이템과 재화만 거둠. 낚시왕은 대회 기록과 함께 사라짐
+  update public.game_mail m set off = true, held = '{}'::jsonb where not m.off and m.held is null and (m.reward - 'until') <> '{}'::jsonb and coalesce(m.reward->>'title', 'king') = 'king';
+  update public.game_mail m set held = m.reward - 'title' - 'until', reward = jsonb_build_object('title', m.reward->>'title') || case when m.reward ? 'until' then jsonb_build_object('until', m.reward->'until') else '{}'::jsonb end
+    where not m.off and m.held is null and m.reward ? 'title' and (m.reward - 'title' - 'until') <> '{}'::jsonb;
+  insert into public.game_config (key, val) values ('reset', jsonb_build_object('era', v_era, 'at', clock_timestamp(), 'n', n, 'undo', true)) on conflict (key) do update set val = excluded.val;
+  return json_build_object('ok', true, 'n', n);
+end $$;
+-- 마지막 전체 초기화 되돌리기. 그 뒤에 새로 한 진행은 사라지고, 초기화한 다음에 처음 온 유저는 그대로 둠
+create or replace function public.admin_unreset() returns json language plpgsql volatile security definer set search_path = '' as $$
+declare r record; v jsonb; n int := 0;
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  perform pg_advisory_xact_lock(73120273); select c.val into v from public.game_config c where c.key = 'reset';
+  if coalesce((v->>'undo')::boolean, false) is not true then return json_build_object('error', 'none'); end if;
+  lock table public.game_players, public.game_saves, public.game_mail, public.game_mail_got in share row exclusive mode;
+  for r in select * from public.game_before b where not public.game_gone(b.uid) loop perform public.user_clear(r.uid); perform public.user_unpack(r.data); n := n + 1; end loop;
+  update public.coupons c set used = (select count(*) from public.coupon_uses u where u.code = c.code) where true;
+  update public.game_mail m set off = case when m.held = '{}'::jsonb then false else m.off end, reward = m.reward || m.held, held = null where m.held is not null;
+  update public.game_saves s set save = s.save || jsonb_build_object('era', (v->>'era')::int + 1), rev = s.rev + 1 where true;
+  update public.game_config set val = jsonb_build_object('era', (v->>'era')::int + 1, 'undo', false) where key = 'reset';
+  delete from public.game_before where true;
+  return json_build_object('ok', true, 'n', n);
+end $$;
+
+-- ---------- 유저 분석 ----------
+-- 유저마다 한 줄. 비율과 그래프는 관리자 화면에서 계산함
+create or replace function public.json_count(p jsonb) returns int language sql immutable set search_path = '' as $$
+  select case jsonb_typeof(p) when 'object' then (select count(*)::int from jsonb_object_keys(p)) when 'array' then (select count(*)::int from jsonb_array_elements(p) x where x <> 'null'::jsonb) else 0 end $$;
+create or replace function public.admin_stats() returns json language plpgsql stable security definer set search_path = '' as $$
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  return json_build_object('day', public.cup_day(), 'test', public.test_now(), 'users', coalesce((select json_agg(json_build_object('no', p.no, 'nick', p.nick, 'lv', p.lv, 'seen', p.seen_at, 'skip', p.skip, 'cheat', p.cheat, 'caught', p.caught, 'sold', p.sold,
+      'gold', s.gold, 'pearls', s.pearls, 'story', public.save_num(s.save, 'story', 999), 'dex', public.json_count(s.save->'dex'), 'equip', s.save->'equipped', 'enh', public.save_num(s.save->'rec', 'top', 99),
+      'forge', public.save_num(s.save->'rec', 'forge', 1e15) > 0 or public.save_num(s.save->'rec', 'top', 99) > 0, 'cook', public.save_num(s.save->'rec', 'cook', 1e9) > 0 or public.json_count(s.save->'cookingJobs') > 0,
+      'farm', public.json_count(s.save->'farm'->'pens') > 0 or public.save_num(s.save->'rec', 'grown', 1e9) > 0 or public.save_num(s.save->'farm', 'freed', 1e9) > 0, 'fast', coalesce(s.save->'testMode' = 'true'::jsonb, false),
+      'cup', exists (select 1 from public.cup_players c where c.uid = p.uid and c.tries > 0), 'pw', exists (select 1 from public.game_pass g where g.uid = p.uid),
+      'days', coalesce((select json_agg(json_build_array(v.day, v.secs, v.lv) order by v.day) from public.game_visits v where v.uid = p.uid), '[]'::json)) order by p.seen_at desc)
+    from (select * from public.game_players x order by x.seen_at desc limit 3000) p left join public.game_saves s on s.uid = p.uid), '[]'::json));
+end $$;
+-- 유저 한 명의 저장 데이터와 랭킹 기록 수
+create or replace function public.admin_user(p_no int) returns json language plpgsql stable security definer set search_path = '' as $$
+declare u uuid;
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  select p.uid into u from public.game_players p where p.no = p_no; if not found then return json_build_object('error', 'none'); end if;
+  return json_build_object('save', (select s.save from public.game_saves s where s.uid = u), 'saved', (select s.at from public.game_saves s where s.uid = u), 'joined', (select p.joined_at from public.game_players p where p.uid = u),
+    'records', (select count(*) from public.rank_records r where r.uid = u), 'mails', coalesce((select json_agg(json_build_object('title', m.title, 'reward', m.reward, 'at', g.at) order by g.at desc) from public.game_mail_got g join public.game_mail m on m.id = g.mail where g.uid = u), '[]'::json));
+end $$;
+-- 접속 기록을 세기 전부터 있던 유저: 처음 온 날과 마지막으로 온 날만 채움 (한 번만)
+do $do$ begin
+  if not exists (select 1 from public.game_config where key = 'visits') then
+    insert into public.game_visits (uid, day, lv, at) select p.uid, ((p.joined_at at time zone 'Asia/Seoul') - interval '5 hours')::date, 1, p.joined_at from public.game_players p on conflict do nothing;
+    insert into public.game_visits (uid, day, lv, at) select p.uid, ((p.seen_at at time zone 'Asia/Seoul') - interval '5 hours')::date, p.lv, p.seen_at from public.game_players p on conflict do nothing;
+    insert into public.game_config (key, val) values ('visits', jsonb_build_object('from', clock_timestamp()));
+  end if;
+end $do$;
+
+revoke execute on function public.admin_ok(), public.test_rank(text, int), public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_pass(int), public.admin_test(text), public.mail_items(jsonb), public.user_pack(uuid, boolean), public.pack_list(jsonb, text), public.user_unpack(jsonb), public.user_clear(uuid), public.json_count(jsonb),
+  public.admin_delete(jsonb), public.admin_trash(), public.admin_restore(int), public.admin_reset(text), public.admin_unreset(), public.admin_stats(), public.admin_user(int) from public, anon, authenticated;
+grant execute on function public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_pass(int), public.admin_test(text),
+  public.admin_delete(jsonb), public.admin_trash(), public.admin_restore(int), public.admin_reset(text), public.admin_unreset(), public.admin_stats(), public.admin_user(int) to authenticated;
 
 -- 관리자 정하기: 아직 관리자가 없고 확인된 계정이 딱 하나면 그 계정이 관리자가 됨
 insert into public.game_admins (uid, email) select u.id, coalesce(u.email, '') from auth.users u
