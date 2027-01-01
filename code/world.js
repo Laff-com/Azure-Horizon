@@ -152,14 +152,14 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         #if Q > 1
         c4 = texture2D(noise, p.yx*.173 + t*vec2(-.045,.038));
         #endif
-        vec2 s = (a.xy-.5)*.12 + (b.xy-.5)*.20*mid + (c3.xy-.5)*.30*(.3*mid+.7*near) + (c4.yx-.5)*.36*near; s *= .85 + .50*chop;
+        vec2 s = (a.xy-.5)*.14 + (b.xy-.5)*.27*mid + (c3.xy-.5)*.30*(.3*mid+.7*near) + (c4.yx-.5)*.36*near; s *= .85 + .50*chop;
         float A = amp*ck(p); vec2 big = A*vec2(.0385*cos(p.x*.07+t*1.7), -.027*sin(p.y*.06+t*1.4)) + A*.30*chop*.13*cos((p.x*.8+p.y*.6)*.13+t*2.2)*vec2(.8,.6);
         vec3 n = normalize(vec3(-big.x-s.x, 1., -big.y-s.y)), v = normalize(cameraPosition-w);
         float ndv = max(dot(n,v), 0.), f = .03 + .97*pow(1.-ndv, 4.2);
         float hh = clamp(hgt/max(A,.05)*.5+.5, 0., 1.);
         // 물빛: 물결의 앞면과 마루는 밝게, 골은 깊게. 붓으로 칠한 배경과 어울리게 명암을 몇 단계의 색면으로 나눔
         float jit = (c3.b-.5)*.20 + (c4.a-.5)*.16*near;
-        float body = .16 + .34*hh*(.4+.6*mid) + .9*clamp(dot(n.xz, -normalize(v.xz)), -.2, .35) + (a.a-.5)*.30 + (c4.b-.4)*.16*near;
+        float body = .07 + .43*hh*(.4+.6*mid) - .05*near + .9*clamp(dot(n.xz, -normalize(v.xz)), -.2, .35) + (a.a-.5)*.30 + (c4.b-.4)*.16*near;
         vec3 col = mix(deep, surf, mix(clamp(body, 0., 1.), step4(clamp(body, 0., 1.), 5., jit), .72*mid + .10));
         vec3 r = reflect(-v, n); r.y = abs(r.y);
         float up = pow(clamp(r.y*2.1,0.,1.), .62); vec3 sky = mix(hor, top, mix(up, step4(up, 6., jit), .70*mid));
@@ -177,6 +177,11 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         // 햇빛 반짝임
         float g = max(dot(r, sun), 0.);
         col += sunC * (smoothstep(.30,.42, pow(g,300.) + jit*.30)*.40 + smoothstep(.34,.44, pow(g,70.) + jit*.7)*.13 + pow(g,10.)*.05) * (1.-uStorm*.85);
+        // 잔물결마다 부서지는 햇빛과, 햇빛이 비쳐 드는 물마루
+        #if Q > 0
+        float gl = smoothstep(.50,.78, pow(g,26.) + (c4.b-.5)*.62*near + (c3.b-.5)*.50), spk = smoothstep(.69,.75, c4.r*.55+c4.a*.45)*smoothstep(.52,.64,c3.a);
+        col += sunC * gl * spk * (.55*near + .35*mid) * (1.-uStorm*.8); col += surf * smoothstep(.62,1.,hh) * (.10 + .10*c3.b) * mid * (1.-uStorm*.5);
+        #endif
         // 흰 물결: 거칠수록 마루에 거품이 일고 바람 방향으로 줄이 생김
         vec2 wp = (b.xy-.5)*.16 + (c3.xy-.5)*.10;
         float web1 = texture2D(noise, p*.034 + wp + t*vec2(.010,.006)).b, web2 = .3;
@@ -627,7 +632,8 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     const dusk = 1 - 0.66 * Math.max(0, Math.min(1, (B.night - S.base.nightFloor) / 0.92)); U.cloudC.value.multiplyScalar(dusk * dusk + 0.04); U.cloudEm.value.multiplyScalar(dusk);
     const el = Math.max(0.10, Math.min(0.42, B.orbY / 330)); U.sun.value.set(0.52, el, -0.84).normalize();
     skyMat.uniforms.orbC.value.copy(S.orbC); skyMat.uniforms.orb.value = Math.max(0, 1 - B.storm * 1.5); skyMat.uniforms.night.value = B.night;
-    waterMat.uniforms.deep.value.copy(B.waterDeep); waterMat.uniforms.surf.value.copy(B.waterSurf);
+    const wl = Math.max(B.waterDeep.r, B.waterDeep.g, B.waterDeep.b), wk = Math.max(0, Math.min(1, (wl - 0.08) / 0.34)); // 밝은 바다일수록 골을 더 깊게 해서 물이 두꺼워 보이게 함
+    waterMat.uniforms.deep.value.copy(B.waterDeep).multiplyScalar(0.90 - 0.36 * wk); waterMat.uniforms.surf.value.copy(B.waterSurf).multiplyScalar(0.97 - 0.09 * wk);
     U.dusk.value = 0.25 + 0.75 * dusk; waterMat.uniforms.deep.value.multiplyScalar(dusk); waterMat.uniforms.surf.value.multiplyScalar(dusk);
     // 배경 그림은 그 해역의 평소 밝기를 1로 두고 시간·날씨에 따라 물듦
     const vis = S.base, lum = (c1, i1, c2, i2, key) => c1[key] * i1 * 0.6 + c2[key] * i2 * 0.5; for (const ch of ['r', 'g', 'b']) {

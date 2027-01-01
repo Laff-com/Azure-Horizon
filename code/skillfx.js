@@ -185,5 +185,5 @@ export function createSkillFx() {
     }
     c.restore();
   }
-  return { under, over, arrow, prep: () => { T ||= paint(); }, drop: () => T?.drop, reset() { seen = null; } };
+  return { under, over, arrow, prep: () => { T ||= paint(); }, reset() { seen = null; } };
 }

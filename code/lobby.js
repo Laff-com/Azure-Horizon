@@ -115,17 +115,6 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
     root.scale.setScalar(k); root.position.set(-c.x * k, -box.min.y * k, -c.z * k); return root;
   }
 
-  // 펫: 선장 곁에 물방울을 타고 떠 있음
-  let petBox = null, petKey = ''; const petAt = [1.22, 2.16, 0.55];
-  async function setPet(f, load) {
-    if ((f?.id || '') === petKey) return; petKey = f?.id || ''; petBox?.removeFromParent(); petBox = null; if (!f) return; const map = await load(f.img); if (!map || petKey !== f.id) return;
-    const g = new THREE.PlaneGeometry(1, 1), u = g.attributes.uv, [x, y, w, h] = f.box; for (let i = 0; i < 4; i++) u.setXY(i, (x + u.getX(i) * w) / 1000, 1 - (y + (1 - u.getY(i)) * h) / 1000);
-    const S = 0.80, k = S / Math.max(w, h), fish = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, fog: false, depthWrite: false })); fish.scale.set(w * k, h * k, 1); fish.renderOrder = 23;
-    const c = document.createElement('canvas'), q = c.getContext('2d'); c.width = c.height = 256; const d = q.createRadialGradient(128, 128, 70, 128, 128, 124); d.addColorStop(0, 'rgba(190,240,255,.10)'); d.addColorStop(0.72, 'rgba(190,240,255,.20)'); d.addColorStop(0.94, 'rgba(235,252,255,.72)'); d.addColorStop(1, 'rgba(235,252,255,0)'); q.fillStyle = d; q.beginPath(); q.arc(128, 128, 126, 0, 7); q.fill();
-    q.fillStyle = 'rgba(255,255,255,.85)'; q.beginPath(); q.ellipse(84, 66, 24, 12, -0.7, 0, 7); q.fill(); q.beginPath(); q.arc(190, 186, 7, 0, 7); q.fill(); const bt = new THREE.CanvasTexture(c); bt.colorSpace = THREE.SRGBColorSpace;
-    const bub = new THREE.Mesh(new THREE.PlaneGeometry(S * 1.34, S * 1.34), new THREE.MeshBasicMaterial({ map: bt, transparent: true, fog: false, depthWrite: false })); bub.renderOrder = 24; petBox = new THREE.Group(); petBox.add(fish, bub); petBox.position.set(...petAt); stage.add(petBox);
-  }
-
   // ---------- 그림 부두 ----------
   const guide = new THREE.PerspectiveCamera(PIER.fov, PIER.W / PIER.H, 0.1, 100); guide.position.set(...PIER.cam); guide.lookAt(...PIER.tgt); guide.updateMatrixWorld();
   const uOrg = { value: new THREE.Vector3() }, uGuide = { value: new THREE.Matrix4().multiplyMatrices(guide.projectionMatrix, guide.matrixWorldInverse) }, uNight = { value: 0 };
@@ -232,12 +221,12 @@ export function createLobby({ scene, camera, world, assets, getGLB, rigCaptain, 
   let tick = 0;
   function update(dt, t, dark) {   // dark: 0 낮 ~ 1 밤
     if (!on) return;
-    blink(heroRoot); place(t); if (petBox) { petBox.position.y = petAt[1] + Math.sin(t * 1.3) * 0.07; petBox.children[0].rotation.z = Math.sin(t * 1.7) * 0.06; petBox.children.forEach(m => m.material.color.copy(heroTint.value)); } lightHero(); tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
+    blink(heroRoot); place(t); lightHero(); tick += dt; if (tick > 0.09) { tick = 0; refreshGear(); }
     world.calmPier(stage.position.z, true); // 폭풍이 쳐도 부두 둘레의 파도는 갑판 아래에 머묾
     const fl = i => 1 + Math.sin(t * 7 + i * 2) * 0.05 + Math.sin(t * 13.7 + i) * 0.03, z = stage.position.z; uNight.value = Math.min(1, dark * 1.8);
     halos.forEach((m, i) => { m.material.opacity = m.userData.k * uNight.value * fl(i >> 1); });
     setLamps([...lampAt.map(([x, y], i) => [x, DECK_Y + y, z + PIER.backZ + 0.35, uNight.value * 0.95 * fl(i)]), [-1.2, DECK_Y + 1.2, z + 0.75, aura.power * 0.055 * (0.8 + 0.2 * Math.sin(t * 3)) * (0.5 + 0.7 * dark)]]);
     sunShade.material.opacity = 0.44 * (1 - 0.6 * dark);
   }
-  return { setOn, update, dress, setCaptain, setPet, makeBack, refreshGear, parkBoat, portrait, prepPortrait, get on() { return on; }, get hero() { return heroRoot; } };
+  return { setOn, update, dress, setCaptain, makeBack, refreshGear, parkBoat, portrait, prepPortrait, get on() { return on; }, get hero() { return heroRoot; } };
 }

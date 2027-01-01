@@ -18,6 +18,7 @@ export const STORY_PIC = {
   lamps: './img/story/lamps.webp', // 등잔 일곱 개가 켜진 등대
   tower: './img/story/tower.webp', // 밤의 우리 등대
   page: './img/story/chart_page.webp', // 일지에 끼워진 해도 (세로)
+  bottle: './img/story/bottle.webp', // 편지가 든 유리병 (세로. 그림이 없으면 코드로 그린 병이 나옴)
   fires: './img/story/fires.webp' // 밤바다에 켜진 세 개의 불
 };
 // 말하는 사람: [소개, 이름 색, 얼굴 그림(img/npc/npc_이름.webp)]
