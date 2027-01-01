@@ -182,17 +182,22 @@ create table if not exists public.game_saves (
   watch int not null default 0, at timestamptz not null default clock_timestamp());
 -- 되돌리기용: 하루의 마지막 기록을 7일 동안 보관
 create table if not exists public.game_saves_daily (uid uuid not null, day date not null, save jsonb not null, primary key (uid, day));
--- 이어하기 코드. 코드 자체는 저장하지 않고 해시만 보관
-create table if not exists public.game_codes (uid uuid primary key references public.game_saves(uid) on delete cascade, hash text not null unique, at timestamptz not null default clock_timestamp());
-create table if not exists public.game_code_tries (uid uuid not null, at timestamptz not null default clock_timestamp());
-create index if not exists game_code_tries_who on public.game_code_tries (uid, at);
+-- 이어하기 비밀번호. 비밀번호도, 브라우저가 보낸 값도 저장하지 않고 bcrypt 해시만 보관. temp: 관리자가 만들어 준 임시 비밀번호
+create table if not exists public.game_pass (uid uuid primary key references public.game_saves(uid) on delete cascade, hash text not null, temp boolean not null default false, at timestamptz not null default clock_timestamp());
+-- 틀린 기록. 마구 넣어 보는 것을 막는 데만 쓰고 10분 뒤에 지움. net: 접속한 곳의 해시
+create table if not exists public.game_pass_tries (no int not null, net text not null default '', at timestamptz not null default clock_timestamp());
+create index if not exists game_pass_tries_no on public.game_pass_tries (no, at);
+create index if not exists game_pass_tries_net on public.game_pass_tries (net, at);
+-- 예전의 12자리 이어하기 코드는 선장 번호와 비밀번호로 바뀜
+drop function if exists public.save_code(uuid), public.save_claim(uuid, text);
+drop table if exists public.game_code_tries, public.game_codes;
 
 -- 표는 밖에서 읽거나 고칠 수 없고, 아래 함수로만 씀
 alter table public.game_saves enable row level security;
 alter table public.game_saves_daily enable row level security;
-alter table public.game_codes enable row level security;
-alter table public.game_code_tries enable row level security;
-revoke all on public.game_saves, public.game_saves_daily, public.game_codes, public.game_code_tries from anon, authenticated;
+alter table public.game_pass enable row level security;
+alter table public.game_pass_tries enable row level security;
+revoke all on public.game_saves, public.game_saves_daily, public.game_pass, public.game_pass_tries from anon, authenticated;
 
 create or replace function public.save_num(p jsonb, k text, top numeric) returns numeric
 language sql immutable set search_path = '' as $$
@@ -241,37 +246,56 @@ begin
   return json_build_object('rev', s.rev + 1, 'at', v_now);
 end $$;
 
--- 이어하기 코드 만들기 (12자리). 새로 만들면 예전 코드는 쓸 수 없음
-create or replace function public.save_code(p_uid uuid) returns json
-language plpgsql volatile security definer set search_path = '' as $$
-declare
-  abc constant text := 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; -- 헷갈리는 I, O, 0, 1은 뺌
-  a bytea := decode(replace(gen_random_uuid()::text, '-', ''), 'hex'); b bytea := decode(replace(gen_random_uuid()::text, '-', ''), 'hex'); v text := '';
+-- 비밀번호 해시: pgcrypto의 bcrypt. 확장이 깔린 자리가 서버마다 다를 수 있어 찾아서 씀
+create schema if not exists extensions;
+create extension if not exists pgcrypto with schema extensions;
+do $do$
+declare s text := (select n.nspname from pg_extension e join pg_namespace n on n.oid = e.extnamespace where e.extname = 'pgcrypto');
 begin
-  if not exists (select 1 from public.game_saves where uid = p_uid) then return json_build_object('error', 'none'); end if;
-  for i in 0..5 loop v := v || substr(abc, 1 + (get_byte(a, i) & 31), 1) || substr(abc, 1 + (get_byte(b, i) & 31), 1); end loop;
-  insert into public.game_codes (uid, hash) values (p_uid, encode(sha256(convert_to(v, 'UTF8')), 'hex')) on conflict (uid) do update set hash = excluded.hash, at = clock_timestamp();
-  return json_build_object('code', substr(v, 1, 4) || '-' || substr(v, 5, 4) || '-' || substr(v, 9, 4));
+  execute format('create or replace function public.pass_hash(p text) returns text language sql volatile set search_path = '''' as $f$ select %1$I.crypt(p, %1$I.gen_salt(''bf'', 8)) $f$', s);
+  execute format('create or replace function public.pass_same(p text, h text) returns boolean language sql stable set search_path = '''' as $f$ select %1$I.crypt(p, h) = h $f$', s);
+end $do$;
+
+-- 비밀번호 정하기와 바꾸기. 하던 기기에서만 (p_uid는 그 브라우저만 아는 값)
+-- p_key: 브라우저가 선장 번호와 비밀번호를 섞어 만든 64자리 값. 비밀번호 원문은 서버로 오지 않음
+create or replace function public.pass_set(p_uid uuid, p_key text) returns json
+language plpgsql volatile security definer set search_path = '' as $$
+declare v_no int; v_at timestamptz;
+begin
+  if p_uid is null or coalesce(p_key, '') !~ '^[0-9a-f]{64}$' then return json_build_object('error', 'bad'); end if;
+  select p.no into v_no from public.game_players p where p.uid = p_uid; if not found then return json_build_object('error', 'none'); end if;
+  if not exists (select 1 from public.game_saves s where s.uid = p_uid) then return json_build_object('error', 'nosave'); end if;
+  select g.at into v_at from public.game_pass g where g.uid = p_uid; if v_at > clock_timestamp() - interval '3 seconds' then return json_build_object('error', 'slow'); end if;
+  insert into public.game_pass (uid, hash) values (p_uid, public.pass_hash(p_key)) on conflict (uid) do update set hash = excluded.hash, temp = false, at = clock_timestamp();
+  delete from public.game_pass_tries t where t.no = v_no;
+  return json_build_object('ok', true, 'no', v_no);
 end $$;
 
--- 코드로 기록 찾기
-create or replace function public.save_claim(p_uid uuid, p_code text) returns json
+-- 선장 번호와 비밀번호로 기록 찾기. 한 번호에 5번 틀리면 10분 동안 잠기고, 한곳에서 여러 번호를 마구 넣어 보는 것도 막음
+create or replace function public.save_login(p_no int, p_key text) returns json
 language plpgsql volatile security definer set search_path = '' as $$
 declare
-  v text := upper(regexp_replace(coalesce(p_code, ''), '[^A-Za-z0-9]', '', 'g')); s public.game_saves;
+  h json := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json; v_net text; v_n int; v_uid uuid; g public.game_pass; s public.game_saves; v_nick text;
 begin
-  if p_uid is null then return json_build_object('error', 'none'); end if;
-  -- 마구 넣어 보는 것 막기: 10분에 10번까지
-  delete from public.game_code_tries where at < clock_timestamp() - interval '10 minutes';
-  if (select count(*) from public.game_code_tries t where t.uid = p_uid) >= 10 then return json_build_object('error', 'slow'); end if;
-  insert into public.game_code_tries (uid) values (p_uid);
-  select g.* into s from public.game_codes c join public.game_saves g on g.uid = c.uid where c.hash = encode(sha256(convert_to(v, 'UTF8')), 'hex');
-  if not found then return json_build_object('error', 'none'); end if;
-  return json_build_object('uid', s.uid, 'rev', s.rev, 'at', s.at, 'lv', s.lv, 'gold', s.gold, 'pearls', s.pearls);
+  if p_no is null or coalesce(p_key, '') !~ '^[0-9a-f]{64}$' then return json_build_object('error', 'none'); end if;
+  v_net := encode(sha256(convert_to(coalesce(h->>'cf-connecting-ip', h->>'x-real-ip', split_part(h->>'x-forwarded-for', ',', 1), ''), 'UTF8')), 'hex');
+  perform pg_advisory_xact_lock(73120271, hashtext(v_net)); perform pg_advisory_xact_lock(73120272, p_no); -- 한꺼번에 많이 보내 횟수를 넘기는 것 막기
+  delete from public.game_pass_tries t where t.at < clock_timestamp() - interval '10 minutes';
+  if (select count(*) from public.game_pass_tries t where t.net = v_net) >= 30 then return json_build_object('error', 'slow'); end if;
+  select count(*) into v_n from public.game_pass_tries t where t.no = p_no; if v_n >= 5 then return json_build_object('error', 'lock'); end if;
+  select p.uid, p.nick into v_uid, v_nick from public.game_players p where p.no = p_no;
+  if v_uid is not null then select * into g from public.game_pass x where x.uid = v_uid; end if;
+  if v_uid is null or g.hash is null or not public.pass_same(p_key, g.hash) then
+    insert into public.game_pass_tries (no, net) values (p_no, v_net);
+    return json_build_object('error', case when v_uid is null then 'none' when g.hash is null then 'nopass' else 'wrong' end, 'left', 4 - v_n);
+  end if;
+  select * into s from public.game_saves x where x.uid = v_uid;
+  delete from public.game_pass_tries t where t.no = p_no;
+  return json_build_object('uid', s.uid, 'rev', s.rev, 'at', s.at, 'lv', s.lv, 'gold', s.gold, 'pearls', s.pearls, 'nick', v_nick, 'temp', g.temp);
 end $$;
 
-revoke execute on function public.save_num(jsonb, text, numeric), public.save_info(uuid), public.save_get(uuid), public.save_put(uuid, int, jsonb, boolean), public.save_code(uuid), public.save_claim(uuid, text) from public, anon, authenticated;
-grant execute on function public.save_info(uuid), public.save_get(uuid), public.save_put(uuid, int, jsonb, boolean), public.save_code(uuid), public.save_claim(uuid, text) to anon, authenticated;
+revoke execute on function public.save_num(jsonb, text, numeric), public.save_info(uuid), public.save_get(uuid), public.save_put(uuid, int, jsonb, boolean), public.pass_hash(text), public.pass_same(text, text), public.pass_set(uuid, text), public.save_login(int, text) from public, anon, authenticated;
+grant execute on function public.save_info(uuid), public.save_get(uuid), public.save_put(uuid, int, jsonb, boolean), public.pass_set(uuid, text), public.save_login(int, text) to anon, authenticated;
 
 -- 서버 시계: 양식장의 물고기가 자란 시간을 기기 시계 대신 이것으로 잼 (기기 시계를 앞으로 돌려도 자라지 않음)
 create or replace function public.game_now() returns bigint language sql volatile security definer set search_path = '' as $$ select (extract(epoch from clock_timestamp()) * 1000)::bigint $$;
@@ -532,7 +556,7 @@ begin
     end if;
   end if;
 
-  return json_build_object('no', p.no, 'test', v_on, 'days', p.days,
+  return json_build_object('no', p.no, 'test', v_on, 'days', p.days, 'pw', (select case when g.temp then 'temp' else 'set' end from public.game_pass g where g.uid = p_uid), -- pw: 비밀번호를 정했는지
     'mails', coalesce((select json_agg(json_build_object('id', t.id, 'title', t.title, 'body', t.body, 'reward', t.reward, 'at', t.at, 'ends', t.ends_at, 'got', t.got_at is not null, 'again', t.got_at > clock_timestamp() - interval '10 minutes') order by t.id desc) from (
       select m.*, g.at as got_at from public.game_mail m left join public.game_mail_got g on g.mail = m.id and g.uid = p_uid
       where (m.to_uid = p_uid or m.to_uid is null) and not m.off and m.ends_at > clock_timestamp() order by m.id desc limit 60) t), '[]'::json),
@@ -592,7 +616,7 @@ create or replace function public.admin_find(p_q text default '') returns json l
 declare q text := lower(btrim(coalesce(p_q, '')));
 begin
   if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
-  return coalesce((select json_agg(json_build_object('no', t.no, 'nick', t.nick, 'lv', t.lv, 'gold', s.gold, 'pearls', s.pearls, 'watch', s.watch, 'saved', s.at, 'caught', t.caught, 'days', t.days, 'joined', t.joined_at, 'seen', t.seen_at, 'cheat', t.cheat, 'skip', t.skip,
+  return coalesce((select json_agg(json_build_object('no', t.no, 'nick', t.nick, 'lv', t.lv, 'gold', s.gold, 'pearls', s.pearls, 'watch', s.watch, 'saved', s.at, 'caught', t.caught, 'days', t.days, 'joined', t.joined_at, 'seen', t.seen_at, 'cheat', t.cheat, 'skip', t.skip, 'pw', (select case when g.temp then 'temp' else 'set' end from public.game_pass g where g.uid = t.uid),
       'titles', coalesce((select json_agg(distinct m.reward->>'title') from public.game_mail m where m.to_uid = t.uid and not m.off and m.reward ? 'title' and ((m.reward->>'until') is null or (m.reward->>'until')::bigint > extract(epoch from clock_timestamp()) * 1000)), '[]'::json)) order by t.seen_at desc)
     from (select * from public.game_players p where q = '' or p.no::text = q or position(q in lower(p.nick)) > 0 order by p.seen_at desc limit 60) t left join public.game_saves s on s.uid = t.uid), '[]'::json);
 end $$;
@@ -643,6 +667,21 @@ begin
   return json_build_object('ok', true);
 end $$;
 
+-- 임시 비밀번호 만들기 (비밀번호를 잊은 유저에게 알려 줄 것). 예전 비밀번호는 쓸 수 없게 됨. 섞는 방법은 게임의 passKey와 같아야 함
+create or replace function public.admin_pass(p_no int) returns json language plpgsql volatile security definer set search_path = '' as $$
+declare
+  abc constant text := 'abcdefghjkmnpqrstuvwxyz23456789'; -- 헷갈리는 i, l, o, 0, 1은 뺌
+  b bytea := decode(replace(gen_random_uuid()::text, '-', ''), 'hex'); v text := ''; u uuid; i int;
+begin
+  if not public.admin_ok() then return json_build_object('error', 'admin'); end if;
+  select p.uid into u from public.game_players p where p.no = p_no; if not found then return json_build_object('error', 'none'); end if;
+  if not exists (select 1 from public.game_saves s where s.uid = u) then return json_build_object('error', 'nosave'); end if;
+  foreach i in array array[0, 1, 2, 3, 4, 5, 9, 10] loop v := v || substr(abc, 1 + get_byte(b, i) % 31, 1); end loop;
+  insert into public.game_pass (uid, hash, temp) values (u, public.pass_hash(encode(sha256(convert_to('azure-horizon:' || p_no || ':' || v, 'UTF8')), 'hex')), true) on conflict (uid) do update set hash = excluded.hash, temp = true, at = clock_timestamp();
+  delete from public.game_pass_tries t where t.no = p_no;
+  return json_build_object('ok', true, 'pw', v);
+end $$;
+
 -- 테스트 시작과 끝. 시작: 이때부터 접속한 순서, 접속한 날, 번 골드와 낚은 수를 셈. 끝: 순위를 정해 1~3위에게 칭호를 보냄
 create or replace function public.admin_test(p_what text) returns json language plpgsql volatile security definer set search_path = '' as $$
 declare t jsonb; r text; v_n int := 0; k text;
@@ -671,8 +710,8 @@ begin
   return json_build_object('error', 'bad');
 end $$;
 
-revoke execute on function public.admin_ok(), public.test_rank(text, int), public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_test(text) from public, anon, authenticated;
-grant execute on function public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_test(text) to authenticated;
+revoke execute on function public.admin_ok(), public.test_rank(text, int), public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_pass(int), public.admin_test(text) from public, anon, authenticated;
+grant execute on function public.admin_home(), public.admin_find(text), public.admin_send(jsonb, text, text, jsonb, int), public.admin_mails(), public.admin_mail_off(bigint), public.admin_skip(int, boolean), public.admin_pass(int), public.admin_test(text) to authenticated;
 
 -- 관리자 정하기: 아직 관리자가 없고 확인된 계정이 딱 하나면 그 계정이 관리자가 됨
 insert into public.game_admins (uid, email) select u.id, coalesce(u.email, '') from auth.users u

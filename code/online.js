@@ -79,8 +79,9 @@ export function createOnline({ getNick }) {
     saveInfo: () => rpc('save_info', { p_uid: uid }),
     saveGet: () => rpc('save_get', { p_uid: uid }),
     savePut: (rev, save, force) => rpc('save_put', { p_uid: uid, p_rev: rev, p_save: save, p_force: !!force }),
-    saveCode: () => rpc('save_code', { p_uid: uid }),
-    saveClaim: code => rpc('save_claim', { p_uid: uid, p_code: code }),
+    // 이어하기 비밀번호. key는 비밀번호 원문이 아니라 선장 번호와 섞어 만든 값 (index.html의 passKey)
+    passSet: key => rpc('pass_set', { p_uid: uid, p_key: key }),
+    saveLogin: (no, key) => rpc('save_login', { p_no: no, p_key: key }),
     useId(id) { uid = id; store.set(ID_KEY, id); cache.clear(); },
     champions: () => cached('champ', () => rpc('rank_champions', { p_uid: uid })),
     flush

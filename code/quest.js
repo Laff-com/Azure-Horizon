@@ -84,8 +84,9 @@ export const CRAFT = {
 export const UPGRADE_LOSS = 1;
 
 // ---------- 진주 강화 (보스 장비와 악세서리) ----------
-// 최대 +9, 실패해도 단계가 그대로. odds: 성공 확률(%), cost: 1회에 드는 진주, top: +9에서의 능력치 배율
-export const PEARL_FORGE = { max: 9, odds: [100, 90, 80, 70, 60, 50, 40, 30, 20], boss: { cost: [10, 10, 15, 15, 20, 25, 30, 40, 50], top: 2 }, acc: { cost: [1, 1, 2, 2, 3, 3, 4, 5, 6], top: 1.7 } };
+// 최대 +9, 파괴 없음. odds: 성공 확률(%), risk·harm: +risk에서 다음 단계를 노릴 때부터 harm%로 손상(-1), luck: 이만큼 실패하면 다음은 반드시 성공 (성공해도 줄지 않고, 쓰면 비워짐)
+// cost: 1회에 드는 진주, top: +9에서의 능력치 배율
+export const PEARL_FORGE = { max: 9, odds: [100, 90, 80, 70, 60, 50, 40, 30, 20], risk: 6, harm: 10, luck: 5, boss: { cost: [10, 10, 15, 15, 20, 25, 30, 40, 50], top: 2 }, acc: { cost: [1, 1, 2, 2, 3, 3, 4, 5, 6], top: 1.7 } };
 export const PEARL_FIX = 5, AMULET_PRICE = 5;              // 진주 즉시 복구, 수호 부적(손상·파괴를 한 번 막음)
 // 보스 전리품: [잔잔, 거친, 폭풍]. big: S등급 이상일 때 더 주는 개수
 export const DROP = { scale: [0, 1, 3], shard: [0, 2, 5], big: { S: 1, SS: 1, SSS: 2 } };

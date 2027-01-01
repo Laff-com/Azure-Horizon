@@ -5,22 +5,22 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>AZURE HORIZON</title>
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0106" rel="stylesheet" />
+  <link href="./code/ui.css?v=fx0108" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./code/core.js": "./code/core.js?v=fx0106",
-        "./code/data.js": "./code/data.js?v=fx0106",
-        "./code/world.js": "./code/world.js?v=fx0106",
-        "./code/lobby.js": "./code/lobby.js?v=fx0106",
-        "./code/paint.js": "./code/paint.js?v=fx0106",
-        "./code/online.js": "./code/online.js?v=fx0106",
-        "./code/quest.js": "./code/quest.js?v=fx0106",
-        "./code/story.js": "./code/story.js?v=fx0106",
-        "./code/farm.js": "./code/farm.js?v=fx0106",
-        "./code/skillfx.js": "./code/skillfx.js?v=fx0106"
+        "./code/core.js": "./code/core.js?v=fx0108",
+        "./code/data.js": "./code/data.js?v=fx0108",
+        "./code/world.js": "./code/world.js?v=fx0108",
+        "./code/lobby.js": "./code/lobby.js?v=fx0108",
+        "./code/paint.js": "./code/paint.js?v=fx0108",
+        "./code/online.js": "./code/online.js?v=fx0108",
+        "./code/quest.js": "./code/quest.js?v=fx0108",
+        "./code/story.js": "./code/story.js?v=fx0108",
+        "./code/farm.js": "./code/farm.js?v=fx0108",
+        "./code/skillfx.js": "./code/skillfx.js?v=fx0108"
       }
     }
   </script>
@@ -181,7 +181,7 @@
     <div id="dev-dock" class="hidden">
       <button id="btn-dev-toggle" class="btn gold">DEV</button>
       <div id="dev-panel" class="panel hidden">
-        <button id="dev-gold" class="btn">+100,000 G</button><button id="dev-pearl" class="btn">+500 진주</button><button id="dev-lv" class="btn">+3 레벨</button><button id="dev-forge" class="btn">강화 확률 100%: 꺼짐</button><button id="dev-legend" class="btn">보스 즉시 입질</button><button id="dev-title" class="btn">칭호 골라 달기</button><button id="dev-story" class="btn">이야기 골라 보기</button>
+        <button id="dev-gold" class="btn">+100,000 G</button><button id="dev-pearl" class="btn">+500 진주</button><button id="dev-lv" class="btn">+3 레벨</button><button id="dev-forge" class="btn">강화 확률 100%: 꺼짐</button><button id="dev-legend" class="btn">보스 즉시 입질</button><button id="dev-title" class="btn">칭호 골라 달기</button><button id="dev-story" class="btn">이야기 골라 보기</button><button id="dev-pet" class="btn">보스 펫 바꾸기</button>
         <button id="dev-cook" class="btn">요리 즉시 완료</button><button id="dev-reset" class="btn red">세이브 초기화</button>
       </div>
     </div>
@@ -225,8 +225,8 @@
         <div class="card line"><div><b>그래픽 품질</b><p id="gfx-note"></p></div><button id="btn-gfx" class="btn gold">높음</button></div>
         <div class="card line"><div><b>번개 번쩍임</b><p>눈이 불편하면 끄세요 (천둥소리는 유지)</p></div><button id="btn-flash" class="btn gold">ON</button></div>
       </div><div>
-        <div id="no-row" class="card line"><div><b>선장 번호</b><p>문의하거나 우편을 받을 때 알려 주는 번호입니다</p></div><span id="cap-no"></span><button id="btn-no" class="btn">복사</button></div>
-        <form id="cloud-form" class="card"><b>기록 저장</b><p id="cloud-state"></p><label>이어하기 코드</label><span id="cloud-code"></span><button type="button" id="btn-cloud-code" class="btn">코드 만들기</button><label>다른 기기에서</label><input id="cloud-input" maxlength="16" placeholder="이어하기 코드 입력" autocomplete="off" spellcheck="false"><button class="btn gold">불러오기</button><p id="cloud-msg"></p></form>
+        <div id="no-row" class="card line"><div><b>선장 번호</b><p>다른 기기에서 이어 하거나 문의할 때 쓰는 번호입니다</p></div><span id="cap-no"></span><button id="btn-no" class="btn">복사</button></div>
+        <div id="cloud-form" class="card"><b>기록 저장</b><p id="cloud-state"></p><label>비밀번호</label><span id="cloud-pass"></span><button type="button" id="btn-pass" class="btn"></button><label>다른 기기에서</label><span>하던 기록을 이 기기로</span><button type="button" id="btn-login" class="btn">불러오기</button><label class="lv">이 기기에서</label><span class="lv">기록을 지우고 나가기</span><button type="button" id="btn-leave" class="btn lv">나가기</button></div>
         <form id="coupon-form" class="card"><b>쿠폰</b><input id="coupon-input" maxlength="24" placeholder="쿠폰 코드를 입력하세요" autocomplete="off" spellcheck="false"><button id="btn-coupon" class="btn gold">받기</button><p id="coupon-msg"></p><p id="gift-msg" class="ok"></p></form>
       </div></div>
       <p class="credit">선장 · 범선 · 난파선 · 등대 3D 모델: Created with Meshy (CC BY 4.0), 게임에 맞게 수정</p>
@@ -242,8 +242,21 @@
     <div id="note-modal" class="modal hidden"><div id="note-body"></div></div>
 
     <div id="nick-modal" class="modal hidden"><form id="nick-form" class="box panel">
-      <h3>닉네임<button type="button" id="btn-nick-no" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
+      <h3><span>닉네임</span><button type="button" id="btn-nick-no" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
+      <div class="nfirst"><i></i><p>이야기 속 사람들이 이 이름으로 부릅니다. 나중에 언제든 바꿀 수 있습니다.</p></div>
       <input id="nick-input" maxlength="10" placeholder="닉네임 (최대 10자)" autocomplete="off"><button class="btn gold wide">저장</button>
+      <button type="button" id="btn-nick-old" class="btn wide">다른 기기에서 하던 기록 불러오기</button>
+    </form></div>
+
+    <!-- 비밀번호 정하기, 선장 번호와 비밀번호로 이어하기 -->
+    <div id="acct-modal" class="modal hidden"><form id="acct-form" class="box panel">
+      <h3><span id="acct-title"></span><button type="button" id="btn-acct-no" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
+      <p id="acct-note" class="desc"></p>
+      <div class="af"><label for="acct-no">선장 번호</label><input id="acct-no" name="username" inputmode="numeric" maxlength="7" autocomplete="username" spellcheck="false">
+        <label for="acct-pw">비밀번호</label><input id="acct-pw" name="password" type="password" maxlength="40">
+        <label for="acct-pw2" class="two">한 번 더</label><input id="acct-pw2" class="two" type="password" maxlength="40" autocomplete="new-password">
+        <span></span><label class="see"><input type="checkbox" id="acct-see">비밀번호 보기</label></div>
+      <p id="acct-msg"></p><button id="btn-acct" class="btn gold wide"></button>
     </form></div>
 
     <div id="title-modal" class="modal hidden"><div id="title-box" class="box panel">
@@ -265,7 +278,7 @@
     </div></div>
 
     <div id="cloud-modal" class="modal hidden"><div class="box panel">
-      <h3 id="cloud-title"></h3><div id="cloud-sides" class="g2"></div><p class="desc">고르지 않은 기록은 사라집니다.</p>
+      <h3 id="cloud-title"></h3><div id="cloud-sides" class="g2"></div><p id="cloud-warn" class="desc"></p>
       <div class="g2"><button id="btn-cloud-no" class="btn"></button><button id="btn-cloud-yes" class="btn gold">서버 기록 불러오기</button></div>
     </div></div>
 
@@ -681,6 +694,9 @@
       playDash() { this.play('dash', 0.8); this.tone(460, 0.08, 'sawtooth', 0.06); setTimeout(() => this.tone(620, 0.12, 'sawtooth', 0.06), 85); }
       playCounter() { this.tone(587, 0.09, 'sine', 0.15); setTimeout(() => this.tone(880, 0.16, 'triangle', 0.15), 60); }
       playDive() { this.play('dive', 0.85, () => this.tone(240, 0.18, 'sine', 0.12, 120)); }
+      // 양식장: 물고기를 넣거나 먹이를 줄 때의 작은 '퐁', 물속 창을 열 때의 작은 물방울
+      playPlop(v = 1) { this.tone(430, 0.13, 'sine', 0.075 * v, 150); setTimeout(() => this.tone(640, 0.06, 'sine', 0.028 * v, 900), 85); }
+      playBubble() { [340, 430].forEach((f, i) => setTimeout(() => this.tone(f, 0.09, 'sine', 0.028, f * 1.45), i * 75)); }
       playSnap() { this.tone(185, 0.30, 'sawtooth', 0.15, 50); }
       playCoin() { this.tone(980, 0.08, 'sine', 0.11); setTimeout(() => this.tone(1320, 0.12, 'sine', 0.11), 60); }
       playFanfare() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.tone(f, 0.22, 'triangle', 0.14), i * 85)); }
@@ -1078,7 +1094,9 @@
       const lv = getEnhanceLv(cat, id);
       if (lv >= maxEnh(cat, id)) return { great: 0, success: 0, hold: 1, damage: 0, destroy: 0 };
       if (state.devMode && devForge) return { great: 0, success: 1, hold: 0, damage: 0, destroy: 0 };
-      if (pearlKind(cat, id)) { const s = PEARL_FORGE.odds[lv] / 100; return { great: 0, success: s, hold: 1 - s, damage: 0, destroy: 0 }; }
+      if (pearlKind(cat, id)) { // 진주 강화: 행운 게이지가 차면 반드시 성공
+        const s = isFever ? 1 : PEARL_FORGE.odds[lv] / 100, m = !isFever && lv >= PEARL_FORGE.risk ? PEARL_FORGE.harm / 100 : 0; return { great: 0, success: s, hold: Math.max(0, 1 - s - m), damage: m, destroy: 0 };
+      }
       const [g, s, m, d] = FORGE_ODDS[lv];
       if (isFever && lv >= FORGE_HARD) return { great: 0, success: s * FORGE_HARD_FEVER / 100, hold: 1 - s * FORGE_HARD_FEVER / 100, damage: 0, destroy: 0 };
       if (isFever) {
@@ -1087,6 +1105,8 @@
       }
       return { great: g / 100, success: s / 100, hold: (100 - g - s - m - d) / 100, damage: m / 100, destroy: d / 100 };
     }
+    // 게이지: 상점 장비는 강화할 때마다 차는 피버(10칸), 진주로 강화하는 장비는 실패할 때마다 차는 행운(5칸)
+    const gaugeMax = (cat, id) => pearlKind(cat, id) ? PEARL_FORGE.luck : 10, gaugeOf = (cat, id) => Math.min(gaugeMax(cat, id), state.forgeFever[id] || 0), gaugeOn = (cat, id) => gaugeOf(cat, id) >= gaugeMax(cat, id) && !isBroken(cat, id) && getEnhanceLv(cat, id) < maxEnh(cat, id);
     function getGearPower() {
       // 장비력 = 공격력 x 공격속도 (초당 공격력)
       const s = setFx(); return Math.round(getRodPowerById(getEquipped('rods').id) * getEquipped('reels').aspd * (s.aspd || 1) * (s.dmg || 1));
@@ -1633,33 +1653,37 @@
 
     const boatLantern = new THREE.PointLight(0xfde047, 0, 26);
     boatLantern.position.set(0, 3.6, -1.2); boatVisual.add(boatLantern);
-    const boatSpot = new THREE.SpotLight(0xffdc9c, 0, 95, Math.PI / 7, 0.7, 1.35);
+    const boatSpot = new THREE.SpotLight(0xffe6b8, 0, 95, Math.PI / 7, 0.7, 1.35);
     boatSpot.position.set(0, 2.8, -2.8);
     const spotTarget = new THREE.Object3D(); spotTarget.position.set(0, 0, -28);
     boatVisual.add(spotTarget); boatSpot.target = spotTarget; boatVisual.add(boatSpot);
 
-    // 뱃머리의 등불. 밤이거나 어두운 바다에서만 켜짐. 배마다 뱃머리 갑판의 높이를 재서 그 위에 세움
-    const bowLamp = new THREE.Group(), bowGlow = (() => {
+    // 뱃머리 양옆의 전조등. 밤이거나 어두운 바다에서만 켜짐. 배마다 뱃머리의 폭과 높이를 재서 자리를 맞춤
+    const headGlow = (() => {
       const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 128;
-      const R = g.createRadialGradient(64, 64, 0, 64, 64, 64); R.addColorStop(0, 'rgba(255,240,200,1)'); R.addColorStop(0.18, 'rgba(255,214,130,.75)'); R.addColorStop(0.5, 'rgba(255,180,80,.20)'); R.addColorStop(1, 'rgba(255,160,60,0)'); g.fillStyle = R; g.fillRect(0, 0, 128, 128);
-      return new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false })); })();
-    { const brass = new THREE.MeshStandardMaterial({ color: 0xb98a45, roughness: 0.6 }), add = (g, m, y) => { const o = new THREE.Mesh(g, m); o.position.y = y; bowLamp.add(o); };
-      add(new THREE.CylinderGeometry(0.05, 0.07, 0.75, 8), brass, 0.36); add(new THREE.CylinderGeometry(0.20, 0.22, 0.08, 10), brass, 0.76); add(new THREE.CylinderGeometry(0.15, 0.15, 0.34, 10), new THREE.MeshBasicMaterial({ color: 0xffe9b0 }), 0.96); add(new THREE.ConeGeometry(0.24, 0.20, 10), brass, 1.22);
-      bowGlow.position.y = 0.98; bowGlow.renderOrder = 7; bowLamp.add(bowGlow); bowLamp.visible = false; boatVisual.add(bowLamp); }
-    const _ray = new THREE.Raycaster(), _bowV = new THREE.Vector3(), _down = new THREE.Vector3();
-    function fitBowLamp() {
-      const h = boatModelHolder, key = h.userData.shown || h.children.length; if (bowLamp.userData.key === key || !h.children.length) return; bowLamp.userData.key = key; h.updateWorldMatrix(true, true);
-      const L = boat.len; let at = [0, 1.2, -L * 0.36];
-      for (const z of [0.42, 0.39, 0.36, 0.33, 0.30]) { _bowV.set(0, 14, -L * z); boatVisual.localToWorld(_bowV); _down.set(0, -1, 0).transformDirection(boatVisual.matrixWorld); _ray.set(_bowV, _down); const hit = _ray.intersectObject(h, true)[0]; if (hit) { boatVisual.worldToLocal(_bowV.copy(hit.point)); if (_bowV.y > 0.3) { at = [0, _bowV.y - 0.05, -L * z]; break; } } }
-      bowLamp.position.set(...at); bowLamp.scale.setScalar(0.8 + L * 0.035);
+      const R = g.createRadialGradient(64, 64, 0, 64, 64, 64); R.addColorStop(0, 'rgba(255,248,226,1)'); R.addColorStop(0.16, 'rgba(255,226,160,.75)'); R.addColorStop(0.5, 'rgba(255,196,110,.18)'); R.addColorStop(1, 'rgba(255,180,90,0)'); g.fillStyle = R; g.fillRect(0, 0, 128, 128);
+      return new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false }); })();
+    const headLamps = [-1, 1].map(side => {
+      const g = new THREE.Group(), brass = new THREE.MeshStandardMaterial({ color: 0xc2924c, roughness: 0.5 }), add = (geo, m, y, z, rx = 0, ry = 0) => { const o = new THREE.Mesh(geo, m); o.position.set(0, y, z); o.rotation.set(rx, ry, 0); g.add(o); return o; };
+      add(new THREE.CylinderGeometry(0.045, 0.07, 0.24, 8), brass, 0.10, 0); add(new THREE.CylinderGeometry(0.14, 0.22, 0.30, 16), brass, 0.36, 0, Math.PI / 2); add(new THREE.SphereGeometry(0.14, 14, 8), brass, 0.36, 0.15);
+      add(new THREE.TorusGeometry(0.215, 0.04, 8, 20), brass, 0.36, -0.15); add(new THREE.CircleGeometry(0.20, 20), new THREE.MeshBasicMaterial({ color: 0xfff4d6 }), 0.36, -0.155, 0, Math.PI);
+      const glow = new THREE.Sprite(headGlow); glow.position.set(0, 0.36, -0.3); glow.renderOrder = 7; g.add(glow); g.userData = { side, glow }; g.visible = false; boatVisual.add(g); return g; });
+    const _ray = new THREE.Raycaster(), _bowV = new THREE.Vector3(), _down = new THREE.Vector3(), _heads = [new THREE.Vector3(), new THREE.Vector3()], headSpot = { key: null, x: 1, z: 3 };
+    function fitHeadLamps() {
+      const h = boatModelHolder, key = h.userData.shown || h.children.length; if (headSpot.key === key || !h.children.length) return; headSpot.key = key; h.updateWorldMatrix(true, true);
+      const L = boat.len, top = (x, z) => { boatVisual.localToWorld(_bowV.set(x, 14, z)); _down.set(0, -1, 0).transformDirection(boatVisual.matrixWorld); _ray.set(_bowV, _down); const hit = _ray.intersectObject(h, true)[0]; return hit ? boatVisual.worldToLocal(_bowV.copy(hit.point)).y : -9; };
+      let at = null; // 앞에서부터 뱃머리가 충분히 넓어지는 곳을 찾고, 그 가장자리의 바로 안쪽에 세움
+      for (const z of [0.42, 0.39, 0.36, 0.33, 0.30, 0.27]) { for (const x of [0.20, 0.17, 0.14, 0.115, 0.09]) { const y = top(x * L, -z * L); if (y > 0.3) { at = [x * L, y, z * L]; break; } } if (at) break; }
+      at ||= [0.1 * L, 1.1, 0.34 * L]; const s = 0.72 + L * 0.030;
+      headSpot.x = at[0]; headSpot.z = at[2]; headLamps.forEach(g => { g.position.set(at[0] * g.userData.side, at[1] - 0.04, -at[2]); g.scale.setScalar(s); g.rotation.y = -g.userData.side * 0.085; });
+      boatSpot.position.set(0, at[1] + 0.8, -at[2]);
     }
-    // 등불의 세기: 낮의 밝은 바다 0, 노을 0.6, 밤·폭풍우·화산·오로라 1
+    // 전조등의 세기: 낮의 밝은 바다 0, 노을 0.6, 밤·폭풍우·화산·오로라 1
     const boatLampK = () => gameState === 'DOCK' ? 0 : Math.max(0, Math.min(1, (timeBlend.lamp - 0.5) / 1.7));
     function updateBoatLamp(t) {
-      const k = boatLampK(), f = 1 + Math.sin(t * 6.3) * 0.03 + Math.sin(t * 14.1) * 0.02, sail = gameState === 'SAILING';
-      bowLamp.visible = k > 0.02 && boatModelHolder.children.length > 0; if (bowLamp.visible) { fitBowLamp(); bowGlow.scale.setScalar(4.6 * k * f); bowGlow.material.opacity = 0.9 * k; }
-      bowLamp.updateWorldMatrix(true, false); _bowV.set(0, 0.98, 0).applyMatrix4(bowLamp.matrixWorld);
-      boatSpot.intensity = k * 190 * f; world.boatLight(k * f, boat, _bowV, sail);
+      const k = boatLampK(), f = 1 + Math.sin(t * 6.3) * 0.015, sail = gameState === 'SAILING', on = k > 0.02 && boatModelHolder.children.length > 0; if (on) fitHeadLamps();
+      headGlow.opacity = 0.95 * k; headLamps.forEach((g, i) => { g.visible = on; g.userData.glow.scale.setScalar(2.6 * (0.5 + 0.5 * k)); if (on) { g.updateWorldMatrix(true, false); _heads[i].set(0, 0.36, -0.16).applyMatrix4(g.matrixWorld); } });
+      boatSpot.intensity = k * 210 * f; world.boatLight(k * f, boat, _heads, sail && on, headSpot.x, headSpot.z);
     }
 
     const _lampAt = new THREE.Vector3(), boatModelHolder = new THREE.Group();
@@ -1995,7 +2019,7 @@
       rebuildCaptainOnBoat();
       rebuildRodGLB();
       updateHUD();
-      clearTimeout(redrawT); redrawT = setTimeout(() => { if (isModalOpen && !pointerHeld) renderModalBody(); if (forgeActive) renderForgeUI(); }, 120);
+      clearTimeout(redrawT); redrawT = setTimeout(() => { if (isModalOpen && !pointerHeld) renderModalBody(); if (forgeActive) renderForgeUI(); if (isOpen('farm-view') && document.querySelector('#farm-view .emo')) { farmKey = ''; renderFarm(); } }, 120);
       if (typeof lastCatch !== 'undefined' && lastCatch && !document.getElementById('catch-modal').classList.contains('hidden')) {
         document.getElementById('catch-art').innerHTML = assets.renderImgOrFallback(resolveFishImg(lastCatch), `<span class="emo">${lastCatch.icon}</span>`, '');
       }
@@ -2144,7 +2168,9 @@
     // =========================================================================
     const loadPic = (path) => new Promise(ok => { const L = assets.getCandidates(path), next = (i) => i < L.length ? new THREE.TextureLoader().load(L[i], t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; ok(t); }, undefined, () => next(i + 1)) : ok(null); next(0); });
     const farmScene = createFarmScene({ world, camera, loadTex: loadPic }), pet = createPet({ scene, world, camera, loadTex: loadPic });
-    // 데리고 다니는 펫: 바다와 부두에 모두 보임
+    // 데리고 다니는 펫: 바다와 부두에 모두 보임. 개발자 모드에서는 키우지 않은 펫도 고를 수 있음
+    const petOwn = (id) => state.devMode || state.farm.pets.includes(id);
+    function dropPet() { if (state.farm.pet && !petOwn(state.farm.pet)) { state.farm.pet = null; return true; } } // 개발자 모드를 끄면 키우지 않은 펫은 돌려보냄
     const petLook = () => { const b = state.farm.pet && bossOf(state.farm.pet), m = b && /fish_(\d+)_(\d+)\.png/.exec(b.img); return b ? { id: b.id, img: b.img, box: FISH_BOX[m[1] - 1][m[2] - 1] } : null; };
     function showPet() { pet.set(petLook()); lobby.setPet(petLook(), loadPic); }
     // 하루에 한 번 미끼를 물어 옴
@@ -2226,32 +2252,32 @@
       if (s.p.food > FARM.meal * 0.9 * 3600000) { showToast(`아직 배가 부릅니다. 먹이 ${farmLeft(s.p.food)} 남음`, 'brass'); return; }
       farmFeed(i);
     }
-    function farmFeed(i, boost) {
+    function farmFeed(i, boost, quiet) {
       const s = penInfo(i); if (!s.f || s.done) return false; if (boost) { if (!(state.baits.rare > 0)) return false; state.baits.rare--; }
-      farmStep(); feedPen(s.p, boost); farmScene.feedFx(i); audio.playSplash(); questEvent('feed'); saveState(); farmTickSec(); updateHUD(); return true;
+      farmStep(); feedPen(s.p, boost); farmScene.feedFx(i); if (!quiet) audio.playPlop(0.8); questEvent('feed'); saveState(); farmTickSec(); updateHUD(); return true;
     }
-    function farmFeedAll() { const L = state.farm.pens.map((p, i) => i).filter(i => { const s = penInfo(i); return s.f && !s.done && s.p.food < FARM.meal * 0.9 * 3600000; }); if (!L.length) { showToast('먹이가 필요한 가두리가 없습니다.', 'brass'); return; } L.forEach(i => farmFeed(i)); showToast(`${L.length}칸에 먹이를 주었습니다.`, 'brass'); }
+    function farmFeedAll() { const L = state.farm.pens.map((p, i) => i).filter(i => { const s = penInfo(i); return s.f && !s.done && s.p.food < FARM.meal * 0.9 * 3600000; }); if (!L.length) { showToast('먹이가 필요한 가두리가 없습니다.', 'brass'); return; } L.forEach((i, k) => farmFeed(i, 0, k)); showToast(`${L.length}칸에 먹이를 주었습니다.`, 'brass'); }
     // ---------- 물속 화면 ----------
-    function openFarm(i, mode = 'pen') { farmPen = i; farmMode = mode; farmAsk = ''; farmKey = ''; setFolderOpen(false); document.getElementById('farm-view').classList.remove('hidden'); farmStep(); renderFarm(); audio.playDive(); }
+    function openFarm(i, mode = 'pen') { farmPen = i; farmMode = mode; farmAsk = ''; farmKey = ''; setFolderOpen(false); document.getElementById('farm-view').classList.remove('hidden'); farmStep(); renderFarm(); audio.playBubble(); }
     function closeFarm() { document.getElementById('farm-view').classList.add('hidden'); farmKey = ''; }
     window._farmClose = closeFarm; window._farmPen = (i) => { farmPen = i; farmMode = 'pen'; farmAsk = ''; renderFarm(); }; window._farmMode = (m) => { farmMode = farmMode === m ? 'pen' : m; farmAsk = ''; renderFarm(); };
     window._farmFeed = (boost) => { if (!farmFeed(farmPen, boost)) return; const b = document.createElement('div'); b.className = 'fv-feed'; b.innerHTML = Array.from({ length: 16 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${(k % 6) * 0.08}s"></i>`).join(''); document.getElementById('fv-fish').append(b); setTimeout(() => b.remove(), 2400); renderFarm(); };
     window._farmOpenPen = () => { const c = FARM.cost[state.farm.open]; if (farmPen !== state.farm.open || state.gold < c) return; state.gold -= c; state.farm.open++; audio.playFanfare(); saveState(); farmRebuild(); renderFarm(); updateHUD(); };
     window._farmPut = (uid) => {
       const k = state.cargo.findIndex(c => c.uid === uid), c = state.cargo[k], f = c && farmFish(c.id); if (!f || f.grade === '보스' || state.farm.pens[farmPen]) return;
-      state.cargo.splice(k, 1); const r0 = Math.max(0, Math.min(1, sizeRatio(f, c.cm))); state.farm.pens[farmPen] = { id: f.id, r: r0, s: r0, food: 0, k: 1, at: farmNow() }; farmMode = 'pen'; feedPen(state.farm.pens[farmPen]); audio.playSplash(); saveState(); farmSwap(farmPen); renderFarm(); updateHUD();
+      state.cargo.splice(k, 1); const r0 = Math.max(0, Math.min(1, sizeRatio(f, c.cm))); state.farm.pens[farmPen] = { id: f.id, r: r0, s: r0, food: 0, k: 1, at: farmNow() }; farmMode = 'pen'; feedPen(state.farm.pens[farmPen]); audio.playPlop(); saveState(); farmSwap(farmPen); renderFarm(); updateHUD();
     };
     const farmRebuild = () => { if (farmOn) { buildMapEnvironmentKeep(); drawFarmTags(); } };
     function buildMapEnvironmentKeep() { const b = { ...boat }, y = camYaw; buildMapEnvironment('farm'); Object.assign(boat, b); camYaw = y; } // 배는 그 자리에
     function farmSwap(i) { farmScene.setFish(i, penLook(state.farm.pens[i], i)); farmKey = ''; drawFarmTags(); farmHud(); }
     window._farmTake = (way) => {
       const s = penInfo(farmPen); if (!s.f || s.boss) return;
-      if (way === 'cargo') { if (state.cargo.length >= getEquipped('boats').cargo) { showToast('어창이 가득 찼습니다.', 'crimson'); return; } state.cargo.push({ uid: `${Date.now()}_${Math.random()}`, id: s.f.id, img: s.f.img, name: s.f.name, icon: s.f.icon, grade: s.f.grade, rank: s.rank.k, cm: s.cm, price: s.price, rough: 0, farm: 1 }); showToast(`${josa(s.f.name, '을', '를')} 어창으로 옮겼습니다.`, 'brass'); audio.playSplash(); }
+      if (way === 'cargo') { if (state.cargo.length >= getEquipped('boats').cargo) { showToast('어창이 가득 찼습니다.', 'crimson'); return; } state.cargo.push({ uid: `${Date.now()}_${Math.random()}`, id: s.f.id, img: s.f.img, name: s.f.name, icon: s.f.icon, grade: s.f.grade, rank: s.rank.k, cm: s.cm, price: s.price, rough: 0, farm: 1 }); showToast(`${josa(s.f.name, '을', '를')} 어창으로 옮겼습니다.`, 'brass'); audio.playPlop(); }
       else if (way === 'sell') { const g = Math.round(s.price * sellMult(1)); state.gold += g; state.rec.sold += g; audio.playCoin(); showToast(`${s.f.name} 판매 +${g.toLocaleString()} G`, 'brass'); }
       else { // 놓아주기. SSS가 아니면 한 번 더 물음
         if (!s.done && farmAsk !== 'free') { farmAsk = 'free'; renderFarm(); return; }
         if (s.done) { state.farm.beads += s.bead; if (s.pearl) state.pearls += s.pearl; questEvent('release'); state.farm.freed = (state.farm.freed || 0) + 1; showToast(`${josa(s.f.name, '을', '를')} 놓아주었습니다. 물결 구슬 +${s.bead}${s.pearl ? ` · 진주 +${s.pearl}` : ''}`, 'brass'); audio.playPerfect(); }
-        audio.playSplash();
+        audio.playPlop();
       }
       if (s.done && (s.p.s || 0) < GROWN) state.rec.grown++;
       state.farm.pens[farmPen] = null; farmAsk = ''; saveState(); farmSwap(farmPen); renderFarm(); updateHUD();
@@ -2260,7 +2286,7 @@
       const s = penInfo(farmPen); if (!s.boss || !s.done) return; const id = s.f.map; if (!state.farm.pets.includes(id)) state.farm.pets.push(id);
       state.rec.grown++; state.farm.pet = id; state.farm.pens[farmPen] = null; audio.playFanfare(); saveState(); farmSwap(farmPen); farmMode = 'shop'; renderFarm(); updateHUD(); showPet(); pushNote({ kind: 'got', title: `${josa(s.f.name, '이', '가')} 펫이 되었습니다!`, got: ['항해할 때 배 옆에서 함께 헤엄칩니다', `하루에 한 번 ${BAITS.find(b => b.id === FARM.pet[0]).name} ${FARM.pet[1]}개를 물어 옵니다`] });
     };
-    window._farmPet = (id) => { state.farm.pet = state.farm.pet === id ? null : id; saveState(); showPet(); renderFarm(); };
+    window._farmPet = (id) => { if (!petOwn(id)) return; state.farm.pet = state.farm.pet === id ? null : id; saveState(); showPet(); renderFarm(); };
     const farmBought = (k) => { const w = questKeys()[1]; return state.farm.week === w ? state.farm.buy?.[k] || 0 : 0; };
     window._farmBuy = (k) => {
       const it = FARM.shop[k]; if (!it || state.farm.beads < it.bead || it.week && farmBought(k) >= it.week) return;
@@ -2270,15 +2296,15 @@
     window._farmFry = (map) => {
       const b = bossOf(map), i = state.farm.pens.findIndex((p, k) => !p && k < state.farm.open); if (state.farm.beads < FARM.fry.bead || (state.dex[b.id]?.count || 0) < FARM.fry.need || state.farm.pets.includes(map)) return;
       if (i < 0) { showToast('빈 가두리가 필요합니다.', 'crimson'); return; }
-      state.farm.beads -= FARM.fry.bead; state.farm.pens[i] = { id: b.id, r: 0, food: 0, k: 1, at: farmNow() }; feedPen(state.farm.pens[i]); farmPen = i; farmMode = 'pen'; audio.playSplash(); saveState(); farmSwap(i); renderFarm(); updateHUD();
+      state.farm.beads -= FARM.fry.bead; state.farm.pens[i] = { id: b.id, r: 0, food: 0, k: 1, at: farmNow() }; feedPen(state.farm.pens[i]); farmPen = i; farmMode = 'pen'; audio.playPlop(); saveState(); farmSwap(i); renderFarm(); updateHUD();
     };
     const beadIc = '<img class="bead" src="./img/icon/icon_bead.png" alt="물결 구슬">';
     function farmSide(s) {
       if (farmMode === 'shop') {
         const rows = FARM.shop.map((it, k) => { const b = BAITS.find(x => x.id === it.bait), left = it.week ? it.week - farmBought(k) : 1; return `<div class="fx-row"><span class="pic">${pic(b.img)}</span><div><b>${b.name} ${it.n}개</b><small>${it.week ? `이번 주 ${left}번 남음` : '횟수 제한 없음'}</small></div><button class="btn" onclick="window._farmBuy(${k})" ${state.farm.beads < it.bead || left < 1 ? 'disabled' : ''}>${beadIc}${it.bead}</button></div>`; }).join('');
-        const pets = MAPS.map(m => { const b = bossOf(m.id), n = state.dex[b.id]?.count || 0, own = state.farm.pets.includes(m.id), growing = state.farm.pens.some(p => p?.id === b.id), on = state.farm.pet === m.id, ok = n >= FARM.fry.need;
-          return `<button class="petc ${own ? 'own' : ''} ${on ? 'on' : ''}" ${own ? `onclick="window._farmPet('${m.id}')"` : `onclick="window._farmFry('${m.id}')" ${!ok || growing || state.farm.beads < FARM.fry.bead ? 'disabled' : ''}`}><span class="pic">${fishPic(b.img, b.icon)}</span><b class="ellip">${n ? b.name : '???'}</b><small>${on ? '함께 헤엄치는 중' : own ? '데려가기' : growing ? '자라는 중' : ok ? `치어 받기 ${beadIc}${FARM.fry.bead}` : `잡은 수 ${n} / ${FARM.fry.need}`}</small></button>`; }).join('');
-        return `<h2>물결 구슬 교환<span class="own">${beadIc}${state.farm.beads}</span></h2>${rows}<div class="msec">보스 펫 <small>${state.farm.pets.length} / ${MAPS.length}</small></div><div class="pets">${pets}</div><p class="note">같은 보스를 ${FARM.fry.need}번 잡으면 치어를 받아 키울 수 있습니다. 다 자라면 펫이 됩니다.</p>`;
+        const pets = MAPS.map(m => { const b = bossOf(m.id), n = state.dex[b.id]?.count || 0, own = petOwn(m.id), growing = state.farm.pens.some(p => p?.id === b.id), on = state.farm.pet === m.id, ok = n >= FARM.fry.need;
+          return `<button class="petc ${own ? 'own' : n ? '' : 'new'} ${on ? 'on' : ''}" ${own ? `onclick="window._farmPet('${m.id}')"` : `onclick="window._farmFry('${m.id}')" ${!ok || growing || state.farm.beads < FARM.fry.bead ? 'disabled' : ''}`}><span class="pic">${fishPic(b.img, b.icon)}</span><b class="ellip">${n || own ? b.name : '???'}</b><small>${on ? '함께 헤엄치는 중' : own ? '데려가기' : growing ? '자라는 중' : ok ? `치어 받기 ${beadIc}${FARM.fry.bead}` : `잡은 수 ${n} / ${FARM.fry.need}`}</small></button>`; }).join('');
+        return `<h2>물결 구슬 교환<span class="own">${beadIc}${state.farm.beads}</span></h2>${rows}<div class="msec">보스 펫 <small>${state.farm.pets.length} / ${MAPS.length}</small></div><div class="pets">${pets}</div><p class="note">${state.devMode ? '개발자 모드: 키우지 않은 펫도 데리고 다닐 수 있습니다.' : `같은 보스를 ${FARM.fry.need}번 잡으면 치어를 받아 키울 수 있습니다. 다 자라면 펫이 됩니다.`}</p>`;
       }
       if (s.lock) { const next = s.i === state.farm.open, c = FARM.cost[s.i]; return `<h2>잠긴 가두리</h2><p class="desc big2">가두리를 열면 물고기를 한 마리 더 키울 수 있습니다.</p>${next ? `<div class="price"><span class="coin"></span><b>${c.toLocaleString()}</b>${state.gold < c ? `<small class="no">${(c - state.gold).toLocaleString()} 부족</small>` : ''}</div><button class="btn gold" onclick="window._farmOpenPen()" ${state.gold < c ? 'disabled' : ''}>가두리 열기</button>` : `<p class="note">${state.farm.open + 1}번 가두리부터 차례로 열 수 있습니다.</p>`}`; }
       if (!s.f) {
@@ -2423,17 +2449,21 @@
     const DEV_NICK = '나는개발자야호';
     let devForge = false; // 강화 확률 100% (개발자 모드 전용, 저장하지 않음)
     const nickModal = document.getElementById('nick-modal'), nickInput = document.getElementById('nick-input');
-    const openNick = () => { nickInput.value = state.nickname || ''; nickModal.classList.remove('hidden'); nickInput.focus(); }, titleModal = document.getElementById('title-modal');
-    for (const id of ['btn-nick', 'btn-nick-name']) document.getElementById(id).addEventListener('click', openNick);
+    // first: 처음 시작할 때. 이름을 정해야 이야기가 시작되고, 하던 기록이 있으면 여기서 바로 불러올 수 있음
+    let nickFirst = false;
+    const openNick = (first) => { nickFirst = first === true; const f = document.getElementById('nick-form'); f.classList.toggle('first', nickFirst); f.querySelector('h3 span').textContent = nickFirst ? '선장의 이름을 정해 주세요' : '닉네임'; f.querySelector('.btn.gold').textContent = nickFirst ? '시작하기' : '저장'; document.getElementById('btn-nick-old').classList.toggle('hidden', !nickFirst || !online.enabled); nickInput.value = state.nickname || ''; nickModal.classList.remove('hidden'); nickInput.focus(); }, titleModal = document.getElementById('title-modal');
+    for (const id of ['btn-nick', 'btn-nick-name']) document.getElementById(id).addEventListener('click', () => openNick());
+    document.getElementById('btn-nick-old').addEventListener('click', () => { audio.init(); openAcct('login'); });
     document.getElementById('btn-title').addEventListener('click', () => { drawTitles(); titleModal.classList.remove('hidden'); });
     document.getElementById('btn-title-no').addEventListener('click', () => titleModal.classList.add('hidden'));
     document.getElementById('btn-nick-no').addEventListener('click', () => nickModal.classList.add('hidden'));
     document.getElementById('nick-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const name = [...nickInput.value.trim()].slice(0, 10).join('');
-      if (name.replace(/\s/g, '') === DEV_NICK) { state.devMode ? deactivateDevMode() : activateDevMode(); }
-      else if (name) { state.nickname = name; saveState(); updateHUD(); }
+      const dev = name.replace(/\s/g, '') === DEV_NICK; if (dev) state.devMode ? deactivateDevMode() : activateDevMode();
+      if (name && !dev || nickFirst && dev) { state.nickname = dev ? '선장' : name; saveState(); updateHUD(); }
       nickInput.blur(); if (state.devMode || name) nickModal.classList.add('hidden');
+      if (nickFirst && state.nickname) { nickFirst = false; audio.init(); tellStart(); postLoad(true); } // 이름이 정해지면 이야기를 시작하고 서버에 알림
     });
 
     // 테스트용 숨은 기능: 골드 표시를 11번 연속 클릭하면 1,000,000 G
@@ -2451,7 +2481,7 @@
     });
 
     function deactivateDevMode() {
-      state.devMode = false; devForge = false; if (state.title && !state.titles.includes(state.title)) state.title = bestTitle(); saveState(); updateHUD();
+      state.devMode = false; devForge = false; if (state.title && !state.titles.includes(state.title)) state.title = bestTitle(); if (dropPet()) showPet(); saveState(); updateHUD();
       document.getElementById('dev-dock').classList.add('hidden');
       showToast('개발자 모드를 껐습니다.', 'brass');
     }
@@ -2479,7 +2509,7 @@
     let isModalOpen = false;
     let nearestSpot = null;
 
-    const OVERLAY_IDS = ['mail-modal', 'farm-view', 'cloud-modal', 'note-modal', 'nick-modal', 'title-modal', 'catch-modal', 'audio-modal', 'reset-modal', 'tutorial-modal'];
+    const OVERLAY_IDS = ['mail-modal', 'farm-view', 'cloud-modal', 'note-modal', 'nick-modal', 'acct-modal', 'title-modal', 'catch-modal', 'audio-modal', 'reset-modal', 'tutorial-modal'];
     const isOpen = (id) => !document.getElementById(id).classList.contains('hidden');
     const isOverlayOpen = () => OVERLAY_IDS.some(isOpen);
 
@@ -2511,6 +2541,7 @@
       }
 
       if (e.code === 'Escape') {
+        if (isOpen('acct-modal')) { closeAcct(); return; }
         const audioM = document.getElementById('audio-modal');
         if (!audioM.classList.contains('hidden')) { audioM.classList.add('hidden'); return; }
         const resetM = document.getElementById('reset-modal');
@@ -2616,6 +2647,8 @@
       lines: [[2, '충격 흡수 · 버팀', '대쉬 실패 시 줄 손상 절반, 전투마다 1회 끊김을 버팀'], [4, '잠수 반격', '잠수 방어에 성공하면 반격 피해'], [6, '도주 억제', '점프·분노의 도주 효과 절반'], [8, '고유: 코앞의 사냥', `물고기를 가까이 끌어올수록 피해 증가 (최대 +${NEAR_DMG * 100}%)`]]
     };
     const fxTextOf = (cat, id) => (SHOP_ITEMS[cat].find(x => x.id === id)?.set ? BOSS_FX_TEXT : FX_TEXT)[cat];
+    // 악세서리: 특수효과 대신 +3, +6, +9의 능력치를 미리 보여 줌
+    const accFxHtml = (cat, it, lv) => [3, 6, PEARL_FORGE.max].map(n => { const [k, v] = enhancedItem(cat, it, n).fx; return `<div class="fxrow ${lv >= n ? 'on' : ''}"><b>+${n}</b><span>${k} ${v}</span></div>`; }).join('');
     const gearFxHtml = (cat, lv, detail, id) => fxTextOf(cat, id).map(([n, t, d]) => `<div class="fxrow ${lv >= n ? 'on' : ''}"><b>+${n}</b><span>${t}${detail ? `<small>${d}</small>` : ''}</span></div>`).join('');
 
     const fishing = {
@@ -4209,7 +4242,7 @@
       if (n.kind === 'title') { const L = n.ids.map(titleBy), one = L.length === 1, t = L[0], worn = state.title === t.id, how = t.kind === 'base' ? (() => { const l = TITLE_LINES.find(x => x.id === t.line), v = l.n[t.tier]; return Array.isArray(v) ? `강화 +${v[0]} · 강화에 쓴 골드 ${short(v[1])} G` : `${l.how} ${v.toLocaleString()}${l.unit}`; })() : t.how;
         return `<div class="box panel nbox tnote ${one ? '' : 'many'}"><h3>${one ? '새 칭호를 얻었습니다' : `새 칭호 ${L.length}개를 얻었습니다`}</h3><div class="tnew">${L.map((x, i) => plateHtml(x, 'open').replace('<b>', `<b style="animation-delay:${(0.35 + i * 0.12).toFixed(2)}s">`).replace('class="plate', `style="animation-delay:${(i * 0.12).toFixed(2)}s" class="plate`)).join('')}</div>${one ? `<p>${how}</p>` : '<p>로비에서 칭호를 누르면 바꿔 달 수 있습니다</p>'}
           ${one && !worn ? `<div class="g2"><button class="btn" onclick="window._closeNote()">나중에</button><button class="btn gold" onclick="window._title('${t.id}');window._closeNote()">칭호 달기</button></div>` : '<button class="btn gold wide" onclick="window._closeNote()">확인</button>'}</div>`; }
-      if (n.kind === 'ask') return `<div class="box panel nbox"><h3>${n.title}</h3><p>${n.text}</p><div class="g2"><button class="btn" onclick="window._closeNote()">취소</button><button class="btn gold" onclick="window._closeNote(1)">계속하기</button></div></div>`;
+      if (n.kind === 'ask') return `<div class="box panel nbox"><h3>${n.title}</h3><p>${n.text}</p><div class="g2"><button class="btn" onclick="window._closeNote()">${n.later || '취소'}</button><button class="btn gold" onclick="window._closeNote(1)">${n.ok || '계속하기'}</button></div></div>`;
       if (n.kind === 'level') { const u = MAPS.find(m => m.id === n.unl), k = state.level - n.from; return `<div class="box panel nbox lvbox"><div class="lvn"><small>레벨 업</small><b>${state.level}</b></div>${u ? `<div class="lvmap">${pic(`./img/map/map_${MAPS.indexOf(u) + 1}.png`)}<span>새 해역<b>${u.name}</b></span></div>` : ''}
         <div class="rws">${coinTag(n.gold)}${n.pearls ? coinTag(n.pearls, 1) : ''}<span class="rw">선장 포인트 +${k}</span></div><button class="btn gold wide" onclick="window._closeNote()">받기</button></div>`; }
       return `<div class="box panel nbox"><h3>${n.title}</h3><ul>${n.got.map(x => `<li>${x}</li>`).join('')}</ul>${n.text ? `<p>${n.text}</p>` : ''}<button class="btn gold wide" onclick="window._closeNote()">확인</button></div>`;
@@ -4219,6 +4252,7 @@
     // 줄은 story.js의 [말하는 사람, 글, 그림]. map: 배경으로 쓸 해역
     let taleType = 0, taleText = '', noteAt = -1e9; // noteAt: 이야기를 닫은 때. 넘기던 Space가 바로 낚시로 이어지지 않게 함
     const taleItems = (lines, map) => { let h = ''; return lines.flatMap(([w, t, p]) => w === '제목' ? (h = t, []) : [{ w, t: (w === '끝' ? t.replaceAll('. ', '.\n') : t).replaceAll('[닉네임]', state.nickname || '선장'), pic: STORY_PIC[p === 'photo' ? 'ship' : p] || p === 'cave' && STORY_PIC.door || '', old: p === 'photo' && !!STORY_PIC.ship, map, h }]); };
+    const facePic = (w, map) => WHO[w]?.[2] ? `./img/npc/npc_${WHO[w][2]}${w === '문' && map === 'aurora' ? '_awake' : ''}.webp` : ''; // 말하는 사람의 얼굴. 문은 마지막 장에서 깨어남
     const mapPic = (id) => `./img/map/map_${MAPS.findIndex(m => m.id === id) + 1}.png`, isPage = (x) => x.w === '일지' || x.w === '편지';
     function pushTale(items, end) { if (items.length) pushNote({ kind: 'story', items, i: 0, end }); }
     // 유리병 그림 (편지의 왼쪽 면)
@@ -4229,10 +4263,11 @@
       if (x.w === '편지') { const [t, text] = LETTERS[x.t]; return `<div class="book jnote letter"><div class="jl"><div class="jpic">${BOTTLE}</div><p>물결에 실려 온 유리병에 들어 있던 편지입니다.</p></div><div class="jr"><h3>${t}</h3><div class="jt scroll">${lines(text)}</div>${btn}</div></div>`; }
       const [role, col] = WHO[x.w] || ['', ''], card = x.w === '카드';
       return `<div class="tale ${x.w === '끝' ? 'end' : ''} ${x.old ? 'old' : ''}" onclick="window._tale()">${pic(x.pic || mapPic(x.map))}${x.h ? `<h4>${x.h}</h4>` : ''}${card ? `<div class="tcard">${esc(x.t).replaceAll('★ ', '★\n').split('\n').map(l => `<p>${l}</p>`).join('')}</div>` : ''}
-        <div class="tbox ${role ? '' : 'scene'} ${card ? 'none' : ''}">${role ? `<div class="tname" style="--c:${col}"><b>${x.w}</b><small>${role}</small></div>` : ''}<p></p><i></i></div><button class="btn tskip" onclick="event.stopPropagation();window._taleSkip()">${notes[0]?.free ? '그만 보기' : '건너뛰기'}</button></div>`;
+        <div class="tbox ${role ? '' : 'scene'} ${card ? 'none' : ''}">${role ? `<span class="tface">${pic(facePic(x.w, x.map))}</span><div class="tname" style="--c:${col}"><b>${x.w}</b><small>${role}</small></div>` : ''}<p></p><i></i></div><button class="btn tskip" onclick="event.stopPropagation();window._taleSkip()">${notes[0]?.free ? '그만 보기' : '건너뛰기'}</button></div>`;
     }
     function paintTale() {
       const n = notes[0], x = n.items[n.i]; clearInterval(taleType); taleType = 0; const box = document.getElementById('note-body'); box.innerHTML = taleHtml(x, n.i === n.items.length - 1);
+      for (const y of n.items.slice(n.i + 1, n.i + 3)) if (!isPage(y)) for (const u of [y.pic || mapPic(y.map), facePic(y.w, y.map)]) if (u) new Image().src = assets.getResolvedUrl(u) || u; // 다음 장면의 그림을 미리 받아 둠
       if (isPage(x)) { audio.tone(520, 0.35, 'sine', 0.08, 340); return; }
       if (x.w === '카드') { audio.tone(1320, 0.3, 'sine', 0.06, 1760); return; }
       const p = box.querySelector('.tbox p'), a = document.createElement('span'), b = document.createElement('span'); p.append(a, b); b.style.opacity = 0; b.textContent = taleText = x.t; let k = 0; // 한 글자씩. 나머지는 안 보이게 미리 깔아 두어 줄이 흔들리지 않게 함
@@ -4258,7 +4293,8 @@
     const questLines = (i) => { const s = STORY[i], first = STORY.findIndex(x => x.map === s.map) === i; return taleItems([['제목', `${s.id} ${s.t}`], ...(first ? CHAPTERS[s.map].arrive : []), ...s.start, ...(s.goal[0] === 'letter' ? [['편지', s.goal[2]]] : []), ...s.done], s.map); };
     window._devTale = (i, to = i) => { const L = []; for (let k = i; k <= to; k++) L.push(...questLines(k)); if (to === STORY.length - 1) L.push(...taleItems(ENDING, 'aurora')); pushNote({ kind: 'story', items: L, i: 0, free: true }); };
     window._devEnding = () => pushNote({ kind: 'story', items: taleItems(ENDING, 'aurora'), i: 0, free: true });
-    function tellStart() { const L = startLines(); if (!L.length) return; saveState(); pushTale(L, () => { updateHUD(); storyPing(); }); }
+    const begin = () => state.nickname ? tellStart() : openNick(true); // 이름이 없으면 이름부터
+    function tellStart() { if (!state.nickname) return; const L = startLines(); if (!L.length) return; saveState(); pushTale(L, () => { updateHUD(); storyPing(); }); }
 
     // ---------- 퀘스트 ----------
     let questTab = 'story', pageSel = '', pageTab = 'pages';
@@ -4282,7 +4318,7 @@
         if (s) {
           const [a, b] = goalNow(s.goal), ok = storyDone(s), i = MAPS.findIndex(m => m.id === s.map), to = storyAway(s), last = s.start.findLast(x => WHO[x[0]]), help = questHelp(s), dock = gameState === 'DOCK';
           const [who, text] = to ? ['', state.level < to.unlockLv ? `레벨 ${to.unlockLv}이 되면 ${to.name}에 갈 수 있습니다. 그곳에 도착하면 이야기가 이어집니다.` : `${josa(to.name, '으로', '로')} 가면 이야기가 이어집니다.`] : last;
-          body = `<div class="qstory"><div class="qpic">${pic(`./img/map/map_${i + 1}.png`)}<div class="qcap"><small>${STORY_NAME} · ${i + 1}장 ${CHAPTERS[s.map].t}</small><h3>${s.t}</h3><div class="qsay">${who ? `<b>${who}</b>` : ''}<p>${text}</p></div></div></div>
+          body = `<div class="qstory"><div class="qpic">${pic(`./img/map/map_${i + 1}.png`)}<div class="qcap"><small>${STORY_NAME} · ${i + 1}장 ${CHAPTERS[s.map].t}</small><h3>${s.t}</h3><div class="qsay ${who ? 'face' : ''}">${who ? `<span class="tface">${pic(facePic(who, s.map))}</span>` : ''}<div>${who ? `<b>${who}</b><small>${WHO[who][0]}</small>` : ''}<p>${text}</p></div></div></div></div>
             <div class="qside"><div class="card"><div class="msec">목표</div><p class="qgoal">${to ? `${to.name} 가기` : goalText(s)}</p><div class="gauge ${ok ? 'ok' : ''}"><i style="width:${to ? 0 : 100 * a / b}%"></i></div><p class="qnum">${to ? '0 / 1' : `${a.toLocaleString()} / ${b.toLocaleString()}`}</p>${ok ? '' : `<p class="qhow">${help.how}</p>`}</div>
               <div class="card"><div class="msec">보상</div><div class="rws">${coinTag(s.g)}${s.p ? coinTag(s.p, 1) : ''}${s.b ? baitTag(s.b) : ''}${s.done.some(x => x[0] === '일지') ? '<span class="rw">일지 한 장</span>' : ''}</div></div>
               <button class="btn ${ok ? 'gold' : ''} wide" ${ok ? 'onclick="window._storyClaim()"' : dock ? 'onclick="window._questGo()"' : 'disabled'}>${ok ? '보상 받기' : dock ? help.go[0] : '진행 중'}</button><div class="card qchs">${ch}</div></div></div>`;
@@ -4385,17 +4421,17 @@
     const post = { list: [], at: 0, busy: false, taking: false, sel: 0, off: false, told: null };
     const mailNew = (m) => !m.got || m.again && !state.mail[m.id], mailHas = (m) => Object.keys(m.reward || {}).length > 0; // again: 받는 중에 연결이 끊긴 우편
     async function postLoad(force) {
-      if (!online.enabled || post.busy || !force && Date.now() - post.at < 60000) return;
+      if (!online.enabled || !state.nickname || post.busy || !force && Date.now() - post.at < 60000) return; // 이름을 정하기 전에는 서버에 등록하지 않음
       post.busy = true; post.at = Date.now();
       try {
         const r = await online.hello({ lv: state.level, sold: Math.round(state.rec.sold), caught: caught(), cheat: !!state.cheat }); if (r.error) return;
-        post.off = false; setMeta({ no: r.no }); post.list = r.mails; state.king = r.king || 0; const ids = new Set(r.mails.map(m => String(m.id))); for (const k in state.mail) if (!ids.has(k)) delete state.mail[k];
+        post.off = false; setMeta({ no: r.no, pw: r.pw || '' }); post.list = r.mails; state.king = r.king || 0; const ids = new Set(r.mails.map(m => String(m.id))); for (const k in state.mail) if (!ids.has(k)) delete state.mail[k];
         // 스페셜과 테스터 칭호는 서버의 목록이 기준 (기록을 초기화해도 돌아오고, 취소된 것은 사라짐)
         const was = state.titles.join(); state.titles = [...state.titles.filter(x => titleBy(x)?.kind === 'base'), ...r.titles.filter(x => titleBy(x) && titleBy(x).kind !== 'base')];
         const worn = state.title; if (worn && !state.devMode && !state.titles.includes(worn)) state.title = bestTitle(); if (was !== state.titles.join() || worn !== state.title) { saveState(); updateHUD(); syncTitle(); }
         const n = post.list.filter(mailNew).length, top = post.list.filter(mailNew)[0]?.id; if (post.told !== null && n && top > post.told && gameState === 'DOCK' && !isOpen('mail-modal')) showToast('우체통에 새 편지가 왔습니다', 'brass'); post.told = Math.max(post.told || 0, top || 0);
       } catch (e) { post.off = e.status === 404; } finally { post.busy = false; }
-      postHud(); if (isOpen('mail-modal')) drawMail(); showNo();
+      postHud(); if (isOpen('mail-modal')) drawMail(); showNo(); showCloud(); askPass();
     }
     function postHud() { const n = post.list.filter(mailNew).length, el = document.getElementById('mail-n'); el.textContent = n; el.classList.toggle('hidden', !n); }
     function showNo() { const no = cloudMeta().no; document.getElementById('cap-no').textContent = no || '연결되면 생깁니다'; document.getElementById('btn-no').classList.toggle('hidden', !no); }
@@ -4706,12 +4742,12 @@
       const el = document.getElementById('cloud-state'); if (!el) return;
       const m = cloudMeta(), min = m.at ? Math.floor((Date.now() - m.at) / 60000) : 0;
       el.textContent = cloud.off ? '서버 저장을 준비하고 있습니다. 지금은 이 브라우저에만 저장됩니다' : m.at ? `서버에 저장됨 · ${min < 1 ? '방금' : min < 60 ? `${min}분 전` : new Date(m.at).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric' })}` : '아직 서버에 저장하지 않았습니다';
-      document.getElementById('cloud-code').textContent = m.code || '';
-      document.getElementById('btn-cloud-code').textContent = m.code ? '복사' : '코드 만들기';
+      document.getElementById('cloud-pass').textContent = !m.no ? '서버에 연결되면 정할 수 있습니다' : m.pw === 'temp' ? '임시 비밀번호를 쓰는 중입니다' : m.pw ? '정해 두었습니다' : '아직 정하지 않았습니다';
+      const b = document.getElementById('btn-pass'); b.textContent = m.pw ? '바꾸기' : '정하기'; b.disabled = !m.no; b.classList.toggle('gold', !!m.no && m.pw !== 'set'); document.querySelectorAll('#cloud-form .lv').forEach(x => x.classList.toggle('hidden', !m.pw));
       document.getElementById('cloud-form').classList.toggle('off', cloud.off);
     }
     async function cloudPush(force) {
-      if (cloud.off || cloud.busy || cloud.asking || saveOff) return false;
+      if (cloud.off || cloud.busy || cloud.asking || saveOff || !state.nickname) return false;
       cloud.busy = true; cloud.dirty = false; cloud.next = Date.now() + CLOUD_GAP;
       try {
         const r = await online.savePut(cloudMeta().rev || 0, state, force);
@@ -4727,12 +4763,12 @@
     }
     const cloudLine = (r) => `레벨 ${r.lv}<br>골드 ${Number(r.gold).toLocaleString()}<br>진주 ${Number(r.pearls).toLocaleString()}${r.at ? `<br><small>${new Date(r.at).toLocaleString('ko-KR')}</small>` : ''}`;
     // 두 기록 가운데 고르기. keep: 이 기기 기록을 남길 때 할 일
-    function askLoad(title, r, keepText, load, keep) {
+    function askLoad(title, r, keepText, load, keep, warn = '고르지 않은 기록은 사라집니다.') {
       cloud.asking = true;
       const m = document.getElementById('cloud-modal'), yes = document.getElementById('btn-cloud-yes'), no = document.getElementById('btn-cloud-no');
       document.getElementById('cloud-title').textContent = title;
       document.getElementById('cloud-sides').innerHTML = `<div class="card"><b>서버 기록</b><p>${cloudLine(r)}</p></div><div class="card"><b>이 기기의 기록</b><p>${cloudLine({ lv: state.level, gold: state.gold, pearls: state.pearls })}</p></div>`;
-      no.textContent = keepText; m.classList.remove('hidden');
+      no.textContent = keepText; document.getElementById('cloud-warn').textContent = warn; m.classList.remove('hidden');
       const shut = () => { m.classList.add('hidden'); cloud.asking = false; };
       yes.onclick = async () => { yes.disabled = no.disabled = true; try { await load(); } catch (e) { shut(); showToast('기록을 불러오지 못했습니다. 잠시 뒤 다시 해 주세요', 'crimson'); } yes.disabled = no.disabled = false; };
       no.onclick = () => { shut(); keep?.(); };
@@ -4749,24 +4785,62 @@
       setInterval(() => { if (cloud.dirty && Date.now() > cloud.next && !document.hidden && gameState !== 'FISHING') cloudPush(); showCloud(); }, 5000);
       document.addEventListener('visibilitychange', () => { if (document.hidden && cloud.dirty) cloudPush(); });
     }
-    async function cloudCode() {
-      const old = cloudMeta().code, msg = document.getElementById('cloud-msg'); msg.className = '';
-      if (old) { try { await navigator.clipboard.writeText(old); msg.className = 'ok'; msg.textContent = '복사했습니다. 다른 사람에게 보여 주지 마세요'; } catch (e) { msg.textContent = '코드를 직접 적어 두세요'; } return; }
-      try {
-        if (!cloudMeta().rev) await cloudPush();
-        const r = await online.saveCode(); if (!r.code) throw new Error('none');
-        setMeta({ code: r.code }); msg.className = 'ok'; msg.textContent = '이 코드를 적어 두면 다른 기기에서 이어 할 수 있습니다';
-      } catch (e) { msg.textContent = '코드를 만들지 못했습니다. 잠시 뒤 다시 해 주세요'; }
-      showCloud();
+    // 비밀번호 원문은 브라우저 밖으로 나가지 않음. 선장 번호와 섞어 만든 값만 보냄 (setup.sql의 admin_pass와 같은 방법)
+    const passKey = async (no, pw) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`azure-horizon:${no}:${pw.normalize('NFC')}`)))].map(x => x.toString(16).padStart(2, '0')).join('');
+    const passBad = (pw, no) => [...pw].length < 6 ? '비밀번호는 여섯 글자 이상으로 정해 주세요' : /^(.)\1+$/.test(pw) || ['01234567890123456789', '98765432109876543210', 'abcdefghijklmnopqrstuvwxyz', 'qwertyuiop', 'asdfghjkl'].some(x => x.includes(pw.toLowerCase())) || pw.includes(String(no)) || /^password/i.test(pw) ? '남이 짐작하기 쉬운 비밀번호입니다. 다른 것으로 정해 주세요' : '';
+    const noAnd = (no) => `${no}${'013678'.includes(String(no).at(-1)) ? '과' : '와'}`; // 숫자를 읽은 소리에 맞는 조사
+    // mode: pass 비밀번호 정하기, login 다른 기기에서 하던 기록 불러오기
+    let acctMode = '', acctBusy = false; const acct = (id) => document.getElementById('acct-' + id);
+    function acctSay(t = '', ok) { acct('msg').textContent = t; acct('msg').className = ok ? 'ok' : ''; }
+    function acctSee(on) { acct('see').checked = on; acct('pw').type = acct('pw2').type = on ? 'text' : 'password'; }
+    function openAcct(mode) {
+      const m = cloudMeta(), pass = mode === 'pass'; acctMode = mode; acct('form').classList.toggle('pass', pass); acctSay(); acctSee(false);
+      acct('title').textContent = pass ? (m.pw ? '비밀번호 바꾸기' : '비밀번호 정하기') : '하던 기록 불러오기'; document.getElementById('btn-acct').textContent = pass ? '저장' : '불러오기';
+      acct('note').textContent = pass ? '선장 번호와 이 비밀번호로 다른 기기에서 이어 할 수 있습니다. 이 기기에서는 묻지 않습니다.' : '선장 번호와 비밀번호는 하던 기기의 설정에서 보고 정할 수 있습니다. 여럿이 쓰는 컴퓨터라면 끝낸 뒤 설정에서 나가기를 눌러 주세요. 비밀번호를 잊었다면 개발자에게 선장 번호를 알려 주세요.';
+      acct('no').value = pass ? m.no || '' : ''; acct('no').readOnly = pass; acct('pw').value = acct('pw2').value = ''; acct('pw').autocomplete = pass ? 'new-password' : 'current-password';
+      acct('modal').classList.remove('hidden'); acct(pass ? 'pw' : 'no').focus();
     }
-    async function cloudClaim(code) {
-      const msg = document.getElementById('cloud-msg'); msg.className = ''; msg.textContent = '확인하는 중...';
-      try {
-        const r = await online.saveClaim(code);
-        if (r.error) { msg.textContent = r.error === 'slow' ? '너무 여러 번 넣었습니다. 10분 뒤에 다시 해 주세요' : '맞는 기록이 없습니다. 코드를 확인해 주세요'; return; }
-        msg.textContent = '';
-        askLoad('이 기록을 불러올까요?', r, '취소', async () => { online.useId(r.uid); setMeta({ rev: 0, code: code.toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/(.{4})(?=.)/g, '$1-') }); await cloudLoad(); });
-      } catch (e) { msg.textContent = '서버에 연결하지 못했습니다'; }
+    function closeAcct() { acct('modal').classList.add('hidden'); acct('pw').value = acct('pw2').value = ''; }
+    async function acctSubmit() {
+      if (acctBusy) return; const pw = acct('pw').value, no = +acct('no').value.replace(/\D/g, ''); acctSay();
+      if (acctMode === 'pass') {
+        const bad = passBad(pw, no) || (pw !== acct('pw2').value ? '두 번 넣은 비밀번호가 다릅니다' : ''); if (bad) return acctSay(bad);
+      } else {
+        if (!(no >= 100000 && no <= 999999)) return acctSay('선장 번호 여섯 자리를 넣어 주세요');
+        if (!pw) return acctSay('비밀번호를 넣어 주세요'); if (state.nickname && no === cloudMeta().no) return acctSay('이 기기에서 지금 하고 있는 번호입니다');
+      }
+      acctBusy = true; document.getElementById('btn-acct').disabled = true; acctSay('확인하는 중입니다', true);
+      try { await (acctMode === 'pass' ? passSave : passLogin)(no, await passKey(no, pw)); }
+      catch (e) { acctSay(e.status === 404 || e.message === 'off' ? '서버에서 준비하고 있습니다. 잠시 뒤 다시 해 주세요' : '서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요'); }
+      acctBusy = false; document.getElementById('btn-acct').disabled = false;
+    }
+    async function passSave(no, key) {
+      if (!cloudMeta().rev) await cloudPush(); // 서버에 기록이 있어야 비밀번호를 붙일 수 있음
+      const r = await online.passSet(key); if (!r.ok) return acctSay(r.error === 'slow' ? '방금 바꾸었습니다. 잠시 뒤 다시 해 주세요' : '아직 서버에 저장된 기록이 없습니다. 1분쯤 뒤에 다시 해 주세요');
+      setMeta({ pw: 'set', code: undefined }); closeAcct(); showCloud(); audio.playCoin(); showToast(`비밀번호를 정했습니다. 선장 번호 ${noAnd(no)} 함께 적어 두세요`, 'brass');
+    }
+    async function passLogin(no, key) {
+      const r = await online.saveLogin(no, key);
+      if (r.error) return acctSay({ none: '그 번호의 선장이 없습니다. 번호를 확인해 주세요', nopass: '비밀번호를 정하지 않은 번호입니다. 하던 기기의 설정에서 먼저 정해 주세요', wrong: r.left > 0 ? `비밀번호가 맞지 않습니다. ${r.left}번 더 틀리면 10분 동안 잠깁니다` : '비밀번호가 맞지 않습니다. 10분 뒤에 다시 해 주세요', lock: '여러 번 틀려 잠겨 있습니다. 10분 뒤에 다시 해 주세요', slow: '너무 여러 번 넣었습니다. 10분 뒤에 다시 해 주세요' }[r.error] || '기록을 찾지 못했습니다');
+      const load = async () => { online.useId(r.uid); setMeta({ rev: 0, no, pw: r.temp ? 'temp' : 'set', code: undefined }); await cloudLoad(); };
+      if (state.level < 2 && !state.story && !Object.keys(state.dex).length) return load(); // 이 기기에 남길 기록이 없으면 바로
+      acctSay(); askLoad(`${r.nick}의 기록을 불러올까요?`, r, '취소', load, null, cloudMeta().pw ? `이 기기에서 하던 기록은 선장 번호 ${noAnd(cloudMeta().no)} 그 비밀번호로 다시 불러올 수 있습니다.` : '이 기기에서 하던 기록은 비밀번호를 정하지 않아 다시 불러올 수 없습니다. 남기려면 먼저 비밀번호를 정해 두세요.');
+    }
+    // 여럿이 쓰는 컴퓨터에서 나가기: 서버에 저장한 것을 확인한 다음에만 이 브라우저의 기록을 지움
+    function leaveDevice() {
+      const m = cloudMeta(); if (!m.pw || !m.no) return;
+      pushNote({ kind: 'ask', title: '이 기기에서 나갈까요?', text: `서버에 저장한 뒤 이 브라우저의 기록을 지웁니다. 다시 하려면 선장 번호 ${noAnd(m.no)} 비밀번호가 필요합니다.`, ok: '나가기', yes: async () => {
+        showToast('서버에 저장하는 중입니다', 'brass'); let ok = await cloudPush(); if (!ok) { await new Promise(r => setTimeout(r, 4500)); ok = await cloudPush(); } // 방금 저장했으면 조금 기다려야 함
+        if (!ok) return showToast('서버에 저장하지 못해 나가지 않았습니다. 잠시 뒤 다시 해 주세요', 'crimson');
+        saveOff = true; [SAVE_KEY, CLOUD_KEY, 'azure_horizon_rank_id', 'azure_horizon_rank_queue'].forEach(k => localStorage.removeItem(k)); location.reload();
+      } });
+    }
+    // 기록이 어느 정도 쌓이면 비밀번호를 한 번만 권함. 임시 비밀번호를 쓰고 있으면 접속할 때마다
+    let passTold = false;
+    function askPass() {
+      const m = cloudMeta(); if (gameState !== 'DOCK' || cloud.off || !m.no || !m.rev || passTold) return;
+      if (m.pw === 'temp') { passTold = true; pushNote({ kind: 'ask', title: '비밀번호를 새로 정해 주세요', text: '지금은 임시 비밀번호를 쓰고 있습니다. 나만 아는 비밀번호로 바꿔 주세요.', ok: '바꾸기', later: '나중에', yes: () => openAcct('pass') }); }
+      else if (!m.pw && !state.passAsk && state.level >= 3) { passTold = true; state.passAsk = 1; saveState(); pushNote({ kind: 'ask', title: '기록을 지켜 둘까요?', text: '지금은 이 브라우저에서만 이어 할 수 있습니다. 비밀번호를 정해 두면 컴퓨터를 바꾸거나 방문 기록을 지워도 이어집니다.', ok: '비밀번호 정하기', later: '나중에', yes: () => openAcct('pass') }); }
     }
     const esc = (t) => String(t).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
     const RANK_MSG = { off: '온라인 랭킹을 준비하고 있습니다', wait: '순위를 불러오는 중...', fail: '랭킹 서버에 연결하지 못했습니다', cheat: '개발자 기능을 쓴 저장 데이터는 랭킹에 올라가지 않습니다', range: '등록할 수 없는 기록입니다', limit: '오늘 등록할 수 있는 횟수를 넘었습니다', slow: '잠시 후 자동으로 등록됩니다' };
@@ -5076,8 +5150,12 @@
     document.querySelectorAll('.dock-nav-btn').forEach(b => b.addEventListener('click', () => { audio.init(); if (b.dataset.tab === 'farm') enterFarm(); else { gearPage = 'rods'; gearTab = 'gear'; openModal(b.dataset.tab); } }));
     document.querySelectorAll('.folder-tab-btn').forEach(b => b.addEventListener('click', () => { gearPage = 'rods'; gearTab = 'gear'; openModal(b.dataset.tab); }));
     for (const id of ['dock-quest', 'sail-quest']) document.getElementById(id).addEventListener('click', () => { audio.init(); questTab = questReady() > (storyDone() ? 1 : 0) && !storyDone() ? 'day' : 'story'; openModal('quest'); });
-    document.getElementById('btn-cloud-code').addEventListener('click', cloudCode);
-    document.getElementById('cloud-form').addEventListener('submit', (e) => { e.preventDefault(); const c = document.getElementById('cloud-input').value.trim(); if (c && !cloud.off) cloudClaim(c); });
+    document.getElementById('btn-pass').addEventListener('click', () => openAcct('pass'));
+    document.getElementById('btn-login').addEventListener('click', () => openAcct('login'));
+    document.getElementById('btn-leave').addEventListener('click', leaveDevice);
+    document.getElementById('btn-acct-no').addEventListener('click', closeAcct);
+    document.getElementById('acct-form').addEventListener('submit', (e) => { e.preventDefault(); acctSubmit(); });
+    acct('see').addEventListener('change', (e) => acctSee(e.target.checked));
     document.getElementById('coupon-form').addEventListener('submit', (e) => { e.preventDefault(); const c = document.getElementById('coupon-input').value.replace(/\s/g, ''); if (c) redeem(c, false); });
     document.getElementById('btn-top-dock').addEventListener('click', returnToDock);
     document.getElementById('btn-folder-return-dock').addEventListener('click', returnToDock);
@@ -5120,6 +5198,8 @@
     });
     document.getElementById('dev-title').addEventListener('click', () => { document.getElementById('dev-panel').classList.add('hidden'); drawTitles(); titleModal.classList.remove('hidden'); });
     document.getElementById('dev-story').addEventListener('click', () => { if (gameState === 'FISHING') return; document.getElementById('dev-panel').classList.add('hidden'); questTab = 'dev'; openModal('quest'); });
+    // 누를 때마다 다음 보스 펫. 한 바퀴 돌면 펫 없음
+    document.getElementById('dev-pet').addEventListener('click', () => { const L = [null, ...MAPS.map(m => m.id)], id = L[(L.indexOf(state.farm.pet) + 1) % L.length]; state.farm.pet = id; saveState(); showPet(); if (isOpen('farm-view')) renderFarm(); showToast(id ? `펫: ${bossOf(id).name}` : '펫을 돌려보냈습니다.', 'brass'); });
     document.getElementById('dev-legend').addEventListener('click', () => { if (!fishing.active) startFishing(null, true); });
     document.getElementById('dev-cook').addEventListener('click', () => { state.cookingJobs.forEach(j => j.startTime = Date.now() - j.durationMs - 1000); saveState(); updateReadyBadges(); showToast('요리 즉시 완료!', 'brass'); });
     document.getElementById('dev-reset').addEventListener('click', () => { const m = document.getElementById('reset-modal'); m.classList.remove('hidden'); });
@@ -5129,7 +5209,7 @@
       rebuildBoatMesh(); rebuildCaptainOnBoat(); rebuildRodGLB(); buildMapEnvironment(state.currentMapId);
       document.getElementById('dev-dock').classList.add('hidden');
       const m = document.getElementById('reset-modal'); m.classList.add('hidden');
-      enterDock();
+      enterDock(); begin();
       showToast('세이브가 초기화되었습니다.', 'brass');
     });
 
@@ -5680,9 +5760,8 @@
       const lv = getEnhanceLv(forgeCat, rod.id);
       const brk = isBroken(forgeCat, rod.id);
       const look = lookLv(forgeCat, rod.id), tier = getEnhanceTier(look), top = maxEnh(forgeCat, rod.id);
-      const byPearl = !!pearlKind(forgeCat, rod.id), own = state.owned[forgeCat].includes(rod.id); // 진주로 강화하는 장비는 피버와 부적이 없음
-      const feverCnt = state.forgeFever[rod.id] || 0;
-      const isFever = feverCnt >= 10 && !brk && !byPearl;
+      const byPearl = !!pearlKind(forgeCat, rod.id), own = state.owned[forgeCat].includes(rod.id);
+      const slots = gaugeMax(forgeCat, rod.id), feverCnt = gaugeOf(forgeCat, rod.id), isFever = gaugeOn(forgeCat, rod.id);
       const cur = enhancedItem(forgeCat, rod, brk ? 0 : lv), nxt = enhancedItem(forgeCat, rod, Math.min(top, lv + 1)), maxed = lv >= top;
       const pow = (l) => statNum(rod.power * getEnhanceMult('rods', rod.id, l)).toLocaleString(), arrow = (n, x, y) => `<span>${n}<b>${x}</b>${maxed || brk || !own ? '' : `<em>→ ${y}</em>`}</span>`;
       const statText = forgeCat === 'rods' ? arrow('공격력', pow(brk ? 0 : lv), pow(lv + 1))
@@ -5702,13 +5781,12 @@
       document.getElementById('forge-tabs').innerHTML = Object.entries(FORGE_TABS).map(([k, t]) => `<button onclick="window._forgeCat('${k}')" class="btn ${k === forgeCat ? 'gold' : ''}">${t}</button>`).join('');
 
       const fSlots = document.getElementById('forge-fever-slots');
-      fSlots.parentNode.classList.toggle('hidden', byPearl); document.getElementById('forge-amulet').classList.toggle('hidden', byPearl);
-      fSlots.classList.toggle('fever', isFever);
-      fSlots.innerHTML = Array.from({ length: 10 }, (_, i) => `<i class="${i < feverCnt ? 'on' : ''}"></i>`).join('');
-      document.getElementById('forge-fever-count').textContent = isFever ? '발동!' : `${feverCnt} / 10`;
-      document.getElementById('forge-fever-label').textContent = !isFever ? '피버 게이지' : lv >= FORGE_HARD ? '피버: 성공 확률 3배, 손상·파괴 없음' : '피버: 이번 강화는 무조건 성공';
+      fSlots.classList.toggle('fever', isFever); fSlots.classList.toggle('luck', byPearl); fSlots.style.gridTemplateColumns = `repeat(${slots},1fr)`;
+      fSlots.innerHTML = Array.from({ length: slots }, (_, i) => `<i class="${i < feverCnt ? 'on' : ''}"></i>`).join('');
+      document.getElementById('forge-fever-count').textContent = isFever ? '발동!' : `${feverCnt} / ${slots}`;
+      document.getElementById('forge-fever-label').textContent = byPearl ? (isFever ? '행운: 이번 강화는 반드시 성공' : '행운 게이지 · 실패할 때마다 한 칸') : !isFever ? '피버 게이지' : lv >= FORGE_HARD ? '피버: 성공 확률 3배, 손상·파괴 없음' : '피버: 이번 강화는 무조건 성공';
 
-      const fxEl = document.getElementById('forge-fx'), hasFx = !!FX_TEXT[forgeCat]; fxEl.classList.toggle('hidden', !hasFx); fxEl.innerHTML = hasFx ? gearFxHtml(forgeCat, brk ? 0 : lv, false, rod.id) : '';
+      document.getElementById('forge-fx').innerHTML = FX_TEXT[forgeCat] ? gearFxHtml(forgeCat, brk ? 0 : lv, false, rod.id) : accFxHtml(forgeCat, rod, lv);
       const probs = getEnhanceProbs(forgeCat, rod.id, isFever);
       const pBar = document.getElementById('forge-prob-bar');
       pBar.innerHTML = [
@@ -5718,15 +5796,16 @@
         { k: '손상', v: probs.damage, c: '#fb923c' },
         { k: '파괴', v: probs.destroy, c: '#ef4444' }
       ].map(s => `<div style="width:${(s.v * 100).toFixed(1)}%;background:${s.c}"></div>`).join('');
+      document.getElementById('forge-prob-legend').style.gridTemplateColumns = `repeat(${byPearl ? 3 : 5},auto)`;
       document.getElementById('forge-prob-legend').innerHTML = [
         { k: '대성공', v: probs.great, c: '#facc15' },
         { k: '성공', v: probs.success, c: '#34d399' },
         { k: '유지', v: probs.hold, c: '#60a5fa' },
         { k: '손상', v: probs.damage, c: '#fb923c' },
         { k: '파괴', v: probs.destroy, c: '#ef4444' }
-      ].filter(s => !byPearl || s.k === '성공' || s.k === '유지').map(s => `<span style="color:${s.c}">${s.k}<b>${+(s.v * 100).toFixed(1)}%</b></span>`).join('');
+      ].filter(s => !byPearl || ['성공', '유지', '손상'].includes(s.k)).map(s => `<span style="color:${s.c}">${s.k}<b>${+(s.v * 100).toFixed(1)}%</b></span>`).join('');
 
-      document.getElementById('forge-risk').textContent = maxed ? '' : !own ? '아직 가지고 있지 않습니다' : byPearl ? '실패해도 단계가 그대로입니다 · 손상과 파괴 없음' : brk ? '복구하면 강화 단계가 그대로 돌아옵니다'
+      document.getElementById('forge-risk').textContent = maxed ? '' : !own ? '아직 가지고 있지 않습니다' : byPearl ? (probs.damage > 0 ? '파괴 없음 · 손상되면 1단계 하락 (수호 부적이 막음)' : isFever ? '행운이 가득 찼습니다' : `실패해도 단계가 그대로입니다 · 손상은 +${PEARL_FORGE.risk + 1} 도전부터`) : brk ? '복구하면 강화 단계가 그대로 돌아옵니다'
         : probs.destroy > 0 ? `파괴되면 ${getRepairCost(forgeCat, rod.id).toLocaleString()} G로 복구 (단계 유지)` : probs.damage > 0 ? '파괴 없음 · 손상되면 1단계 하락' : isFever ? '피버 중에는 손상·파괴가 없습니다' : '안전 구간 · 단계가 떨어지거나 파괴되지 않습니다';
       const hitBtn = document.getElementById('btn-forge-hit');
       const repBtn = document.getElementById('btn-forge-repair'), fixBtn = document.getElementById('btn-forge-pearl');
@@ -5736,7 +5815,7 @@
       if (byPearl) {
         const cost = getEnhanceCost(forgeCat, rod.id);
         repBtn.classList.add('hidden'); hitBtn.classList.remove('hidden');
-        hitBtn.innerHTML = maxed ? `최대 강화 완료 (+${top})` : !own ? '상점에서 먼저 얻어야 합니다' : `강화하기 <span class="coin pearl"></span>${cost}`; hitBtn.disabled = maxed || !own || state.pearls < cost;
+        hitBtn.innerHTML = maxed ? `최대 강화 완료 (+${top})` : !own ? '상점에서 먼저 얻어야 합니다' : `${isFever ? '행운 강화' : '강화하기'} <span class="coin pearl"></span>${cost}`; hitBtn.disabled = maxed || !own || state.pearls < cost;
       }
       else if (brk) {
         hitBtn.classList.add('hidden');
@@ -5814,8 +5893,7 @@
       if (state[money] < cost) { showToast(byPearl ? '진주가 부족합니다!' : '골드가 부족합니다!', 'crimson'); return; }
 
       state[money] -= cost; if (!byPearl) state.rec.forge += cost;
-      const feverCnt = state.forgeFever[rodId] || 0;
-      const isFever = feverCnt >= 10 && !byPearl;
+      const feverCnt = gaugeOf(forgeCat, rodId), isFever = gaugeOn(forgeCat, rodId);
       pendingForgeHit = { cat: forgeCat, rodId, lv, feverCnt, isFever, probs: getEnhanceProbs(forgeCat, rodId, isFever) };
       forgeAnim.swinging = true;
       forgeAnim.t = 0;
@@ -5840,9 +5918,9 @@
       const saved = (outcome === 'damage' || outcome === 'destroy') && state.useAmulet && state.amulet > 0; if (saved) { state.amulet--; outcome = 'hold'; } // 수호 부적
       questEvent('forge');
 
-      if (pearlKind(cat, rodId)) { /* 피버 없음 */ }
-      else if (isFever) state.forgeFever[rodId] = 0;
-      else state.forgeFever[rodId] = Math.min(10, feverCnt + 1);
+      if (isFever) state.forgeFever[rodId] = 0;
+      else if (!pearlKind(cat, rodId) || outcome !== 'success') state.forgeFever[rodId] = Math.min(gaugeMax(cat, rodId), feverCnt + 1); // 행운은 실패했을 때만 참
+      const luckFull = pearlKind(cat, rodId) && !isFever && gaugeOn(cat, rodId);
 
       if (outcome === 'great') {
         lv = Math.min(maxEnh(cat, rodId), lv + 2);
@@ -5862,14 +5940,14 @@
         audio.tone(360, 0.14, 'triangle', 0.15, 290);
         spawnForgeSparks('#60a5fa', 12, cx, cy);
         forgeAnim.flash = 0.22; forgeAnim.flashColor = '#93c5fd';
-        saved ? showForgeResult('hold', '부적이 막았습니다', `+${lv}강 유지 · 남은 부적 ${state.amulet}개`, '#8fe9ff') : showForgeResult('hold', '유지', `강화 단계 변동 없음 (+${lv}강)`, '#93c5fd');
+        saved ? showForgeResult('hold', '부적이 막았습니다', `+${lv}강 유지 · 남은 부적 ${state.amulet}개`, '#8fe9ff') : showForgeResult('hold', '유지', luckFull ? '행운이 가득 찼습니다. 다음은 반드시 성공!' : `강화 단계 변동 없음 (+${lv}강)`, '#93c5fd');
       } else if (outcome === 'damage') {
         lv = Math.max(0, lv - 1);
         state.enhancements[cat][rodId] = lv;
         audio.tone(210, 0.24, 'sawtooth', 0.15, 130);
         spawnForgeSparks('#fb923c', 18, cx, cy);
         forgeAnim.flash = 0.30; forgeAnim.flashColor = '#fdba74';
-        showForgeResult('damage', '손상! -1', `+${lv}강으로 하락`, '#fb923c');
+        showForgeResult('damage', '손상! -1', luckFull ? `+${lv}강으로 하락 · 다음은 반드시 성공!` : `+${lv}강으로 하락`, '#fb923c');
       } else {
         state.broken[cat][rodId] = true;
         audio.playSnap();
@@ -6190,8 +6268,7 @@
       const lv = lookLv(forgeCat, rod.id);
       const brk = isBroken(forgeCat, rod.id);
       const tier = getEnhanceTier(lv);
-      const feverCnt = state.forgeFever[rod.id] || 0;
-      const isFever = feverCnt >= 10 && !brk && !pearlKind(forgeCat, rod.id);
+      const isFever = gaugeOn(forgeCat, rod.id);
 
       const rodSrc = forgeRodPngs[rod.id] || getFallbackRodCanvas(rod);
       const srcW = rodSrc.naturalWidth || rodSrc.width || 512;
@@ -6401,6 +6478,7 @@
       applyVol();
       world.setQuality(state.gfx, sunLight);
       buildMapEnvironment(state.currentMapId);
+      dropPet();
       if (state.devMode) {
         devUnlock(); document.getElementById('dev-dock').classList.remove('hidden');
       }
@@ -6416,7 +6494,7 @@
       cupHud(); cupLoad(true);
       setInterval(() => { if (gameState === 'DOCK' && !document.hidden) postLoad(Date.now() - post.at > 180000); }, 30000);
       if (old) { updateHUD(); showToast(`그동안의 보스·레벨 보상으로 진주 ${old}개를 받았습니다!`, 'brass'); }
-      tellStart();
+      begin();
     };
   </script>
 </body>
