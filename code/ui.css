@@ -1008,3 +1008,19 @@ body.gfx-low{--deco:none}
 @keyframes forgeTop{to{background-position:200% 0}}@keyframes forgeShake{20%{transform:translateX(-1.2rem)}40%{transform:translateX(1rem)}60%{transform:translateX(-.6rem)}80%{transform:translateX(.3rem)}}@keyframes forgeDrop{0%{transform:translateY(-2rem)}}
 #forge-bottom-panel{gap:.65rem;overflow-y:auto;scrollbar-width:none}#forge-bottom-panel>*{flex-shrink:0}#forge-info{position:relative}#forge-rod-tier-badge{position:absolute;right:1.2rem;bottom:1rem}#forge-fever-count{white-space:nowrap}
 #forge-action-row{position:sticky;bottom:0;z-index:2}
+/* 원형 프레임 속 그림의 정렬: 움직임은 바깥 요소가, 그림마다의 보정은 아래 변수가 맡음. ox·oy: 그림 상자에 대한 이동, scale: 크기 */
+#battle-alert-strip .face img,#sig-bar .face img,#sail-hud.farm #btn-sail-action .feed{transform-origin:center;transform:scale(var(--icon-scale,1)) translate(var(--icon-ox,0%),var(--icon-oy,0%))}
+#sail-hud.farm #btn-sail-action .feed{left:2.8rem;top:2.875rem}#sig-bar .face{left:-11.085rem;top:4.16rem}
+#battle-alert-strip .face img[src*="icon_run."]{--icon-ox:10.5%;--icon-oy:-.7%;--icon-scale:.92}
+#battle-alert-strip .face img[src*="icon_last."]{--icon-ox:1.7%;--icon-oy:.4%;--icon-scale:.92}
+#battle-alert-strip .face img[src*="icon_rage."]{--icon-ox:-.5%;--icon-oy:-3.9%}
+#btn-sail-action .feed[src*="icon_put."]{--icon-ox:-.1%;--icon-oy:-3.6%;--icon-scale:.89}
+#btn-sail-action .feed[src*="icon_net."]{--icon-ox:1.9%;--icon-oy:.5%;--icon-scale:.82}
+/* 보스 얼굴: 꼬리는 잘려도 머리는 원 안에 다 들어오게 */
+#sig-bar .face img[src*="fish_1_11."]{--icon-ox:11.7%;--icon-oy:-9%;--icon-scale:.93}
+#sig-bar .face img[src*="fish_2_11."]{--icon-ox:10.8%;--icon-oy:-12%;--icon-scale:.91}
+#sig-bar .face img[src*="fish_3_11."]{--icon-ox:10%;--icon-oy:-12%;--icon-scale:.89}
+#sig-bar .face img[src*="fish_4_11."]{--icon-ox:15%;--icon-oy:-18%;--icon-scale:.79}
+#sig-bar .face img[src*="fish_5_11."]{--icon-ox:10.8%;--icon-oy:-12%;--icon-scale:.91}
+#sig-bar .face img[src*="fish_6_11."]{--icon-ox:10.8%;--icon-oy:-6%;--icon-scale:.9}
+#sig-bar .face img[src*="fish_7_11."]{--icon-ox:12.5%;--icon-oy:17%;--icon-scale:.9}
