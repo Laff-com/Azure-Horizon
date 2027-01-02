@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Azure Horizon 관리자</title>
+  <link rel="icon" type="image/png" href="./img/icon/icon_helm.png">
+  <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet">
+  <!-- 관리자 화면. 로그인은 Supabase의 계정으로 하고, 서버의 game_admins에 있는 계정만 쓸 수 있음 (supabase/setup.sql의 6번) -->
+  <style>
+    :root{--bg:#0b1620;--card:#132330;--card2:#0e1b26;--line:#2c4456;--brass:#c9a566;--gold:#ffd479;--text:#eef4f7;--sub:#a5b7c3;--ok:#7fe3bd;--no:#ff9385}
+    *{box-sizing:border-box;margin:0}
+    body{background:var(--bg);color:var(--text);font:500 15px/1.55 Pretendard,'Noto Sans KR',sans-serif}
+    button,input,textarea,select{font:inherit;color:inherit}
+    .hidden{display:none!important}
+    header{display:flex;align-items:center;gap:14px;padding:14px 22px;border-bottom:1px solid var(--line);background:#0e1c28}
+    header h1{font-size:18px;color:var(--gold)} header span{color:var(--sub);font-size:13px} header #play{margin-left:auto} nav{display:flex;gap:4px;margin-left:10px} nav button{padding:7px 16px;border:0;border-radius:8px;background:none;color:var(--sub);font-weight:700;cursor:pointer} nav button:hover{color:var(--text)} nav button.on{background:#1f3a4b;color:var(--gold)}
+    main{max-width:1560px;margin:0 auto;padding:20px 22px 60px;display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:18px;align-items:start}
+    section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px} section h2{font-size:16px;margin-bottom:12px;display:flex;align-items:center;gap:10px} section h2 small{font-weight:500;font-size:13px;color:var(--sub)}
+    .col{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;min-width:0}
+    .btn{padding:8px 16px;border:1px solid #52697a;border-radius:8px;background:#1c3141;font-weight:700;cursor:pointer;white-space:nowrap} .btn:hover:not(:disabled){filter:brightness(1.2)} .btn:disabled{opacity:.45;cursor:default} .btn.gold{background:linear-gradient(#ffd98a,#d9a13f);border-color:#ffe7b0;color:#2a1803} .btn.red{border-color:#a4493f;color:#ffb4a9} .btn.sm{padding:3px 10px;font-size:13px}
+    input,textarea,select{width:100%;padding:9px 12px;border:1px solid #3a5365;border-radius:8px;background:#0a141d} input:focus,textarea:focus,select:focus{outline:2px solid var(--brass);outline-offset:-1px} textarea{min-height:120px;resize:vertical} label{display:block;font-size:13px;font-weight:700;color:var(--sub);margin-bottom:4px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px} .stats div{padding:12px 14px;border-radius:10px;background:var(--card2)} .stats small{display:block;color:var(--sub);font-size:13px} .stats b{font-size:22px;font-variant-numeric:tabular-nums}
+    .bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap} .bar input{flex:1;min-width:180px}
+    .tbl{overflow-x:auto;margin-top:12px} table{width:100%;border-collapse:collapse;font-size:14px} th{position:sticky;top:0;text-align:left;font-size:12.5px;color:var(--sub);font-weight:700;background:var(--card)} th,td{padding:8px 7px;border-bottom:1px solid #22384a;white-space:nowrap;vertical-align:middle} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums} td.wrap{white-space:normal;min-width:130px} tr.pick td{background:#2a2a1a} td input[type=checkbox]{width:18px;height:18px;accent-color:#d9a13f}
+    .tag{display:inline-block;margin:1px 4px 1px 0;padding:1px 8px;border-radius:20px;background:#24404f;font-size:12.5px;font-weight:700} .tag.warn{background:#5a2a22;color:#ffc0b5} .tag.t{background:#4a3a17;color:#ffe3a0}
+    .muted{color:var(--sub);font-size:13.5px} .msg{min-height:22px;font-weight:700;font-size:14px;color:var(--no)} .msg.ok{color:var(--ok)}
+    .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:10px} .f{margin-bottom:12px}
+    .to{display:flex;flex-wrap:wrap;gap:6px;min-height:40px;padding:7px 9px;border:1px solid #3a5365;border-radius:8px;background:#0a141d} .to button{border:0;border-radius:20px;padding:2px 10px;background:#4a3a17;color:#ffe3a0;font-weight:700;font-size:13.5px;cursor:pointer}
+    .lists{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px} .lists div{padding:12px 14px;border-radius:10px;background:var(--card2)} .lists h3{font-size:14px;margin-bottom:6px} .lists ol{margin:0;padding-left:22px;font-size:14px} .lists li>div{display:flex;gap:8px;padding:0;background:none} .lists li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .lists li b{font-variant-numeric:tabular-nums}
+    #login{max-width:380px;margin:12vh auto;padding:28px} #login h1{font-size:20px;color:var(--gold);margin-bottom:18px} #login .btn{width:100%;padding:11px}
+    #ask{position:fixed;inset:0;display:grid;place-items:center;background:#0009;padding:20px} #ask>div{width:min(460px,100%);padding:22px 24px;border-radius:14px;background:var(--card);border:1px solid var(--brass)} #ask p{white-space:pre-line;margin:10px 0 18px} #ask .bar{justify-content:flex-end}
+    .pickbar{margin-top:12px;min-height:38px} .pickbar>span{flex:1;min-width:160px}
+    .item{display:grid;grid-template-columns:1fr 1.7fr .8fr auto;gap:8px;align-items:end} .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px} .chips button{border:0;border-radius:20px;padding:2px 10px;background:#24404f;color:var(--text);font-weight:700;font-size:13.5px;cursor:pointer}
+    .danger{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)} .danger h3{font-size:14.5px;margin-bottom:6px}
+    /* 유저 분석 */
+    #stats{--s1:#338ced;--s2:#e76624;--grid:#22384a;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch} #stats .wide{grid-column:1/-1}
+    .filters{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px} .filters select{width:auto} .filters label{display:flex;align-items:center;gap:7px;margin:0;color:var(--text);font-size:14px;font-weight:500} .filters input{width:17px;height:17px;accent-color:#d9a13f} .filters .btn{margin-left:auto}
+    .stats.five{grid-template-columns:repeat(5,1fr)} .stats p{margin-top:2px;color:var(--sub);font-size:12.5px}
+    .hb{display:grid;grid-template-columns:minmax(84px,auto) minmax(0,1fr) auto;gap:7px 12px;align-items:center;font-size:14px} .hb>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:240px} .hb>i{height:14px;border-radius:0 4px 4px 0;background:var(--s1);min-width:0} .hb>u{display:block;height:14px;text-decoration:none} .hb>u>i{display:block;height:14px;border-radius:0 4px 4px 0;background:var(--s1)} .hb>b{text-align:right;font-weight:600;font-variant-numeric:tabular-nums} .hb>b small{color:var(--sub);font-weight:500;margin-left:6px}
+    .vb{display:flex;align-items:flex-end;gap:6px;height:190px;padding-top:20px;border-bottom:1px solid var(--line);overflow-x:auto} .vb>div{flex:1;min-width:20px;max-width:92px;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center} .vb b{font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums} .vb i{display:block;width:100%;max-width:30px;border-radius:4px 4px 0 0;background:var(--s1)} .vb i.b{background:var(--s2);margin-bottom:2px} .vb i.b+i{border-radius:0} .vb>div:hover i{filter:brightness(1.2)}
+    .vx{display:flex;gap:6px;margin-top:5px} .vx span{flex:1;min-width:20px;max-width:92px;text-align:center;font-size:12px;color:var(--sub);white-space:nowrap}
+    .key{display:flex;gap:16px;font-size:13px;color:var(--sub);margin-bottom:6px} .key i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;background:var(--s1)} .key i.b{background:var(--s2)}
+    #st-users th{cursor:pointer;user-select:none} #st-users th.on{color:var(--gold)} #st-users tbody tr{cursor:pointer} #st-users tbody tr:hover td{background:#1a2f3f} #st-users .tbl{max-height:640px;overflow:auto}
+    #one{position:fixed;inset:0;z-index:5;display:grid;place-items:center;background:#0009;padding:20px} #one>div{width:min(980px,100%);max-height:92vh;overflow:auto;padding:22px 24px;border-radius:14px;background:var(--card);border:1px solid var(--brass)} #one h2{display:flex;align-items:center;gap:10px;font-size:19px;margin-bottom:14px} #one h2 .btn{margin-left:auto} #one h3{font-size:14px;margin:0 0 8px;color:var(--brass)} .two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px} .two>div{padding:14px 16px;border-radius:10px;background:var(--card2)} .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px} .kv span{color:var(--sub)} .kv b{font-weight:600;text-align:right}
+    #ask{z-index:9} #ask-in{margin:-6px 0 16px}
+    @media (max-width:980px){#stats{grid-template-columns:minmax(0,1fr)}.stats.five,.two{grid-template-columns:1fr 1fr}.item{grid-template-columns:1fr 1fr} main{grid-template-columns:minmax(0,1fr);padding:14px}.stats{grid-template-columns:1fr 1fr}.grid4{grid-template-columns:1fr 1fr}.lists{grid-template-columns:minmax(0,1fr)}}
+  </style>
+  <script type="importmap">{ "imports": { "./code/data.js": "./code/data.js?v=fx0119", "./code/quest.js": "./code/quest.js?v=fx0119", "./code/items.js": "./code/items.js?v=fx0119", "./code/story.js": "./code/story.js?v=fx0119" } }</script>
+</head>
+<body>
+  <form id="login" class="hidden"><section>
+    <h1>Azure Horizon 관리자</h1>
+    <div class="f"><label for="em">이메일</label><input id="em" type="email" autocomplete="username" required></div>
+    <div class="f"><label for="pw">비밀번호</label><input id="pw" type="password" autocomplete="current-password" required></div>
+    <button class="btn gold">로그인</button><p id="login-msg" class="msg" style="margin-top:12px"></p>
+  </section></form>
+
+  <div id="app" class="hidden">
+    <header><h1>Azure Horizon 관리자</h1><nav><button id="nav-home" class="on">관리</button><button id="nav-stats">유저 분석</button></nav><span id="who"></span><button id="play" class="btn gold" title="이렇게 연 창에서만 개발자 모드와 골드 11번 클릭을 쓸 수 있습니다">관리자로 게임 열기</button><button id="out" class="btn sm">로그아웃</button></header>
+    <main id="home">
+      <div class="col">
+        <section><h2>접속 현황</h2><div class="stats"><div><small>전체 유저</small><b id="s-total">-</b></div><div><small>오늘 접속</small><b id="s-today">-</b></div><div><small>최근 10분</small><b id="s-now">-</b></div><div><small id="s-cupname">이번 주 대회</small><b id="s-cup">-</b></div></div></section>
+        <section><h2>유저 <small>골라서 우편이나 아이템, 칭호를 보낼 수 있습니다</small></h2>
+          <form id="find" class="bar"><input id="q" placeholder="선장 번호나 닉네임. 비워 두면 최근 접속한 순서" autocomplete="off"><button class="btn">찾기</button></form>
+          <div class="bar pickbar"><span id="pick-n" class="muted"></span><button id="del" class="btn red" disabled>고른 유저 삭제</button><button id="trash-open" class="btn">삭제한 유저 보기</button></div>
+          <div id="trash" class="hidden"><div class="tbl"><table><thead><tr><th>번호</th><th>닉네임</th><th class="n">레벨</th><th class="n">골드</th><th class="n">진주</th><th>삭제한 때</th><th></th></tr></thead><tbody id="trash-list"></tbody></table></div></div>
+          <div class="tbl"><table><thead><tr><th></th><th>번호</th><th>닉네임</th><th class="n">레벨</th><th class="n">골드</th><th class="n">진주</th><th class="n">낚은 수</th><th class="n">접속일</th><th>마지막 접속</th><th>칭호 · 표시</th><th>비밀번호</th><th>선착순·순위</th></tr></thead><tbody id="users"></tbody></table></div>
+        </section>
+        <section><h2>보낸 우편</h2><div class="tbl"><table><thead><tr><th>받는 사람</th><th>제목</th><th>보상</th><th class="n">받은 수</th><th>보낸 때</th><th></th></tr></thead><tbody id="mails"></tbody></table></div></section>
+      </div>
+      <div class="col">
+        <section><h2>우편 보내기</h2>
+          <div class="f"><label>받는 사람</label><div id="to" class="to"></div></div>
+          <div class="f"><label for="m-title">제목</label><input id="m-title" maxlength="60"></div>
+          <div class="f"><label for="m-body">내용</label><textarea id="m-body" maxlength="2000"></textarea></div>
+          <div class="f"><label for="m-t">칭호</label><select id="m-t"></select></div>
+          <div class="grid4 f"><div><label for="r-gold">골드</label><input id="r-gold" type="number" min="0" inputmode="numeric"></div><div><label for="r-pearls">진주</label><input id="r-pearls" type="number" min="0" inputmode="numeric"></div><div><label for="r-scale">모든 비늘</label><input id="r-scale" type="number" min="0" inputmode="numeric"></div><div><label for="r-shard">모든 조각</label><input id="r-shard" type="number" min="0" inputmode="numeric"></div>
+            <div><label for="b-rare">레어 미끼</label><input id="b-rare" type="number" min="0" inputmode="numeric"></div><div><label for="b-epic">에픽 미끼</label><input id="b-epic" type="number" min="0" inputmode="numeric"></div><div><label for="b-unique">유니크 미끼</label><input id="b-unique" type="number" min="0" inputmode="numeric"></div><div><label for="b-boss">보스 미끼</label><input id="b-boss" type="number" min="0" inputmode="numeric"></div></div>
+          <div class="f"><label>아이템</label><div class="item"><div><select id="i-kind" aria-label="아이템 종류"></select></div><div><select id="i-id" aria-label="아이템"></select></div><div><label for="i-n" id="i-nl"></label><input id="i-n" type="number" min="0" inputmode="numeric"></div><button id="i-add" type="button" class="btn">넣기</button></div><div id="i-list" class="chips"></div></div>
+          <div class="f"><label for="m-days">보관 기한 (일)</label><input id="m-days" type="number" min="1" max="365" value="30" inputmode="numeric"></div>
+          <button id="send" class="btn gold" style="width:100%;padding:12px">보내기</button><p id="send-msg" class="msg" style="margin-top:8px"></p>
+        </section>
+        <section><h2>테스트 <small id="t-state"></small></h2>
+          <p class="muted">시작하면 접속한 순서, 접속한 날, 번 골드와 낚은 수를 세기 시작하고 선착순 칭호가 우체통으로 나갑니다. 끝내면 번 골드와 낚은 수의 1~3위에게 칭호가 나갑니다.</p>
+          <div class="bar" style="margin-top:12px"><button id="t-start" class="btn gold">테스트 시작</button><button id="t-end" class="btn">테스트 끝내고 순위 확정</button></div>
+          <div class="lists"><div><h3>새벽 부두의 선장 <span id="n-dawn" class="muted"></span></h3><ol id="l-dawn"></ol></div><div><h3>첫 뱃길을 연 자 <span id="n-route" class="muted"></span></h3><ol id="l-route"></ol></div><div><h3>판매로 번 골드</h3><ol id="l-sold"></ol></div><div><h3>낚은 물고기</h3><ol id="l-caught"></ol></div></div>
+          <div class="danger"><h3>모든 유저 초기화</h3><p class="muted">테스트 직전에 모두 처음부터 시작하게 합니다. 레벨, 이야기, 장비, 골드와 진주, 도감, 양식장, 순위가 처음으로 돌아가고 선장 번호, 닉네임, 비밀번호와 우편으로 준 칭호는 남습니다.</p><p id="reset-state" class="muted" style="margin-top:6px"></p>
+            <div class="bar" style="margin-top:12px"><button id="reset" class="btn red">모든 유저 초기화</button><button id="unreset" class="btn hidden">초기화 되돌리기</button></div></div>
+        </section>
+      </div>
+    </main>
+    <main id="stats" class="hidden">
+      <section class="wide filters"><label>기간 <select id="st-when"></select></label><label><input id="st-real" type="checkbox" checked>제외한 계정과 개발자 기능을 쓴 계정 빼기</label><span id="st-note" class="muted"></span><button id="st-again" class="btn">새로 고침</button></section>
+      <section class="wide"><div id="st-top" class="stats five"></div></section>
+      <section><h2>날마다 접속한 유저</h2><div class="key"><span><i class="b"></i>처음 온 유저</span><span><i></i>다시 온 유저</span></div><div id="st-day"></div></section>
+      <section><h2>다시 온 비율 <small>처음 온 날로부터</small></h2><div id="st-back" class="hb"></div></section>
+      <section><h2>이야기를 어디까지 갔는지 <small>그 장을 시작한 유저</small></h2><div id="st-story" class="hb"></div></section>
+      <section><h2>어디서 그만두는지 <small>이틀 넘게 안 온 유저가 멈춘 이야기</small></h2><div id="st-stop" class="hb"></div></section>
+      <section><h2>레벨 분포</h2><div id="st-lv"></div></section>
+      <section><h2>기능을 써 본 유저</h2><div id="st-use" class="hb"></div></section>
+      <section id="st-users" class="wide"><h2>유저별로 보기 <small>누르면 자세히 볼 수 있습니다</small></h2><div class="tbl"><table><thead><tr></tr></thead><tbody></tbody></table></div></section>
+    </main>
+  </div>
+  <div id="one" class="hidden"><div id="one-box"></div></div>
+  <div id="ask" class="hidden"><div><b id="ask-t"></b><p id="ask-p"></p><input id="ask-in" class="hidden" autocomplete="off"><div class="bar"><button id="ask-no" class="btn">취소</button><button id="ask-yes" class="btn gold">확인</button></div></div></div>
+
+  <script type="module">
+    import { RANKING } from './online-config.js';
+    import { TITLES } from './code/quest.js';
+    import { SHOP_ITEMS, CAPTAINS, GIFTS, giftMax, giftName } from './code/items.js';
+    import { MAPS, RAW_FISH_77 } from './code/data.js';
+    import { STORY, CHAPTERS } from './code/story.js';
+    const $ = (id) => document.getElementById(id), url = (RANKING.url || '').trim().replace(/\/+$/, ''), key = (RANKING.key || '').trim(), KEEP = 'azure_admin';
+    const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = (n) => n == null ? '-' : Number(n).toLocaleString();
+    const ago = (t) => { const m = Math.floor((Date.now() - new Date(t)) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }); };
+    const titleName = (id) => TITLES.find(t => t.id === id)?.t || id;
+    let auth = null; try { auth = JSON.parse(sessionStorage.getItem(KEEP)); } catch (e) {}
+    const keep = (a) => { auth = a; try { a ? sessionStorage.setItem(KEEP, JSON.stringify(a)) : sessionStorage.removeItem(KEEP); } catch (e) {} };
+
+    // ---------- 서버 ----------
+    async function token(kind, body) {
+      const r = await fetch(`${url}/auth/v1/token?grant_type=${kind}`, { method: 'POST', headers: { apikey: key, 'Content-Type': 'application/json' }, body: JSON.stringify(body) }), j = await r.json().catch(() => ({}));
+      if (!r.ok) throw Object.assign(new Error(j.error_code || j.msg || 'login'), { status: r.status });
+      keep({ a: j.access_token, r: j.refresh_token, end: Date.now() + (j.expires_in || 3600) * 1000 });
+    }
+    async function call(name, args = {}, again) {
+      if (auth && auth.end - Date.now() < 60000) await token('refresh_token', { refresh_token: auth.r }).catch(() => {});
+      const r = await fetch(`${url}/rest/v1/rpc/${name}`, { method: 'POST', headers: { apikey: key, Authorization: `Bearer ${auth?.a}`, 'Content-Type': 'application/json' }, body: JSON.stringify(args) });
+      if (r.status === 401 && !again && auth) { try { await token('refresh_token', { refresh_token: auth.r }); return call(name, args, true); } catch (e) { signOut('로그인한 지 오래되었습니다. 다시 로그인해 주세요'); throw e; } }
+      if (r.status === 404) { signOut('서버에 관리자 기능이 없습니다. supabase/setup.sql을 실행해 주세요'); throw new Error('404'); }
+      if (!r.ok) throw new Error(`서버 오류 ${r.status}`);
+      const j = await r.json(); if (j?.error === 'admin') { signOut('관리자로 정해진 계정이 아닙니다. setup.sql 맨 끝의 안내를 확인해 주세요'); throw new Error('admin'); }
+      return j;
+    }
+    function signOut(why = '') { keep(null); $('app').classList.add('hidden'); $('login').classList.remove('hidden'); $('login-msg').textContent = why; }
+    function ask(title, text, yes = '확인', word = '') { return new Promise(ok => { const box = $('ask-in'); box.value = ''; box.placeholder = word; box.classList.toggle('hidden', !word); $('ask-yes').disabled = !!word; box.oninput = () => { $('ask-yes').disabled = box.value.trim() !== word; }; $('ask-t').textContent = title; $('ask-p').textContent = text; $('ask-yes').textContent = yes; $('ask').classList.remove('hidden'); const end = (v) => () => { $('ask').classList.add('hidden'); ok(v); }; $('ask-yes').onclick = end(true); $('ask-no').onclick = end(false); if (word) box.focus(); }); }
+
+    // ---------- 화면 ----------
+    let users = [], picked = new Map(), home = null, trash = [], trashOn = false, items = [];
+    async function loadHome() {
+      home = await call('admin_home'); const t = home.test;
+      $('s-total').textContent = num(home.total); $('s-today').textContent = num(home.today); $('s-now').textContent = num(home.now); $('s-cup').textContent = `${num(home.cup.total)}명`; $('s-cupname').textContent = `이번 주 대회 · ${home.cup.fish || ''}`;
+      const day = (x) => new Date(x).toLocaleString('ko-KR', { month: 'long', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+      $('t-state').textContent = home.on ? `진행 중 · ${day(t.start)} 시작` : t.end ? `끝남 · ${day(t.start)} ~ ${day(t.end)}` : '아직 시작하지 않음';
+      $('t-start').disabled = home.on; $('t-start').textContent = t.end ? '새 테스트 시작' : '테스트 시작'; $('t-end').disabled = !home.on;
+      const z = home.reset; $('reset-state').textContent = z?.at ? `마지막 초기화: ${day(z.at)} · 유저 ${num(z.n)}명` : ''; $('unreset').classList.toggle('hidden', !z?.undo); $('trash-open').textContent = trashOn ? '삭제한 유저 접기' : `삭제한 유저 보기 (${num(home.trash)})`;
+      const li = (L, n) => L.map(x => `<li title="선장 번호 ${x.no}"><div><span>${esc(x.nick)}</span>${n ? `<b>${num(x.n)}</b>` : `<small class="muted">${x.no}</small>`}</div></li>`).join('') || '<p class="muted" style="margin-left:-22px">아직 없습니다</p>';
+      $('n-dawn').textContent = `${home.dawn.length} / 20`; $('n-route').textContent = `${home.route.length} / 5`; $('l-dawn').innerHTML = li(home.dawn); $('l-route').innerHTML = li(home.route); $('l-sold').innerHTML = li(home.sold, 1); $('l-caught').innerHTML = li(home.caught, 1);
+    }
+    async function loadUsers() { users = await call('admin_find', { p_q: $('q').value.trim() }); drawUsers(); }
+    function drawUsers() {
+      $('users').innerHTML = users.map(u => `<tr class="${picked.has(u.no) ? 'pick' : ''}"><td><input type="checkbox" data-no="${u.no}" ${picked.has(u.no) ? 'checked' : ''} aria-label="${esc(u.nick)} 고르기"></td><td>${u.no}</td><td><b>${esc(u.nick)}</b></td><td class="n">${u.lv}</td><td class="n">${num(u.gold)}</td><td class="n">${num(u.pearls)}</td><td class="n">${num(u.caught)}</td><td class="n">${u.days}</td><td>${ago(u.seen)}</td>
+        <td class="wrap">${u.titles.map(t => `<span class="tag t">${esc(titleName(t))}</span>`).join('')}${u.cheat ? '<span class="tag warn">개발자 기능 사용</span>' : ''}${u.watch > 0 ? `<span class="tag warn">진주 급증 ${u.watch}번</span>` : ''}</td><td><button class="btn sm" data-pass="${u.no}" title="비밀번호를 잊은 유저에게 줄 임시 비밀번호 만들기">${u.pw === 'set' ? '정함' : u.pw === 'temp' ? '임시' : '없음'}</button></td><td><button class="btn sm ${u.skip ? 'red' : ''}" data-skip="${u.no}">${u.skip ? '제외됨' : '제외하기'}</button></td></tr>`).join('') || '<tr><td colspan="12" class="muted">찾은 유저가 없습니다</td></tr>';
+      drawTo();
+    }
+    function drawTo() { $('pick-n').textContent = picked.size ? `${picked.size}명을 골랐습니다` : '아래 네모 칸을 눌러 유저를 고를 수 있습니다'; $('del').disabled = !picked.size; $('to').innerHTML = picked.size ? [...picked].map(([no, nick]) => `<button type="button" data-drop="${no}" title="빼기">${esc(nick)} ${no} ×</button>`).join('') : '<span class="muted">모두에게 (유저 목록에서 고르면 그 사람에게만)</span>'; }
+    const words = (r) => [r.gold && `골드 ${num(r.gold)}`, r.pearls && `진주 ${num(r.pearls)}`, ...[['rare', '레어'], ['epic', '에픽'], ['unique', '유니크'], ['boss', '보스']].map(([k, n]) => r.bait?.[k] && `${n} 미끼 ${num(r.bait[k])}`), r.scale && `모든 비늘 ${r.scale}`, r.shard && `모든 조각 ${r.shard}`, ...(r.items || []).map(giftName), r.title && `칭호 ${titleName(r.title)}`].filter(Boolean).join(', ');
+    async function loadMails() {
+      const L = await call('admin_mails');
+      $('mails').innerHTML = L.map(m => `<tr style="${m.off ? 'opacity:.5' : ''}"><td>${m.to ? `${esc(m.nick)} <span class="muted">${m.to}</span>` : '<b>모두</b>'}</td><td class="wrap">${esc(m.title)}</td><td class="wrap">${esc(words(m.reward)) || '<span class="muted">글만</span>'}</td><td class="n">${num(m.got)}</td><td>${ago(m.at)}</td><td>${m.held ? '초기화로 거둠' : m.off ? '취소함' : `<button class="btn sm red" data-off="${m.id}">취소</button>`}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">아직 보낸 우편이 없습니다</td></tr>';
+    }
+    async function start() { await loadHome(); $('login').classList.add('hidden'); $('app').classList.remove('hidden'); $('who').textContent = auth?.email || ''; await Promise.all([loadUsers(), loadMails()]); }
+
+    $('login').addEventListener('submit', async (e) => {
+      e.preventDefault(); const m = $('login-msg'), b = e.target.querySelector('button'); m.className = 'msg'; if (!url || !key) { m.textContent = 'online-config.js에 서버 주소가 없습니다'; return; }
+      b.disabled = true; m.textContent = '';
+      try { await token('password', { email: $('em').value.trim(), password: $('pw').value }); keep({ ...auth, email: $('em').value.trim() }); $('pw').value = ''; await start(); }
+      catch (er) { if (!m.textContent) m.textContent = er.status === 400 ? '이메일이나 비밀번호가 맞지 않습니다' : er.status === 429 ? '너무 여러 번 시도했습니다. 잠시 뒤 다시 해 주세요' : '서버에 연결하지 못했습니다'; } finally { b.disabled = false; }
+    });
+    $('out').addEventListener('click', () => signOut());
+    $('play').addEventListener('click', () => window.open('./index.html')); // 새 창에 로그인 정보가 함께 넘어가, 게임이 관리자인지 서버에 확인함
+    $('find').addEventListener('submit', (e) => { e.preventDefault(); loadUsers(); });
+    $('users').addEventListener('change', (e) => { const no = +e.target.dataset.no; if (!no) return; e.target.checked ? picked.set(no, users.find(u => u.no === no).nick) : picked.delete(no); drawUsers(); });
+    // 임시 비밀번호: 본인인지 확인한 다음 만들어 알려 줌. 유저가 접속하면 새로 정하라고 안내함
+    async function tempPass(u) {
+      if (!await ask('임시 비밀번호를 만들까요?', `${u.nick} (${u.no}) · 레벨 ${u.lv} · 마지막 접속 ${ago(u.seen)}\n\n본인이 맞는지 먼저 확인해 주세요. 닉네임, 레벨, 잡은 물고기처럼 본인만 알 만한 것을 물어보면 됩니다.${u.pw ? '\n지금 쓰는 비밀번호는 더 이상 쓸 수 없게 됩니다.' : ''}`, '만들기')) return;
+      const r = await call('admin_pass', { p_no: u.no });
+      if (!r.pw) { await ask('만들지 못했습니다', r.error === 'nosave' ? '서버에 저장된 기록이 없는 유저입니다.' : '유저를 찾지 못했습니다.', '닫기'); return; }
+      if (await ask('임시 비밀번호', `선장 번호: ${u.no}\n비밀번호: ${r.pw}\n\n이 창을 닫으면 다시 볼 수 없습니다. 유저에게 알려 주면, 접속한 뒤 새 비밀번호를 정하라고 게임이 안내합니다.`, '복사하고 닫기')) await navigator.clipboard?.writeText(`선장 번호 ${u.no}, 임시 비밀번호 ${r.pw}`).catch(() => {});
+      loadUsers();
+    }
+    $('users').addEventListener('click', async (e) => {
+      const pn = +e.target.dataset?.pass; if (pn) return tempPass(users.find(x => x.no === pn));
+      const no = +e.target.dataset?.skip; if (!no) return; const u = users.find(x => x.no === no);
+      if (!u.skip && !await ask('선착순과 순위에서 빼기', `${u.nick} (${no})\n선착순 칭호와 순위에서 빠집니다. 이미 받은 선착순 칭호는 거두어들이고, 그 자리는 다음 사람에게 돌아갑니다.`, '제외하기')) return;
+      await call('admin_skip', { p_no: no, p_skip: !u.skip }); await Promise.all([loadUsers(), loadHome()]);
+    });
+    $('to').addEventListener('click', (e) => { const no = +e.target.dataset?.drop; if (no) { picked.delete(no); drawUsers(); } });
+    // ---------- 삭제, 복구, 전체 초기화 ----------
+    async function loadTrash() {
+      trash = await call('admin_trash');
+      $('trash-list').innerHTML = trash.map(t => `<tr><td>${t.no}</td><td><b>${esc(t.nick)}</b>${t.old ? ' <span class="tag warn">초기화 전에 삭제</span>' : ''}</td><td class="n">${t.lv}</td><td class="n">${num(t.gold)}</td><td class="n">${num(t.pearls)}</td><td>${ago(t.at)}</td><td><button class="btn sm" data-back="${t.no}">복구</button></td></tr>`).join('') || '<tr><td colspan="7" class="muted">삭제한 유저가 없습니다</td></tr>';
+    }
+    const showTrash = async (on) => { trashOn = on; if (on) await loadTrash(); $('trash').classList.toggle('hidden', !on); await loadHome(); };
+    $('trash-open').addEventListener('click', () => showTrash(!trashOn));
+    $('del').addEventListener('click', async () => {
+      const L = [...picked]; if (!await ask(`유저 ${L.length}명을 삭제할까요?`, `${L.slice(0, 8).map(([no, nick]) => `${nick} (${no})`).join(', ')}${L.length > 8 ? ` 외 ${L.length - 8}명` : ''}\n\n유저 목록, 순위, 대회에서 사라지고 게임에 들어와도 저장되지 않습니다. '삭제한 유저 보기'에서 언제든 그대로 복구할 수 있습니다.`, '삭제하기')) return;
+      await call('admin_delete', { p_nos: L.map(x => x[0]) }); picked.clear(); await Promise.all([loadUsers(), showTrash(true)]);
+    });
+    $('trash-list').addEventListener('click', async (e) => {
+      const no = +e.target.dataset?.back; if (!no) return; const t = trash.find(x => x.no === no);
+      if (!await ask('유저를 복구할까요?', `${t.nick} (${no}) · 레벨 ${t.lv}\n삭제하기 전의 기록과 우편, 비밀번호가 모두 돌아옵니다.${t.old ? '\n\n전체 초기화보다 먼저 삭제한 유저라, 초기화 전의 레벨과 장비가 그대로 돌아옵니다.' : ''}`, '복구하기')) return;
+      await call('admin_restore', { p_no: no }); await Promise.all([loadUsers(), showTrash(true)]);
+    });
+    $('reset').addEventListener('click', async () => {
+      if (!await ask('모든 유저를 초기화할까요?', `유저 ${num(home.total)}명의 레벨, 이야기, 장비, 골드, 진주, 도감, 양식장, 순위, 대회 기록이 처음으로 돌아갑니다. 우편으로 보낸 아이템과 재화도 거두어들입니다.${home.on ? '\n\n지금 테스트가 진행 중입니다. 테스터들이 하던 기록도 모두 사라집니다.' : ''}\n\n계속하려면 아래에 초기화라고 적어 주세요.`, '초기화하기', '초기화')) return;
+      $('reset').disabled = true; try { const r = await call('admin_reset', { p_word: '초기화' }); await Promise.all([loadHome(), loadUsers(), loadMails()]); await ask(r.ok ? '초기화했습니다' : '초기화하지 못했습니다', r.ok ? `유저 ${num(r.n)}명이 처음으로 돌아갔습니다.\n게임을 켜 둔 유저는 몇 분 안에 저절로 새로 열립니다.` : '잠시 뒤 다시 해 주세요.', '닫기'); } catch (e) { await ask('초기화하지 못했습니다', `${e.message}\n기록은 바뀌지 않았습니다.`, '닫기'); } finally { $('reset').disabled = false; }
+    });
+    $('unreset').addEventListener('click', async () => {
+      if (!await ask('초기화를 되돌릴까요?', '초기화하기 바로 전의 기록으로 돌아갑니다.\n초기화한 뒤에 그 유저들이 새로 한 진행은 사라집니다. 초기화한 다음에 처음 온 유저는 그대로입니다.', '되돌리기')) return;
+      await call('admin_unreset'); await Promise.all([loadHome(), loadUsers(), loadMails()]);
+    });
+    // ---------- 우편에 넣을 아이템 ----------
+    const giftKind = () => $('i-kind').value, drawGifts = () => { $('i-list').innerHTML = items.map((x, i) => `<button type="button" data-i="${i}" title="빼기">${esc(giftName(x))} ×</button>`).join(''); };
+    function giftForm(kind) {
+      const k = giftKind(), g = GIFTS[k]; if (kind) $('i-id').innerHTML = g.list.map(([id, n]) => `<option value="${id}">${esc(n)}</option>`).join('');
+      const top = giftMax(k, $('i-id').value), n = $('i-n'); $('i-nl').textContent = g.n ? '개수' : g.one ? '개수' : `강화 (0~${top})`; n.disabled = !!g.one; n.min = g.enh ? 0 : 1; n.max = top; n.value = g.enh ? Math.min(top, +n.value || 0) : 1;
+    }
+    $('i-kind').innerHTML = Object.entries(GIFTS).map(([k, g]) => `<option value="${k}">${g.name}</option>`).join(''); giftForm(1);
+    $('i-kind').addEventListener('change', () => { $('i-n').value = 0; giftForm(1); }); $('i-id').addEventListener('change', () => giftForm());
+    $('i-add').addEventListener('click', () => {
+      const k = giftKind(), id = $('i-id').value, g = GIFTS[k], n = Math.min(giftMax(k, id), Math.max(g.enh ? 0 : 1, Math.floor(+$('i-n').value || 0))), old = items.find(x => x[0] === k && x[1] === id);
+      if (old) old[2] = n; else if (items.length < 12) items.push([k, id, n]); else { $('send-msg').className = 'msg'; $('send-msg').textContent = '아이템은 한 통에 12가지까지 넣을 수 있습니다'; } drawGifts();
+    });
+    $('i-list').addEventListener('click', (e) => { const i = e.target.dataset?.i; if (i != null) { items.splice(+i, 1); drawGifts(); } });
+    // 칭호를 고르면 제목과 내용의 초안을 채움 (직접 쓴 글은 건드리지 않음)
+    const DRAFT = { net: ['그물을 고쳐 주셔서 감사합니다', '알려 주신 덕분에 오류를 고쳤습니다.\n감사한 마음을 담아 칭호를 드립니다.'], chart: ['함께 그린 바다', '보내 주신 의견을 게임에 반영했습니다.\n이 바다를 함께 그려 주셔서 감사합니다.'] };
+    let drafted = '';
+    $('m-t').innerHTML = '<option value="">없음</option>' + [['tester', '테스터'], ['special', '스페셜']].map(([k, n]) => `<optgroup label="${n}">${TITLES.filter(t => t.kind === k && t.id !== 'king').map(t => `<option value="${t.id}">${esc(t.t)}</option>`).join('')}</optgroup>`).filter(x => x.includes('<option')).join('');
+    $('m-t').addEventListener('change', () => { const d = DRAFT[$('m-t').value], now = $('m-title').value + $('m-body').value; if (d && (!now || now === drafted)) { [$('m-title').value, $('m-body').value] = d; drafted = d.join(''); } });
+    $('send').addEventListener('click', async () => {
+      const m = $('send-msg'), v = (id) => Math.max(0, Math.floor(+$(id).value || 0)), reward = {}, bait = {}; m.className = 'msg'; m.textContent = '';
+      for (const k of ['gold', 'pearls', 'scale', 'shard']) if (v('r-' + k)) reward[k] = v('r-' + k); for (const k of ['rare', 'epic', 'unique', 'boss']) if (v('b-' + k)) bait[k] = v('b-' + k); if (Object.keys(bait).length) reward.bait = bait; if (items.length) reward.items = items; if ($('m-t').value) reward.title = $('m-t').value;
+      const title = $('m-title').value.trim(), body = $('m-body').value.trim(), days = Math.min(365, Math.max(1, v('m-days') || 30)); if (!title) { m.textContent = '제목을 적어 주세요'; return; }
+      const who = picked.size ? `${[...picked.values()].slice(0, 5).join(', ')}${picked.size > 5 ? ` 외 ${picked.size - 5}명` : ''}에게` : `모두에게 (지금까지 ${num(home?.total)}명, ${days}일 안에 새로 오는 사람 포함)`;
+      if (!await ask('우편을 보낼까요?', `${who}\n제목: ${title}\n보상: ${words(reward) || '없음 (글만)'}`, '보내기')) return;
+      $('send').disabled = true;
+      try { const r = await call('admin_send', { p_to: picked.size ? [...picked.keys()] : null, p_title: title, p_body: body, p_reward: reward, p_days: days }); if (r.error) throw new Error(r.error === 'item' ? '넣을 수 없는 아이템이 있습니다' : r.error); m.className = 'msg ok'; m.textContent = r.all ? '모두에게 보냈습니다' : `${r.sent}명에게 보냈습니다`;
+        for (const id of ['m-title', 'm-body', 'm-t', 'r-gold', 'r-pearls', 'r-scale', 'r-shard', 'b-rare', 'b-epic', 'b-unique', 'b-boss']) $(id).value = ''; drafted = ''; items = []; drawGifts(); picked.clear(); drawUsers(); loadMails(); }
+      catch (e) { m.textContent = `보내지 못했습니다 (${e.message})`; } finally { $('send').disabled = false; }
+    });
+    $('mails').addEventListener('click', async (e) => { const id = +e.target.dataset?.off; if (!id || !await ask('우편 취소', '아직 받지 않은 사람의 우체통에서 사라집니다. 이미 받은 골드와 아이템은 그대로 남고, 칭호는 다음에 접속할 때 사라집니다.', '취소하기')) return; await call('admin_mail_off', { p_id: id }); loadMails(); });
+    $('t-start').addEventListener('click', async () => { if (await ask('테스트를 시작할까요?', '지금부터 접속한 순서대로 선착순 20명을 셉니다.\n테스터에게 주소를 알리기 직전에 누르세요. 만드는 사람의 계정은 먼저 유저 목록에서 제외해 두는 것이 좋습니다.', '시작하기')) { await call('admin_test', { p_what: 'start' }); await Promise.all([loadHome(), loadUsers()]); } });
+    $('t-end').addEventListener('click', async () => { if (await ask('테스트를 끝낼까요?', `지금 순위대로 칭호가 나가며 되돌릴 수 없습니다.\n\n번 골드: ${home.sold.slice(0, 3).map(x => x.nick).join(', ') || '없음'}\n낚은 물고기: ${home.caught.slice(0, 3).map(x => x.nick).join(', ') || '없음'}`, '끝내기')) { await call('admin_test', { p_what: 'end' }); await loadHome(); } });
+    // ---------- 유저 분석 ----------
+    let S = null, sort = ['secs', -1];
+    const dayNo = (d) => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5), dayText = (n) => { const d = new Date(n * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
+    const time = (s) => { const m = Math.round(s / 60); return m < 1 ? (s > 0 ? '1분 미만' : '-') : m < 60 ? `${m}분` : `${Math.floor(m / 60)}시간${m % 60 ? ` ${m % 60}분` : ''}`; }, pct = (a, b) => b ? `${Math.round(100 * a / b)}%` : '-', mid = (L) => { const a = [...L].sort((x, y) => x - y); return a.length ? a[Math.floor((a.length - 1) / 2)] : 0; };
+    const storyAt = (n) => n >= STORY.length ? '이야기를 모두 마침' : `${STORY[n].id} ${STORY[n].t}`, none = '<p class="muted" style="grid-column:1/-1">아직 기록이 없습니다</p>';
+    // 가로 막대. L: [이름, 값, 전체, 덧붙이는 말]
+    const hbars = (L, top = Math.max(1, ...L.map(x => x[1]))) => L.map(([n, v, all, more]) => `<span title="${esc(n)}">${esc(n)}</span><u title="${esc(n)}: ${v}명${all ? ` / ${all}명` : ''}"><i style="width:${100 * v / top}%"></i></u><b>${all != null ? pct(v, all) : `${v}명`}<small>${more ?? (all != null ? `${all}명 중 ${v}명` : '')}</small></b>`).join('');
+    // 세로 막대. L: [이름, 아래 값, 위에 쌓는 값, 설명]
+    function vbars(L) { const top = Math.max(1, ...L.map(x => x[1] + (x[2] || 0))), h = (v) => v ? `height:${Math.max(1.5, 84 * v / top)}%` : 'display:none'; return `<div class="vb">${L.map(([n, v, w = 0, tip]) => `<div title="${esc(tip || `${n}: ${v}명`)}"><b>${v + w || ''}</b><i class="b" style="${h(w)}"></i><i style="${h(v)}"></i></div>`).join('')}</div><div class="vx">${L.map(x => `<span>${esc(x[0])}</span>`).join('')}</div>`; }
+    async function loadStats() {
+      S = await call('admin_stats'); const t = S.test, now = $('st-when').value;
+      for (const u of S.users) { u.days = u.days.map(([d, s, l]) => [dayNo(d), s, l]); u.first = u.days[0]?.[0]; u.last = u.days.at(-1)?.[0]; }
+      $('st-when').innerHTML = `<option value="all">전체</option>${t.start ? '<option value="test">테스트 기간</option>' : ''}<option value="7">최근 7일</option><option value="1">오늘</option>`; $('st-when').value = now && [...$('st-when').options].some(o => o.value === now) ? now : 'all'; drawStats();
+    }
+    function statUsers() {
+      const today = dayNo(S.day), w = $('st-when').value, cut = (x) => Math.floor((Date.parse(x) + 4 * 36e5) / 864e5); // 한국 시각 새벽 5시에 날이 바뀜
+      const from = w === 'all' ? 0 : w === 'test' ? cut(S.test.start) : today - +w + 1, to = w === 'test' && S.test.end ? cut(S.test.end) : today;
+      return S.users.filter(u => !$('st-real').checked || !u.skip && !u.cheat).map(u => { const d = u.days.filter(x => x[0] >= from && x[0] <= to); return { ...u, d, secs: d.reduce((a, x) => a + x[1], 0) }; }).filter(u => u.d.length);
+    }
+    function drawStats() {
+      const L = statUsers(), today = dayNo(S.day), n = L.length, all = S.users.length; $('st-note').textContent = n === all ? '' : `전체 ${num(all)}명 가운데 ${num(n)}명`;
+      const back = (k) => { const a = L.filter(u => u.first + k < today); return [a.filter(u => u.days.some(x => x[0] === u.first + k)).length, a.length]; }; // 그날이 아직 끝나지 않은 유저는 셈에서 뺌
+      const [b1, a1] = back(1), play = L.flatMap(u => u.d.map(x => x[1])).filter(s => s > 0);
+      $('st-top').innerHTML = [['유저', `${num(n)}명`, `오늘 ${num(L.filter(u => u.last === today).length)}명 접속`], ['다음 날 다시 온 비율', pct(b1, a1), a1 ? `${a1}명 중 ${b1}명` : '하루가 지나면 나옵니다'], ['하루에 하는 시간', play.length ? time(mid(play)) : '-', '접속한 날의 가운데 값'], ['레벨', n ? mid(L.map(u => u.lv)) : '-', `가운데 값 · 가장 높은 레벨 ${Math.max(0, ...L.map(u => u.lv))}`], ['테스터 모드', pct(L.filter(u => u.fast).length, n), '8배를 켜 둔 유저']].map(([t, v, s]) => `<div><small>${t}</small><b>${v}</b><p>${s}</p></div>`).join('');
+      const ds = L.flatMap(u => u.d.map(x => x[0])), lo = Math.max(Math.min(...ds, today), today - 29), hi = Math.max(...ds, lo), D = [];
+      for (let d = lo; n && d <= hi; d++) { const a = L.filter(u => u.d.some(x => x[0] === d)), f = a.filter(u => u.first === d).length; D.push([dayText(d), a.length - f, f, `${dayText(d)}: 모두 ${a.length}명 (처음 온 유저 ${f}명, 다시 온 유저 ${a.length - f}명)`]); }
+      $('st-day').innerHTML = n ? vbars(D) : none;
+      $('st-back').innerHTML = n ? [1, 2, 3, 5, 7].map(k => { const [v, a] = back(k); return `<span>${k}일 뒤</span><u title="${k}일 뒤: ${a}명 중 ${v}명"><i style="width:${a ? 100 * v / a : 0}%"></i></u><b>${pct(v, a)}<small>${a ? `${a}명 중 ${v}명` : '아직 이름'}</small></b>`; }).join('') : none;
+      $('st-story').innerHTML = n ? hbars([...MAPS.map((m, i) => { const at = STORY.findIndex(s => s.map === m.id); return [`${i + 1}장 ${CHAPTERS[m.id].t}`, L.filter(u => u.story >= at).length, n]; }), ['모두 마침', L.filter(u => u.story >= STORY.length).length, n]], n) : none;
+      const gone = L.filter(u => today - u.last >= 2 && u.story < STORY.length), G = {}; for (const u of gone) (G[u.story] ||= []).push(u);
+      $('st-stop').innerHTML = gone.length ? hbars(Object.entries(G).sort((a, b) => b[1].length - a[1].length).slice(0, 8).map(([k, a]) => [storyAt(+k), a.length, null, `레벨 ${mid(a.map(u => u.lv))}`])) : '<p class="muted" style="grid-column:1/-1">이틀 넘게 안 온 유저가 아직 없습니다</p>';
+      const B = [1, 2, ...MAPS.slice(1).map(m => m.unlockLv), 25, 30].map((a, i, x) => [a, (x[i + 1] || 99) - 1]);
+      $('st-lv').innerHTML = n ? vbars(B.map(([a, b]) => { const v = L.filter(u => u.lv >= a && u.lv <= b).length, t = b > 50 ? `${a}~` : a === b ? `${a}` : `${a}~${b}`; return [t, v, 0, `레벨 ${t}: ${v}명`]; })) : none;
+      const use = (t, k, lv = 1) => { const a = L.filter(u => u.lv >= lv); return [t, a.filter(u => u[k]).length, a.length]; }, U = [use('강화', 'forge'), use('식당', 'cook'), use('양식장 (레벨 5부터)', 'farm', 5), use('낚시 대회 (레벨 5부터)', 'cup', 5), use('비밀번호 정하기', 'pw')];
+      $('st-use').innerHTML = n ? U.map(([t, v, a]) => `<span>${t}</span><u title="${t}: ${a}명 중 ${v}명"><i style="width:${a ? 100 * v / a : 0}%"></i></u><b>${pct(v, a)}<small>${a ? `${a}명 중 ${v}명` : '아직 없음'}</small></b>`).join('') : none; drawStatUsers(L);
+    }
+    const COL = [['no', '번호'], ['nick', '닉네임'], ['lv', '레벨', 1], ['story', '이야기'], ['dex', '도감', 1], ['caught', '낚은 수', 1], ['gold', '골드', 1], ['pearls', '진주', 1], ['enh', '최고 강화', 1], ['n', '접속일', 1], ['secs', '접속 시간', 1], ['seen', '마지막 접속']];
+    function drawStatUsers(L = statUsers()) {
+      const [k, dir] = sort, v = (u) => k === 'n' ? u.d.length : k === 'seen' ? Date.parse(u.seen) : u[k] ?? -1; L.sort((a, b) => dir * (typeof v(a) === 'string' ? v(a).localeCompare(v(b), 'ko') : v(a) - v(b)));
+      document.querySelector('#st-users thead tr').innerHTML = COL.map(([c, t, n]) => `<th data-k="${c}" class="${n ? 'n' : ''} ${c === k ? 'on' : ''}">${t}${c === k ? dir > 0 ? ' ↑' : ' ↓' : ''}</th>`).join('');
+      document.querySelector('#st-users tbody').innerHTML = L.slice(0, 300).map(u => `<tr data-one="${u.no}"><td>${u.no}</td><td><b>${esc(u.nick)}</b></td><td class="n">${u.lv}</td><td>${esc(storyAt(u.story))}</td><td class="n">${u.dex}</td><td class="n">${num(u.caught)}</td><td class="n">${num(u.gold)}</td><td class="n">${num(u.pearls)}</td><td class="n">${u.enh ? `+${u.enh}` : '-'}</td><td class="n">${u.d.length}</td><td class="n">${time(u.secs)}</td><td>${ago(u.seen)}</td></tr>`).join('') || `<tr><td colspan="${COL.length}" class="muted">이 기간에 접속한 유저가 없습니다</td></tr>`;
+    }
+    async function openOne(no) {
+      const u = S.users.find(x => x.no === no), r = await call('admin_user', { p_no: no }), s = r.save || {}, kv = (L) => `<div class="kv">${L.filter(Boolean).map(([a, b]) => `<span>${a}</span><b>${esc(b)}</b>`).join('')}</div>`, total = u.days.reduce((a, x) => a + x[1], 0);
+      const gear = (c, n) => { const it = SHOP_ITEMS[c].find(i => i.id === s.equipped?.[c]), e = s.enhancements?.[c]?.[it?.id]; return [n, it ? it.name + (e ? ` +${e}` : '') : '없음']; }, D = u.days.slice(-21);
+      $('one-box').innerHTML = `<h2>${esc(u.nick)} <small class="muted">${no}</small>${u.cheat ? '<span class="tag warn">개발자 기능 사용</span>' : ''}${u.skip ? '<span class="tag warn">제외한 계정</span>' : ''}<button id="one-no" class="btn sm">닫기</button></h2>
+        <div class="stats">${[['레벨', u.lv], ['골드', num(u.gold)], ['진주', num(u.pearls)], ['접속 시간', time(total)]].map(([a, b]) => `<div><small>${a}</small><b>${b}</b></div>`).join('')}</div>
+        <div class="two"><div><h3>지금 쓰는 장비</h3>${kv([gear('rods', '낚싯대'), gear('reels', '릴'), gear('lines', '낚싯줄'), gear('boats', '배'), gear('earrings', '귀걸이'), gear('necklaces', '목걸이'), gear('bracelets', '팔찌'), ['선장', CAPTAINS.find(c => c.id === (s.captainId || 'char_sera'))?.name]])}</div>
+        <div><h3>진행</h3>${kv([['이야기', storyAt(u.story)], ['도감', `${u.dex} / ${RAW_FISH_77.length}종`], ['낚은 물고기', `${num(u.caught)}마리`], ['판매로 번 골드', num(Math.round(u.sold))], ['가장 높은 강화', u.enh ? `+${u.enh}` : '아직 없음'], ['완성한 요리', `${num(s.rec?.cook || 0)}접시`], ['양식장', s.farm ? `가두리 ${s.farm.open}칸 · 펫 ${s.farm.pets?.length || 0}마리` : '아직 없음'], ['랭킹에 올린 어종', `${r.records}종`]])}</div>
+        <div><h3>날마다 접속한 시간</h3>${D.length ? minutes(D) : none}</div>
+        <div><h3>접속과 우편</h3>${kv([['처음 온 날', new Date(r.joined).toLocaleDateString('ko-KR')], ['접속한 날', `${u.days.length}일`], ['마지막 접속', ago(u.seen)], ['칭호', s.title ? titleName(s.title) : '장착 안 함'], ['비밀번호', u.pw ? '정함' : '없음'], ['받은 우편', r.mails.length ? r.mails.slice(0, 4).map(m => m.title).join(', ') : '없음']])}</div></div>`;
+      $('one').classList.remove('hidden'); $('one-no').onclick = () => $('one').classList.add('hidden');
+    }
+    function minutes(D) { const top = Math.max(60, ...D.map(x => x[1])); return `<div class="vb" style="height:140px">${D.map(([d, s]) => `<div title="${dayText(d)}: ${time(s)}"><b>${s >= 60 ? Math.round(s / 60) : ''}</b><i style="${s ? `height:${Math.max(2, 78 * s / top)}%` : 'display:none'}"></i></div>`).join('')}</div><div class="vx">${D.map(x => `<span>${dayText(x[0])}</span>`).join('')}</div><p class="muted" style="margin-top:4px">막대 위의 수는 분</p>`; }
+    async function view(v) { for (const x of ['home', 'stats']) { $(x).classList.toggle('hidden', x !== v); $('nav-' + x).classList.toggle('on', x === v); } if (v === 'stats') await loadStats(); }
+    $('nav-home').addEventListener('click', () => view('home')); $('nav-stats').addEventListener('click', () => view('stats')); $('st-again').addEventListener('click', loadStats);
+    for (const id of ['st-when', 'st-real']) $(id).addEventListener('change', drawStats);
+    document.querySelector('#st-users thead').addEventListener('click', (e) => { const k = e.target.dataset?.k; if (!k) return; sort = [k, sort[0] === k ? -sort[1] : ['no', 'nick'].includes(k) ? 1 : -1]; drawStatUsers(); });
+    document.querySelector('#st-users tbody').addEventListener('click', (e) => { const no = +e.target.closest('tr')?.dataset.one; if (no) openOne(no); });
+    $('one').addEventListener('click', (e) => { if (e.target === $('one')) $('one').classList.add('hidden'); });
+    setInterval(() => { if (auth && !document.hidden && !$('app').classList.contains('hidden')) loadHome().catch(() => {}); }, 60000);
+    if (auth) start().catch(() => { if (auth) signOut('서버에 연결하지 못했습니다'); }); else signOut();
+  </script>
+</body>
+</html>

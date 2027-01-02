@@ -1,0 +1,101 @@
+name: Deploy Azure Horizon to GitHub Pages
+
+on:
+  push:
+    branches: ["main", "master"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build static site and generate asset-map.json
+        run: |
+          mkdir -p _site
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+
+            const IGNORE_DIRS = new Set([".git", ".github", "node_modules", "_site"]);
+            const ASSET_EXTS = new Set([
+              ".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg",
+              ".glb", ".gltf", ".mp3", ".wav", ".ogg"
+            ]);
+            const byFile = {};
+            const allPaths = [];
+
+            function copyAndScan(dir, relBase = "") {
+              for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+                if (IGNORE_DIRS.has(entry.name)) continue;
+                const full = path.join(dir, entry.name);
+                const rel = relBase ? `${relBase}/${entry.name}` : entry.name;
+                const dest = path.join("_site", rel);
+
+                if (entry.isDirectory()) {
+                  fs.mkdirSync(dest, { recursive: true });
+                  copyAndScan(full, rel);
+                } else if (entry.isFile()) {
+                  fs.mkdirSync(path.dirname(dest), { recursive: true });
+                  fs.copyFileSync(full, dest);
+
+                  const ext = path.extname(entry.name).toLowerCase();
+                  if (ASSET_EXTS.has(ext)) {
+                    const relUrl = `./${rel.split(path.sep).join("/")}`;
+                    allPaths.push(relUrl);
+                    const key = entry.name.toLowerCase();
+                    // 같은 파일명이 루트와 assets/ 하위 폴더에 둘 다 있으면 assets/ 쪽 우선
+                    const prev = byFile[key];
+                    const isOrg = relUrl.startsWith("./assets/");
+                    const prevOrg = prev && prev.startsWith("./assets/");
+                    if (!prev || (isOrg && !prevOrg)) {
+                      byFile[key] = relUrl;
+                    }
+                  }
+                }
+              }
+            }
+
+            copyAndScan(".");
+            fs.writeFileSync(
+              path.join("_site", "asset-map.json"),
+              JSON.stringify({
+                generatedAt: new Date().toISOString(),
+                count: Object.keys(byFile).length,
+                byFile,
+                allPaths
+              }, null, 2)
+            );
+            console.log(`asset-map.json 생성 완료 (${Object.keys(byFile).length}개 에셋)`);
+          '
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
