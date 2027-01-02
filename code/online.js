@@ -5,7 +5,7 @@ import { RANKING } from '../online-config.js';
 // AUTH: 로그인 표, ID: v3 이전의 비밀 번호 (예전 기록의 주인이라는 증거), OP: 답을 못 받은 요청 하나, RANK: 아직 순위에 못 올린 포획 번호
 const AUTH_KEY = 'azure_horizon_auth', ID_KEY = 'azure_horizon_rank_id', OP_KEY = 'azure_horizon_op', RANK_KEY = 'azure_horizon_rank_wait', VER = 'v3.0';
 const NO_KEEP = ['battle_start', 'cup_start']; // 답을 못 받았으면 다시 보내지 않는 요청 (다음 전투를 시작할 때 서버가 정리)
-const ASK_AGAIN = /^(forge|inherit|craft|repair|sell|point|point_reset|debt_pay|pearl_take|bistro_up|farm_open|egg_open|story_jump|\w+_buy)$/; // 다른 기기에서 기록이 바뀌었으면 저절로 다시 하지 않고 한 번 더 누르게 할 것
+const ASK_AGAIN = /^(forge|inherit|craft|repair|pearl_unlock|sell|point|point_reset|debt_pay|pearl_take|bistro_up|farm_open|egg_open|story_jump|\w+_buy)$/; // 다른 기기에서 기록이 바뀌었으면 저절로 다시 하지 않고 한 번 더 누르게 할 것
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 export function createOnline({ onState = () => {} } = {}) {

@@ -190,22 +190,23 @@
     <!-- 강화 공방 -->
     <div id="forge-hud" class="hidden">
       <canvas id="forge-canvas"></canvas>
-      <div id="forge-top-bar"><button id="btn-forge-close" class="btn"><i data-ic="back"></i>부두로</button><h2>강화 공방</h2></div>
+      <div id="forge-top-bar"><button id="btn-forge-close" class="btn"><i data-ic="back"></i>부두로</button><h2>강화 공방</h2><label id="forge-skip"><input type="checkbox">연출 건너뛰기</label></div>
       <div id="forge-result-banner" class="hidden"><div id="forge-result-icon"></div><div id="forge-result-text"></div><div id="forge-result-sub"></div></div>
+      <button id="btn-forge-inherit" class="btn hidden" onclick="window._inherit()"></button>
+      <div id="forge-auto" class="card hidden"></div>
       <div id="forge-bottom-panel">
         <div class="sec" style="margin:0;display:flex;justify-content:space-between;align-items:center">장비 선택<span class="money"><span class="goldtxt"><span class="coin"></span><span id="forge-gold">0</span></span><span class="pearltxt"><span class="coin pearl"></span><span id="forge-pearl">0</span></span></span></div>
         <div id="forge-tabs" class="tabs"></div>
         <div id="forge-rod-select-strip"></div>
         <div id="forge-info" class="card">
           <div class="bart"><span class="art" id="forge-art"></span></div>
-          <div style="flex:1;min-width:0"><span id="forge-rod-name" class="ellip"></span><div id="forge-rod-stats"></div><span id="forge-rod-tier-badge" class="badge hidden"></span></div>
+          <div style="flex:1;min-width:0"><span id="forge-rod-name" class="ellip"></span><div id="forge-rod-stats"></div><div id="forge-mark"></div><span id="forge-rod-tier-badge" class="badge hidden"></span></div>
           <div id="forge-rod-lv">+0</div>
         </div>
         <div id="forge-fx" class="card"></div>
         <div class="card fsec"><div class="row"><span id="forge-fever-label"></span><span id="forge-boost"></span><span id="forge-fever-count" class="sub"></span></div><div id="forge-fever-slots"></div></div>
         <div class="card fsec"><div id="forge-prob-bar"></div><div id="forge-prob-legend"></div><div id="forge-risk"></div><div id="forge-amulet"></div></div>
-        <button id="btn-forge-inherit" class="btn wide hidden" onclick="window._inherit()"></button>
-        <div id="forge-action-row"><button id="btn-forge-hit" class="btn gold">강화하기</button><button id="btn-forge-repair" class="btn red hidden">복구하기</button></div>
+        <div id="forge-action-row"><button id="btn-forge-hit" class="btn gold">강화하기</button><button id="btn-forge-gate" class="btn hidden">진주 돌파</button><button id="btn-forge-auto" class="btn">연속 강화</button><button id="btn-forge-repair" class="btn red hidden">복구하기</button></div>
       </div>
     </div>
 
@@ -334,7 +335,7 @@
     import { MAPS, GRADE_INFO, RAW_FISH_77, FISH_BOX, swimLook, SAFE_ZONE, ACCESSORIES, ACC_GRADES, accStat } from "./code/data.js";
     import { AssetManager, drawBoatDeckForeground } from "./code/core.js";
     import * as THREE from 'three';
-    import { RATE, BUY_LV, XP_NEED, LEVEL, MAX_LEVEL, POINTS, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, PEARL_CATCH, SETS, TEST, BETA_XP, BOSS_GEAR, CRAFT, UPGRADE_LOSS, PEARL_FORGE, REPAIR, AMULET, DROP, PITY, SCALE, BOSS_RULE, BOSS_SKILL, SIG_FEEL, SCHOOL, TODAY, FARM, beadOf, PET, PETS, hatch, TITLES, TITLE_LINES, TIERS, CUP } from "./code/quest.js";
+    import { RATE, BUY_LV, XP_NEED, LEVEL, MAX_LEVEL, POINTS, GOAL_TEXT, RESET_HOUR, DAILY, DAILY_REWARD, WEEKLY, WEEKLY_REWARD, PEARL_CATCH, SETS, TEST, BETA_XP, BOSS_GEAR, CRAFT, UPGRADE_LOSS, SHOP_FORGE, PEARL_FORGE, REPAIR, AMULET, DROP, PITY, SCALE, BOSS_RULE, BOSS_SKILL, SIG_FEEL, SCHOOL, TODAY, FARM, beadOf, PET, PETS, hatch, TITLES, TITLE_LINES, TIERS, CUP } from "./code/quest.js";
     import { SHOP_ITEMS, CAPTAINS, giftName } from "./code/items.js";
     import { createFish3D } from "./code/fish3d.js";
     import { createVfx, VFX } from "./code/vfx.js";
@@ -892,8 +893,9 @@
       pearls: 0, pearlLog: {}, cheat: false, // cheat: 개발자 기능을 쓴 저장 데이터는 온라인 랭킹에서 제외
       // pearlLog: 진주를 이미 받은 이유 (같은 보상을 두 번 주지 않음)
       enhancements: { rods: {}, reels: {}, lines: {}, earrings: {}, necklaces: {}, bracelets: {} },
-      broken: { rods: {}, reels: {}, lines: {} },
-      forgeFever: {}, inherit: {}, pearlDue: 0, towDebt: 0, // 강화에 이어서 실패한 횟수, 계승을 받은 장비, 하루 한도를 넘어 보관 중인 진주, 갚아야 할 예인비
+      broken: { rods: {}, reels: {}, lines: {}, earrings: {}, necklaces: {}, bracelets: {} }, brokenAt: {}, // brokenAt: 파괴될 때 도전하던 단계 (복구비를 정함)
+      maxEnh: {}, pearlGate: {}, forgeVer: 3, // 장비마다 가장 높이 올라간 단계, 연 진주 돌파의 수
+      forgeFever: {}, inherit: {}, pearlDue: 0, towDebt: 0, // 강화에 실패한 횟수(maxEnh의 다음 목표로 셈), 계승을 받은 장비, 하루 한도를 넘어 보관 중인 진주, 갚아야 할 예인비
       points: {}, ptWeek: '', ptVer: 2, storyVer: 2, story: 0, heard: 0, pages: [], letters: [], // 선장 포인트, 스토리 진행 칸, 시작 장면을 어디까지 보았는지, 모은 일지와 유리병 편지
       coupons: {}, couponVer: COUPON_VER, // 이미 받은 쿠폰. couponVer: 쿠폰을 모두 바꿀 때마다 올림
       quest: { day: '', daily: [], dayAll: 0, week: '', weekly: [], weekAll: 0, pearl: 0, farm: 0, free: 0 }, // daily·weekly: [퀘스트 번호, 진행, 받음]. pearl·farm·free: 오늘 낚시, 양식장, 무료로 받은 진주 전부
@@ -911,7 +913,7 @@
       sizeVersion: 3,
       tutorialVer: 0, lesson: 0, // lesson: 마친 연습 (3이면 끝)
       legendCaught: 0,
-      gfx: 'high', noFlash: false, calmCam: false, vol: [70, 70], vfxAlpha: 100, // vfxAlpha: 스킬 이펙트를 얼마나 진하게 보일지 (0~100%)
+      gfx: 'high', noFlash: false, calmCam: false, forgeSkip: false, vol: [70, 70], vfxAlpha: 100, // vfxAlpha: 스킬 이펙트를 얼마나 진하게 보일지 (0~100%)
       devMode: false
     };
 
@@ -982,17 +984,26 @@
         net.srv = !!p.srv; net.ui = p.ui0 ? { vfxAlpha: 100, testMode: false, ...p.ui0 } : null; delete p.srv; delete p.ui0; return readSave(p);
       } catch (e) { return readSave({}); }
     }
+    // 하락과 파괴가 생기기 전의 기록: 지금 단계를 가장 높은 단계로, 이미 넘어선 진주 돌파는 연 것으로 (서버의 g_forgefix와 같음)
+    function migrateForge(p) {
+      if (p.forgeVer === 3) return p; const maxEnh = { ...p.maxEnh }, pearlGate = { ...p.pearlGate }, brokenAt = { ...p.brokenAt }, forgeFever = { ...p.forgeFever };
+      for (const cat of Object.keys(DEFAULT_STATE.enhancements)) for (const { id, set } of SHOP_ITEMS[cat]) {
+        const T = set || ACC_CATS.includes(cat) ? PEARL_FORGE : SHOP_FORGE, lv = p.enhancements?.[cat]?.[id] || 0, mx = Math.min(T.max, Math.max(lv, maxEnh[id] || 0)), g = T.gate ? T.gate.at.filter(n => n <= mx).length : 0;
+        if (mx) maxEnh[id] = mx; if (g) pearlGate[id] = Math.max(g, pearlGate[id] || 0); if (forgeFever[id]) forgeFever[id] = Math.min(forgeFever[id], T.fails[mx] || 0); if (p.broken?.[cat]?.[id] && !brokenAt[id]) brokenAt[id] = Math.min(T.max, lv + 1);
+      }
+      return { ...p, maxEnh, pearlGate, brokenAt, forgeFever, forgeVer: 3 };
+    }
     // 저장된 기록이나 서버가 준 기록을 이 버전의 모양으로
     function readSave(p) {
       try {
-        if (!Object.keys(p).length) return JSON.parse(JSON.stringify(DEFAULT_STATE)); migrateAcc(p);
+        if (!Object.keys(p).length) return JSON.parse(JSON.stringify(DEFAULT_STATE)); migrateAcc(p); p = migrateForge(p);
         if (!MAPS.some(x => x.id === p.currentMapId)) p.currentMapId = 'lake';
         return {
           ...JSON.parse(JSON.stringify(DEFAULT_STATE)), ...p,
           era: Math.max(0, p.era || 0), owned: { ...DEFAULT_STATE.owned, ...(p.owned || {}) },
           equipped: { ...DEFAULT_STATE.equipped, ...(p.equipped || {}) },
           enhancements: { ...DEFAULT_STATE.enhancements, ...(p.enhancements || {}) }, level: Math.min(MAX_LEVEL, p.level || 1),
-          broken: { rods: {}, reels: {}, lines: {}, ...(p.broken || {}) },
+          broken: { ...DEFAULT_STATE.broken, ...(p.broken || {}) },
           vfxAlpha: Number.isInteger(p.vfxAlpha) && p.vfxAlpha >= 0 && p.vfxAlpha <= 100 ? p.vfxAlpha : 100,
           forgeFever: p.forgeFever || {}, cheat: !!(p.cheat || p.devMode), devMode: false,
           ...migrateRough(p),
@@ -1047,7 +1058,7 @@
     const roughMax = (mapId) => mapId === 'farm' ? 0 : state.devMode ? ROUGH_TOP : Math.min(ROUGH_TOP, Math.max(state.roughOpen[mapId] || 0, state.dex[bossOf(mapId).id] ? 1 : 0));
     const roughLv = (mapId = state.currentMapId) => Math.min(state.roughSel[mapId] || 0, roughMax(mapId));
     const mapTitle = (m = getCurMap()) => m.name + (roughLv(m.id) ? ` · ${ROUGH[roughLv(m.id)].name}` : '');
-    const MAX_ENHANCE = 16; // 상점 낚싯대·릴·낚싯줄. 보스 장비와 악세서리는 PEARL_FORGE.max
+    const MAX_ENHANCE = SHOP_FORGE.max; // 상점 낚싯대·릴·낚싯줄. 보스 장비와 악세서리는 PEARL_FORGE.max
     const ENHANCE_TIERS = [
       { name: '기본', color: '#94a3b8', primary: '#94a3b8', deep: '#475569', highlight: '#e2e8f0', rgb: '148,163,184' },
       { name: '동색', color: '#d98a4e', primary: '#cd7f46', deep: '#7c3f18', highlight: '#ffd0a6', rgb: '205,127,70' },
@@ -1067,7 +1078,7 @@
       const stage = (lv % 2 === 1) ? 1 : 2;
       return { ...ENHANCE_TIERS[idx], ...(lv >= 16 ? { name: '무지개', color: '#ffb3e6' } : {}), stage, idx };
     }
-    // 보스 장비와 악세서리: 진주로 강화하고 최대 +9
+    // 보스 장비와 악세서리: 정해진 단계마다 진주 돌파가 있고 최대 +9
     const pearlKind = (cat, id) => ACC_CATS.includes(cat) ? 'acc' : SHOP_ITEMS[cat].find(x => x.id === id)?.set ? 'boss' : '';
     const maxEnh = (cat, id) => pearlKind(cat, id) ? PEARL_FORGE.max : MAX_ENHANCE;
     // 강화한 모습의 단계(0~16). +9까지인 장비는 동색, 은색, 금색, 백금, 다이아, 보라, 빨강, 오로라, 무지개를 한 단계씩 씀
@@ -1101,34 +1112,40 @@
       const lv = isBroken('rods', r.id) ? 0 : getEnhanceLv('rods', r.id);
       return r.power * getPowerMult('rods', r.id, lv);
     }
-    // 강화 표 (현재 단계 → 다음 단계)의 성공 확률(%). 실패하면 비용만 쓰고 단계는 그대로 (손상·파괴·대성공 없음)
-    const FORGE_ODDS = [
-      100, 100, 95, 90, 85, 80, 75, 70, 60, 50, 40, 35, 30, 25, 20, 15
-    ];
-    const FORGE_FAIL = 10; // 같은 단계에서 이만큼 실패하면 다음은 반드시 성공
-    // 단계별 강화 1회 비용 (낚싯대 가격의 비율)
-    const FORGE_PRICE = [0.035, 0.04, 0.045, 0.05, 0.055, 0.065, 0.08, 0.095, 0.115, 0.13, 0.14, 0.145, 0.145, 0.145, 0.145, 0.35];
-    const FORGE_MIN_COST = 500; // 싼 장비도 한 번에 이만큼은 듦 (마지막에 정해진 강화비의 하한)
-    const forgeCost = (it, lv) => Math.max(FORGE_MIN_COST, Math.round((it.forge ?? it.price) * FORGE_PRICE[Math.min(MAX_ENHANCE - 1, lv)]));
-    // 강화 1회에 드는 { gold, pearl }. 보스 장비와 악세서리는 진주와 골드를 함께 씀
-    function getEnhanceCost(cat, id) {
-      const item = SHOP_ITEMS[cat].find(x => x.id === id) || SHOP_ITEMS[cat][0], k = pearlKind(cat, id), lv = getEnhanceLv(cat, id); if (!k) return { gold: forgeCost(item, lv), pearl: 0 };
-      const to = Math.min(PEARL_FORGE.max, lv + 1), K = PEARL_FORGE[k]; return { gold: K.gold * to * (k === 'acc' ? item.tier : 1), pearl: K.cost[to - 1] };
+    // ---------- 강화 규칙 (서버의 act 'forge'와 같음. 표는 quest.js의 SHOP_FORGE와 PEARL_FORGE) ----------
+    const forgeTable = (cat, id) => pearlKind(cat, id) ? PEARL_FORGE : SHOP_FORGE;
+    const maxLv = (cat, id) => Math.max(getEnhanceLv(cat, id), state.maxEnh[id] || 0); // 가장 높이 올라간 단계
+    // to 단계에 도전하는 1회 강화비(골드)
+    function forgeCost(cat, id, to) {
+      const k = pearlKind(cat, id), i = Math.max(0, Math.min(maxEnh(cat, id), to) - 1); if (!k) return SHOP_FORGE.cost[id][i];
+      return k === 'boss' ? PEARL_FORGE.gold[i] : PEARL_FORGE.gold[i] * PEARL_FORGE.accRate * SHOP_ITEMS[cat].find(x => x.id === id).tier / 100;
     }
-    const canPay = (c) => state.gold >= c.gold && state.pearls >= c.pearl;
-    // 예전에 파손된 장비의 복구비. 강화비와 상관없이 정해짐
-    function getRepairCost(cat, id) {
-      const it = SHOP_ITEMS[cat].find(x => x.id === id), k = pearlKind(cat, id);
-      return k === 'boss' ? REPAIR.boss : k === 'acc' ? REPAIR.acc * it.tier : Math.max(REPAIR.min, Math.ceil((it.forge ?? it.price) * REPAIR.shop / 1000) * 10);
+    const getEnhanceCost = (cat, id) => forgeCost(cat, id, getEnhanceLv(cat, id) + 1);
+    // 파괴된 장비의 복구비: 파괴될 때 도전하던 단계의 강화비로 셈
+    const getRepairCost = (cat, id) => forgeCost(cat, id, state.brokenAt[id] || getEnhanceLv(cat, id) + 1) * REPAIR.times;
+    // 실패 횟수: 가장 높은 단계의 다음 목표로 셈. 가득 차면 그 도전은 반드시 성공
+    const gaugeMax = (cat, id) => forgeTable(cat, id).fails[maxLv(cat, id)] || 0, gaugeOf = (cat, id) => Math.min(gaugeMax(cat, id), state.forgeFever[id] || 0);
+    const climbing = (cat, id) => getEnhanceLv(cat, id) < maxLv(cat, id); // 떨어진 뒤 다시 올리는 중 (반드시 성공)
+    const gaugeOn = (cat, id) => gaugeMax(cat, id) > 0 && gaugeOf(cat, id) >= gaugeMax(cat, id) && !climbing(cat, id) && !isBroken(cat, id) && getEnhanceLv(cat, id) < maxEnh(cat, id);
+    // 지금 열어야 하는 진주 돌파 { n 번호, at 막힌 단계, pearl 값 }. 없으면 null
+    function gateOf(cat, id) {
+      const k = pearlKind(cat, id), G = PEARL_FORGE.gate, n = (state.pearlGate[id] || 0) + 1; if (!k || n > G.at.length || getEnhanceLv(cat, id) + 1 < G.at[n - 1]) return null;
+      return { n, at: G.at[n - 1], pearl: G[k][n - 1] };
     }
-    // 실패 횟수: 상점 장비는 10칸, 진주로 강화하는 장비는 단계마다 다름. 가득 차면 다음은 반드시 성공하고, 성공해야 비워짐
-    const gaugeMax = (cat, id) => pearlKind(cat, id) ? PEARL_FORGE.tries[Math.min(PEARL_FORGE.max - 1, getEnhanceLv(cat, id))] - 1 : FORGE_FAIL, gaugeOf = (cat, id) => Math.min(gaugeMax(cat, id), state.forgeFever[id] || 0), gaugeOn = (cat, id) => gaugeMax(cat, id) > 0 && gaugeOf(cat, id) >= gaugeMax(cat, id) && !isBroken(cat, id) && getEnhanceLv(cat, id) < maxEnh(cat, id);
-    // 성공 확률: 기본 확률에 손재주와 쿠폰을 곱한 뒤 수호 부적이 10%p를 더함. 횟수가 가득 찼으면 무조건 성공. amulet: 부적이 쓸모 있는지 (이미 100%면 쓰지 않음)
-    function getEnhanceProbs(cat, id, useAmulet = false) {
-      const lv = getEnhanceLv(cat, id); if (lv >= maxEnh(cat, id)) return { success: 0, hold: 1, amulet: false };
-      const sure = gaugeOn(cat, id) || state.devMode && devForge, k = (state.useBoost && state.forgeBoost > 1 ? state.forgeBoost : 1) * (1 + ptVal('hand'));
-      const p = sure ? 1 : Math.min(1, (pearlKind(cat, id) ? PEARL_FORGE.odds : FORGE_ODDS)[lv] / 100 * k), amulet = p < 1, success = useAmulet && amulet ? Math.min(1, p + AMULET.add) : p;
-      return { success, hold: 1 - success, amulet };
+    // 다음 강화의 확률. 손재주와 쿠폰으로 오른 성공 확률은 단계 유지에서 먼저 뺌. risk: 하락이나 파괴가 있는지 (수호 부적이 쓸모 있는지)
+    function getEnhanceProbs(cat, id) {
+      const lv = getEnhanceLv(cat, id); if (lv >= maxEnh(cat, id)) return { success: 0, hold: 1, down: 0, boom: 0, risk: false };
+      if (climbing(cat, id) || gaugeOn(cat, id) || state.devMode && devForge) return { success: 1, hold: 0, down: 0, boom: 0, risk: false };
+      const [s, d, b] = forgeTable(cat, id).odds[lv], success = Math.min(1, s / 100 * (1 + ptVal('hand')) * (state.useBoost && state.forgeBoost > 1 ? state.forgeBoost : 1)), down = Math.min(1 - success, d / 100), boom = Math.min(1 - success - down, b / 100);
+      return { success, down, boom, hold: Math.max(0, 1 - success - down - boom), risk: down + boom > 0 };
+    }
+    // 강화가 아닌 길로 기록을 옮김 (승급, 계승): 장비 하나의 강화 기록을 통째로
+    function setForge(cat, id, { lv = 0, max = lv, fever = 0, gate = 0 } = {}) { state.enhancements[cat][id] = lv; state.maxEnh[id] = max; state.forgeFever[id] = fever; if (pearlKind(cat, id)) state.pearlGate[id] = gate; (state.broken[cat] ||= {})[id] = false; delete state.brokenAt[id]; }
+    // 낄 수 없게 된(파괴된) 장비를 끼고 있는지. 바꿔 낄 것이 하나도 없으면 강화하지 않은 능력치로 그냥 씀
+    const brokenGear = () => Object.keys(DEFAULT_STATE.enhancements).find(cat => state.equipped[cat] && isBroken(cat, state.equipped[cat]) && (ACC_CATS.includes(cat) || state.owned[cat].some(id => !isBroken(cat, id))));
+    function gearReady() {
+      const cat = brokenGear(); if (!cat) return true; const it = SHOP_ITEMS[cat].find(x => x.id === state.equipped[cat]);
+      pushNote({ kind: 'ask', title: '파괴된 장비를 끼고 있습니다', text: `${josa(it.name, '은', '는')} 파괴되어 쓸 수 없습니다. 강화 공방에서 복구하거나 다른 장비로 바꿔 주세요.`, ok: '강화 공방으로', yes: () => openForge(cat, it.id) }); return false;
     }
     // ---------- 상점 장비 계승 ----------
     // 바로 앞 단계 장비의 강화를 INHERIT_LOSS만큼 낮춰 이 장비로 옮김. 받는 장비마다 한 번뿐이고 이전 장비는 +0으로 남음. 지금보다 오를 때만 됨
@@ -1138,7 +1155,7 @@
       if (![from, to].every(x => state.owned[cat].includes(x.id) && !isBroken(cat, x.id)) || state.inherit[id]) return null;
       const now = getEnhanceLv(cat, id), was = getEnhanceLv(cat, from.id), lv = Math.max(now, was - INHERIT_LOSS); return lv > now ? { from, to, was, now, lv } : null;
     }
-    function localInherit(cat, id) { const I = inheritOf(cat, id); state.enhancements[cat][id] = I.lv; state.enhancements[cat][I.from.id] = 0; state.forgeFever[id] = state.forgeFever[I.from.id] = 0; state.inherit[id] = 1; return { lv: I.lv }; }
+    function localInherit(cat, id) { const I = inheritOf(cat, id); setForge(cat, id, { lv: I.lv, max: Math.max(maxLv(cat, id), I.lv) }); setForge(cat, I.from.id); state.inherit[id] = 1; return { lv: I.lv }; }
     function getGearPower() {
       // 장비력 = 공격력 x 공격속도 (초당 공격력)
       const s = setFx(); return Math.round(getRodPowerById(getEquipped('rods').id) * getEquipped('reels').aspd * (s.aspd || 1) * (s.dmg || 1));
@@ -1255,7 +1272,7 @@
     function goalNow([type, n, map]) {
       const has = (f) => !!state.dex[f.id], gear = ['rods', 'reels', 'lines', 'boats'];
       const v = { total: () => Object.values(state.dex).reduce((a, r) => a + (r.count || 1), 0), own: () => gear.reduce((a, c) => a + state.owned[c].length - 1, 0), boss: () => has(bossOf(map)) ? 1 : 0,
-        kind: () => FISH_DB.filter(f => f.map === map && has(f)).length, forge: () => Math.max(0, ...['rods', 'reels', 'lines'].flatMap(c => Object.values(state.enhancements[c] || {}))), rest: () => state.restaurantTier, letter: () => state.letters.includes(map) ? 1 : 0,
+        kind: () => FISH_DB.filter(f => f.map === map && has(f)).length, forge: () => Math.max(0, state.rec.top, ...['rods', 'reels', 'lines'].flatMap(c => Object.values(state.enhancements[c] || {}))), rest: () => state.restaurantTier, letter: () => state.letters.includes(map) ? 1 : 0,
         rough: () => MAPS.filter(m => (state.roughOpen[m.id] || 0) >= 2).length, rankS: () => FISH_DB.filter(f => has(f) && sizeRank(f, state.dex[f.id].maxCm).from >= 0.75).length, dex: () => Object.keys(state.dex).length }[type]();
       return [Math.min(v, n), n];
     }
@@ -2083,7 +2100,7 @@
       const r = state.rec; if (r.v) return; r.v = 1;
       r.big = Math.max(r.big, FISH_DB.filter(f => state.dex[f.id] && sizeRatio(f, state.dex[f.id].maxCm) >= GROWN).length); r.grown = Math.max(r.grown, state.farm.freed || 0);
       r.top = Math.max(r.top, ...Object.values(state.enhancements).flatMap(o => Object.values(o)));
-      for (const c of ['rods', 'reels', 'lines']) for (const [id, lv] of Object.entries(state.enhancements[c])) { const it = SHOP_ITEMS[c].find(x => x.id === id); if (it && !it.set) for (let l = 0; l < lv; l++) r.forge += forgeCost(it, l); }
+      for (const c of ['rods', 'reels', 'lines']) for (const [id, lv] of Object.entries(state.enhancements[c])) { const it = SHOP_ITEMS[c].find(x => x.id === id); if (it && !it.set) for (let l = 1; l <= lv; l++) r.forge += forgeCost(c, id, l); }
     }
     // 새로 이룬 등급이 있으면 같은 항목의 낮은 등급과 바꾸고 알림. 그 항목의 칭호를 달고 있었다면 저절로 새 등급으로 바뀜
     const bestTitle = () => state.titles.map(titleBy).filter(t => t?.kind === 'base').sort((a, b) => b.tier - a.tier)[0]?.id || '';
@@ -2447,6 +2464,7 @@
     // 전투 중에 처음 뜨는 틀이 늦게 나타나지 않도록 출항할 때 미리 받아 둠
     let battleArt = null; const preloadBattle = () => { battleArt ||= ['ui_skill_dash_left', 'ui_skill_dash_right', 'ui_skill_dive', 'ui_skill_boss', 'ui_warning'].map(n => `${n}.png`).concat(SIZE_RANKS.map(r => `ui_rank_${r.k.toLowerCase()}.webp`), 'ui_level_up.webp', ['run', 'last', 'jump', 'rage'].map(n => `ui_skill_${n}.webp`), ['rage', 'run', 'last', 'jump', 'freeze', 'silence', 'stun', 'overdrive', 'edge', 'overheat'].map(n => `../icon/icon_${n}.png`)).map(n => Object.assign(new Image(), { src: `./img/ui/${n}` })); };
     function setSail() {
+      if (!gearReady()) return;
       preloadBattle();
       audio.init();
       audio.playSplash();
@@ -2633,15 +2651,13 @@
         if (isOpen('farm-view')) { closeFarm(); return; }
         if (isModalOpen) { closeModal(); return; }
         if (folderOpen) { setFolderOpen(false); return; }
-        if (forgeActive) { closeForge(); return; }
+        if (forgeActive) { if (!autoBox.classList.contains('hidden')) autoClose(); else closeForge(); return; }
       }
 
       if (forgeActive && e.code === 'Space') {
         e.preventDefault();
-        const repBtn = document.getElementById('btn-forge-repair');
-        const hitBtn = document.getElementById('btn-forge-hit');
-        if (repBtn && !repBtn.classList.contains('hidden') && !repBtn.disabled) repBtn.click();
-        else if (hitBtn && !hitBtn.classList.contains('hidden') && !hitBtn.disabled) hitBtn.click();
+        const hitBtn = document.getElementById('btn-forge-hit'); // 복구와 진주 돌파는 실수로 누르지 않게 단추로만
+        if (!hitBtn.classList.contains('hidden') && !hitBtn.disabled) hitBtn.click();
         return;
       }
 
@@ -4559,21 +4575,22 @@
     function craftHtml(cat, it) {
       const S = SETS[it.set], L = craftNeeds(cat, it), base = craftBase(cat, it);
       const own = state.owned[cat].includes(it.id), lv = own ? getEnhanceLv(cat, it.id) : 0;
-      const fx = `<div class="memo"><div class="msec">강화 특수효과<small>진주와 골드로 최대 +${PEARL_FORGE.max}</small></div><div class="fxmini two">${fxTextOf(cat, it.id).map(([n, t, d]) => `<div class="fxrow ${lv >= n ? 'on' : ''}"><b>+${n}</b><span>${t}<small>${d}</small></span></div>`).join('')}</div></div>
+      const fx = `<div class="memo"><div class="msec">강화 특수효과<small>최대 +${PEARL_FORGE.max} · 진주 돌파 ${PEARL_FORGE.gate.at.length}번</small></div><div class="fxmini two">${fxTextOf(cat, it.id).map(([n, t, d]) => `<div class="fxrow ${lv >= n ? 'on' : ''}"><b>+${n}</b><span>${t}<small>${d}</small></span></div>`).join('')}</div></div>
         <div class="setb" style="--c:${S.color}"><span><b>${S.name} 세트 2부위</b> ${S.text2}</span><span><b>3부위</b> ${S.text3}</span></div>`;
       const need = ([n, h, w, c]) => `<div class="${h >= w ? 'ok' : ''} ${c === base?.color && n === base?.name ? 'base' : ''}" title="${n}">${c === 'gold' || c === 'pearl' ? `<span class="coin ${c === 'pearl' ? 'pearl' : ''}"></span>` : matIcon(n, c)}<span>${n}</span><b>${c === 'gold' ? `${Math.floor(Math.min(h, 99990000) / 10000).toLocaleString()} / ${w / 10000}만` : n === base?.name ? (h ? '보유' : '없음') : `${h.toLocaleString()} / ${w}`}</b></div>`;
-      return `${own ? '' : `<div class="memo"><div class="msec">${base ? '승급 재료' : '제작 재료'}<small>비늘과 조각은 '거친'·'폭풍' 보스에게서 (폭풍이 훨씬 많음)</small></div><div class="needs9">${L.map(need).join('')}</div>${base ? `<p class="desc">강화 단계와 실패 횟수가 ${UPGRADE_LOSS ? `${UPGRADE_LOSS}단계 낮아져` : '그대로'} 새 장비로 옮겨 가고, ${josa(base.name, '은', '는')} +0으로 남습니다.</p>` : ''}</div>`}${fx}`;
+      return `${own ? '' : `<div class="memo"><div class="msec">${base ? '승급 재료' : '제작 재료'}<small>비늘과 조각은 '거친'·'폭풍' 보스에게서 (폭풍이 훨씬 많음)</small></div><div class="needs9">${L.map(need).join('')}</div>${base ? `<p class="desc">강화 단계와 실패 횟수, 진주 돌파가 ${UPGRADE_LOSS ? `${UPGRADE_LOSS}단계 낮아져` : '그대로'} 새 장비로 옮겨 가고, ${josa(base.name, '은', '는')} +0으로 남습니다.</p>` : ''}</div>`}${fx}`;
     }
     window._craft = (cat, id) => {
       const it = SHOP_ITEMS[cat].find(i => i.id === id); if (!it?.set || state.owned[cat].includes(id)) return;
       const C = CRAFT[it.set], base = craftBase(cat, it), ready = () => !state.owned[cat].includes(id) && craftNeeds(cat, it).every(([, h, n]) => h >= n); if (!ready()) return;
+      if (base && isBroken(cat, base.id)) return showToast(`${josa(base.name, '이', '가')} 파괴되어 승급할 수 없습니다. 강화 공방에서 먼저 복구해 주세요`, 'crimson');
       const from = base ? getEnhanceLv(cat, base.id) : 0, to = Math.max(0, from - UPGRADE_LOSS);
       const make = async () => {
         if (!ready()) return;
         if (live()) { if (!await ask('craft', { cat, id })) return; }
         else {
           MAPS.slice(0, C.maps).forEach(m => { state.mats.scale[m.id] -= C.scale; }); state.mats.shard[it.set] -= C.shard; state.gold -= C.gold; state.pearls -= C.pearl;
-          if (base) { state.enhancements[cat][id] = to; state.enhancements[cat][base.id] = 0; state.forgeFever[id] = state.forgeFever[base.id] || 0; state.forgeFever[base.id] = 0; }
+          if (base) { setForge(cat, id, { lv: to, max: Math.max(to, maxLv(cat, base.id)), fever: state.forgeFever[base.id] || 0, gate: state.pearlGate[base.id] || 0 }); setForge(cat, base.id); }
           state.owned[cat].push(id); state.equipped[cat] = id; if (cat === 'rods') rebuildRodGLB();
         }
         saveState(); updateHUD(); renderModalBody(); pushNote({ kind: 'got', title: base ? '승급 완료' : '보스 장비 완성', got: [`${it.name}${to ? ` +${to}` : ''}`], text: base ? `새 장비를 장착했습니다. ${josa(base.name, '은', '는')} +0으로 남아 있습니다.` : `${SETS[it.set].name} 계열 장비를 장착했습니다. 기존 장비는 그대로 남아 있습니다.` });
@@ -4614,9 +4631,11 @@
     function showNo() { const no = cloudMeta().no; document.getElementById('cap-no').textContent = no || '연결되면 생깁니다'; document.getElementById('btn-no').classList.toggle('hidden', !no); }
     async function mailTake(ids) {
       if (post.taking || !ids.length) return; post.taking = true; if (isOpen('mail-modal')) drawMail();
-      const r = await ask('mail_take', { ids }, { wait: true }), got = []; post.taking = false;
+      const due = state.pearlDue, want = ids.filter(id => post.list.some(m => m.id === id && mailNew(m) && mailHas(m)));
+      const r = await ask('mail_take', { ids }, { wait: true }), got = [], held = r ? state.pearlDue - due : 0; post.taking = false;
       for (const x of r?.mails || []) { const m = post.list.find(m => m.id === x.id); if (m) m.got = true; got.push(...rewardText(x.reward || {}, x.had)); }
-      if (got.length) { const sum = {}; for (const t of got) sum[t] = (sum[t] || 0) + 1; updateHUD(); pushNote({ kind: 'got', title: '우편을 받았습니다', got: Object.entries(sum).map(([t, n]) => n > 1 ? `${t} × ${n}` : t) }); }
+      if (got.length) { const sum = {}; for (const t of got) sum[t] = (sum[t] || 0) + 1; updateHUD(); pushNote({ kind: 'got', title: '우편을 받았습니다', got: Object.entries(sum).map(([t, n]) => n > 1 ? `${t} × ${n}` : t), text: held > 0 ? `하루 한도를 넘은 진주 ${held.toLocaleString()}개는 보관했습니다. 퀘스트 화면에서 받을 수 있습니다` : '' }); }
+      else if (r && want.length) { showToast('이미 받았거나 받을 수 없게 된 편지입니다', 'crimson'); postLoad(true); } // 다른 기기에서 받았거나, 취소되었거나, 기한이 지난 것
       else if (r) audio.playCoin();
       postHud(); if (isOpen('mail-modal')) drawMail();
     }
@@ -4648,7 +4667,7 @@
 
     // ---------- 장비 능력치 표시 ----------
     const plusTag = (cat, id) => {
-      if (isBroken(cat, id)) return ' <span class="no">파손</span>';
+      if (isBroken(cat, id)) return ' <span class="no">파괴</span>';
       const lv = getEnhanceLv(cat, id);
       const look = lookLv(cat, id, lv);
       return lv ? ` <span class="plus${look >= 15 ? ` p${look}` : ''}" style="--c:${getEnhanceTier(look).color}">+${lv}</span>` : '';
@@ -4876,7 +4895,7 @@
       } else {
         const lv = acc || sk === 'boats' ? 0 : getEnhanceLv(sk, s.id);
         mid = statBars(sk, s) + swapHtml(sk, s) + (s.set ? craftHtml(sk, s) : FX_TEXT[sk] ? `<div class="memo"><div class="msec">강화 특수효과</div><div class="fxmini">${gearFxHtml(sk, own && !isBroken(sk, s.id) ? lv : 0, false, s.id)}</div></div>`
-          : acc ? `<p class="desc big2">${{ earrings: '원이 물고기에 닿은 것으로 치는 범위가 넓어져 조준이 쉬워집니다.', necklaces: '줄이 풀리거나 끊어지지 않는 안정 범위가 넓어집니다. 초록 구간은 아래로, 피해가 큰 노란 구간은 위로 늘어납니다.', bracelets: '줄을 감지 않는 동안 원 안에 물고기가 있으면 저절로 공격합니다.' }[sk]}</p><p class="desc">강화 공방에서 진주와 골드로 +${PEARL_FORGE.max}까지 강화할 수 있습니다. 진주는 영웅 등급 이상의 물고기, 퀘스트, 양식장, 낚시 대회에서 얻습니다.</p>`
+          : acc ? `<p class="desc big2">${{ earrings: '원이 물고기에 닿은 것으로 치는 범위가 넓어져 조준이 쉬워집니다.', necklaces: '줄이 풀리거나 끊어지지 않는 안정 범위가 넓어집니다. 초록 구간은 아래로, 피해가 큰 노란 구간은 위로 늘어납니다.', bracelets: '줄을 감지 않는 동안 원 안에 물고기가 있으면 저절로 공격합니다.' }[sk]}</p><p class="desc">강화 공방에서 골드로 +${PEARL_FORGE.max}까지 강화할 수 있고, +${PEARL_FORGE.gate.at.join(', +')}에 도전하기 전에 한 번씩 진주로 돌파합니다. 진주는 영웅 등급 이상의 물고기, 퀘스트, 양식장, 낚시 대회에서 얻습니다.</p>`
           : `<p class="desc big2">빠른 배일수록 먼 구역까지 금방 갑니다. 어창이 가득 차면 더 잡을 수 없으니 큰 배가 유리합니다.</p>`);
         buy = own ? `<button onclick="window._eqItem('${sk}','${s.id}')" ${eq && !acc ? 'disabled' : ''} class="btn wide ${eq ? 'on' : 'gold'}">${eq ? (acc ? '벗기' : '장착 중') : acc ? '착용하기' : '장착하기'}</button>`
           : s.set ? (() => { const ok = craftNeeds(sk, s).every(([, h, n]) => h >= n); return `<button onclick="window._craft('${sk}','${s.id}')" ${ok ? '' : 'disabled'} class="btn gold wide">${ok ? (craftBase(sk, s) ? '승급하기' : '제작하기') : `재료를 모으는 중 (${craftRate(sk, s)}%)`}</button>`; })()
@@ -4936,7 +4955,7 @@
     const cloudMeta = () => { try { return JSON.parse(localStorage.getItem(CLOUD_KEY)) || {}; } catch (e) { return {}; } };
     const setMeta = (o) => { try { localStorage.setItem(CLOUD_KEY, JSON.stringify({ ...cloudMeta(), ...o })); } catch (e) {} };
     // 화면 설정과 고른 것: 이 기기에서 바로 바꾸고, 바뀐 것만 나중에 서버에 보냄. 나머지는 서버가 준 대로. UI_HERE: 연습 모드에서 바꾼 것도 남길 설정
-    const UI_HERE = ['gfxManual', 'noFlash', 'calmCam', 'gfx', 'vol', 'vfxAlpha'], uiOf = (s) => ({ ...Object.fromEntries(['gfxManual', 'noFlash', 'calmCam', 'passAsk', 'useBoost', 'testMode'].map(k => [k, !!s[k]])), gfx: s.gfx, vol: [...s.vol], vfxAlpha: s.vfxAlpha, tutorialVer: s.tutorialVer === 2 ? 2 : 0, lesson: s.lesson >= 3 ? 3 : 0, equippedBait: s.equippedBait, currentMapId: s.currentMapId, roughSel: Object.fromEntries(Object.entries(s.roughSel).sort()), heard: s.heard, farmSeen: !!s.farm.seen });
+    const UI_HERE = ['gfxManual', 'noFlash', 'calmCam', 'forgeSkip', 'gfx', 'vol', 'vfxAlpha'], uiOf = (s) => ({ ...Object.fromEntries(['gfxManual', 'noFlash', 'calmCam', 'forgeSkip', 'passAsk', 'useBoost', 'testMode'].map(k => [k, !!s[k]])), gfx: s.gfx, vol: [...s.vol], vfxAlpha: s.vfxAlpha, tutorialVer: s.tutorialVer === 2 ? 2 : 0, lesson: s.lesson >= 3 ? 3 : 0, equippedBait: s.equippedBait, currentMapId: s.currentMapId, roughSel: Object.fromEntries(Object.entries(s.roughSel).sort()), heard: s.heard, farmSeen: !!s.farm.seen });
     const sameVal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     // 겉모습에 드러나는 것. 달라진 것만 다시 만듦
     const lookKey = () => ({ boat: state.equipped.boats, cap: [state.captainId, ...ACC_CATS.map(c => state.equipped[c])].join(), rod: ['rods', 'reels', 'lines'].map(c => `${state.equipped[c]}+${getEnhanceLv(c, state.equipped[c])}${isBroken(c, state.equipped[c]) ? 'x' : ''}`).join(), pet: state.farm.pet, map: state.currentMapId });
@@ -4975,7 +4994,7 @@
     }
 
     // ---------- 서버에 부탁하기 ----------
-    const ASK_MSG = { CHANGED: '다른 기기에서 바뀐 기록을 새로 불러왔습니다. 확인하고 다시 눌러 주세요', NO_GOLD: '골드가 부족합니다', NO_PEARL: '진주가 부족합니다', LOCKED: '아직 열리지 않았습니다', NO_ITEM: '가지고 있지 않습니다', OWNED: '이미 가지고 있습니다', ALREADY: '이미 받았습니다', BROKEN: '파손된 장비입니다. 먼저 복구해 주세요', MAX: '더 올릴 수 없습니다', NO_POINT: '남은 선장 포인트가 없습니다', NO_FISH: '그 물고기가 없습니다', FULL: '자리가 가득 찼습니다', NOT_READY: '아직 끝나지 않았습니다', NOT_HUNGRY: '아직 배가 부릅니다', TOO_FAST: '너무 빠릅니다. 잠시 뒤 다시 해 주세요', BATTLE_ACTIVE: '다른 기기에서 낚시하는 중입니다', HOLD_FULL: '어창이 가득 찼습니다', NO_BAIT: '미끼가 없습니다', LIMIT: '정해진 횟수를 모두 썼습니다', NOT_ALLOWED: '기록을 확인하는 중이라 지금은 참여할 수 없습니다', NO_BEAD: '물결 구슬이 부족합니다', NO_EGG: '가진 알이 없습니다', NO_MATS: '재료가 부족합니다', NO_BASE: '승급할 장비가 없습니다', NO_FARM: '양식장에 넣을 수 없는 물고기입니다', NO_REWARD: '아직 놓아줄 수 없습니다', FISH_LOCKED: '잠근 물고기입니다. 먼저 잠금을 풀어 주세요', QUOTE: '어창이 바뀌었습니다. 다시 확인해 주세요', DEBT: '예인 외상을 갚기 전에는 깊은 구역에서 낚시할 수 없습니다', NO_RISE: '이어받아도 강화가 오르지 않습니다' };
+    const ASK_MSG = { CHANGED: '다른 기기에서 바뀐 기록을 새로 불러왔습니다. 확인하고 다시 눌러 주세요', NO_GOLD: '골드가 부족합니다', NO_PEARL: '진주가 부족합니다', LOCKED: '아직 열리지 않았습니다', NO_ITEM: '가지고 있지 않습니다', OWNED: '이미 가지고 있습니다', ALREADY: '이미 받았습니다', BROKEN: '파괴된 장비입니다. 먼저 복구해 주세요', BROKEN_GEAR: '파괴된 장비를 끼고 있습니다. 복구하거나 다른 장비로 바꿔 주세요', GATE: '먼저 진주로 돌파해야 합니다', GATE_ORDER: '아직 돌파할 수 없습니다', MAX: '더 올릴 수 없습니다', NO_POINT: '남은 선장 포인트가 없습니다', NO_FISH: '그 물고기가 없습니다', FULL: '자리가 가득 찼습니다', NOT_READY: '아직 끝나지 않았습니다', NOT_HUNGRY: '아직 배가 부릅니다', TOO_FAST: '너무 빠릅니다. 잠시 뒤 다시 해 주세요', BATTLE_ACTIVE: '다른 기기에서 낚시하는 중입니다', HOLD_FULL: '어창이 가득 찼습니다', NO_BAIT: '미끼가 없습니다', LIMIT: '정해진 횟수를 모두 썼습니다', NOT_ALLOWED: '기록을 확인하는 중이라 지금은 참여할 수 없습니다', NO_BEAD: '물결 구슬이 부족합니다', NO_EGG: '가진 알이 없습니다', NO_MATS: '재료가 부족합니다', NO_BASE: '승급할 장비가 없습니다', NO_FARM: '양식장에 넣을 수 없는 물고기입니다', NO_REWARD: '아직 놓아줄 수 없습니다', FISH_LOCKED: '잠근 물고기입니다. 먼저 잠금을 풀어 주세요', QUOTE: '어창이 바뀌었습니다. 다시 확인해 주세요', DEBT: '예인 외상을 갚기 전에는 깊은 구역에서 낚시할 수 없습니다', NO_RISE: '이어받아도 강화가 오르지 않습니다' };
     // 재화와 진행을 바꾸는 일은 모두 여기로. 결과(r)를 돌려주고, 안 되면 까닭을 알리고 null. wait: 다른 부탁이 끝나기를 기다렸다가 보냄, raw: 서버의 답을 그대로, on: { 오류: 할 일 }
     async function ask(action, args = {}, { wait, raw, on = {} } = {}) {
       if (!wait) { if (net.busy) return null; net.busy = 1; appShell.classList.add('asking'); }
@@ -5200,6 +5219,7 @@
     };
     window._eqItem = async (cat, id) => {
       if (tooSoon()) return; const to = ACC_CATS.includes(cat) && state.equipped[cat] === id ? null : id;
+      if (to && isBroken(cat, to)) return showToast('파괴된 장비입니다. 강화 공방에서 먼저 복구해 주세요', 'crimson');
       if (live()) { if (!await ask('equip', { cat, id: to })) return; audio.playCoin(); saveState(); updateHUD(); renderModalBody(); return; }
       state.equipped[cat] = to;
       if (cat === 'boats') { rebuildBoatMesh(); if (gameState === 'DOCK') lobby.parkBoat(boat, getEquipped('boats').tier); }
@@ -5310,7 +5330,7 @@
       document.getElementById('btn-set-sail-text').textContent = mapTitle(m);
       document.getElementById('dock-cargo-sub').textContent = `어창 ${state.cargo.length} / ${maxC}`;
       document.getElementById('sail-cargo').textContent = `${state.cargo.length} / ${maxC}`;
-      const eqRodLv = getEnhanceLv('rods', state.equipped.rods); const eqRodBrk = isBroken('rods', state.equipped.rods); document.getElementById('dock-bistro-sub').textContent = eqRodBrk ? '파손!' : `낚싯대 +${eqRodLv}`;
+      const eqRodLv = getEnhanceLv('rods', state.equipped.rods); const eqRodBrk = isBroken('rods', state.equipped.rods); document.getElementById('dock-bistro-sub').textContent = eqRodBrk ? '파괴됨' : `낚싯대 +${eqRodLv}`;
       document.getElementById('dock-map-sub').textContent = isToday(m.id) ? '오늘의 해역' : `오늘: ${MAPS.find(x => x.id === todayMap()).name.split(' ')[0]}`;
       showPower(); document.getElementById('dock-power-sub').textContent = `장비력 ${getGearPower().toLocaleString()}`;
       renderLobbySlots();
@@ -5520,7 +5540,7 @@
       state.level = m.unlockLv; state.xp = 0; state.currentMapId = m.id; state.restaurantTier = Math.max(1, top('rest')); state.roughOpen = top('rough') ? { lake: 2 } : {}; state.roughSel = {};
       if (i) { state.lesson = 3; state.tutorialVer = 2; }
       state.dex = Object.fromEntries(fish().map(f => [f.id, { count: 1, maxCm: f.maxCm }]));
-      const forge = top('forge'), rod = state.equipped.rods; if (forge > goalNow(['forge', 99])[0]) state.enhancements.rods = { ...state.enhancements.rods, [rod]: forge };
+      const forge = top('forge'), rod = state.equipped.rods; if (forge > goalNow(['forge', 99])[0]) setForge('rods', rod, { lv: forge, gate: pearlKind('rods', rod) ? PEARL_FORGE.gate.at.filter(n => n <= forge).length : 0 });
       refreshLook(look); updateHUD(); if (isModalOpen) renderModalBody(); showJump(); showToast(`${s ? `${s.id} ${s.t}` : '1부 끝'} · 레벨 ${state.level} · 식당 ${state.restaurantTier}단계`, 'brass');
       if (jumpScene) { if (s) tellStart(); else pushTale(taleItems(ENDING, 'aurora')); }
     }
@@ -5874,7 +5894,8 @@
       shake: 0,
       flash: 0,
       flashColor: '#ffffff',
-      recoil: 0
+      recoil: 0,
+      end: 0.46, show: null // 연출이 끝나는 때, 결과마다 다른 그림 { kind, t, dur, col }
     };
 
     // ---------- +15 오로라 / +16 무지개: 여러 색이 장비 위에 동시에 흐르는 무늬 ----------
@@ -6119,7 +6140,7 @@
         : `${arrow('텐션', `${cur.tension}%`, `${nxt.tension}%`)}${arrow('길이', `${cur.maxDist}m`, `${nxt.maxDist}m`)}`;
 
       const tb = document.getElementById('forge-rod-tier-badge');
-      tb.textContent = brk ? '파손됨' : ''; tb.classList.toggle('hidden', !brk);
+      tb.textContent = brk ? '파괴됨' : ''; tb.classList.toggle('hidden', !brk);
       document.getElementById('forge-rod-lv').className = !brk && look >= 15 ? `plus p${look}` : '';
       tb.style.color = '#fca5a5';
       document.getElementById('forge-rod-name').textContent = rod.name;
@@ -6129,39 +6150,45 @@
       const fa = document.getElementById('forge-art'); fa.innerHTML = itemArt(forgeCat, rod); fa.parentNode?.style?.setProperty?.('--g', glowOf(forgeCat, rod));
       document.getElementById('forge-tabs').innerHTML = Object.entries(FORGE_TABS).map(([k, t]) => `<button onclick="window._forgeCat('${k}')" class="btn ${k === forgeCat ? 'gold' : ''}">${t}</button>`).join('');
 
-      const fSlots = document.getElementById('forge-fever-slots');
-      fSlots.classList.toggle('fever', isFever); fSlots.classList.toggle('luck', byPearl); fSlots.style.gridTemplateColumns = `repeat(${Math.max(1, slots)},1fr)`;
-      fSlots.innerHTML = maxed ? '' : Array.from({ length: slots }, (_, i) => `<i class="${i < feverCnt ? 'on' : ''}"></i>`).join('');
-      document.getElementById('forge-fever-count').textContent = maxed || !slots ? '' : isFever ? '확정!' : `${feverCnt} / ${slots}`;
-      document.getElementById('forge-fever-label').textContent = maxed ? '최대 강화' : !slots ? '이 단계는 반드시 성공합니다' : isFever ? '이번 강화는 반드시 성공합니다' : `실패 횟수 · ${slots}번 실패하면 다음은 반드시 성공`;
+      const T = forgeTable(forgeCat, rod.id), high = maxLv(forgeCat, rod.id), climb = own && !brk && lv < high, gate = own && !brk && !maxed ? gateOf(forgeCat, rod.id) : null, safe = T.safe.filter(n => n <= lv).at(-1), busy = auto.on || forgeAnim.swinging;
+      document.getElementById('forge-mark').innerHTML = `<span>최고 <b>+${high}</b></span><span title="이 단계에 오르면 그 아래로는 떨어지지 않습니다">안전 구간 ${T.safe.map(n => `<b class="${n === safe ? 'on' : ''}">+${n}</b>`).join(' ')}</span>${byPearl ? `<span title="+${PEARL_FORGE.gate.at.join(', +')}에 도전하기 전에 한 번씩 진주로 엽니다. 떨어지거나 파괴되어도 닫히지 않습니다">진주 돌파 <b>${state.pearlGate[rod.id] || 0} / ${PEARL_FORGE.gate.at.length}</b></span>` : ''}`;
+      const fSlots = document.getElementById('forge-fever-slots'), goal = Math.min(top, high + 1);
+      fSlots.classList.toggle('fever', isFever); fSlots.classList.toggle('luck', byPearl); fSlots.style.gridTemplateColumns = `repeat(${Math.max(1, slots)},1fr)`; fSlots.style.gap = slots > 20 ? '.2rem' : '';
+      fSlots.innerHTML = high >= top ? '' : Array.from({ length: slots }, (_, i) => `<i class="${i < feverCnt ? 'on' : ''}"></i>`).join('');
+      document.getElementById('forge-fever-count').textContent = high >= top || !slots ? '' : isFever ? '확정!' : `${feverCnt} / ${slots + 1}`;
+      document.getElementById('forge-fever-label').textContent = maxed ? '최대 강화' : climb ? '복구 강화 · 실패 횟수는 그대로' : !slots ? '이 단계는 반드시 성공합니다' : isFever ? '이번 강화는 반드시 성공합니다' : `+${goal} 도전 · ${slots + 1}번째는 반드시 성공`;
 
       document.getElementById('forge-fx').innerHTML = FX_TEXT[forgeCat] ? gearFxHtml(forgeCat, brk ? 0 : lv, false, rod.id) : accFxHtml(forgeCat, rod, lv);
-      const probs = getEnhanceProbs(forgeCat, rod.id, amuletOn), parts = [{ k: '성공', v: probs.success, c: '#34d399' }, { k: '실패 (단계 유지)', v: probs.hold, c: '#60a5fa' }], using = amuletOn && probs.amulet && state.amulet > 0;
-      document.getElementById('forge-prob-bar').innerHTML = parts.map(s => `<div style="width:${(s.v * 100).toFixed(1)}%;background:${s.c}"></div>`).join('');
-      document.getElementById('forge-prob-legend').style.gridTemplateColumns = 'repeat(2,auto)';
-      document.getElementById('forge-prob-legend').innerHTML = parts.map(s => `<span style="color:${s.c}">${s.k}<b>${+(s.v * 100).toFixed(1)}%</b></span>`).join('');
+      const probs = getEnhanceProbs(forgeCat, rod.id), using = amuletOn && state.amulet > 0, parts = [{ k: '성공', v: probs.success, c: '#34d399' }, { k: '유지', v: probs.hold, c: '#60a5fa' }, { k: '하락', v: probs.down, c: '#fbbf24' }, { k: '파괴', v: probs.boom, c: '#f87171' }], pct = (v) => `${+(v * 100).toFixed(2)}%`;
+      document.getElementById('forge-prob-bar').classList.toggle('hidden', maxed || brk); document.getElementById('forge-prob-bar').innerHTML = maxed || brk ? '' : parts.map(s => `<div style="width:${(s.v * 100).toFixed(2)}%;background:${s.c}"></div>`).join('');
+      document.getElementById('forge-prob-legend').innerHTML = maxed || brk ? '' : parts.map(s => `<span style="color:${s.v > 0 ? s.c : 'var(--sub)'}">${s.k}<b>${pct(s.v)}</b></span>`).join('');
 
-      document.getElementById('forge-risk').textContent = maxed ? '' : !own ? '아직 가지고 있지 않습니다' : brk ? '복구하면 강화 단계가 그대로 돌아옵니다' : using ? `부적 1개를 써서 성공 확률을 ${AMULET.add * 100}%p 올립니다 (성공해도 실패해도 사라짐)` : '실패하면 비용만 쓰고 단계는 그대로입니다. 손상과 파괴는 없습니다';
-      const hitBtn = document.getElementById('btn-forge-hit'), repBtn = document.getElementById('btn-forge-repair');
+      const risk = document.getElementById('forge-risk'), at = state.brokenAt[rod.id] || Math.min(top, lv + 1); risk.className = brk || probs.risk && !using && own && !gate ? 'no' : '';
+      risk.textContent = maxed ? '' : !own ? '아직 가지고 있지 않습니다' : brk ? `+${at}에 도전하다 파괴되었습니다. 복구하면 단계, 실패 횟수${byPearl ? ', 진주 돌파가' : '가'} 그대로 돌아옵니다`
+        : gate ? `+${gate.at}에 도전하려면 먼저 진주로 돌파해야 합니다. 한 번만 열면 되고 반드시 성공합니다` : climb ? `최고 +${high}까지는 반드시 성공합니다`
+        : !probs.risk ? '이번 강화는 떨어지거나 파괴되지 않습니다' : using ? `부적이 ${probs.down && probs.boom ? '하락과 파괴를' : probs.down ? '하락을' : '파괴를'} 막습니다. 막았을 때만 1개를 씁니다`
+        : `실패하면 ${[probs.down && `+${lv - 1}로 떨어지거나`, probs.boom && '파괴될 수 있습니다'].filter(Boolean).join(' ').replace(/떨어지거나$/, '떨어질 수 있습니다')}`;
       document.getElementById('forge-boost').innerHTML = state.forgeBoost > 1 ? `<button class="btn ${state.useBoost ? 'gold' : ''}" title="쿠폰 효과를 켜고 끕니다" onclick="window._boostOn(${!state.useBoost})">확률 ${state.forgeBoost}배 ${state.useBoost ? 'ON' : 'OFF'}</button>` : '';
-      const amLeft = amuletLeft();
-      document.getElementById('forge-amulet').innerHTML = `<label title="이번 강화의 성공 확률을 ${AMULET.add * 100}%p 올립니다. 이미 100%면 쓰지 않습니다"><input type="checkbox" onchange="window._amuletOn(this.checked)" ${using ? 'checked' : ''} ${state.amulet > 0 && probs.amulet && !brk && own ? '' : 'disabled'}>${matIcon('수호 부적')}수호 부적 <b>${state.amulet}개</b></label><button class="btn" title="한 주에 ${AMULET.week}개까지 (구슬 상점과 함께 셈)" onclick="window._amulet()" ${amLeft < 1 || state.gold < AMULET.gold ? 'disabled' : ''}>${amLeft < 1 ? '이번 주 구매 완료' : `<span class="coin"></span>${AMULET.gold.toLocaleString()} 구매 (${amLeft}개 남음)`}</button>`;
+      const amLeft = amuletLeft(), idle = using && own && !maxed && !brk && !gate && !probs.risk;
+      document.getElementById('forge-amulet').innerHTML = `<label title="켜 두면 하락이나 파괴가 나왔을 때 부적 1개를 쓰고 단계를 지킵니다. 그 밖에는 쓰지 않습니다"><input type="checkbox" onchange="window._amuletOn(this.checked)" ${using ? 'checked' : ''} ${state.amulet > 0 && !busy ? '' : 'disabled'}>${matIcon('수호 부적')}수호 부적 <b>${state.amulet}개</b>${idle ? '<small>이번에는 미소모</small>' : ''}</label><button class="btn" title="한 주에 ${AMULET.week}개까지 (구슬 상점과 함께 셈)" onclick="window._amulet()" ${amLeft < 1 || state.gold < AMULET.gold || busy ? 'disabled' : ''}>${amLeft < 1 ? '이번 주 구매 완료' : `<span class="coin"></span>${AMULET.gold.toLocaleString()} (${amLeft}개 남음)`}</button>`;
       const inh = inheritOf(forgeCat, rod.id), inhBtn = document.getElementById('btn-forge-inherit'); inhBtn.classList.toggle('hidden', !inh); if (inh) inhBtn.textContent = `${inh.from.name} +${inh.was}의 강화 이어받기 → +${inh.lv}`;
-      repBtn.classList.toggle('hidden', !brk); hitBtn.classList.toggle('hidden', brk);
-      if (brk) { const fix = getRepairCost(forgeCat, rod.id); repBtn.innerHTML = `복구하기 <span class="coin"></span>${fix.toLocaleString()}`; repBtn.disabled = state.gold < fix; }
+      const hitBtn = document.getElementById('btn-forge-hit'), repBtn = document.getElementById('btn-forge-repair'), gateBtn = document.getElementById('btn-forge-gate'), autoBtn = document.getElementById('btn-forge-auto');
+      repBtn.classList.toggle('hidden', !brk); gateBtn.classList.toggle('hidden', !gate); hitBtn.classList.toggle('hidden', brk || !!gate); autoBtn.classList.toggle('hidden', brk || !!gate || maxed || !own); autoBtn.disabled = busy;
+      if (brk) { const fix = getRepairCost(forgeCat, rod.id); repBtn.innerHTML = `복구하기 <span class="coin"></span>${fix.toLocaleString()}`; repBtn.disabled = state.gold < fix || busy; }
+      else if (gate) { gateBtn.innerHTML = `진주 돌파 ${gate.n}차 <span class="coin pearl"></span>${gate.pearl}`; gateBtn.disabled = state.pearls < gate.pearl || busy; }
       else {
-        const cost = getEnhanceCost(forgeCat, rod.id);
-        hitBtn.innerHTML = maxed ? `최대 강화 완료 (+${top})` : !own ? '상점에서 먼저 얻어야 합니다' : `${isFever ? '확정 강화' : '강화하기'} ${cost.pearl ? `<span class="coin pearl"></span>${cost.pearl} ` : ''}<span class="coin"></span>${cost.gold.toLocaleString()}`;
-        hitBtn.disabled = maxed || !own || !canPay(cost);
+        const cost = maxed ? 0 : getEnhanceCost(forgeCat, rod.id);
+        hitBtn.innerHTML = maxed ? `최대 강화 완료 (+${top})` : !own ? '상점에서 먼저 얻어야 합니다' : `${climb ? '복구 강화' : isFever ? '확정 강화' : '강화하기'} <span class="coin"></span>${cost.toLocaleString()}`;
+        hitBtn.disabled = maxed || !own || state.gold < cost || auto.on;
       }
     }
 
-    function showForgeResult(kind, title, sub, color) {
+    function showForgeResult(kind, title, sub, color, look = '', ms = 1200) {
       const b = document.getElementById('forge-result-banner');
       const ic = document.getElementById('forge-result-icon');
       const tx = document.getElementById('forge-result-text');
       const sb = document.getElementById('forge-result-sub');
-      const fallbackEmoji = { great: '🌟', success: '✨', hold: '🛡️', damage: '⚠️', break: '💥' }[kind] || '✨';
+      const fallbackEmoji = { great: '🌟', success: '✨', hold: '🛡️', damage: '⚠️', break: '💥' }[kind] || '✨'; b.className = look;
       ic.innerHTML = uiAssets.forgeIcons[kind] ? `<img src="${uiAssets.forgeIcons[kind]}" alt="" />` : fallbackEmoji;
       tx.textContent = title;
       tx.style.color = color;
@@ -6170,7 +6197,7 @@
       void b.offsetWidth;
       b.classList.add('pop');
       clearTimeout(window._forgeResTimer);
-      window._forgeResTimer = setTimeout(() => b.classList.add('hidden'), 1200);
+      window._forgeResTimer = setTimeout(() => b.classList.add('hidden'), ms);
     }
 
     // cat, id: 장비 창에서 고른 장비로 바로 열 때
@@ -6181,25 +6208,27 @@
       forgeActive = true;
       forgeCat = cat; forgeSelectedId = id; preloadForgeRodPng(id);
       document.getElementById('dock-hud').classList.add('hidden');
-      document.getElementById('forge-hud').classList.remove('hidden');
+      document.getElementById('forge-hud').classList.remove('hidden'); document.querySelector('#forge-skip input').checked = !!state.forgeSkip;
       initForge2D();
       renderForgeUI();
     }
 
     function closeForge() {
-      forgeActive = forgeAnim.swinging = false; if (forgeJob) { const job = forgeJob; forgeJob = null; freeState(); if (job.r) forgeTell(job); } // 결과는 이미 정해졌음. 창만 닫음
+      forgeActive = forgeAnim.swinging = false; forgeAnim.show = null; autoClose(); // 결과는 이미 정해졌음. 창만 닫음
+      if (forgeJob) { const job = forgeJob; forgeJob = null; freeState(); if (job.r) forgeTell(job); job.end(null); } else if (forgeEnd) { const end = forgeEnd; forgeEnd = null; end(null); }
       document.getElementById('forge-hud').classList.add('hidden');
       document.getElementById('dock-hud').classList.remove('hidden');
       updateHUD();
     }
 
     window._forgeCat = (cat) => {
-      if (forgeAnim.swinging) return;
+      if (forgeAnim.swinging || auto.on) return; autoClose();
       forgeCat = cat; forgeSelectedId = state.equipped[cat] || state.owned[cat].at(-1) || SHOP_ITEMS[cat][0].id;
       preloadForgeRodPng(forgeSelectedId);
       renderForgeUI();
     };
     window._forgeSelectRod = (id) => {
+      if (forgeAnim.swinging || auto.on) return; autoClose();
       forgeSelectedId = id;
       preloadForgeRodPng(id);
       renderForgeUI();
@@ -6208,48 +6237,106 @@
     document.getElementById('btn-forge-close').addEventListener('click', closeForge);
 
     // 누른 순간 결과가 정해지고(서버, 서버 없이 놀 때는 localForge) 망치질은 그것을 보여 주기만 함. 중간에 창을 닫거나 새로 고쳐도 결과는 같음
-    // forgeJob: 망치질하는 동안의 { cat, id, r 결과, done 답이 왔는지 }. 그동안 바뀐 기록은 holdState로 잡아 두었다가 망치가 닿을 때 보여 줌
-    let forgeJob = null;
-    const FORGE_SAY = { success: '성공', hold: '실패' }, forgeTell = ({ cat, id, r }) => showToast(`${SHOP_ITEMS[cat].find(x => x.id === id).name}: ${FORGE_SAY[r.outcome]} (+${r.lv})`, r.lv > r.from ? 'brass' : 'crimson');
-    document.getElementById('btn-forge-hit').addEventListener('click', async () => {
-      if (forgeAnim.swinging || net.busy) return;
-      const cat = forgeCat, id = forgeSelectedId; if (isBroken(cat, id) || !state.owned[cat].includes(id) || getEnhanceLv(cat, id) >= maxEnh(cat, id)) return;
-      const cost = getEnhanceCost(cat, id); if (!canPay(cost)) { showToast(state.pearls < cost.pearl ? '진주가 부족합니다!' : '골드가 부족합니다!', 'crimson'); return; }
-      const amulet = amuletOn && state.amulet > 0 && getEnhanceProbs(cat, id).amulet; if (state.amulet < 2) amuletOn = false; // 마지막 부적을 쓰면 끔
-      const job = forgeJob = { cat, id, r: null, done: false };
-      forgeAnim.swinging = true; forgeAnim.t = 0; forgeAnim.hitFired = false; audio.tone(240, 0.08, 'triangle', 0.08, 360);
-      if (live()) { holdState(); job.r = await ask('forge', { cat, id, amulet, boost: !!state.useBoost && state.forgeBoost > 1 }); } else job.r = localForge(cat, id, amulet);
-      job.done = true;
-      if (forgeJob !== job) { if (job.r) { forgeTell(job); updateHUD(); } } // 기다리는 동안 창을 닫음
-      else if (!job.r) { forgeJob = null; forgeAnim.swinging = false; freeState(); renderForgeUI(); updateHUD(); }
+    // forgeJob: 망치질하는 동안의 { cat, id, r 결과, done 답이 왔는지, end 연출이 끝나면 부를 것 }. 그동안 바뀐 기록은 holdState로 잡아 두었다가 망치가 닿을 때 보여 줌
+    let forgeJob = null, forgeEnd = null;
+    // 연출 [누른 뒤 끝날 때까지(초), 그림, 제목, 색, 번쩍임, 불꽃 수]. 건너뛰기를 켜면 모두 SKIP_TIME
+    const SKIP_TIME = 0.24, FORGE_SHOW = {
+      hold: [0.4, 'hold', '실패 · 단계 유지', '#93c5fd', 0.22, 12], success: [0.8, 'success', '성공! +1', '#34d399', 0.4, 24], high: [1.3, 'great', '고단계 강화 성공!', '#ffcf4a', 0.6, 46], top: [2.4, 'great', '전설의 경지!', '#ffe9a8', 0.9, 90],
+      down: [1.1, 'damage', '단계 하락', '#fbbf24', 0.3, 16], break: [1.5, 'break', '장비 파괴', '#f87171', 0.5, 40], guard: [1.1, 'hold', '수호 부적이 막았습니다', '#5eead4', 0.45, 30]
+    };
+    const FORGE_HIGH = (cat, id, lv) => { const k = pearlKind(cat, id) ? 1 : 0; return lv >= [15, 8][k] ? 'top' : lv >= [11, 7][k] ? 'high' : 'success'; }; // 상점 +11·+15, 보스 장비와 악세서리 +7·+8부터
+    const FORGE_SAY = { success: '성공', hold: '단계 유지', down: '단계 하락', break: '파괴', guard: '수호 부적이 막음' }, forgeTell = ({ cat, id, r }) => showToast(`${SHOP_ITEMS[cat].find(x => x.id === id).name}: ${FORGE_SAY[r.outcome]} (+${r.lv})`, r.lv > r.from ? 'brass' : 'crimson');
+    document.querySelector('#forge-skip input').addEventListener('change', (e) => { state.forgeSkip = e.target.checked; saveState(); e.target.blur(); });
+    document.getElementById('btn-forge-hit').addEventListener('click', () => {
+      const cat = forgeCat, id = forgeSelectedId; if (forgeAnim.swinging || net.busy || auto.on || isBroken(cat, id) || !state.owned[cat].includes(id) || getEnhanceLv(cat, id) >= maxEnh(cat, id) || gateOf(cat, id)) return;
+      if (state.gold < getEnhanceCost(cat, id)) { showToast('골드가 부족합니다!', 'crimson'); return; }
+      strike(cat, id, amuletOn && state.amulet > 0);
     });
+    // 한 번 강화. 연출이 끝난 뒤 결과를 돌려줌 (처리하지 못했거나 그 사이에 창을 닫으면 null)
+    function strike(cat, id, amulet) {
+      return new Promise(async (end) => {
+        const job = forgeJob = { cat, id, r: null, done: false, end }; forgeAnim.swinging = true; forgeAnim.t = 0; forgeAnim.hitFired = false; forgeAnim.end = 0.46; if (!state.forgeSkip) audio.tone(240, 0.08, 'triangle', 0.08, 360);
+        if (live()) { holdState(); job.r = await ask('forge', { cat, id, amulet, boost: !!state.useBoost && state.forgeBoost > 1 }); } else job.r = localForge(cat, id, amulet);
+        job.done = true;
+        if (forgeJob !== job) { if (job.r) { forgeTell(job); updateHUD(); } } // 기다리는 동안 창을 닫음
+        else if (!job.r) { forgeJob = null; forgeAnim.swinging = false; freeState(); end(null); renderForgeUI(); updateHUD(); }
+      });
+    }
+    // 서버 없이 놀 때의 강화. 규칙은 서버의 act 'forge'와 같음
     function localForge(cat, id, amulet) {
-      const from = getEnhanceLv(cat, id), cost = getEnhanceCost(cat, id), p = getEnhanceProbs(cat, id, amulet), used = amulet && p.amulet;
-      state.gold -= cost.gold; state.pearls -= cost.pearl; state.rec.forge += cost.gold; if (used) state.amulet--;
-      const win = Math.random() < p.success, lv = win ? from + 1 : from, full = gaugeMax(cat, id); state.forgeFever[id] = win ? 0 : Math.min(full, gaugeOf(cat, id) + 1); state.enhancements[cat][id] = lv;
-      state.rec.top = Math.max(state.rec.top, lv); questEvent('forge'); saveState(); return { outcome: win ? 'success' : 'hold', from, lv, amulet: used ? 1 : 0, full: !win && gaugeOn(cat, id) };
+      const from = getEnhanceLv(cat, id), high = maxLv(cat, id), again = from < high, cost = getEnhanceCost(cat, id), p = getEnhanceProbs(cat, id), z = Math.random(); let outcome = z < p.success ? 'success' : z < p.success + p.down ? 'down' : z < p.success + p.down + p.boom ? 'break' : 'hold', used = 0;
+      state.gold -= cost; state.rec.forge += cost; if (amulet && state.amulet > 0 && (outcome === 'down' || outcome === 'break')) { outcome = 'guard'; used = 1; state.amulet--; }
+      const lv = from + (outcome === 'success' ? 1 : outcome === 'down' ? -1 : 0), fever = lv > high ? 0 : outcome === 'success' ? gaugeOf(cat, id) : Math.min(gaugeMax(cat, id), gaugeOf(cat, id) + 1);
+      if (outcome === 'break') { (state.broken[cat] ||= {})[id] = true; state.brokenAt[id] = from + 1; } state.enhancements[cat][id] = lv; state.maxEnh[id] = Math.max(high, lv); state.forgeFever[id] = fever;
+      state.rec.top = Math.max(state.rec.top, lv); questEvent('forge'); saveState(); return { outcome, from, lv, max: state.maxEnh[id], again, fever, amulet: used, cost, full: fever > 0 && fever >= gaugeMax(cat, id) };
     }
     // 망치가 닿은 순간: 정해진 결과를 보여 줌
     function showForgeHit(cx, cy) {
-      const job = forgeJob; forgeJob = null; freeState(); if (!job?.r) return;
-      const { lv, amulet, full } = job.r, win = job.r.outcome === 'success', fx = (col, n, flash, flashCol) => { spawnForgeSparks(col, n, cx, cy); forgeAnim.flash = flash; forgeAnim.flashColor = flashCol; }, left = amulet ? ` · 남은 부적 ${state.amulet}개` : '';
-      if (win) { audio.playCoin(); fx('#34d399', 24, 0.40, '#a7f3d0'); showForgeResult('success', '성공! +1', `+${lv}강 달성${left}`, '#34d399'); }
-      else { audio.tone(360, 0.14, 'triangle', 0.15, 290); fx('#60a5fa', 12, 0.22, '#93c5fd'); showForgeResult('hold', '실패', full ? '단계는 그대로입니다. 다음은 반드시 성공!' : `단계는 그대로입니다 (+${lv}강)${left}`, '#93c5fd'); }
-      forgeAnim.shake = win ? 0.24 : 0.16;
-      forgeAnim.recoil = 1.0;
+      const job = forgeJob; forgeJob = null; freeState(); if (!job?.r) return; const { outcome, from, lv, max, again, amulet, full } = job.r, { cat, id } = job, kind = outcome === 'success' ? again ? 'success' : FORGE_HIGH(cat, id, lv) : outcome, [time, icon, title, col, flash, n] = FORGE_SHOW[kind], skip = state.forgeSkip;
+      const sure = full ? ' 다음은 반드시 성공!' : '', sub = { success: again ? `+${lv} 회복 (최고 +${max})` : `+${lv}강 달성`, hold: `+${lv}강 그대로입니다.${sure}`, down: `+${from} → +${lv} · +${max}까지는 반드시 다시 오릅니다`, break: `+${from + 1} 도전에 실패했습니다. 복구하기 전에는 쓸 수 없습니다`, guard: `+${lv}강을 지켰습니다 · 남은 부적 ${state.amulet}개${sure && ' ·' + sure}` }[outcome];
+      if (amulet && state.amulet < 1) amuletOn = false; // 마지막 부적을 씀
+      forgeEnd = () => job.end(job.r); forgeAnim.end = skip ? SKIP_TIME : time; forgeAnim.show = skip ? null : { kind, t: 0, dur: time - 0.18, col };
+      if (!skip || kind !== 'hold') {
+        if (kind === 'top') { audio.playFanfare(); setTimeout(() => forgeActive && audio.playFanfare(), 500); } else if (kind === 'high') audio.playFanfare(); else if (kind === 'success') audio.playCoin();
+        else if (kind === 'down') audio.tone(420, 0.4, 'sawtooth', 0.1, 130); else if (kind === 'break') { audio.tone(150, 0.55, 'sawtooth', 0.18, 42); audio.tone(900, 0.16, 'square', 0.06, 180); } else if (kind === 'guard') audio.tone(520, 0.5, 'sine', 0.16, 1040); else audio.tone(360, 0.14, 'triangle', 0.15, 290);
+      }
+      spawnForgeSparks(col, skip ? Math.min(12, n) : n, cx, cy); forgeAnim.flash = (skip ? 0.15 : flash) * (state.noFlash ? 0.3 : 1); forgeAnim.flashColor = col;
+      showForgeResult(icon, title, sub, col, skip ? '' : `k-${kind}`, skip ? 900 : Math.max(1200, time * 1000));
+      forgeAnim.shake = (skip ? 0.1 : { hold: 0.16, success: 0.24, guard: 0.2, down: 0.3 }[kind] || 0.42) * (state.calmCam ? 0.25 : 1); forgeAnim.recoil = 1.0;
       renderForgeUI();
       updateHUD(); storyPing();
     }
+    // 진주 돌파: 강화와 다른 일이라 한 번 더 물어봄. 반드시 성공
+    document.getElementById('btn-forge-gate').addEventListener('click', () => {
+      const cat = forgeCat, id = forgeSelectedId, G = gateOf(cat, id); if (!G || forgeAnim.swinging || net.busy || auto.on || isBroken(cat, id) || state.pearls < G.pearl) return;
+      pushNote({ kind: 'ask', title: `진주 돌파 ${G.n}차`, text: `<b>${SHOP_ITEMS[cat].find(x => x.id === id).name}</b>에 진주 ${G.pearl}개를 써서 +${G.at} 도전을 엽니다.<br>반드시 성공하고, 떨어지거나 파괴되어도 다시 내지 않습니다.`, ok: '돌파하기', yes: async () => {
+        if (live()) { if (!await ask('pearl_unlock', { cat, id, gate: G.n })) return; } else if (gateOf(cat, id)?.n !== G.n || state.pearls < G.pearl) return; else { state.pearls -= G.pearl; state.pearlGate[id] = G.n; }
+        saveState(); updateHUD(); if (!forgeActive) return; audio.playFanfare(); spawnForgeSparks('#c9f1ff', 40); forgeAnim.flash = state.noFlash ? 0.12 : 0.4; forgeAnim.flashColor = '#c9f1ff'; showForgeResult('great', `진주 돌파 ${G.n}차 완료`, `이제 +${G.at}에 도전할 수 있습니다`, '#c9f1ff'); renderForgeUI();
+      } });
+    });
+
+    // ---------- 연속 강화 ----------
+    // 한 번에 하나씩, 앞의 결과가 나온 뒤에 다음을 보냄. goal 목표 단계, limit 골드 상한, amulet 부적 사용, full 확정 직전에 멈춤, top 졸업 구간은 직접
+    const auto = { on: false, stop: false, goal: 1, limit: 0, amulet: false, full: true, top: true, n: 0, gold: 0, used: 0, from: 0, why: '' }, autoBox = document.getElementById('forge-auto');
+    // 다음 강화를 하지 말아야 하는 까닭. 없으면 ''. last: 바로 앞의 결과
+    function autoWhy(cat, id, last) {
+      const lv = getEnhanceLv(cat, id), cost = lv < maxEnh(cat, id) ? getEnhanceCost(cat, id) : 0;
+      return auto.stop ? '직접 멈췄습니다' : isBroken(cat, id) ? '장비가 파괴되었습니다' : last?.outcome === 'down' ? '단계가 떨어졌습니다' : lv >= auto.goal || !cost ? `목표 +${auto.goal}에 도달했습니다` : gateOf(cat, id) ? `+${lv + 1} 도전 전에 진주 돌파가 필요합니다`
+        : auto.top && FORGE_HIGH(cat, id, lv + 1) === 'top' ? '졸업 구간입니다. 여기부터는 직접 강화해 주세요' : auto.full && gaugeOn(cat, id) ? '다음은 반드시 성공합니다. 직접 눌러 주세요' : auto.gold + cost > auto.limit ? '다음 강화를 하면 골드 상한을 넘습니다' : state.gold < cost ? '골드가 부족합니다'
+        : auto.amulet && state.amulet < 1 && getEnhanceProbs(cat, id).risk ? '수호 부적이 없습니다' : '';
+    }
+    async function autoRun() {
+      if (auto.on || forgeAnim.swinging || net.busy) return; const cat = forgeCat, id = forgeSelectedId, num = (q) => autoBox.querySelector(q);
+      auto.goal = +num('[name=goal]').value; auto.limit = Math.max(0, Math.floor(+num('[name=limit]').value || 0)); for (const k of ['amulet', 'full', 'top']) auto[k] = num(`[name=${k}]`).checked;
+      Object.assign(auto, { on: true, stop: false, n: 0, gold: 0, used: 0, from: getEnhanceLv(cat, id), why: '' }); let last = null;
+      while (!(auto.why = autoWhy(cat, id, last))) { autoDraw(); renderForgeUI(); last = await strike(cat, id, auto.amulet); if (!last) { auto.why = auto.stop ? '직접 멈췄습니다' : '강화를 처리하지 못해 멈췄습니다'; break; } auto.n++; auto.gold += last.cost; auto.used += last.amulet; }
+      auto.on = false; if (!forgeActive) return; autoDraw(); renderForgeUI();
+    }
+    function autoClose() { auto.stop = true; autoBox.classList.add('hidden'); }
+    // 설정 → 진행 중 → 결과
+    function autoDraw(setup) {
+      const cat = forgeCat, id = forgeSelectedId, lv = getEnhanceLv(cat, id), top = maxEnh(cat, id), check = (k, t, on, off) => `<label><input type="checkbox" name="${k}" ${on ? 'checked' : ''} ${off ? 'disabled' : ''}>${t}</label>`; autoBox.classList.remove('hidden');
+      if (setup) { const near = Math.min(top, lv + 1), T = pearlKind(cat, id) ? [8, 9] : [15, 16];
+        autoBox.innerHTML = `<h3>연속 강화<button class="btn" onclick="window._autoClose()">닫기</button></h3>
+          <div class="row"><span>목표 단계</span><select name="goal">${Array.from({ length: top - lv }, (_, i) => `<option value="${lv + 1 + i}" ${lv + 1 + i === near ? 'selected' : ''}>+${lv + 1 + i}</option>`).join('')}</select></div>
+          <div class="row"><span>최대 사용 골드</span><input name="limit" type="number" min="0" step="1000" value="${Math.min(state.gold, getEnhanceCost(cat, id) * 20)}"></div>
+          ${check('amulet', `수호 부적 사용 (${state.amulet}개 · 막았을 때만 소모)`, amuletOn && state.amulet > 0, state.amulet < 1)}${check('full', '확정 성공 직전에 멈춤', true)}${check('top', `졸업 구간(+${T[0]}, +${T[1]})은 직접 강화`, true)}
+          <p>단계가 떨어지거나 파괴되면, 진주 돌파가 필요하면, 골드가 모자라면 바로 멈춥니다.</p><button class="btn gold wide" onclick="window._autoRun()">시작</button>`; return; }
+      const sum = `<div class="sums"><span>단계<b>+${auto.from} → +${lv}</b></span><span>강화<b>${auto.n}번</b></span><span>사용 골드<b>${auto.gold.toLocaleString()}</b></span><span>부적<b>${auto.used}개</b></span></div>`;
+      autoBox.innerHTML = auto.on ? `<h3>연속 강화 중 · 목표 +${auto.goal}</h3>${sum}<button class="btn red wide" onclick="window._autoStop()" ${auto.stop ? 'disabled' : ''}>${auto.stop ? '이번 강화까지만 하고 멈춥니다' : '멈추기'}</button>` : `<h3>연속 강화를 멈췄습니다</h3><p class="why">${auto.why}</p>${sum}<button class="btn wide" onclick="window._autoClose()">확인</button>`;
+    }
+    window._autoRun = autoRun; window._autoClose = autoClose; window._autoStop = () => { auto.stop = true; if (auto.on) autoDraw(); };
+    document.getElementById('btn-forge-auto').addEventListener('click', () => { if (!auto.on && !forgeAnim.swinging && !net.busy) autoDraw(true); });
 
     // 수호 부적: 한 주에 살 수 있는 수는 구슬 상점에서 바꾼 것과 함께 셈. 쓸지는 강화할 때마다 고름 (저장하지 않음)
     let amuletOn = false; const amuletLeft = () => Math.max(0, AMULET.week - farmBought('amulet'));
     window._amulet = async () => {
-      if (tooSoon() || amuletLeft() < 1 || state.gold < AMULET.gold || forgeAnim.swinging) return; bought();
+      if (tooSoon() || amuletLeft() < 1 || state.gold < AMULET.gold || forgeAnim.swinging || auto.on) return; bought();
       if (live()) { if (!await ask('amulet_buy')) return; } else { const w = questKeys()[1], F = state.farm; if (F.week !== w) { F.week = w; F.buy = {}; } F.buy.amulet = (F.buy.amulet || 0) + 1; state.gold -= AMULET.gold; state.amulet++; }
       audio.playCoin(); saveState(); if (forgeActive) renderForgeUI(); updateHUD();
     };
     window._inherit = () => {
-      const cat = forgeCat, id = forgeSelectedId, I = inheritOf(cat, id); if (!I || forgeAnim.swinging) return;
+      const cat = forgeCat, id = forgeSelectedId, I = inheritOf(cat, id); if (!I || forgeAnim.swinging || auto.on) return;
       pushNote({ kind: 'ask', title: '강화 계승', text: `${I.from.name} <b>+${I.was} → +0</b><br>${I.to.name} <b>+${I.now} → +${I.lv}</b><br>강화가 ${INHERIT_LOSS}단계 낮아져 옮겨 가고 두 장비의 실패 횟수는 지워집니다. 비용은 없지만 ${josa(I.to.name, '은', '는')} 한 번만 이어받을 수 있습니다.`, ok: '이어받기', yes: async () => {
         if (live()) { if (!await ask('inherit', { cat, id })) return; } else if (!inheritOf(cat, id)) return; else { localInherit(cat, id); if (cat === 'rods') rebuildRodGLB(); }
         audio.playFanfare(); saveState(); if (forgeActive) renderForgeUI(); updateHUD(); storyPing();
@@ -6259,11 +6346,11 @@
     window._amuletOn = (v) => { amuletOn = v; renderForgeUI(); };
     document.getElementById('btn-forge-repair').addEventListener('click', repairGear);
     async function repairGear() {
-      const cat = forgeCat, rodId = forgeSelectedId; if (!isBroken(cat, rodId) || net.busy) return;
+      const cat = forgeCat, rodId = forgeSelectedId; if (!isBroken(cat, rodId) || net.busy || forgeAnim.swinging || auto.on) return;
       const cost = getRepairCost(cat, rodId);
       if (state.gold < cost) { showToast('복구 골드가 부족합니다!', 'crimson'); return; }
       if (live()) { if (!await ask('repair', { cat, id: rodId })) return; if (!forgeActive) return updateHUD(); }
-      else { state.gold -= cost; state.rec.forge += cost; state.broken[cat][rodId] = false; }
+      else { state.gold -= cost; state.rec.forge += cost; state.broken[cat][rodId] = false; delete state.brokenAt[rodId]; }
       audio.playFanfare();
       spawnForgeSparks('#5eead4', 24);
       forgeAnim.flash = 0.38; forgeAnim.flashColor = '#99f6e4';
@@ -6334,6 +6421,20 @@
       ctx.restore();
     }
 
+    // 결과마다 다른 그림: 높은 단계의 빛살과 고리, 하락의 내려가는 화살, 파괴의 금, 부적의 방패
+    function drawForgeShow(ctx, { kind, t, dur, col }, x, y, H, B) {
+      const p = t / dur, out = 1 - p, ring = (q, w) => { if (q <= 0 || q >= 1) return; ctx.globalAlpha = (1 - q) * 0.8; ctx.lineWidth = w * (1 - q) + 1; ctx.beginPath(); ctx.arc(x, y, H * (0.08 + 0.42 * (1 - (1 - q) ** 3)), 0, Math.PI * 2); ctx.stroke(); };
+      ctx.save(); ctx.strokeStyle = ctx.fillStyle = col; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      if (kind === 'high' || kind === 'top') { const n = kind === 'top' ? 14 : 8; ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + t * (kind === 'top' ? 0.5 : 0.3), w = 0.07 + 0.03 * Math.sin(t * 6 + i), R = H * (kind === 'top' ? 0.62 : 0.42) * Math.min(1, t / 0.25), g = ctx.createRadialGradient(x, y, 0, x, y, Math.max(1, R)); const c = kind === 'top' ? PRISM[16][i % PRISM[16].length] : col; g.addColorStop(0, c); g.addColorStop(1, 'transparent'); ctx.globalAlpha = out * 0.42; ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, R, a - w, a + w); ctx.fill(); }
+        ring(p * 1.5, 9); if (kind === 'top') { ring(p * 1.5 - 0.25, 7); ring(p * 1.5 - 0.5, 5); if (Math.random() < 0.3 && p < 0.7) spawnForgeSparks(PRISM[16][Math.floor(Math.random() * 7)], 5, x + (Math.random() - 0.5) * H * 0.5, y - H * 0.1); } }
+      else if (kind === 'down') { ctx.lineWidth = 7; for (let i = 0; i < 3; i++) { const q = (t * 1.6 + i / 3) % 1, yy = y - H * 0.16 + q * H * 0.36, s = H * 0.05; ctx.globalAlpha = Math.sin(q * Math.PI) * out; ctx.beginPath(); ctx.moveTo(x - s, yy - s * 0.6); ctx.lineTo(x, yy); ctx.lineTo(x + s, yy - s * 0.6); ctx.stroke(); } }
+      else if (kind === 'break') { const g = ctx.createRadialGradient(x, y, H * 0.2, x, y, H * 0.85); g.addColorStop(0, 'transparent'); g.addColorStop(1, '#7f1d1d'); ctx.globalAlpha = out * 0.75; ctx.fillStyle = g; ctx.fillRect(B.stageLeft, 0, B.stageW, B.stageTop + B.stageH);
+        ctx.strokeStyle = '#ffe4e0'; ctx.lineWidth = 3; ctx.globalAlpha = out; const R = H * 0.3 * Math.min(1, t / 0.12); for (let i = 0; i < 9; i++) { const a = i * 0.7 + 0.2; ctx.beginPath(); ctx.moveTo(x, y); for (let k = 1; k <= 3; k++) { const b = a + Math.sin(i * 7.3 + k * 2.9) * 0.22; ctx.lineTo(x + Math.cos(b) * R * k / 3, y + Math.sin(b) * R * k / 3); } ctx.stroke(); } }
+      else if (kind === 'guard') { ctx.globalCompositeOperation = 'lighter'; const s = H * (0.25 + 0.03 * Math.sin(Math.min(1, t / 0.2) * Math.PI)); ctx.beginPath(); ctx.moveTo(x, y - s); ctx.quadraticCurveTo(x + s * 0.5, y - s * 0.72, x + s * 0.85, y - s * 0.7); ctx.quadraticCurveTo(x + s * 0.85, y + s * 0.45, x, y + s); ctx.quadraticCurveTo(x - s * 0.85, y + s * 0.45, x - s * 0.85, y - s * 0.7); ctx.quadraticCurveTo(x - s * 0.5, y - s * 0.72, x, y - s); ctx.globalAlpha = out * 0.2; ctx.fill(); ctx.globalAlpha = out; ctx.lineWidth = 5; ctx.stroke(); ring(p * 1.6, 6); }
+      ctx.restore();
+    }
+
     function tickForge2D(dt, elapsed) {
       if (!forgeActive || !forgeCanvasEl || !forgeCtx) return;
       const hud = document.getElementById('forge-hud');
@@ -6360,7 +6461,7 @@
 
       let hammerAngle = 0.28 + Math.sin(elapsed * 2.2) * 0.04;
       if (forgeAnim.swinging) {
-        forgeAnim.t += dt; if (forgeJob && !forgeJob.done) forgeAnim.t = Math.min(forgeAnim.t, 0.109); // 결과가 올 때까지 망치를 든 채 기다림
+        forgeAnim.t += dt; if (forgeJob) forgeAnim.t = !forgeJob.done ? Math.min(forgeAnim.t, 0.109) : state.forgeSkip ? Math.max(0.18, forgeAnim.t) : forgeAnim.t; // 결과가 올 때까지 망치를 든 채 기다림
         const t = forgeAnim.t;
         if (t < 0.11) {
           const p = t / 0.11;
@@ -6373,10 +6474,10 @@
             forgeAnim.hitFired = true;
             showForgeHit(stageCX, stageCY);
           }
-          const p = Math.min(1, (t - 0.18) / 0.28);
+          const p = Math.min(1, (t - 0.18) / 0.22);
           const ease = 1 - Math.pow(1 - p, 3);
           hammerAngle = -0.94 + ease * (0.28 + 0.94);
-          if (p >= 1) forgeAnim.swinging = false;
+          if (t >= forgeAnim.end) { forgeAnim.swinging = false; const end = forgeEnd; forgeEnd = null; renderForgeUI(); end?.(); }
         }
       }
       if (forgeAnim.shake > 0) forgeAnim.shake = Math.max(0, forgeAnim.shake - dt);
@@ -6726,6 +6827,8 @@
         }
         ctx.restore();
       }
+
+      if (forgeAnim.show) { const S = forgeAnim.show; S.t += dt; if (S.t >= S.dur) forgeAnim.show = null; else drawForgeShow(ctx, S, rodCX, rodCY, stageH, { stageLeft, stageTop, stageW, stageH }); }
 
       // 9. Crisp Impact Flash Overlay
       if (forgeAnim.flash > 0.01) {

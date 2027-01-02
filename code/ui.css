@@ -971,7 +971,7 @@ em{font-style:normal}s{text-decoration:none}
 /* ---------- 어창 잠금 · 예인 외상 · 강화 계승 ---------- */
 .fcard{position:relative}.fcard .flock{position:absolute;right:.4rem;top:.4rem;z-index:2;width:max(2.6rem,26px);height:max(2.6rem,26px);min-height:0;padding:0;display:grid;place-items:center;border-image-width:.5rem;font-size:max(14px,1.2rem);opacity:.72}.fcard .flock:is(:hover,:focus-visible,.gold){opacity:1}.fcard.kept{box-shadow:0 0 0 .14rem var(--gold),0 0 0 .26rem #160e07}.fcard.kept .sell3 .btn:disabled{opacity:.45}
 .card.debt{background:#4a1a1466}.card.debt .no{color:var(--red);font-weight:800;font-size:max(14px,1.35rem)}.dpay{display:flex;gap:.6rem;margin-top:.6rem}.dpay input{flex:1;min-width:0;height:max(3rem,28px);padding:0 .8rem;border-radius:.4rem;border:.1rem solid #7a5c36;background:#0b141c;color:var(--text);font-size:max(14px,1.2rem)}.dpay .btn{flex:none;min-height:max(3rem,28px);padding:.2rem 1rem;font-size:max(14px,1.15rem)}
-#btn-forge-inherit{margin-bottom:.6rem;min-height:3.2rem;font-size:max(14px,1.2rem);color:var(--teal)}
+#btn-forge-inherit{position:absolute;left:calc((100% - 34rem)/2);bottom:2.4rem;transform:translateX(-50%);z-index:5;min-height:4rem;padding:.3rem 2rem;font-size:max(14px,1.35rem);color:var(--teal);white-space:nowrap}#btn-forge-inherit.hidden{display:none}
 #key-latch.on{color:var(--gold)}#key-latch.on kbd{background:var(--gold);color:#2a1a08}
 
 /* ---------- PC 전용 안내 · 작은 창 ---------- */
@@ -992,3 +992,19 @@ body.gfx-low{--deco:none}
 .cargo.sell .fcard .flock{left:.4rem;right:auto;width:max(2.6rem,min(20px,30%));height:auto;aspect-ratio:1;opacity:.9;border-radius:.4rem;background:#08131bb8}.cargo.sell .fcard .flock.gold{opacity:1}
 .cargo.sell .fcard .flock::after{content:'';position:absolute;inset:-.5rem -.7rem -.7rem -.5rem}body.is-touch .cargo.sell .fcard .flock::after{inset:-.5rem -12px -12px -.5rem}
 .cargo.sell .icebed{padding-inline:min(max(3.2rem,23px),22%)}
+/* ---------- 강화: 하락, 파괴, 진주 돌파, 연속 강화 ---------- */
+#forge-mark{display:flex;flex-wrap:wrap;gap:.1rem 1.1rem;margin-top:.25rem;font-size:max(13px,1.1rem);font-weight:600;color:var(--sub)}#forge-mark b{color:#fff3d6;font-weight:800}#forge-mark b.on{color:var(--teal)}
+#forge-prob-legend{grid-template-columns:repeat(4,1fr)}#forge-risk{line-height:1.4}#forge-risk.no{color:#fca5a5}
+#forge-amulet small{font-size:max(13px,1.05rem);color:var(--teal);font-weight:700}#forge-amulet{gap:.6rem}#forge-amulet .btn{white-space:nowrap}
+#forge-action-row #btn-forge-auto{flex:0 0 9.5rem;font-size:max(14px,1.25rem);padding:0 .4rem}#forge-action-row #btn-forge-gate{color:#dff6ff;text-shadow:0 .1rem .3rem #06202c,0 0 .8rem #7fd8f5;box-shadow:inset 0 0 2.2rem #5fc4e866}
+#forge-skip{margin-left:auto;display:flex;align-items:center;gap:.6rem;font-size:max(14px,1.25rem);font-weight:700;color:#ffedc4;text-shadow:0 .1rem .3rem #000;cursor:pointer}#forge-skip input,#forge-auto input[type=checkbox]{width:1.6rem;height:1.6rem;accent-color:#e0a63c}
+#forge-auto{position:absolute;left:calc((100% - 34rem)/2);bottom:2.4rem;transform:translateX(-50%);z-index:6;width:38rem;display:flex;flex-direction:column;gap:.8rem;padding:1.6rem 1.8rem;background:#0f2130f2;font-size:max(14px,1.3rem)}#forge-auto.hidden{display:none}
+#forge-auto h3{margin:0;display:flex;align-items:center;justify-content:space-between;font:700 max(14px,1.7rem)/1.3 var(--title);color:#ffedc4}#forge-auto h3 .btn{min-height:2.8rem;padding:.1rem 1.2rem;font-size:max(14px,1.15rem)}
+#forge-auto .row{display:flex;align-items:center;justify-content:space-between;gap:1rem}#forge-auto .row select,#forge-auto .row input{width:15rem;height:max(3.2rem,30px);padding:0 .8rem;border-radius:.4rem;border:.1rem solid #7a5c36;background:#0a1822;color:#fff;font:700 max(14px,1.3rem)/1 var(--body)}
+#forge-auto label{display:flex;align-items:center;gap:.7rem;cursor:pointer}#forge-auto p{margin:0;font-size:max(13px,1.15rem);color:var(--sub);line-height:1.45}#forge-auto p.why{font-size:max(14px,1.4rem);font-weight:800;color:#ffcf4a;text-align:center}
+#forge-auto .sums{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;text-align:center;font-size:max(13px,1.15rem);color:var(--sub)}#forge-auto .sums b{display:block;font-size:max(14px,1.45rem);color:#fff}#forge-auto .btn.wide{width:100%;min-height:4rem}
+#forge-result-banner.k-high #forge-result-text{font-size:4.4rem}#forge-result-banner.k-top #forge-result-text{font-size:5.6rem;background:linear-gradient(90deg,#ffb9c4,#fdeeb0,#bdf2c9,#b0e4fa,#e6c2fa,#ffb9c4) 0/200%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none;animation:forgeTop 1.6s linear infinite}
+#forge-result-banner.k-break #forge-result-text{animation:forgeShake .5s}#forge-result-banner.k-down #forge-result-text{animation:forgeDrop .5s ease-out}#forge-result-banner.k-guard #forge-result-icon img{filter:var(--deco,drop-shadow(0 0 1.4rem #5eead4))}
+@keyframes forgeTop{to{background-position:200% 0}}@keyframes forgeShake{20%{transform:translateX(-1.2rem)}40%{transform:translateX(1rem)}60%{transform:translateX(-.6rem)}80%{transform:translateX(.3rem)}}@keyframes forgeDrop{0%{transform:translateY(-2rem)}}
+#forge-bottom-panel{gap:.65rem;overflow-y:auto;scrollbar-width:none}#forge-bottom-panel>*{flex-shrink:0}#forge-info{position:relative}#forge-rod-tier-badge{position:absolute;right:1.2rem;bottom:1rem}#forge-fever-count{white-space:nowrap}
+#forge-action-row{position:sticky;bottom:0;z-index:2}
