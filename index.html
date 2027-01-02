@@ -6,6 +6,14 @@
   <title>AZURE HORIZON</title>
   <meta name="description" content="일곱 바다를 항해하며 전설의 물고기를 낚는 판타지 낚시 모험" />
   <link rel="icon" type="image/png" href="./img/icon/icon_helm.png" />
+  <!-- 홈 화면에 추가했을 때: 주소창 없이 앱처럼 열림 -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./img/boat/boat_8.png" />
+  <meta name="theme-color" content="#050a0f" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AZURE HORIZON" />
   <!-- 링크를 올렸을 때 보이는 그림과 글. 그림 주소는 전체 주소여야 함 -->
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://laff-com.github.io/Azure-Horizon/" />
@@ -16,27 +24,27 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0119p3" rel="stylesheet" />
+  <link href="./code/ui.css?v=fx0120p1" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
         "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
-        "./code/core.js": "./code/core.js?v=fx0119p3",
-        "./code/data.js": "./code/data.js?v=fx0119p3",
-        "./code/world.js": "./code/world.js?v=fx0119p3",
-        "./code/fish3d.js": "./code/fish3d.js?v=fx0119p3",
-        "./code/vfx.js": "./code/vfx.js?v=fx0119p3",
-        "./code/lobby.js": "./code/lobby.js?v=fx0119p3",
-        "./code/paint.js": "./code/paint.js?v=fx0119p3",
-        "./code/online.js": "./code/online.js?v=fx0119p3",
-        "./code/combat.js": "./code/combat.js?v=fx0119p3",
-        "./code/quest.js": "./code/quest.js?v=fx0119p3",
-        "./code/items.js": "./code/items.js?v=fx0119p3",
-        "./code/splash.js": "./code/splash.js?v=fx0119p3",
-        "./code/story.js": "./code/story.js?v=fx0119p3",
-        "./code/farm.js": "./code/farm.js?v=fx0119p3",
-        "./code/skillfx.js": "./code/skillfx.js?v=fx0119p3"
+        "./code/core.js": "./code/core.js?v=fx0120p1",
+        "./code/data.js": "./code/data.js?v=fx0120p1",
+        "./code/world.js": "./code/world.js?v=fx0120p1",
+        "./code/fish3d.js": "./code/fish3d.js?v=fx0120p1",
+        "./code/vfx.js": "./code/vfx.js?v=fx0120p1",
+        "./code/lobby.js": "./code/lobby.js?v=fx0120p1",
+        "./code/paint.js": "./code/paint.js?v=fx0120p1",
+        "./code/online.js": "./code/online.js?v=fx0120p1",
+        "./code/combat.js": "./code/combat.js?v=fx0120p1",
+        "./code/quest.js": "./code/quest.js?v=fx0120p1",
+        "./code/items.js": "./code/items.js?v=fx0120p1",
+        "./code/splash.js": "./code/splash.js?v=fx0120p1",
+        "./code/story.js": "./code/story.js?v=fx0120p1",
+        "./code/farm.js": "./code/farm.js?v=fx0120p1",
+        "./code/skillfx.js": "./code/skillfx.js?v=fx0120p1"
       }
     }
   </script>
@@ -97,6 +105,8 @@
       </div>
       <div id="sail-right">
         <div class="row">
+          <button id="btn-farm-shop" class="btn hidden"><img class="bead" src="./img/icon/icon_bead.png" alt="물결 구슬"><span id="farm-shop-beads">0</span>구슬 상점<span id="farm-shop-badge" class="notif hidden"></span></button>
+          <button id="btn-farm-leave" class="btn hidden"><i data-ic="back"></i>부두로</button>
           <button id="btn-top-dock" class="btn"><i data-ic="anchor"></i><span id="top-dock-label">부두로</span></button>
           <button id="btn-folder-menu" class="btn"><i data-ic="menu"></i>메뉴<span id="folder-ready-badge" class="notif hidden"></span></button>
         </div>
@@ -127,6 +137,7 @@
           <button id="btn-sail-time" class="btn"><i data-ic="time"></i>시간대 · <span id="label-sail-time">낮</span></button>
         </div>
         <button id="btn-folder-return-dock" class="btn gold"><i data-ic="anchor"></i><span id="folder-return-label">부두로 귀항하기</span></button>
+        <button id="btn-folder-farm-leave" class="btn gold hidden"><i data-ic="back"></i>부두로</button>
       </div>
     </div>
 
@@ -250,6 +261,7 @@
         <div class="card line"><div><b>그래픽 품질</b><p id="gfx-note"></p></div><button id="btn-gfx" class="btn gold">높음</button></div>
         <div class="card line"><div><b>스킬 이펙트 투명도</b><p>낮추면 옅어집니다 (전투 표시는 유지)</p><div class="vol pct"><input type="range" id="vfx-alpha" min="0" max="100" step="5" aria-label="스킬 이펙트 투명도"><span></span></div></div><button id="btn-vfx-reset" class="btn">초기화</button></div>
         <div class="card line"><div><b>화면 비율</b><p id="view-note"></p></div><button id="btn-viewport-toggle" class="btn gold">16:9</button></div>
+        <div class="card line"><div><b>전체화면</b><p id="full-note"></p></div><button id="btn-full" class="btn">OFF</button></div>
       </div><div>
         <div id="no-row" class="card line"><div><b>선장 번호</b><p>다른 기기에서 이어 하거나 문의할 때 쓰는 번호입니다</p></div><span id="cap-no"></span><button id="btn-no" class="btn">복사</button></div>
         <div id="cloud-form" class="card"><b>기록 저장</b><p id="cloud-state"></p><label>비밀번호</label><span id="cloud-pass"></span><button type="button" id="btn-pass" class="btn"></button><label>다른 기기에서</label><span>하던 기록을 이 기기로</span><button type="button" id="btn-login" class="btn">불러오기</button><label class="lv">이 기기에서</label><span class="lv">기록을 지우고 나가기</span><button type="button" id="btn-leave" class="btn lv">나가기</button></div>
@@ -1573,7 +1585,7 @@
     let farmOn = false; // 양식장에 들어와 있는지
     function buildMapEnvironment(mapId) {
       while (mapGroup.children.length > 0) mapGroup.remove(mapGroup.children[0]);
-      fish3d.roam(null);
+      fish3d.roam(null); fish3d.setSea(mapId);
       islands = []; fishingSpots = []; blendSnap = true; if (sea) { sea = null; seaWait = Math.max(seaWait, 30); }
 
       const cfg = mapId === 'farm' ? FARM_MAP : MAPS.find(m => m.id === mapId) || MAPS[0];
@@ -2043,14 +2055,15 @@
     // ResizeObserver on #app-shell
     const fishCanvas = document.getElementById('fishing-canvas');
     const fCtx = fishCanvas.getContext('2d');
-    const ro = new ResizeObserver(() => {
+    function fitView() {
       const w = appShell.clientWidth, h = appShell.clientHeight;
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h); setPaintSize(w, h);
       fishCanvas.width = w;
       fishCanvas.height = h;
-    });
+    }
+    const ro = new ResizeObserver(fitView);
     ro.observe(appShell);
 
     // ---------- 칭호 (quest.js의 TITLES) ----------
@@ -2207,9 +2220,18 @@
       if (!farmReady()) { showToast(`양식장은 레벨 ${FARM.lv}, 산호초 햇살 연안이 열리면 갈 수 있습니다.`, 'crimson'); return; }
       closeModal(); farmOn = true; farmNear = -1; gameState = 'SAILING'; setFolderOpen(false); leaveLobby(); buildMapEnvironment('farm');
       boat.x = 0; boat.z = mapBounds.southZ - 40; boat.angle = Math.PI; boat.speed = 0; boat.turnVel = 0; camYaw = Math.PI; boatGroup.visible = true;
-      document.getElementById('dock-hud').classList.add('hidden'); const hud = document.getElementById('sail-hud'); hud.classList.remove('hidden'); hud.classList.add('farm');
+      document.getElementById('dock-hud').classList.add('hidden'); document.getElementById('sail-hud').classList.remove('hidden'); setFarmHud(true);
       camera.position.set(0, 21, boat.z - 25); audio.playSplash(); audio.playBgm('sail'); updateHUD(); buildFarmTags();
       if (!state.farm.seen) { state.farm.seen = 1; saveState(); pushNote({ kind: 'got', title: '양식장에 오신 것을 환영합니다', got: ['어창의 물고기를 가두리에 넣고 먹이를 주면 자랍니다', `먹이 한 번에 ${FARM.meal}시간 동안 자라고, 굶어도 죽지 않습니다`, 'SSS까지 키워 놓아주면 물결 구슬을 받고, 구슬로 펫이 나오는 알을 살 수 있습니다'] }); }
+    }
+    // 양식장의 단추는 바다의 귀항 단추와 따로 둠. 양식장에서 부두로 가는 데에는 비용이 없음
+    function setFarmHud(on) {
+      document.getElementById('sail-hud').classList.toggle('farm', on);
+      for (const [id, farm] of [['btn-farm-shop', 1], ['btn-farm-leave', 1], ['btn-folder-farm-leave', 1], ['btn-top-dock', 0], ['btn-folder-return-dock', 0]]) document.getElementById(id).classList.toggle('hidden', !!farm !== on);
+    }
+    function leaveFarm() {
+      if (!farmOn) return;
+      closeFarm(); farmOn = false; document.getElementById('farm-tags').replaceChildren(); tagEls = []; setFarmHud(false); buildMapEnvironment(state.currentMapId); enterDock();
     }
     // 가두리마다 떠 있는 이름표. 누르면 물속 화면
     let tagEls = [];
@@ -2244,6 +2266,7 @@
       badge.classList.toggle('hidden', !n); badge.textContent = n;
       document.querySelector('.dock-nav-btn[data-tab=farm]').classList.toggle('locked', !farmReady());
       if (!farmOn) return;
+      const eggs = document.getElementById('farm-shop-badge'); document.getElementById('farm-shop-beads').textContent = state.farm.beads.toLocaleString(); eggs.textContent = state.farm.eggs; eggs.classList.toggle('hidden', !state.farm.eggs);
       const hungry = state.farm.pens.filter((p, i) => p && penInfo(i).hungry).length, done = state.farm.pens.filter((p, i) => p && penInfo(i).done).length, tag = document.getElementById('sail-depth-tag');
       document.getElementById('sail-sea-name').textContent = '내 양식장'; document.getElementById('sail-zone-dot').style.background = FARM_MAP.dot; tag.textContent = `가두리 ${used} / ${state.farm.open}`; tag.style.color = '#8ff0c4';
       document.querySelector('#sail-quest b').textContent = done ? '다 자란 물고기' : hungry ? '먹이가 필요한 가두리' : '물결 구슬'; document.querySelector('#sail-quest span').textContent = done ? `${done}칸` : hungry ? `${hungry}칸` : `${state.farm.beads}개`;
@@ -2264,9 +2287,11 @@
     }
     async function farmFeedAll() { const L = state.farm.pens.map((p, i) => i).filter(i => { const s = penInfo(i); return s.f && !s.done && s.p.food < FARM.meal * 0.9 * 3600000; }); if (!L.length) { showToast('먹이가 필요한 가두리가 없습니다.', 'brass'); return; } if (live()) { if (!await ask('farm_feed', { all: true })) return; audio.playPlop(0.8); L.forEach(i => farmScene.feedFx(i)); farmTickSec(); updateHUD(); } else L.forEach((i, k) => farmFeed(i, 0, k)); showToast(`${L.length}칸에 먹이를 주었습니다.`, 'brass'); }
     // ---------- 물속 화면 ----------
-    function openFarm(i, mode = 'pen') { farmPen = i; farmMode = mode; farmAsk = ''; farmKey = ''; setFolderOpen(false); document.getElementById('farm-view').classList.remove('hidden'); farmStep(); renderFarm(); audio.playBubble(); }
+    let farmShopMain = false; // 구슬 상점을 양식장 메인에서 바로 열었는지. 그때는 닫으면 메인으로
+    function openFarmShop() { openFarm(farmPen, 'shop'); farmShopMain = true; }
+    function openFarm(i, mode = 'pen') { farmShopMain = false; farmPen = i; farmMode = mode; farmAsk = ''; farmKey = ''; setFolderOpen(false); document.getElementById('farm-view').classList.remove('hidden'); farmStep(); renderFarm(); audio.playBubble(); }
     function closeFarm() { document.getElementById('farm-view').classList.add('hidden'); farmKey = ''; }
-    window._farmClose = closeFarm; window._farmPen = (i) => { farmPen = i; farmMode = 'pen'; farmAsk = ''; renderFarm(); }; window._farmMode = (m) => { farmMode = farmMode === m ? 'pen' : m; farmAsk = ''; renderFarm(); };
+    window._farmClose = closeFarm; window._farmPen = (i) => { farmPen = i; farmMode = 'pen'; farmAsk = ''; renderFarm(); }; window._farmMode = (m) => { if (farmShopMain) return closeFarm(); farmMode = farmMode === m ? 'pen' : m; farmAsk = ''; renderFarm(); };
     window._farmFeed = async (boost) => { if (!await farmFeed(farmPen, boost)) return; const b = document.createElement('div'); b.className = 'fv-feed'; b.innerHTML = Array.from({ length: 16 }, (_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${(k % 6) * 0.08}s"></i>`).join(''); document.getElementById('fv-fish').append(b); setTimeout(() => b.remove(), 2400); renderFarm(); };
     window._farmOpenPen = async () => { const c = FARM.cost[state.farm.open]; if (farmPen !== state.farm.open || state.gold < c) return; if (live()) { if (!await ask('farm_open')) return; } else { state.gold -= c; state.farm.open++; } audio.playFanfare(); saveState(); farmRebuild(); renderFarm(); updateHUD(); };
     window._farmPut = async (uid) => {
@@ -2303,7 +2328,7 @@
       if (egg) pushNote({ kind: 'got', title: '바다가 알 하나를 돌려주었습니다', got: ['처음으로 물고기를 놓아준 선물로 신비의 알을 받았습니다', '구슬 상점에서 알을 열면 펫이 나옵니다'] });
       audio.playPlop(); saveState(); farmSwap(i); renderFarm(); updateHUD();
     };
-    window._petPick = async (id) => { if (!petStar(id)) return; const to = state.farm.pet === id ? null : id; if (live()) { if (!await ask('pet_pick', { id: to })) return; } else state.farm.pet = to; audio.playBubble(); saveState(); showPet(); farmKey = ''; renderFarm(); };
+    window._petPick = async (id) => { if (!petStar(id) || gameState === 'FISHING') return; const to = state.farm.pet === id ? null : id; if (live()) { if (!await ask('pet_pick', { id: to })) return; } else state.farm.pet = to; audio.playBubble(); saveState(); showPet(); updateHUD(); farmKey = ''; if (isOpen('farm-view')) renderFarm(); if (isModalOpen) renderModalBody(); }; // 양식장의 펫 줄과 장비 창이 함께 씀
     const farmBought = (k) => { const w = questKeys()[1]; return state.farm.week === w ? state.farm.buy?.[k] || 0 : 0; };
     window._farmBuy = async (k) => {
       const it = FARM.shop.find(x => x.id === k); if (!it || state.farm.beads < it.bead || it.week && farmBought(k) >= it.week) return;
@@ -2353,7 +2378,7 @@
         <div class="g3"><button class="btn" onclick="window._farmTake('sell')">판매<small>${penGold(s).toLocaleString()} G</small></button><button class="btn" onclick="window._farmTake('cargo')">어창으로<small>${s.done || !s.p.src ? '요리용' : `넣을 때 크기 ${fmtCm(s.p.src.cm)}`}</small></button><button class="btn ${s.why ? '' : 'gold'}" onclick="window._farmTake('free')" ${s.why ? 'disabled' : ''}>놓아주기<small>${s.why ? FREE_WHY[s.why] : `${beadIc}${s.bead}${s.pearl ? ` · 진주 ${s.pearl}` : ''}`}</small></button></div><p class="note">${s.done ? `기른 물고기는 자연산의 ${Math.round(FARM.sell * 100)}% 값이고, 랭킹에는 오르지 않습니다.` : s.bead || s.pearl ? `SSS까지 키워 놓아주면 넣은 뒤로 자란 만큼 ${[s.bead && `물결 구슬 ${s.bead}개`, s.pearl && `진주 ${s.pearl}개`].filter(Boolean).join('와 ')}를 받습니다.` : '이미 커서 놓아주어도 받을 것이 없습니다. 작은 물고기를 넣으면 보상이 커집니다.'}</p>`;
     }
     function renderFarm() {
-      const shop = farmMode === 'shop', P = petNow(), s = penInfo(farmPen), ui = document.getElementById('fv-ui'), sea = document.getElementById('fv-fish'), key = shop ? `pet:${P?.id || ''}` : `${farmPen}:${s.f?.id || (s.lock ? 'lock' : '')}`;
+      const shop = farmMode === 'shop', P = petNow(), s = shop ? null : penInfo(farmPen), ui = document.getElementById('fv-ui'), sea = document.getElementById('fv-fish'), key = shop ? `pet:${P?.id || ''}` : `${farmPen}:${s.f?.id || (s.lock ? 'lock' : '')}`;
       if (key !== farmKey) { farmKey = key; sea.innerHTML = shop ? (P ? `<div class="swim pet"><div class="fishy">${petPic(P)}</div></div>` : '<div class="eggbig"><img src="./img/pet/egg_1.webp" alt=""><span>신비의 알을 열어 첫 펫을 만나 보세요</span></div>') : s.f ? `<div class="swim"><div class="fishy">${swimPic(s.f.img, s.f.icon)}</div></div>` : `<div class="none">${s.lock ? ic('lock') : '＋'}</div>`; }
       const sw = !shop && sea.querySelector('.swim'); if (sw) { sw.style.setProperty('--k', (0.5 + 0.5 * s.p.r).toFixed(3)); sw.classList.toggle('hungry', s.hungry); }
       const cells = shop ? PETS.map(p => { const n = petStar(p.id), on = p === P; return `<button class="pc ${n ? 'own' : ''} ${on ? 'on' : ''}" ${n ? `onclick="window._petPick('${p.id}')"` : 'disabled'}><span class="pic">${petPic(p)}</span><span class="tx"><b>${p.name}${stars(n)}</b><small>${petText(p, n)}</small><em>${on ? '함께하는 중' : n ? '데려가기' : '아직 만나지 못했습니다'}</em></span></button>`; }).join('') : PENS.map((_, i) => { const q = penInfo(i); return `<button class="c ${i === farmPen ? 'on' : ''} ${q.lock ? 'l' : ''} ${q.done ? 'd' : q.hungry ? 'h' : ''}" onclick="window._farmPen(${i})">${q.lock ? ic('lock') : q.f ? fishPic(q.f.img, q.f.icon) : '<i>＋</i>'}<small>${q.lock ? '잠김' : !q.f ? '빈 칸' : q.done ? '다 자람' : q.hungry ? '배고픔' : `${Math.floor(q.p.r / GROWN * 100)}%`}</small></button>`; }).join('');
@@ -2391,28 +2416,25 @@
     // 외상이 남으면 깊은 구역에는 갈 수 없고, 물고기로 번 돈의 10%씩 저절로 갚음 (earnFish). 어창 창에서 바로 갚을 수도 있음
     const TOW_RATE = 10; let voyage = '', debtAt = -1e9; // voyage: 이번 항해의 번호. 한 항해에 예인은 한 번만
     function getTowFee() {
-      if (gameState !== 'SAILING' || farmOn || getDepthZone(getDepthPct(boat.z)).id === 'shallow') return 0;
+      if (gameState !== 'SAILING' || getDepthZone(getDepthPct(boat.z)).id === 'shallow') return 0;
       return Math.ceil(cargoSum() * TOW_RATE / 100);
     }
     function returnToDock() {
-      const fee = getTowFee(), pay = Math.min(state.gold, fee); if (!fee) return goDock();
+      if (gameState !== 'SAILING' || farmOn) return;
+      const fee = getTowFee(), pay = Math.min(state.gold, fee); if (!fee) return enterDock();
       pushNote({ kind: 'ask', title: '예인선으로 귀항', text: `예인비는 어창 전체 가치 ${cargoSum().toLocaleString()} G의 ${TOW_RATE}%인 <b>${fee.toLocaleString()} G</b>입니다.<br>지금 내는 돈 <b>${pay.toLocaleString()} G</b> · 외상 <b>${(fee - pay).toLocaleString()} G</b>${state.towDebt ? ` (남은 외상 ${state.towDebt.toLocaleString()} G에 더해집니다)` : ''}${fee > pay || state.towDebt ? '<br>외상이 남으면 깊은 구역에 갈 수 없고, 물고기로 번 돈의 10%씩 갚게 됩니다.' : ''}<br>얕은 구역까지 직접 돌아가면 무료입니다.`, later: '계속 항해', ok: '예인 귀항', yes: towHome });
     }
     async function towHome() {
-      if (gameState !== 'SAILING') return; let r;
+      if (gameState !== 'SAILING' || farmOn) return; let r;
       if (live()) { r = await ask('tow', { voyage }); if (!r) return; }
       else { const fee = getTowFee(), paid = Math.min(state.gold, fee); state.gold -= paid; state.towDebt += fee - paid; r = { fee, paid, debt: fee - paid }; saveState(); }
-      showToast(`예인선으로 귀항했습니다. 예인비 -${r.paid.toLocaleString()} G${r.debt ? ` · 외상 ${r.debt.toLocaleString()} G` : ''}`, r.debt ? 'crimson' : 'brass'); if (gameState === 'SAILING') goDock();
+      showToast(`예인선으로 귀항했습니다. 예인비 -${r.paid.toLocaleString()} G${r.debt ? ` · 외상 ${r.debt.toLocaleString()} G` : ''}`, r.debt ? 'crimson' : 'brass'); if (gameState === 'SAILING') enterDock();
     }
     window._debtPay = async (all) => {
       const box = document.getElementById('debt-n'), n = Math.min(state.gold, state.towDebt, all ? Infinity : Math.floor(+box?.value || 0)); if (!(n > 0)) return showToast(state.gold > 0 ? '갚을 금액을 넣어 주세요' : '골드가 부족합니다', 'crimson');
       if (live()) { if (!await ask('debt_pay', { n })) return; } else { state.gold -= n; state.towDebt -= n; saveState(); }
       audio.playCoin(); showToast(state.towDebt ? `외상 ${n.toLocaleString()} G를 갚았습니다. 남은 외상 ${state.towDebt.toLocaleString()} G` : '예인 외상을 모두 갚았습니다', 'brass'); updateHUD(); renderModalBody();
     };
-    function goDock() {
-      if (farmOn) { closeFarm(); farmOn = false; document.getElementById('farm-tags').replaceChildren(); tagEls = []; document.getElementById('sail-hud').classList.remove('farm'); buildMapEnvironment(state.currentMapId); }
-      enterDock();
-    }
     function updateReturnLabels() {
       const fee = getTowFee(), top = document.getElementById('top-dock-label'), txt = fee > 0 ? `예인 귀항 -${fee.toLocaleString()}G` : '부두로';
       if (top.textContent === txt) return;
@@ -4010,7 +4032,7 @@
       const M = F.mood ||= {}; let sum = 0, clear = 1, glow = 0; moodC.setRGB(0, 0, 0); moodG.setRGB(0, 0, 0);
       for (const [k, on, c, a, g] of [['rage', rage, MOOD.rage, 0.85, 1], ['ice', ice, MOOD.ice, 0.80, 1], ['hush', F.silenceTimer > 0, MOOD.hush, 0.38, 0.5], ['zap', F.zap > 0, MOOD.zap, 0.55, 0.8]]) { const q = M[k] = Math.max(0, Math.min(1, (M[k] || 0) + (on ? dt / 0.15 : -dt / 0.30))), b = q * a; sum += b; clear *= 1 - b; glow = Math.max(glow, q); moodC.r += c[0].r * b; moodC.g += c[0].g * b; moodC.b += c[0].b * b; moodG.r += c[1].r * q * g; moodG.g += c[1].g * q * g; moodG.b += c[1].b * q * g; }
       if (sum > 0) moodC.multiplyScalar(1 / sum); F.zap = Math.max(0, (F.zap || 0) - dt);
-      fish3d.set({ x: x / w, y: y / h, len: L / h, dir: F.shadowDir >= 0 ? 1 : -1, pull: stun ? 0 : F.run || F.haulState === 'out' ? 1 : F.won || F.haulState === 'in' ? -1 : 0, dive: F.isDiving ? 1 : 0, air: F.jumpTimer > 0 ? 1 - F.jumpTimer / BAL.jump.time : F.sig?.air || 0,
+      fish3d.set({ x: x / w, y: y / h, len: L / h, dir: (F.won && Math.abs(F.shadowX + 0.1) > 0.02 ? F.shadowX < -0.1 : F.shadowDir >= 0) ? 1 : -1, pull: stun ? 0 : F.run || F.haulState === 'out' ? 1 : F.won || F.haulState === 'in' ? -1 : 0, dive: F.isDiving ? 1 : 0, air: F.jumpTimer > 0 ? 1 - F.jumpTimer / BAL.jump.time : F.sig?.air || 0,
         ph: F.wag, amp: amp * (stun ? 0.4 : F.dashDir || F.run ? 1.5 : 1), tint: sum > 0 ? [moodC, 1 - clear] : null, glow: moodG, dt });
       return { L, H: L * 0.3, x: x + fish3d.mouth.x * w, y: y + fish3d.mouth.y * h };
     }
@@ -4641,7 +4663,7 @@
     const glowOf = (cat, it) => it.color || BAIT_COLOR[it.id] || ACC_GRADES[it.grade] || '#6fb7c9';
 
     let gearPage = 'rods', gearTab = 'gear', statSel = ''; // gearPage: 고른 부위, gearTab: gear 장비 | stats 능력치, statSel: 어디서 얻은 수치인지 펼친 항목
-    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', earrings: '귀걸이', necklaces: '목걸이', bracelets: '팔찌', captain: '선장', baits: '미끼' };
+    const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', earrings: '귀걸이', necklaces: '목걸이', bracelets: '팔찌', captain: '선장', baits: '미끼', pet: '펫' };
     const gradeTag = (it) => it.grade ? `<span class="badge" style="color:${ACC_GRADES[it.grade]}">${it.grade}</span>` : '';
     // 능력치를 숫자로: [이름, 값, 보여 줄 글자]
     function statNums(cat, it) {
@@ -4666,6 +4688,7 @@
     }
     function gearEntries(cat) {
       if (cat === 'captain') return CAPTAINS.map(c => ({ id: c.id, g: c.color, art: pic(c.img, c.emoji), name: c.name, stats: c.perk ? `<div class="stats">${c.perk}</div>` : '', own: hasCap(c.id), on: getCaptain().id === c.id, act: `window._setCap('${c.id}')`, go: `window._toShop('captain','${c.id}')`, tag: `<span class="coin pearl"></span>${c.price}` }));
+      if (cat === 'pet') { const now = petNow(); return PETS.map(p => { const n = petStar(p.id); return { id: p.id, g: p.col, art: petPic(p), name: p.name, stats: `<div class="stats">${stars(n)}</div>`, own: n > 0, on: p === now, act: `window._petPick('${p.id}')` }; }); }
       if (cat === 'baits') return baitList().map(x => { const n = state.baits[x.id] || 0; return { id: x.id, g: glowOf(cat, x), art: pic(x.img, x.icon), name: x.name, stats: `<div class="stats">${x.infinite ? '무제한' : `${n.toLocaleString()}개 보유`}</div>`, own: x.infinite || n > 0, on: state.equippedBait === x.id, act: `window._gearBait('${x.id}')` }; });
       return SHOP_ITEMS[cat].map(it => ({ id: it.id, lv: buyLv(cat, it), boss: it.set && it.color, g: glowOf(cat, it), art: itemArt(cat, it), name: it.name, plus: plusTag(cat, it.id), grade: gradeTag(it), stats: statsHtml(itemStats(cat, it).map(([k, v]) => [{ '공격속도': '초당', '감는 힘': '힘', '줄 길이': '줄' }[k] || k, String(v).replace('초당 ', '')])), own: state.owned[cat].includes(it.id), on: state.equipped[cat] === it.id, diff: POWER_CATS.includes(cat) && state.owned[cat].includes(it.id) ? swapPower(cat, it).d : 0, act: `window._eqItem('${cat}','${it.id}')` }));
     }
@@ -4698,19 +4721,20 @@
       const SF = setFx(), cap = getCaptain(), stats = gearTab === 'stats';
       const slot = (k) => {
         const list = gearEntries(k), e = list.find(x => x.on), it = !e && SHOP_ITEMS[k]?.[0];
-        return `<button class="gslot ${!stats && k === gearPage ? 'sel' : ''} ${e ? '' : 'none'} ${e?.boss ? 'bossg' : ''}" style="--g:${e?.g || '#5d7484'}" onclick="window._gearPage('${k}')" title="${GEAR_PAGES[k]}"><span class="art">${e ? e.art : it ? pic(it.img) : ''}</span>${e?.plus || ''}<small>${GEAR_PAGES[k]}</small></button>`;
+        return `<button class="gslot ${!stats && k === gearPage ? 'sel' : ''} ${e ? '' : 'none'} ${e?.boss ? 'bossg' : ''}" style="--g:${e?.g || '#5d7484'}" onclick="window._gearPage('${k}')" title="${GEAR_PAGES[k]}"><span class="art">${e ? e.art : it ? pic(it.img) : k === 'pet' ? pic('./img/pet/egg_1.webp') : ''}</span>${e?.plus || ''}<small>${GEAR_PAGES[k]}</small></button>`;
       };
-      const list = stats ? [] : gearEntries(gearPage), own = list.filter(e => e.own).length, sel = list.find(e => e.on), acc = ACC_CATS.includes(gearPage);
+      const list = stats ? [] : gearEntries(gearPage), own = list.filter(e => e.own).length, sel = list.find(e => e.on), acc = ACC_CATS.includes(gearPage), pets = gearPage === 'pet', worn = pets ? '함께하는 중' : acc ? '착용 중' : '장착 중';
       const cards = list.map(e => `<button class="gcard ${e.on ? 'sel' : ''} ${e.boss ? 'bossg' : ''}" style="--g:${e.g}" ${e.own ? `onclick="${e.act}"` : e.go ? `onclick="${e.go}"` : 'disabled'}><span class="art">${e.art}</span>${e.plus || ''}
-        ${e.on ? `<span class="tag">${acc ? '착용 중' : '장착 중'}</span>` : e.own ? (e.diff ? diffTag(e.diff) : '') : `<span class="tag lock">${e.tag || `${ic('lock')}${e.lv > state.level ? `레벨 ${e.lv}` : '미보유'}`}</span>`}<span class="cap"><b class="nm ellip">${e.name}</b>${e.stats}</span></button>`).join('');
+        ${e.on ? `<span class="tag">${worn}</span>` : e.own ? (e.diff ? diffTag(e.diff) : '') : `<span class="tag lock">${e.tag || `${ic('lock')}${e.lv > state.level ? `레벨 ${e.lv}` : '미보유'}`}</span>`}<span class="cap"><b class="nm ellip">${e.name}</b>${e.stats}</span></button>`).join('');
       const fx = FX_TEXT[gearPage] ? `<div class="card fxbox"><div class="sec">강화 특수효과${SF.id ? `<em style="color:${SETS[SF.id].color}">${SETS[SF.id].name} 세트 ${SF.n}부위 · ${SF.n >= 3 ? SETS[SF.id].text3 : SETS[SF.id].text2}</em>` : ''}</div><div class="fxgrid">${gearFxHtml(gearPage, isBroken(gearPage, state.equipped[gearPage]) ? 0 : getEnhanceLv(gearPage, state.equipped[gearPage]), true, state.equipped[gearPage])}</div></div>`
         : gearPage === 'captain' ? pointsBox()
+        : pets ? `<div class="card fxbox"><div class="sec">펫</div><p class="desc">${!own ? '아직 만난 펫이 없습니다. 양식장의 구슬 상점에서 신비의 알을 열면 펫이 나옵니다.' : `${petNow() ? petText(petNow(), petStar(petNow().id)) : '함께할 펫을 고르세요.'}<br>한 마리만 데리고 다닐 수 있고, 함께하는 펫을 한 번 더 누르면 돌려보냅니다.`}</p></div>`
         : acc ? `<div class="card fxbox"><div class="sec">악세서리</div><p class="desc">착용 중인 악세서리를 한 번 더 누르면 벗습니다. 귀걸이, 목걸이, 팔찌를 함께 착용할 수 있습니다. 상점에서 진주로 사고, 강화 공방에서 진주와 골드로 +${PEARL_FORGE.max}까지 강화할 수 있습니다.</p></div>` : '';
       return `<div class="gear"><div class="gstage"><div id="gear-view"></div>
-          <div class="gcol l">${['rods', 'reels', 'lines', 'boats'].map(slot).join('')}</div><div class="gcol r">${['earrings', 'necklaces', 'bracelets', 'baits'].map(slot).join('')}</div>
+          <div class="gcol l">${['rods', 'reels', 'lines', 'boats'].map(slot).join('')}</div><div class="gcol r">${['earrings', 'necklaces', 'bracelets', 'baits', 'pet'].map(slot).join('')}</div>
           <div class="gcap"><button onclick="window._nextCap(-1)" title="선장 바꾸기">‹</button><div><b>${cap.name}</b>${cap.perk ? `<small>${cap.perk}</small>` : ''}</div><button onclick="window._nextCap()" title="선장 바꾸기">›</button></div></div>
         <div class="gear-main"><div class="gtop"><div class="ctabs">${[['gear', '장비'], ['stats', '능력치']].map(([k, t]) => `<button class="${gearTab === k ? 'on' : ''}" onclick="window._gearTab('${k}')"><b>${t}</b></button>`).join('')}</div><div class="gpw"><small>장비력</small><b>${getGearPower().toLocaleString()}</b></div></div>
-          ${stats ? statPage() : `<div class="ghead"><h3>${GEAR_PAGES[gearPage]}</h3><span>${own} / ${list.length} 보유</span>${sel ? `<em class="ellip">${acc ? '착용 중' : '장착 중'} · ${sel.name}${sel.plus || ''}</em>` : ''}<button class="btn" onclick="window._toShop('${gearPage}')">상점에서 보기</button></div>
+          ${stats ? statPage() : `<div class="ghead"><h3>${GEAR_PAGES[gearPage]}</h3><span>${own} / ${list.length} 보유</span>${sel ? `<em class="ellip">${worn} · ${sel.name}${sel.plus || ''}</em>` : ''}${pets ? '' : `<button class="btn" onclick="window._toShop('${gearPage}')">상점에서 보기</button>`}</div>
           <div class="gear-grid ${list.length < 5 ? 'few' : ''}">${cards}</div>${fx}`}</div></div>`;
     }
     const gearShow = () => { const c = document.querySelector('.gear-grid .gcard.sel'); if (c) c.parentNode.scrollTop = c.offsetTop - c.parentNode.offsetTop - c.offsetHeight * 0.6; }; // 장착한 장비가 보이도록
@@ -4852,10 +4876,10 @@
       const ready = state.cookingJobs.filter(j => now >= j.startTime + j.durationMs).length;
       const open = freeFish(), sum = cargoSum(open), kept = n - open.length;
       const rest = getRestaurant(), next = RESTAURANTS[state.restaurantTier], full = state.cookingJobs.length >= rest.slots, canUp = atDock && next && state.gold >= next.cost;
-      const notice = atDock ? '' : `<div class="card notice">판매와 조리는 부두에서 할 수 있습니다.<button onclick="window._returnDock()" class="btn gold">부두로 귀항하기</button></div>`;
+      const notice = atDock ? '' : `<div class="card notice">판매와 조리는 부두에서 할 수 있습니다.<button onclick="window._returnDock()" class="btn gold">${farmOn ? '부두로' : '부두로 귀항하기'}</button></div>`;
       const fish = state.cargo.map((c, i) => [c, i, priceOf(c)]).sort((a, b) => b[2] - a[2]).map(([c, i, p]) => { // 비싼 순서로
         const cook = !atDock || full || c.lock ? 'disabled' : '', r = SIZE_RANKS.find(x => x.k === c.rank), line = (f, k, t, v) => `<button onclick="window.${f}" ${k} class="btn"><span>${t}</span><small>${v.toLocaleString()}</small></button>`;
-        return `<div class="fcard ${c.lock ? 'kept' : ''}"><button class="flock btn sq ${c.lock ? 'gold' : ''}" aria-pressed="${!!c.lock}" title="${c.lock ? '잠금 풀기' : '잠그면 팔거나 요리하거나 가두리에 넣을 수 없습니다'}" onclick="window._lockFish('${c.uid}')">${ic('lock')}</button><div class="icebed">${fishPic(resolveFishImg(c), c.icon)}${r ? rankBadge(r) : ''}</div><div class="fi"><b class="ellip">${c.name}</b><span><em style="color:${GRADE_INFO[c.grade]?.color || '#fff'}">${c.grade}</em>${fmtCm(c.cm)}${c.rough ? `<em class="rg">${ROUGH[c.rough].name}</em>` : ''}${c.farm ? '<em class="rg fm">양식</em>' : ''}</span></div>
+        return `<div class="fcard ${c.lock ? 'kept' : ''}"><button class="flock btn sq ${c.lock ? 'gold' : ''}" aria-pressed="${!!c.lock}" title="${c.lock ? '잠금 풀기' : '잠그면 팔거나 요리하거나 가두리에 넣을 수 없습니다'}" onclick="event.stopPropagation(); window._lockFish('${c.uid}')">${ic('lock')}</button><div class="icebed">${fishPic(resolveFishImg(c), c.icon)}${r ? rankBadge(r) : ''}</div><div class="fi"><b class="ellip">${c.name}</b><span><em style="color:${GRADE_INFO[c.grade]?.color || '#fff'}">${c.grade}</em>${fmtCm(c.cm)}${c.rough ? `<em class="rg">${ROUGH[c.rough].name}</em>` : ''}${c.farm ? '<em class="rg fm">양식</em>' : ''}</span></div>
           <div class="sell3">${line(`_sellOne(${i})`, c.lock ? 'disabled' : dis, '판매', p)}${line(`_cook(${i},'grilled')`, cook, `구이 <s>${fmtDur(getCookMs('grilled'))}</s>`, cookGold(c, 'grilled'))}${line(`_cook(${i},'sushi')`, cook, `초밥 <s>${fmtDur(getCookMs('sushi'))}</s>`, cookGold(c, 'sushi'))}</div></div>`;
       }).join('');
       const pans = Array.from({ length: rest.slots }, (_, i) => {
@@ -4863,7 +4887,7 @@
         const rem = Math.max(0, j.startTime + j.durationMs - now), sec = Math.ceil(rem / 1000), k = Math.round(100 - rem / j.durationMs * 100);
         return `<div class="pan ${rem ? '' : 'done'}" data-end="${j.startTime + j.durationMs}" data-dur="${j.durationMs}"><span class="ring" style="--p:${k}%">${fishPic(resolveFishImg(j), j.icon)}</span><div><b class="ellip">${j.fishName} ${j.dishType === 'sushi' ? '초밥' : '구이'}</b><small><s>${rem ? leftText(sec) : '완성되었습니다'}</s> · <em>${j.reward.toLocaleString()} G</em></small></div>${rem ? '' : `<button onclick="window._collect(${i})" ${dis} class="btn gold">수령</button>`}</div>`;
       }).join('');
-      return `${notice}<div class="cargo"><div class="hold"><div class="chead"><h3>어창</h3><span>${n} / ${maxC}칸</span><div class="bar"><div style="width:${Math.min(100, 100 * n / maxC)}%"></div></div></div>
+      return `${notice}<div class="cargo ${atDock ? 'sell' : ''}"><div class="hold"><div class="chead"><h3>어창</h3><span>${n} / ${maxC}칸</span><div class="bar"><div style="width:${Math.min(100, 100 * n / maxC)}%"></div></div></div>
           <div class="fgrid scroll">${fish || `<div class="empty">어창이 비어 있습니다.<br><small>바다에 나가 물고기를 잡아 오세요.</small></div>`}</div></div>
         <div class="cside"><div class="card total"><small>${kept ? `잠근 ${kept}마리를 빼고 ` : ''}${open.length}마리를 모두 판매하면</small><div class="price"><span class="coin"></span><b>${sum.toLocaleString()}</b></div><button onclick="window._sellAll()" ${!atDock || !open.length ? 'disabled' : ''} class="btn gold wide">전체 판매</button></div>
           ${state.towDebt ? `<div class="card debt"><div class="chead"><h3>예인 외상</h3><span class="no">${state.towDebt.toLocaleString()} G</span></div><p class="desc">물고기로 번 돈의 ${DEBT_RATE}%씩 갚습니다. 남아 있으면 깊은 구역에 갈 수 없습니다.</p><div class="dpay"><input id="debt-n" type="number" min="1" max="${state.towDebt}" inputmode="numeric" placeholder="갚을 금액" aria-label="갚을 금액"><button onclick="window._debtPay()" ${dis} class="btn">갚기</button><button onclick="window._debtPay(1)" ${!atDock || !state.gold ? 'disabled' : ''} class="btn gold">${state.gold < state.towDebt ? '가진 만큼' : '모두'}</button></div></div>` : ''}
@@ -5123,7 +5147,7 @@
       activeDexMap = FISH_DB.find(f => f.id === id).map; window._dexInfo(id); };
     window._dexInfo = (id) => { dexSel = id; renderModalBody(); };
     // Window callbacks for modal actions
-    window._returnDock = () => returnToDock();
+    window._returnDock = () => farmOn ? leaveFarm() : returnToDock();
     window._travel = (id) => {
       if (gameState !== 'DOCK' || !mapOpen(MAPS.find(m => m.id === id))) return; // 바다에서 해역을 옮겨 예인비를 피하지 못하게
       state.currentMapId = id; saveState();
@@ -5406,6 +5430,8 @@
     document.getElementById('coupon-form').addEventListener('submit', (e) => { e.preventDefault(); const c = document.getElementById('coupon-input').value.replace(/\s/g, ''); if (c) redeem(c, false); });
     document.getElementById('btn-top-dock').addEventListener('click', returnToDock);
     document.getElementById('btn-folder-return-dock').addEventListener('click', returnToDock);
+    for (const id of ['btn-farm-leave', 'btn-folder-farm-leave']) document.getElementById(id).addEventListener('click', leaveFarm);
+    document.getElementById('btn-farm-shop').addEventListener('click', (e) => { e.stopPropagation(); audio.init(); openFarmShop(); });
     document.getElementById('btn-folder-help').addEventListener('click', () => { setFolderOpen(false); openTutorial(); });
     document.getElementById('btn-tutorial-close').addEventListener('click', closeTutorial);
     document.getElementById('btn-close-modal').addEventListener('click', closeModal);
@@ -5433,6 +5459,19 @@
     }
     setView((() => { try { return localStorage.getItem(VIEW_KEY); } catch (e) {} })() || (state.level > 1 || Object.keys(state.dex).length ? 'free' : 'wide'));
     document.getElementById('btn-viewport-toggle').addEventListener('click', () => setView(appShell.classList.contains('ratio-16-9') ? 'free' : 'wide'));
+
+    // 전체화면: 단추를 누른 순간에만 켜고 끔. 켤 수 없는 기기(아이폰 사파리 등)에는 홈 화면에 추가하는 방법을 알려 줌
+    const fullRoot = document.documentElement, fullAsk = fullRoot.requestFullscreen || fullRoot.webkitRequestFullscreen, fullNow = () => document.fullscreenElement || document.webkitFullscreenElement, asApp = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || matchMedia('(pointer: coarse) and (display-mode: fullscreen)').matches;
+    function paintFull() {
+      const on = !!fullNow(), b = document.getElementById('btn-full'); b.textContent = asApp ? '앱' : fullAsk ? (on ? 'ON' : 'OFF') : '방법'; b.classList.toggle('gold', on || asApp); b.disabled = asApp;
+      document.getElementById('full-note').textContent = asApp ? '홈 화면에서 앱으로 열었습니다' : fullAsk ? '주소창을 숨기고 화면 전체를 씁니다' : '이 기기에서는 홈 화면에 추가하면 전체화면이 됩니다';
+    }
+    async function toggleFull() {
+      if (!fullAsk) return showToast("공유 단추에서 '홈 화면에 추가'를 고른 뒤, 새로 생긴 아이콘으로 열어 주세요", 'brass');
+      try { if (fullNow()) await (document.exitFullscreen || document.webkitExitFullscreen).call(document); else await fullAsk.call(fullRoot, { navigationUI: 'hide' }); } catch (e) { showToast('이 브라우저에서는 전체화면을 켤 수 없습니다', 'crimson'); }
+    }
+    document.getElementById('btn-full').addEventListener('click', toggleFull); paintFull();
+    for (const ev of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(ev, () => { paintFull(); releaseAllInput(); requestAnimationFrame(() => { fitView(); paintEnv(); }); }); // 화면 크기가 바뀌므로 그림판·카메라·조이스틱을 다시 맞춤
 
     // Dev Panel Buttons
     document.getElementById('btn-dev-toggle').addEventListener('click', () => {

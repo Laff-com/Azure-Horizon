@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "AZURE HORIZON",
+  "short_name": "AZURE HORIZON",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "display_override": ["fullscreen", "standalone"],
+  "orientation": "landscape",
+  "background_color": "#050a0f",
+  "theme_color": "#050a0f",
+  "icons": [
+    { "src": "img/boat/boat_8.png", "sizes": "1024x1024", "type": "image/png", "purpose": "any" },
+    { "src": "img/icon/icon_farm.png", "sizes": "256x256", "type": "image/png", "purpose": "any" }
+  ]
+}

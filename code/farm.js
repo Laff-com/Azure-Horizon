@@ -116,17 +116,17 @@ export function createFarmScene({ world, camera, loadTex }) {
 
 // ---------- 펫: 항해할 때 배 옆에서 헤엄치다 이따금 뛰어오름 ----------
 // 모델은 model/pet_아이디.glb. 앞이 +Z, 위가 +Y면 크기와 상관없이 그대로 쓸 수 있으므로, 같은 이름의 파일로 바꾸면 모습이 바뀜 (뼈대 없이도 헤엄침)
-const PET_LEN = 4.3, PET_FLAT = { whale: 1 }; // 길이, 꼬리를 위아래로 흔드는 펫
+const PET_SCALE = 0.75, PET_LEN = 4.3 * PET_SCALE, PET_FLAT = { whale: 1 }; // 모든 펫에 똑같이 곱하는 크기, 길이, 꼬리를 위아래로 흔드는 펫
 export function createPet({ scene, world, getGLB, paintMaterial, addInk }) {
   const U = { pPh: { value: 0 }, pAmp: { value: 0.1 }, pBend: { value: 0 }, pUp: { value: 0 } }; // 모든 메시가 함께 쓰는 값. 몸길이 범위 pZ만 메시마다 따로 둠
   // 몸을 물결처럼 휨: 머리는 조금, 꼬리로 갈수록 크게
   const rigOf = (z) => ({ key: 'pet', uniforms: { ...U, pZ: { value: z } }, head: 'uniform float pPh, pAmp, pBend, pUp; uniform vec2 pZ;\n', body: `float ps = clamp((pZ.y - transformed.z)/(pZ.y - pZ.x), 0., 1.), pl = pZ.y - pZ.x, pw = (pAmp*(.05 + pow(ps, 1.8))*sin(pPh - ps*3.6) + pBend*(ps-.3)*abs(ps-.3))*pl; transformed += mix(vec3(pw,0.,0.), vec3(0.,pw,0.), pUp);` });
-  const G = new THREE.Group(), body = new THREE.Group(); G.add(body); G.visible = false; scene.add(G); let key = '', aspect = 0.6, t = 0, wait = 2, px = 0, pz = 0, yaw = 0, first = true, leap = 0, V = [], bx = 0, bz = 0, idle = 0, orb = 0;
+  const G = new THREE.Group(), body = new THREE.Group(); G.add(body); G.visible = false; scene.add(G); let key = '', aspect = 0.6, t = 0, wait = 2, px = 0, pz = 0, yaw = 0, first = true, leap = 0, V = [], bx = 0, bz = 0, ox = 0, oz = 0, run = 0, orb = 0, token = 0;
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(72).fill(-99), 3)); const drops = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xf4fdff, size: 0.34, transparent: true, opacity: 0.9, depthWrite: false, toneMapped: false })); drops.frustumCulled = false; G.add(drops);
   const splash = (x, z, n) => { for (let i = 0; i < n; i++) V.push({ x: x + (Math.random() - 0.5), y: 0.3, z: z + (Math.random() - 0.5), vx: (Math.random() - 0.5) * 3, vy: 3 + Math.random() * 4, vz: (Math.random() - 0.5) * 3 }); V = V.slice(-24); };
   async function set(f) {   // f: { id, url } 또는 null
-    if ((f?.id || '') === key) return; key = f?.id || ''; body.clear(); if (!f) return;
-    const gl = await getGLB(f.url); if (!gl || key !== f.id) return; const m = gl.scene; m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
+    if ((f?.id || '') === key) return; key = f?.id || ''; const my = ++token; body.clear(); V = []; first = true; if (!f) return; // 바꾸거나 떼면 앞의 모습과 물방울을 지우고 배 옆에서 새로 시작
+    const gl = await getGLB(f.url); if (!gl || my !== token) return; const m = gl.scene; m.position.set(0, 0, 0); m.scale.setScalar(1); m.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(m), dim = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), k = PET_LEN / dim.z; aspect = dim.y / dim.z;
     m.traverse(o => { if (!o.isMesh || o.userData.pet || o.userData.ink) return; o.userData.pet = true; const s = o.material, e = [box.min.z, box.max.z].map(z => o.worldToLocal(new THREE.Vector3(c.x, c.y, z)).z), rig = rigOf(new THREE.Vector2(Math.min(...e), Math.max(...e))); /* 모델 전체의 앞뒤 끝을 이 메시의 좌표로 바꿈. 조각이 여럿이어도 한 몸처럼 이어져 휨 */ o.material = paintMaterial({ map: s.map, nmap: s.normalMap, color: s.color?.getHex() ?? 0xffffff, side: THREE.DoubleSide, soft: 0.25, low: 0.72, rim: 0.7, gain: 1.16, rig }); o.castShadow = true; o.frustumCulled = false; addInk(o, 1.05, rig, 0.05); });
     U.pUp.value = PET_FLAT[f.id] || 0; m.scale.setScalar(k); m.position.set(-c.x * k, -c.y * k, -c.z * k); body.add(m); world.reflect?.(m);
@@ -134,15 +134,21 @@ export function createPet({ scene, world, getGLB, paintMaterial, addInk }) {
   const near = (a, b) => Math.atan2(Math.sin(b - a), Math.cos(b - a));
   function update(dt, time, boat, on) {
     G.visible = on && !!body.children.length; if (!G.visible) { first = true; return; }
-    const fx = Math.sin(boat.angle), fz = -Math.cos(boat.angle), side = boat.len * 0.36 + 3.8, ox = px, oz = pz, k = first ? 1 : Math.min(1, dt * 2.2);
-    // 배가 멈춰 있으면 둘레를 천천히 돌고, 달리면 옆에 붙어 따라옴
-    const moved = Math.hypot(boat.x - bx, boat.z - bz) / Math.max(dt, 0.001); bx = boat.x; bz = boat.z; idle = moved > 0.6 || first ? 0 : idle + dt; if (idle > 1.5) orb += dt * 0.55; else orb = Math.atan2(pz - boat.z, px - boat.x);
-    const R = side + 1.2 + boat.len * 0.14, tx = idle > 1.5 ? boat.x + Math.cos(orb + 0.25) * R : boat.x + fz * side + fx * 2.5, tz = idle > 1.5 ? boat.z + Math.sin(orb + 0.25) * R : boat.z - fx * side + fz * 2.5; px += (tx - px) * k; pz += (tz - pz) * k;
-    const sp = first ? 0 : Math.hypot(px - ox, pz - oz) / Math.max(dt, 0.001), want = sp > 0.8 ? Math.atan2(px - ox, pz - oz) : Math.atan2(fx, fz) + Math.sin(time * 0.5) * 0.25, d = near(yaw, want); yaw = first ? want : yaw + d * Math.min(1, dt * 3); first = false;
+    dt = Math.min(dt, 0.05); // 탭에서 돌아왔을 때 한꺼번에 움직이지 않게
+    // 자리는 늘 배에서 떨어진 정도(ox, oz)로만 기억함. 배가 아무리 빨라도 뒤처지지 않음. sideR·longR: 배 옆과 앞뒤로 떨어지는 거리
+    const fx = Math.sin(boat.angle), fz = -Math.cos(boat.angle), sideR = boat.len * 0.36 + 3.2, longR = boat.len * 0.56 + 2.6, step = Math.hypot(boat.x - bx, boat.z - bz), wx = px, wz = pz;
+    if (step > 20) first = true; bx = boat.x; bz = boat.z; // 배가 순간이동하면 바로 옆으로
+    if (first) { orb = 1.9; run = leap = 0; V = []; U.pBend.value = 0; }
+    // orb: 뱃머리에서 오른쪽으로 잰 각도. 멈춰 있으면 둘레를 천천히 돌고, 달리면 옆과 꽁무니를 오가며 따라옴
+    run += ((!first && step / Math.max(dt, 0.001) > 0.6 ? 1 : 0) - run) * (1 - Math.exp(-dt * 1.5)); orb += (1 - run) * dt * (0.52 - 0.3 * Math.cos(orb)) + run * near(orb, Math.PI + 1.75 * Math.max(-1, Math.min(1, 3 * Math.sin(time * 0.2)))) * (1 - Math.exp(-dt * 0.9)); // 배를 가리는 꽁무니 쪽은 빨리 지나감
+    const l = Math.sin(orb) * sideR, f = Math.cos(orb) * longR, k = first ? 1 : 1 - Math.exp(-dt * 3.2); ox += (f * fx - l * fz - ox) * k; oz += (f * fz + l * fx - oz) * k;
+    const q = Math.hypot((oz * fx - ox * fz) / sideR, (ox * fx + oz * fz) / longR) / 0.8; if (q < 1 && q > 0.001) { ox /= q; oz /= q; } // 선체에 파묻히지 않는 가장 가까운 거리
+    px = boat.x + ox; pz = boat.z + oz;
+    const sp = first ? 0 : Math.hypot(px - wx, pz - wz) / Math.max(dt, 0.001), want = sp > 0.8 ? Math.atan2(px - wx, pz - wz) : Math.atan2(fx, fz) + Math.sin(time * 0.5) * 0.25, d = near(yaw, want); yaw = first ? want : yaw + d * Math.min(1, dt * 3); first = false;
     U.pBend.value += (Math.max(-0.5, Math.min(0.5, -d * 0.5)) * (1 - U.pUp.value) - U.pBend.value) * Math.min(1, dt * 4); U.pPh.value += dt * (3.6 + Math.min(6, sp * 0.45)); U.pAmp.value = 0.11 + Math.min(0.05, sp * 0.004);
     wait -= dt; if (wait <= 0 && !leap) { leap = 1; t = 0; splash(px, pz, 10); }
     let y = world.wave(px, pz, time) + PET_LEN * aspect * 0.14 + Math.sin(time * 1.7) * 0.10, pitch = Math.sin(time * 1.3) * 0.06, go = 0;
-    if (leap) { t += dt / 1.15; if (t >= 1) { leap = 0; wait = 4 + Math.random() * 4; splash(px, pz, 14); } else { const h = Math.sin(t * Math.PI); y += h * 2.9; pitch = -Math.cos(t * Math.PI) * 0.85; go = (t - 0.5) * 3.4; } } // 물 밖으로 반원을 그리며 뛰어오름
+    if (leap) { t += dt / 1.15; if (t >= 1) { leap = 0; wait = 4 + Math.random() * 4; splash(px, pz, 14); } else { const h = Math.sin(t * Math.PI); y += h * 2.9 * PET_SCALE; pitch = -Math.cos(t * Math.PI) * 0.85; go = (t - 0.5) * 3.4 * PET_SCALE; } } // 물 밖으로 반원을 그리며 뛰어오름
     body.position.set(px + Math.sin(yaw) * go, y, pz + Math.cos(yaw) * go); body.rotation.set(pitch, yaw, Math.sin(time * 2.1) * 0.05, 'YXZ');
     for (const v of V) { v.vy -= 12 * dt; v.x += v.vx * dt; v.y += v.vy * dt; v.z += v.vz * dt; } V = V.filter(v => v.y > 0.05); const A = g.attributes.position; for (let i = 0; i < A.count; i++) { const v = V[i]; A.setXYZ(i, v?.x ?? 0, v?.y ?? -99, v?.z ?? 0); } A.needsUpdate = true;
   }

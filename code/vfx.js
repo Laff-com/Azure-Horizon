@@ -23,7 +23,8 @@ export const VFX = {
 const TAU = Math.PI * 2, R = Math.random, rnd = (a, b) => a + R() * (b - a), clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), mix = (a, b, k) => a + (b - a) * k, smooth = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
 const LIGHT = 'uniform vec3 surf, hor, sunC; uniform float dusk; vec3 amb(){ return clamp(surf*.80 + hor*.42 + sunC*.42*dusk, vec3(.20), vec3(1.)); }';
 // 곱한 알파로 내보냄. add가 1이면 더하기, 0이면 보통 섞기 → 한 번에 그림. vA: 설정의 이펙트 투명도. 모든 이펙트가 이 함수로 나가므로 한꺼번에 옅어짐
-const OUT = 'uniform float vA; vec4 emit(vec3 c, float a, float add){ a = clamp(a, 0., 1.)*vA; return vec4(linearToOutputTexel(vec4(max(c, 0.), 1.)).rgb*a, a*(1.-add)); }';
+// 물고기 몸이 놓인 자리(swimP, fish3d.js가 정함)에서는 이펙트를 반쯤 비치게 해서 실루엣이 덮이지 않게 함
+const OUT = 'uniform float vA; uniform vec4 swimP; uniform vec2 vRes; vec4 emit(vec3 c, float a, float add){ a = clamp(a, 0., 1.)*vA*(1. - .72*smoothstep(1.45, .60, length((gl_FragCoord.xy/vRes - swimP.xy)/(swimP.zw*vec2(.74, .42))))); return vec4(linearToOutputTexel(vec4(max(c, 0.), 1.)).rgb*a, a*(1.-add)); }';
 const MIXED = { transparent: true, depthTest: false, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor };
 
 // 파티클 그림 8칸: 물방울, 불티, 빛무리, 김, 파편, 기포, 긴 빛살, 안개
@@ -40,7 +41,7 @@ function atlas() {
 const DROP = 0, EMBER = 1, GLOW = 2, PUFF = 3, SHARD = 4, BUBBLE = 5, RAY = 6, MIST = 7;
 
 export function createVfx({ renderer, camera, U, water, under }) {
-  const over = new THREE.Scene(), light = { surf: water.surf, hor: U.hor, sunC: U.sunC, dusk: U.dusk, vA: { value: 1 } }, base = { t: U.t, noise: U.noise, ...light }, rgb = (h) => new THREE.Color(h), C = {};
+  const over = new THREE.Scene(), light = { surf: water.surf, hor: U.hor, sunC: U.sunC, dusk: U.dusk, vA: { value: 1 }, swimP: water.swimP, vRes: { value: new THREE.Vector2(1, 1) } }, base = { t: U.t, noise: U.noise, ...light }, rgb = (h) => new THREE.Color(h), C = {};
   const col = (h) => C[h] ||= rgb(h); let Q = VFX.quality.high, map = null, ready = false, S = null, seen = null, clock = 0;
   const O = new THREE.Vector3(), right = new THREE.Vector3(), fwd = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), v0 = new THREE.Vector3(), v1 = new THREE.Vector3(), dir = new THREE.Vector3(); let RR = 1;
   const inst = (g, n, L) => { const G = new THREE.InstancedBufferGeometry(); G.index = g.index; for (const k of ['position', 'uv']) if (g.attributes[k]) G.setAttribute(k, g.attributes[k]); const A = {}; for (const [k, s] of L) { A[k] = new THREE.InstancedBufferAttribute(new Float32Array(n * s), s); A[k].setUsage(THREE.DynamicDrawUsage); G.setAttribute(k, A[k]); } G.instanceCount = 0; return [G, A]; };
@@ -318,9 +319,10 @@ export function createVfx({ renderer, camera, U, water, under }) {
     camera.updateMatrixWorld(); const Cp = camera.position, h = Math.tan(camera.fov * Math.PI / 360); camera.getWorldDirection(fwd); dir.set(S.x * 2 - 1, 1 - S.y * 2, 0.5).unproject(camera).sub(Cp).normalize(); const at = Cp.y / Math.max(0.06, -dir.y); O.copy(Cp).addScaledVector(dir, at); O.y = 0.04; RR = S.r * 2 * at * dir.dot(fwd) * h; fwd.y = 0; fwd.normalize(); right.set(-fwd.z, 0, fwd.x);
     states(dt); stepBite(dt, S.soft);
     for (const i of [0, 1]) { const a = strikeT[i]; strikeT[i] += dt; if (a < 0.03 && strikeT[i] >= 0.03 && strikeT[i] < 0.5) land(i, S.soft); const q = strikeT[i], L = q < 0 || q > 0.34 ? 0 : (q < 0.05 ? 1 : Math.exp(-(q - 0.05) * 15) * (0.75 + 0.25 * Math.sin(q * 140))) * (S.soft ? 0.5 : 1) * (i ? 0.85 : 1); ribU.life.value.setComponent(i, L); ribU.head.value.setComponent(i, q < 0 ? 0 : q / 0.03); } if (strikeT[0] > 0.6 && strikeT[0] < 8) { rib.setDrawRange(0, 0); strikeT[0] = strikeT[1] = 9; }
+    const rt = water.swimT.value?.image; if (rt) light.vRes.value.set(rt.width, rt.height); // 물속 층은 물고기 그림의 해상도로 그려짐
     stepParts(dt); low.step(dt); top.step(dt); cards.step(dt); low.flush(); top.flush(); cards.flush();
   }
   // 바다를 그린 다음에 부름
-  function render() { if (!S) return; const a = renderer.autoClear, s = renderer.shadowMap.autoUpdate; renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.clearDepth(); renderer.render(over, camera); renderer.autoClear = a; renderer.shadowMap.autoUpdate = s; }
+  function render() { if (!S) return; renderer.getDrawingBufferSize(light.vRes.value); const a = renderer.autoClear, s = renderer.shadowMap.autoUpdate; renderer.autoClear = false; renderer.shadowMap.autoUpdate = false; renderer.clearDepth(); renderer.render(over, camera); renderer.autoClear = a; renderer.shadowMap.autoUpdate = s; }
   return { set, step, render, bolt, bite, reset, sigHit, sigMiss, sigStep, sigEnd, hit: () => { if (S) S.hitAt = clock; }, setQuality: (q) => { Q = VFX.quality[q] || VFX.quality.low; domeB.visible = !!Q.back; }, setAlpha: (v) => { light.vA.value = clamp(v); }, stats: () => ({ parts: pG.instanceCount, flames: fG.instanceCount, ribbon: rn }) };
 }

@@ -142,9 +142,9 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   { const p = waterGeo.attributes.position, f = v => Math.sign(v) * (0.10 * Math.abs(v) + 0.90 * Math.pow(Math.abs(v), 2.6)) * WATER; // 가까운 곳은 촘촘하게
     for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); }
   const waterMat = new THREE.ShaderMaterial({
-    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 }, swimT: { value: null }, swimK: { value: 0 }, swimG: { value: new THREE.Color(0) }, swimB: { value: 0.001 } }, // swim: 낚시할 때 물속의 물고기 그림(fish3d.js), 보일지, 둘레 빛, 흐림
+    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 }, swimT: { value: null }, swimK: { value: 0 }, swimG: { value: new THREE.Color(0) }, swimB: { value: 0.001 }, swimL: { value: 0 }, swimP: { value: new THREE.Vector4(0.5, 0.5, 1, 1) } }, // swim: 낚시할 때 물속의 물고기 그림(fish3d.js), 보일지, 둘레 빛, 흐림, 둘레 물에 번지는 빛과 그 자리(가운데 xy, 반지름 xy)
     vertexShader: `${WAVE} varying vec3 w; varying float hgt; varying vec4 sp, cp; void main(){ vec4 p = modelMatrix*vec4(position,1.); float d = length(p.xz-cameraPosition.xz); hgt = wave(p.xz); p.y += hgt*(1.-smoothstep(420.,900.,d)); w = p.xyz; sp = projectionMatrix*viewMatrix*vec4(p.x, 0., p.z, 1.); gl_Position = cp = projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `uniform sampler2D refl, swimT; uniform float reflK, swimK, swimB; uniform vec3 swimG; varying vec4 sp, cp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD, boatH; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
+    fragmentShader: `uniform sampler2D refl, swimT; uniform float reflK, swimK, swimB, swimL; uniform vec3 swimG; uniform vec4 swimP; varying vec4 sp, cp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD, boatH; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
       float step4(float x, float n, float k){ x = x*n + k; float f = fract(x); return (floor(x) + smoothstep(.36,.64,f))/n; }
       void main(){
         vec2 p = w.xz; float d = length(cameraPosition-w), near = exp(-d*.016), mid = exp(-d*.0045);
@@ -166,6 +166,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         if (swimK > .5) {
           vec2 q = cp.xy/cp.w*.5+.5 + n.xz*vec2(.034,-.050)*(.30+.70*near), e = swimB*vec2(1., 1.7); vec4 F = texture2D(swimT, q)*.28 + (texture2D(swimT, q+e) + texture2D(swimT, q-e) + texture2D(swimT, q+vec2(e.x,-e.y)) + texture2D(swimT, q+vec2(-e.x,e.y)))*.18;
           vec2 o = vec2(.009,.016); float ga = (texture2D(swimT, q+o).a + texture2D(swimT, q-o).a + texture2D(swimT, q+vec2(o.x,-o.y)).a + texture2D(swimT, q+vec2(-o.x,o.y)).a)*.25; // 둘레로 번진 정도
+          vec2 sq = (cp.xy/cp.w*.5+.5 - swimP.xy)/swimP.zw; col += (surf*.85 + hor*.15)*swimL*exp(-dot(sq,sq)*1.3)*(.55+.75*clamp(body,0.,1.)); // 물고기 둘레의 물에 번지는 옅은 빛
           col = col*(1.-.26*ga) + swimG*ga; col = col*(1.-F.a) + F.rgb; fishA = F.a;
         }
         vec3 r = reflect(-v, n); r.y = abs(r.y);
@@ -183,11 +184,11 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         if (uAurora > .01) col += mix(vec3(.08,.80,.58), vec3(.50,.26,.92), .5+.5*sin(p.x*.02+t*.5+a.a*6.)) * (.022+.36*f) * uAurora * (1.-.5*fishA);
         // 햇빛 반짝임
         float g = max(dot(r, sun), 0.);
-        col += sunC * (smoothstep(.30,.42, pow(g,300.) + jit*.30)*.40 + smoothstep(.34,.44, pow(g,70.) + jit*.7)*.13 + pow(g,10.)*.05) * (1.-uStorm*.85);
+        col += sunC * (smoothstep(.30,.42, pow(g,300.) + jit*.30)*.40 + smoothstep(.34,.44, pow(g,70.) + jit*.7)*.13 + pow(g,10.)*.05) * (1.-uStorm*.85) * (1.-.55*fishA);
         // 잔물결마다 부서지는 햇빛과, 햇빛이 비쳐 드는 물마루
         #if Q > 0
         float gl = smoothstep(.50,.78, pow(g,26.) + (c4.b-.5)*.62*near + (c3.b-.5)*.50), spk = smoothstep(.69,.75, c4.r*.55+c4.a*.45)*smoothstep(.52,.64,c3.a);
-        col += sunC * gl * spk * (.55*near + .35*mid) * (1.-uStorm*.8); col += surf * smoothstep(.62,1.,hh) * (.10 + .10*c3.b) * mid * (1.-uStorm*.5);
+        col += sunC * gl * spk * (.55*near + .35*mid) * (1.-uStorm*.8) * (1.-.55*fishA); col += surf * smoothstep(.62,1.,hh) * (.10 + .10*c3.b) * mid * (1.-uStorm*.5);
         #endif
         // 흰 물결: 거칠수록 마루에 거품이 일고 바람 방향으로 줄이 생김
         vec2 wp = (b.xy-.5)*.16 + (c3.xy-.5)*.10;
@@ -204,7 +205,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         float foam = lace*patchy*(.05*near + .85*min(chop,1.4)) + streak*max(0.,chop-.7)*.42*mid;
         float cap = smoothstep(.70,.97,hh)*smoothstep(.45,.62,c3.a*.45+b.a*.55)*min(chop,1.6)*(.12+.80*lace);
         vec3 fc = mix(hor, vec3(1.), .55)*(.94-.34*uStorm);
-        col = mix(col, fc, clamp((foam+cap)*(.25+.75*mid)*(1.-.45*near)*foamK, 0., .85));
+        col = mix(col, fc, clamp((foam+cap)*(.25+.75*mid)*(1.-.45*near)*foamK, 0., .85)*(1.-.60*fishA)); // 거품이 물고기를 다 덮지 않게
         // 배의 빛: 뱃머리 양옆에서 앞으로 뻗어 멀리서 하나로 겹치는 두 줄기와, 배 둘레의 옅은 빛. 가장자리는 붓 자국처럼 흔들림
         if (boatL.z > .01) {
           vec2 q = p-boatL.xy; float al = dot(q, boatD), ac = dot(q, vec2(-boatD.y, boatD.x)), bl = boatL.w, ed = jit*.45 + (c3.a-.5)*.45 + (b.a-.5)*.35;
@@ -300,7 +301,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         float pl = fract(t*.22+ph), ring = smoothstep(.045,.0,abs(r-.955)) * (.72+.28*sin(an*40.+t*1.5)) + smoothstep(.05,0.,abs(r-pl*.9))*(1.-pl)*.45;
         float k = t*.42+ph*6.28, f1 = shape(vec2(cos(k),sin(k))*.42, k+1.5708, .46), f2 = shape(vec2(cos(-k*.8+2.),sin(-k*.8+2.))*.66, -k*.8+2.-1.5708, .30);
         float fs = max(f1, f2*.8); vec3 c = mix(col*1.25, vec3(.01,.05,.09), fs*.9);
-        gl_FragColor = vec4(c, max(max(ring*.95, .10*smoothstep(1.,.2,r)), fs*.55)*hz*step(r,1.)); 
+        gl_FragColor = vec4(c, max(max(ring*.95, .10*smoothstep(1.,.2,r)), fs*.70)*hz*step(r,1.)); 
         #include <colorspace_fragment>
       }`, { col: { value: new THREE.Color(color) }, ph: { value: Math.random() }, fish: fishTex, hasFish: { value: 0 } }));
     m.frustumCulled = false; m.renderOrder = 2; m.onBeforeRender = () => { m.material.uniforms.hasFish.value = fishTex.value ? 1 : 0; };
