@@ -24,7 +24,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0120p7" rel="stylesheet" />
+  <link href="./code/ui.css?v=fx0120p8" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
@@ -2445,7 +2445,7 @@
     }
 
     // 전투 중에 처음 뜨는 틀이 늦게 나타나지 않도록 출항할 때 미리 받아 둠
-    let battleArt = null; const preloadBattle = () => { battleArt ||= ['ui_skill_dash_left', 'ui_skill_dash_right', 'ui_skill_dive', 'ui_skill_boss', 'ui_warning'].map(n => `${n}.png`).concat(SIZE_RANKS.map(r => `ui_rank_${r.k.toLowerCase()}.webp`), 'ui_level_up.webp').map(n => Object.assign(new Image(), { src: `./img/ui/${n}` })); };
+    let battleArt = null; const preloadBattle = () => { battleArt ||= ['ui_skill_dash_left', 'ui_skill_dash_right', 'ui_skill_dive', 'ui_skill_boss', 'ui_warning'].map(n => `${n}.png`).concat(SIZE_RANKS.map(r => `ui_rank_${r.k.toLowerCase()}.webp`), 'ui_level_up.webp', ['run', 'last', 'jump', 'rage'].map(n => `ui_skill_${n}.webp`), ['rage', 'run', 'last', 'jump', 'freeze', 'silence', 'stun', 'overdrive', 'edge', 'overheat'].map(n => `../icon/icon_${n}.png`)).map(n => Object.assign(new Image(), { src: `./img/ui/${n}` })); };
     function setSail() {
       preloadBattle();
       audio.init();
@@ -3054,7 +3054,7 @@
       setTimeout(() => box.classList.add('hidden'), 950);
     }
 
-    const RAGE_ICON = '<svg viewBox="0 0 80 80"><path d="M40 8c4 14 20 20 20 40a20 20 0 0 1-40 0c0-9 5-13 8-20 4 5 6 7 7 11 5-8 6-18 5-31z" fill="#ff5a3c"/><path d="M40 40c3 7 9 9 9 17a9 9 0 0 1-18 0c0-6 5-9 9-17z" fill="#ffd479"/></svg>'; // 낚시 방법의 보스 분노 설명에 쓰던 그림
+    const SKILL_ICON = ['rage', 'run', 'last', 'jump'], stIcon = (n) => `<img src="./img/icon/icon_${n}.png" alt="">`; // 대쉬·잠수 배너에는 그림이 들어 있음
     function setBattleAlert(msg, show, type = 'warn') {
       const el = document.getElementById('battle-alert-strip');
       if (!show) {
@@ -3064,7 +3064,7 @@
       }
       const prevType = el.dataset.alertType;
       const wasHidden = el.classList.contains('hidden');
-      if (prevType !== type) { const f = fishing.fish, boss = ['rage', 'run', 'last', 'jump'].includes(type) && f?.grade === '보스'; el.classList.toggle('boss', boss); el.firstElementChild.innerHTML = !boss ? '' : type === 'rage' ? RAGE_ICON : pic(f.img, f.icon); } // 보스의 상태 알림은 보스 배너에
+      if (prevType !== type) { const skill = SKILL_ICON.includes(type); el.classList.toggle('skill', skill); el.firstElementChild.innerHTML = skill ? stIcon(type) : ''; }
       el.dataset.alertType = type;
       el.lastElementChild.textContent = msg;
       el.classList.remove('hidden');
@@ -3424,14 +3424,16 @@
     }
     function renderBattleStatus(raging) {
       const list = [];
-      if (raging) list.push(['분노', fishing.rageTimer, '#ff6a55']);
-      if (fishing.proc.od > 0) list.push(['폭주', fishing.proc.od, '#ffb04a']);
-      if (fishing.edge > 0) list.push([`기회 · 피해 ${BAL.flow.edge[0]}배`, fishing.edge, '#ffe27a']);
-      if (fishing.freezeTimer > 0) list.push([STATUS.freeze.name, fishing.freezeTimer, STATUS.freeze.col]);
-      if (fishing.silenceTimer > 0) list.push([STATUS.silence.name, fishing.silenceTimer, STATUS.silence.col]);
-      if (fishing.stunTimer > 0) list.push([STATUS.stun.name, fishing.stunTimer, STATUS.stun.col]);
-      if (fishing.overheatTimer > 0) list.push(['텐션 불안정', fishing.overheatTimer, '#ffb35c']);
-      document.getElementById('battle-status').innerHTML = list.map(([t, sec, c]) => `<span class="badge" style="color:${c}">${t} ${Math.max(0, sec).toFixed(1)}</span>`).join('');
+      if (raging) list.push(['분노', fishing.rageTimer, '#ff6a55', 'rage']);
+      if (fishing.proc.od > 0) list.push(['폭주', fishing.proc.od, '#ffb04a', 'overdrive']);
+      if (fishing.edge > 0) list.push([`기회 · 피해 ${BAL.flow.edge[0]}배`, fishing.edge, '#ffe27a', 'edge']);
+      if (fishing.freezeTimer > 0) list.push([STATUS.freeze.name, fishing.freezeTimer, STATUS.freeze.col, 'freeze']);
+      if (fishing.silenceTimer > 0) list.push([STATUS.silence.name, fishing.silenceTimer, STATUS.silence.col, 'silence']);
+      if (fishing.stunTimer > 0) list.push([STATUS.stun.name, fishing.stunTimer, STATUS.stun.col, 'stun']);
+      if (fishing.overheatTimer > 0) list.push(['텐션 불안정', fishing.overheatTimer, '#ffb35c', 'overheat']);
+      const box = document.getElementById('battle-status'), key = list.map(x => x[3]).join();
+      if (box.dataset.key !== key) { box.dataset.key = key; box.innerHTML = list.map(([, , c, n]) => `<span class="badge" style="color:${c}">${stIcon(n)}<span></span></span>`).join(''); } // 그림은 종류가 바뀔 때만 다시 만듦
+      list.forEach(([t, sec], i) => { box.children[i].lastElementChild.textContent = `${t} ${Math.max(0, sec).toFixed(1)}`; });
       document.getElementById('battle-top-panel').classList.toggle('rage', raging);
     }
 
