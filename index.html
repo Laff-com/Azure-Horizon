@@ -24,7 +24,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0120p1" rel="stylesheet" />
+  <link href="./code/ui.css?v=fx0120p4" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
@@ -118,7 +118,7 @@
       <div id="cap-tag"></div><div id="dock-marker" class="hidden"><i></i><span></span></div><div id="school-marker" class="hidden"><i></i><span></span></div><div id="sea-marker" class="hidden"><i></i><span></span></div>
       <div id="farm-tags"></div>
       <div id="joystick-zone"><div id="joystick-base"><div id="joystick-knob"></div></div></div>
-      <div id="pc-key-hints" class="keyhint panel"><span><kbd>W</kbd>전진</span><span><kbd>S</kbd>후진</span><span><kbd>A</kbd><kbd>D</kbd>회전</span><span class="cast"><kbd>SPACE</kbd>낚시 시작</span><span class="feed"><kbd>SPACE</kbd><span id="farm-act-key">먹이 주기</span></span><span class="feed"><kbd>클릭</kbd>물속 보기</span></div>
+      <div id="pc-key-hints"><div class="caps"><kbd class="w" data-key="KeyW ArrowUp" title="전진">W</kbd><kbd data-key="KeyA ArrowLeft" title="왼쪽으로 회전">A</kbd><kbd data-key="KeyS ArrowDown" title="후진">S</kbd><kbd data-key="KeyD ArrowRight" title="오른쪽으로 회전">D</kbd></div><div class="acts"><span class="feed"><kbd>클릭</kbd>물속 보기</span><span class="feed"><kbd data-key="Space">SPACE</kbd><span id="farm-act-key">먹이 주기</span></span><span class="cast"><kbd data-key="Space">SPACE</kbd>낚시</span></div></div>
       <div id="sail-action-cluster">
         <button id="btn-sail-bait" title="미끼 변경"><span class="sail-bait-circle"><span id="sail-bait-icon"></span><span id="sail-bait-count"></span></span><span id="sail-bait-pill"></span></button>
         <button id="btn-sail-action"><img class="cast" src="./img/ui/ui_btn_cast.png" alt=""><img class="ring" src="./img/ui/ui_btn_circle.png" alt=""><img class="feed" id="farm-act-icon" src="./img/icon/icon_farm.png" alt=""><span id="sail-act-label">낚시</span></button>
@@ -149,7 +149,7 @@
     <div id="casting-hud" class="hud hidden">
       <button id="btn-cancel-cast" class="btn">낚시 중단</button>
       <div id="cast-wait-card" class="panel"><div id="cast-wait-title"></div><div id="cast-wait-sub"></div></div>
-      <button id="btn-bite-banner" class="hidden"><b>입질!</b><span>좌클릭이나 Space를 누르세요</span></button>
+      <button id="btn-bite-banner" class="hidden"><b>입질!</b><span>좌클릭을 누르세요</span></button>
     </div>
 
     <!-- 보스 등장 띠. 항해 중 거대한 그림자가 나타날 때도 씀 -->
@@ -172,7 +172,8 @@
       <div id="battle-alert-strip" class="hidden"></div>
       <div id="sig-bar" class="hidden"></div><div id="sig-cut" class="hidden"></div>
       <div id="reaction-callout" class="hidden"><div id="reaction-title"></div><div id="reaction-sub"></div></div>
-      <div id="battle-key-hints" class="keyhint panel"><span><kbd>좌클릭</kbd><kbd>Space</kbd>누르고 감기</span><span id="key-latch"><kbd>T</kbd>감기 고정</span><span><kbd>마우스</kbd><kbd>←</kbd><kbd>→</kbd>조준</span><span><kbd>휘두르기</kbd><kbd>W A S D</kbd><kbd>방향키</kbd>감으며 반격</span><span><kbd>우클릭</kbd><kbd>Shift</kbd><kbd>E</kbd>잠수 방어 · 명중</span></div>
+      <button id="btn-battle-keys" class="btn sq" tabindex="-1" title="조작 안내"><i data-ic="help"></i></button><div id="latch-chip" class="hidden">감기 고정 중</div>
+      <div id="battle-key-hints" class="keyhint panel hidden"><span><kbd>좌클릭</kbd><kbd>Space</kbd>누르고 감기</span><span id="key-latch"><kbd>T</kbd>감기 고정</span><span><kbd>마우스</kbd><kbd>←</kbd><kbd>→</kbd>조준</span><span><kbd>휘두르기</kbd><kbd>W A S D</kbd><kbd>방향키</kbd>감으며 반격</span><span><kbd>우클릭</kbd><kbd>Shift</kbd><kbd>E</kbd>잠수 방어 · 명중</span></div>
       <div id="vertical-tension-wrap">
         <div id="tension-info" class="panel"><div class="sub" style="font-size:max(14px,1.1rem);font-weight:700">텐션</div><div id="tension-pct-text">32%</div><div id="tension-status-badge">안정</div><div id="line-dur-text">줄 100%</div></div>
         <div id="tension-bar-shell">
@@ -307,13 +308,14 @@
     <div id="tutorial-modal" class="modal hidden"><div id="tutorial-panel" class="box panel">
       <h3>낚시 방법</h3>
       <div class="how">
-        <div class="card"><span class="gp"><img src="./img/guide/guide_1.webp" alt="" loading="lazy"><svg class="mb" viewBox="0 0 80 80"><rect x="20" y="7" width="40" height="64" rx="20" fill="#0a1219" stroke="#ffe3a6" stroke-width="5"/><path d="M39 9v24H22v-6A17 17 0 0 1 39 9Z" fill="#ffc94d"/><path d="M40 8v26M21 34h38" stroke="#ffe3a6" stroke-width="4"/></svg></span><div><b>감기 · 조준</b>'입질!'이 뜨면 바로 누르세요. 먼저 누르면 도망갑니다. 좌클릭이나 <kbd>Space</kbd>를 누르고 있으면 감으며 피해를 줍니다 (<kbd>T</kbd>는 감기 고정). 마우스나 <kbd>←</kbd><kbd>→</kbd>로 원을 물고기에 맞추세요.</div></div>
+        <div class="card"><span class="gp"><img src="./img/guide/guide_1.webp" alt="" loading="lazy"><svg class="mb" viewBox="0 0 80 80"><rect x="20" y="7" width="40" height="64" rx="20" fill="#0a1219" stroke="#ffe3a6" stroke-width="5"/><path d="M39 9v24H22v-6A17 17 0 0 1 39 9Z" fill="#ffc94d"/><path d="M40 8v26M21 34h38" stroke="#ffe3a6" stroke-width="4"/></svg></span><div><b>감기 · 조준</b>'입질!'이 뜨면 바로 누르세요. 먼저 누르면 도망갑니다. 좌클릭을 누르고 있으면 감으며 피해를 줍니다. 마우스를 움직여 원을 물고기에 맞추세요.</div></div>
         <div class="card"><span class="gp"><img src="./img/guide/guide_2.webp" alt="" loading="lazy"></span><div><b>텐션</b>노란 구간은 피해 1.7배, 빨간 구간은 줄이 상합니다. 콤보는 초록 · 노란 구간에서만 쌓입니다. 너무 느슨하면 물고기가 도망갑니다.</div></div>
-        <div class="card"><span class="gp"><img src="./img/guide/guide_3.webp" alt="" loading="lazy"><svg class="mb" viewBox="0 0 80 80"><rect x="20" y="7" width="40" height="64" rx="20" fill="#0a1219" stroke="#ffe3a6" stroke-width="5"/><path d="M39 9v24H22v-6A17 17 0 0 1 39 9Z" fill="#ffc94d"/><path d="M40 8v26M21 34h38" stroke="#ffe3a6" stroke-width="4"/></svg></span><div><b>대쉬</b>감는 채로 표시된 방향으로 빠르게 휘두르거나 <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>(방향키)를 누르세요. 놓치면 줄이 상하고 텐션이 불안정해집니다. 희귀 등급부터는 더 크게 상합니다.</div></div>
-        <div class="card"><span class="gp"><img src="./img/guide/guide_4.webp" alt="" loading="lazy"><svg class="mb" viewBox="0 0 80 80"><rect x="20" y="7" width="40" height="64" rx="20" fill="#0a1219" stroke="#ffe3a6" stroke-width="5"/><path d="M41 9v24H58v-6A17 17 0 0 0 41 9Z" fill="#ffc94d"/><path d="M40 8v26M21 34h38" stroke="#ffe3a6" stroke-width="4"/></svg></span><div><b>잠수</b>3초 동안 체력을 회복합니다. 우클릭이나 <kbd>Shift</kbd>(<kbd>E</kbd>)를 누르고 버티면 회복을 막습니다. 계속 감으면 텐션이 급격히 오릅니다.</div></div>
+        <div class="card"><span class="gp"><img src="./img/guide/guide_3.webp" alt="" loading="lazy"><svg class="mb" viewBox="0 0 80 80"><rect x="20" y="7" width="40" height="64" rx="20" fill="#0a1219" stroke="#ffe3a6" stroke-width="5"/><path d="M39 9v24H22v-6A17 17 0 0 1 39 9Z" fill="#ffc94d"/><path d="M40 8v26M21 34h38" stroke="#ffe3a6" stroke-width="4"/></svg></span><div><b>대쉬</b>감는 채로 표시된 방향으로 마우스를 빠르게 휘두르세요. 놓치면 줄이 상하고 텐션이 불안정해집니다. 희귀 등급부터는 더 크게 상합니다.</div></div>
+        <div class="card"><span class="gp"><img src="./img/guide/guide_4.webp" alt="" loading="lazy"><svg class="mb" viewBox="0 0 80 80"><rect x="20" y="7" width="40" height="64" rx="20" fill="#0a1219" stroke="#ffe3a6" stroke-width="5"/><path d="M41 9v24H58v-6A17 17 0 0 0 41 9Z" fill="#ffc94d"/><path d="M40 8v26M21 34h38" stroke="#ffe3a6" stroke-width="4"/></svg></span><div><b>잠수</b>3초 동안 체력을 회복합니다. 우클릭을 누르고 버티면 회복을 막습니다. 계속 감으면 텐션이 급격히 오릅니다.</div></div>
         <div class="card"><span class="gp"><img src="./img/guide/guide_5.webp" alt="" loading="lazy"></span><div><b>점프</b>막을 수 없습니다. 그만큼 멀리 도망가니 줄 길이에 여유를 두세요.</div></div>
         <div class="card"><span class="gp"><img src="./img/guide/guide_6.webp" alt="" loading="lazy"></span><div><b>보스</b>분노하면 5초 동안 피해가 줄고 더 빨리 도망갑니다. 보스마다 고유 기술이 하나씩 있으니, 화면에 뜨는 대로 따라 해 막아 내세요. 막으면 기절합니다.</div></div>
       </div>
+      <div class="howkeys"><b>보조 키</b><span><kbd>Space</kbd>감기</span><span><kbd>T</kbd>감기 고정</span><span><kbd>←</kbd><kbd>→</kbd>조준</span><span><kbd>W A S D</kbd><kbd>방향키</kbd>대쉬 반격</span><span><kbd>Shift</kbd><kbd>E</kbd>잠수 방어 · 명중</span></div>
       <button id="btn-tutorial-close" class="btn gold" style="width:100%;min-height:4.4rem;font-size:max(14px,1.5rem)">확인</button>
     </div></div>
 
@@ -1267,7 +1269,7 @@
       const left = (id) => FISH_DB.filter(f => f.map === id && !state.dex[f.id]), zone = (L) => ['shallow', 'mid', 'deep'].map(z => [z, L.filter(f => f.prefDepth === z).length]).filter(x => x[1]).map(([z, k]) => `${{ shallow: '얕은', mid: '중간', deep: '깊은' }[z]} 구역 ${k}종`).join(', ');
       return {
         letter: () => ({ tip: sea?.kind === 'bottle' ? '청록색 표시를 따라가 배를 가까이 대세요' : '곧 배 앞쪽에 유리병이 떠내려옵니다', how: '어느 바다든 출항하면 몇 초 안에 배 앞쪽에 나타납니다. 청록색 유리병 표시를 따라가 배를 가까이 대면 저절로 건져집니다. 건질 때까지 사라지지 않습니다.', go: sail }),
-        total: () => ({ tip: '빛나는 원 안에서 낚시를 시작하세요', how: '출항해서 물 위의 빛나는 원으로 간 다음 낚시 단추나 Space를 누르세요. 첫 세 마리는 하는 법을 하나씩 알려 줍니다.', go: sail }),
+        total: () => ({ tip: '빛나는 원 안에서 낚시를 시작하세요', how: '출항해서 물 위의 빛나는 원으로 간 다음 낚시 단추를 누르세요. 첫 세 마리는 하는 법을 하나씩 알려 줍니다.', go: sail }),
         own: () => { const c = Math.min(...['rods', 'reels', 'lines', 'boats'].flatMap(c => SHOP_ITEMS[c].filter(x => !x.set && !state.owned[c].includes(x.id)).map(x => x.price))); return { tip: '부두의 상점에서 장비를 하나 사세요', how: `상점에서 낚싯대, 릴, 낚싯줄, 배 가운데 하나를 사면 됩니다. 가장 싼 것은 ${G(c)} G입니다.${state.gold < c ? ` 잡은 물고기를 부두에서 팔아 ${G(c - state.gold)} G를 더 모으세요.` : ''}`, go: state.gold < c && state.cargo.length ? ['물고기 팔러 가기', () => openModal('cargo')] : state.gold < c ? sail : ['상점으로 가기', () => { activeShopCat = 'rods'; openModal('shop'); }] }; },
         kind: () => { const z = zone(left(id)); return { tip: off || `남은 어종: ${z}`, how: `${off}아직 못 만난 어종은 ${z}입니다. 부두에서 멀어질수록 깊은 구역입니다.`, go }; },
         boss: () => { const b = bossOf(id), P = getGearPower(); return { tip: off || '거대한 그림자를 쫓거나 깊은 구역에서 낚으세요', how: `${off}항해 중 '거대한 그림자' 알림이 뜨면 붉은 표시를 따라가 낚시하세요. 깊은 구역에서도 가끔 뭅니다. 추천 장비력 ${G(b.reqPower)}, 지금 ${G(P)}.${P < b.reqPower * 0.85 ? ' 장비부터 키우세요.' : ''}`, go }; },
@@ -2584,6 +2586,8 @@
     }
     envNote.lastElementChild.addEventListener('click', () => { envOff = envNote.dataset.kind; paintEnv(); }); window.addEventListener('resize', paintEnv); paintEnv();
     const keys = {};
+    // 항해 화면의 키캡: 누르고 있는 키를 밝게 (방향키도 같은 자리의 키캡으로)
+    const keyCaps = [...document.querySelectorAll('#pc-key-hints [data-key]')].map(el => [el, el.dataset.key.split(' ')]), paintCaps = () => keyCaps.forEach(([el, L]) => el.classList.toggle('down', L.some(k => keys[k])));
     let isModalOpen = false;
     let nearestSpot = null;
 
@@ -2593,7 +2597,7 @@
 
     // 창 전환·알림창 등으로 keyup / pointerup 을 못 받았을 때 입력이 눌린 채 남지 않도록 초기화
     function releaseAllInput() {
-      Object.keys(keys).forEach(k => { keys[k] = false; });
+      Object.keys(keys).forEach(k => { keys[k] = false; }); paintCaps();
       releaseHands();
       resetJoy();
     }
@@ -2607,7 +2611,7 @@
         if (e.code === 'Space' && (gameState !== 'DOCK' || forgeActive) || gameState === 'FISHING' && FISH_KEYS.has(e.code)) e.preventDefault();
         return;
       }
-      audio.init(); keys[e.code] = true;
+      audio.init(); keys[e.code] = true; paintCaps();
 
       if (isOpen('note-modal')) {
         if (['Space', 'Enter', 'Escape'].includes(e.code)) { e.preventDefault(); if (e.code === 'Escape' && notes[0]?.kind === 'story') window._taleSkip(); else closeNote(); }
@@ -2657,7 +2661,7 @@
     });
 
     window.addEventListener('keyup', (e) => {
-      keys[e.code] = false; if (gameState === 'FISHING' && e.code === 'Space') e.preventDefault(); fishKeyUp(e.code);
+      keys[e.code] = false; paintCaps(); if (gameState === 'FISHING' && e.code === 'Space') e.preventDefault(); fishKeyUp(e.code);
     });
 
     // =========================================================================
@@ -2786,7 +2790,12 @@
       setGuard();
     }
     function releaseHands() { hand.reel.clear(); hand.guard.clear(); hand.aim.clear(); hand.stale = false; fishing.reeling = fishing.guard = fishing.leftDown = false; fishing.swing.length = 0; paintLatch(); }
-    const latchKey = document.getElementById('key-latch'), paintLatch = () => latchKey.classList.toggle('on', hand.reel.has('T'));
+    const latchKey = document.getElementById('key-latch'), latchChip = document.getElementById('latch-chip'), paintLatch = () => { const on = hand.reel.has('T'); latchKey.classList.toggle('on', on); latchChip.classList.toggle('hidden', !on); }; // latchChip: 조작 안내를 접어 두어도 고정된 것을 알 수 있게
+    // 조작 안내 바: 처음에는 접어 둠. 펼쳤는지는 화면 비율처럼 이 브라우저에만 기억함 (서버의 화면 설정에는 없는 항목)
+    const KEYS_VIEW = 'azure_horizon_keys', keysBar = document.getElementById('battle-key-hints'), keysBtn = document.getElementById('btn-battle-keys');
+    function showKeys(on) { keysBar.classList.toggle('hidden', !on); keysBtn.classList.toggle('on', on); keysBtn.title = on ? '조작 안내 접기' : '조작 안내 펼치기'; }
+    keysBtn.addEventListener('click', () => { const on = keysBar.classList.contains('hidden'); showKeys(on); keysBtn.blur(); try { localStorage.setItem(KEYS_VIEW, on ? '1' : '0'); } catch (e) {} });
+    showKeys((() => { try { return localStorage.getItem(KEYS_VIEW) === '1'; } catch (e) { return false; } })());
     const swinging = () => fishing.active && fishing.phase === 'FIGHTING' && !!fishing.dashDir && fishing.reeling; // 휘둘러야 하는 때
     function fishKeyDown(code) {
       if (!fishing.active || fishing.won) return;
@@ -2870,24 +2879,24 @@
     // steps: [제목, 설명, 필요한 양, 이번 프레임에 더할 양, 누를 버튼]. skill: 이 연습에서 물고기가 쓰는 기술 (성공할 때마다 lessonHit으로 1씩)
     const LESSONS = [
       { fish: 'fish_1', t: '감기와 조준', steps: [
-        ['감기', '좌클릭을 누르고 있으면 줄을 감으며 피해를 줍니다 (Space, T로 고정)', 1.4, dt => fishing.reeling ? dt : 0, 'L'],
-        ['조준', '마우스를 움직여 동그란 원을 물고기에 맞추세요 (← · →). 벗어나면 피해가 크게 줄어듭니다', 2.4, dt => fishing.reeling && fishing.aligned ? dt : 0, 'L'],
+        ['감기', '좌클릭을 누르고 있으면 줄을 감으며 피해를 줍니다', 1.4, dt => fishing.reeling ? dt : 0, 'L'],
+        ['조준', '마우스를 움직여 동그란 원을 물고기에 맞추세요. 벗어나면 피해가 크게 줄어듭니다', 2.4, dt => fishing.reeling && fishing.aligned ? dt : 0, 'L'],
         ['텐션 올리기', '감고 있으면 오른쪽 텐션이 오릅니다. 노란 구간에서는 피해가 1.7배입니다', 0.8, dt => fishing.tension >= 68 && fishing.aligned ? dt : 0, 'L'],
         ['텐션 낮추기', '빨간 구간에 닿으면 줄이 상합니다. 버튼을 떼어 초록 구간으로 내려 보세요', 0.3, dt => !fishing.reeling && fishing.tension < 62 ? dt : 0, ''],
         ['마무리', '감고, 맞추고, 떼고! 이대로 잡아 보세요', 0, null, 'L']] },
       { fish: 'fish_3', t: '대쉬', skill: 'DASH', steps: [
-        ['대쉬 반격', '물고기가 내달리면 화살표가 나타납니다. 감는 채로 그 방향으로 빠르게 휘두르세요 (W · A · S · D)', 2, null, 'L'],
+        ['대쉬 반격', '물고기가 내달리면 화살표가 나타납니다. 감는 채로 그 방향으로 빠르게 휘두르세요', 2, null, 'L'],
         ['마무리', '화살표를 놓치면 줄이 상합니다. 이제 잡아 보세요', 0, null, 'L']] },
       { fish: 'fish_4', t: '잠수', skill: 'DIVE', steps: [
-        ['잠수 방어', '물고기가 가라앉으면 체력을 회복합니다. 떠오를 때까지 우클릭을 누르고 버티세요 (Shift · E)', 1, null, 'R'],
+        ['잠수 방어', '물고기가 가라앉으면 체력을 회복합니다. 떠오를 때까지 우클릭을 누르고 버티세요', 1, null, 'R'],
         ['마무리', '가라앉은 동안에 감으면 텐션이 치솟습니다. 떠오르면 다시 감으세요', 0, null, 'L']] }
     ];
     const lessonCard = document.getElementById('lesson-card');
-    const byTouch = (s) => !document.body.classList.contains('is-touch') ? s : s.replace(/ \((Space|Shift|[WASD←→] ·)[^)]*\)/g, '').replace('좌클릭이나 Space를', '화면을').replace('좌클릭을', '화면을').replace('마우스를 움직여', '손가락을 움직여').replace('우클릭을 누르고', '두 번째 손가락을 대고').replace('우클릭을 유지하세요', '두 번째 손가락을 떼지 마세요').replace('우클릭하세요', '두 번째 손가락으로 누르세요').replace('버튼을 떼어', '손가락을 떼어'); // 터치 화면에서는 마우스와 키 안내를 뺌
+    const byTouch = (s) => !document.body.classList.contains('is-touch') ? s : s.replace('좌클릭을', '화면을').replace('마우스를 움직여', '손가락을 움직여').replace('우클릭을 누르고', '두 번째 손가락을 대고').replace('우클릭을 유지하세요', '두 번째 손가락을 떼지 마세요').replace('우클릭하세요', '두 번째 손가락으로 누르세요').replace('버튼을 떼어', '손가락을 떼어'); // 터치 화면에서는 마우스 안내를 손가락 안내로 바꿈. 키보드 안내는 낚시 방법 창과 조작 안내 바에만 둠
     const mousePic = (b) => `<svg viewBox="0 0 80 80"><rect x="20" y="7" width="40" height="64" rx="20" fill="#0a1219" stroke="#c9a566" stroke-width="3"/>${b ? `<path d="${b === 'L' ? 'M39 9v24H22v-6A17 17 0 0 1 39 9Z' : 'M41 9v24H58v-6A17 17 0 0 0 41 9Z'}" fill="#ffd479"/>` : ''}<path d="M40 8v26M21 34h38" stroke="#c9a566" stroke-width="3"/></svg>`;
     function paintLesson() {
       const n = fishing.lesson; lessonCard.classList.toggle('hidden', !n); if (!n) return;
-      const L = LESSONS[n - 1], wait = fishing.phase !== 'FIGHTING', [t, d, need, , btn] = wait ? ['입질 기다리기', "'입질!'이 뜨면 바로 좌클릭을 누르세요 (Space)", 0, null, fishing.phase === 'BITE' ? 'L' : ''] : L.steps[fishing.lessonStep];
+      const L = LESSONS[n - 1], wait = fishing.phase !== 'FIGHTING', [t, d, need, , btn] = wait ? ['입질 기다리기', "'입질!'이 뜨면 바로 좌클릭을 누르세요", 0, null, fishing.phase === 'BITE' ? 'L' : ''] : L.steps[fishing.lessonStep];
       lessonCard.innerHTML = `<small>연습 ${n} / ${LESSONS.length} · ${L.t}</small><div class="ls">${document.body.classList.contains('is-touch') ? '' : mousePic(btn)}<div><b>${t}</b><p>${byTouch(d)}</p></div></div>${need ? '<div class="gauge ok"><i></i></div>' : ''}<div class="lf"><span>연습에서는 놓치지 않습니다</span><button class="btn" onclick="window._skipLesson()">건너뛰기</button></div>`;
       lessonCard.classList.remove('pop'); void lessonCard.offsetWidth; lessonCard.classList.add('pop');
     }
@@ -3107,14 +3116,14 @@
     const gradeOf = (table) => table[fishing.fish.grade];
     const dashAlert = () => {
       const left = fishing.dashDir === 'left', sec = Math.max(0, fishing.dashTimer).toFixed(1), n = fishing.dashChain > 1 ? `${fishing.dashChain}연속 ` : '';
-      setBattleAlert(byTouch(`${n}대쉬! 감는 채로 ${left ? '왼쪽' : '오른쪽'}으로 휘두르세요 (${left ? 'A · ←' : 'D · →'})  ${sec}`), true, left ? 'dash_left' : 'dash_right');
+      setBattleAlert(byTouch(`${n}대쉬! 감는 채로 ${left ? '왼쪽' : '오른쪽'}으로 휘두르세요  ${sec}`), true, left ? 'dash_left' : 'dash_right');
     };
 
     // ---------- 보스 고유 기술 (quest.js의 BOSS_SKILL) ----------
     // want: 지금 해야 할 동작 (swing 휘두르기, strike 우클릭·Shift·E). air: 물 위로 뛰어오른 상태
     const SIG_TIP = {
-      shield: '원을 물고기에 맞추고 감아서 비늘을 깨세요', rapid: '감는 채로 좌우로 빠르게 흔드세요 (A · D)', burrow: '텐션을 좁아진 노란 구간에 붙잡으세요',
-      leap: '고리가 겹쳐 노랗게 빛날 때 우클릭하세요 (Shift · E)', chase: '재빠른 보스를 원 안에 넣고 우클릭하세요 (Shift · E)', shake: '감는 채로 화살표 방향으로 휘두르세요 (W · A · S · D)'
+      shield: '원을 물고기에 맞추고 감아서 비늘을 깨세요', rapid: '감는 채로 좌우로 빠르게 흔드세요', burrow: '텐션을 좁아진 노란 구간에 붙잡으세요',
+      leap: '고리가 겹쳐 노랗게 빛날 때 우클릭하세요', chase: '재빠른 보스를 원 안에 넣고 우클릭하세요', shake: '감는 채로 화살표 방향으로 휘두르세요'
     };
     const sigBar = document.getElementById('sig-bar'), sigCut = document.getElementById('sig-cut'), SIG_COUNT = { rapid: 1, leap: 1, chase: 1, shake: 1 }; // 횟수로 세는 기술
     function sigStep(s, step) {
@@ -3546,7 +3555,7 @@
           spawnSplash(fishCanvas.width * 0.5, fishCanvas.height * 0.60, 18);
           document.getElementById('cast-wait-card').classList.add('hidden');
           banner.className = boss ? 'boss' : '';
-          banner.lastElementChild.textContent = boss ? '거대한 그림자가 미끼를 물었습니다!' : byTouch('좌클릭이나 Space를 누르세요');
+          banner.lastElementChild.textContent = boss ? '거대한 그림자가 미끼를 물었습니다!' : byTouch('좌클릭을 누르세요');
         }
       } else if (fishing.phase === 'BITE') {
         fishing.phaseTimer -= dt;
@@ -3586,7 +3595,7 @@
             }
           }
           const sec = Math.max(0, fishing.diveTimer).toFixed(1);
-          setBattleAlert(byTouch(guard ? `방어 중! 우클릭을 유지하세요 (Shift · E)  ${sec}` : `잠수 회복 중! 우클릭을 누르고 버티세요 (Shift · E)  ${sec}`), true, 'dive');
+          setBattleAlert(byTouch(guard ? `방어 중! 우클릭을 유지하세요  ${sec}` : `잠수 회복 중! 우클릭을 누르고 버티세요  ${sec}`), true, 'dive');
           if (fishing.diveTimer <= 0) endDive();
         }
         if (fishing.jumpTimer > 0) {
@@ -4335,7 +4344,7 @@
     function openModal(tab) {
       if (tab === 'forge') { openForge(); return; }
       setFolderOpen(false);
-      isModalOpen = true; activeTab = tab; modalScrollKey = ''; mapSel = null; Object.keys(shopSel).forEach(k => delete shopSel[k]);
+      isModalOpen = true; activeTab = tab; modalScrollKey = ''; mapSel = null; gearSel = ''; Object.keys(shopSel).forEach(k => delete shopSel[k]);
       const m = document.getElementById('menu-modal');
       m.classList.remove('hidden');
       renderModalBody(); if (tab === 'gear') gearShow();
@@ -4662,7 +4671,7 @@
     const BAIT_COLOR = { basic: '#b9a07a', rare: '#58b8e8', epic: '#b480f0', unique: '#ffc84a', boss: '#ff6a5c' };
     const glowOf = (cat, it) => it.color || BAIT_COLOR[it.id] || ACC_GRADES[it.grade] || '#6fb7c9';
 
-    let gearPage = 'rods', gearTab = 'gear', statSel = ''; // gearPage: 고른 부위, gearTab: gear 장비 | stats 능력치, statSel: 어디서 얻은 수치인지 펼친 항목
+    let gearPage = 'rods', gearTab = 'gear', gearSel = '', statSel = ''; // gearPage: 고른 부위, gearTab: gear 장비 | stats 능력치 | captain 선장, gearSel: 목록에서 고른 장비 (비어 있으면 장착한 것), statSel: 어디서 얻은 수치인지 펼친 항목
     const GEAR_PAGES = { rods: '낚싯대', reels: '릴', lines: '낚싯줄', boats: '배', earrings: '귀걸이', necklaces: '목걸이', bracelets: '팔찌', captain: '선장', baits: '미끼', pet: '펫' };
     const gradeTag = (it) => it.grade ? `<span class="badge" style="color:${ACC_GRADES[it.grade]}">${it.grade}</span>` : '';
     // 능력치를 숫자로: [이름, 값, 보여 줄 글자]
@@ -4689,7 +4698,6 @@
     function gearEntries(cat) {
       if (cat === 'captain') return CAPTAINS.map(c => ({ id: c.id, g: c.color, art: pic(c.img, c.emoji), name: c.name, stats: c.perk ? `<div class="stats">${c.perk}</div>` : '', own: hasCap(c.id), on: getCaptain().id === c.id, act: `window._setCap('${c.id}')`, go: `window._toShop('captain','${c.id}')`, tag: `<span class="coin pearl"></span>${c.price}` }));
       if (cat === 'pet') { const now = petNow(); return PETS.map(p => { const n = petStar(p.id); return { id: p.id, g: p.col, art: petPic(p), name: p.name, stats: `<div class="stats">${stars(n)}</div>`, own: n > 0, on: p === now, act: `window._petPick('${p.id}')` }; }); }
-      if (cat === 'baits') return baitList().map(x => { const n = state.baits[x.id] || 0; return { id: x.id, g: glowOf(cat, x), art: pic(x.img, x.icon), name: x.name, stats: `<div class="stats">${x.infinite ? '무제한' : `${n.toLocaleString()}개 보유`}</div>`, own: x.infinite || n > 0, on: state.equippedBait === x.id, act: `window._gearBait('${x.id}')` }; });
       return SHOP_ITEMS[cat].map(it => ({ id: it.id, lv: buyLv(cat, it), boss: it.set && it.color, g: glowOf(cat, it), art: itemArt(cat, it), name: it.name, plus: plusTag(cat, it.id), grade: gradeTag(it), stats: statsHtml(itemStats(cat, it).map(([k, v]) => [{ '공격속도': '초당', '감는 힘': '힘', '줄 길이': '줄' }[k] || k, String(v).replace('초당 ', '')])), own: state.owned[cat].includes(it.id), on: state.equipped[cat] === it.id, diff: POWER_CATS.includes(cat) && state.owned[cat].includes(it.id) ? swapPower(cat, it).d : 0, act: `window._eqItem('${cat}','${it.id}')` }));
     }
     const dmgRange = (v) => { const p = v < 20 ? 10 : 1; return [1 - BAL.spread, 1 + BAL.spread].map(k => (Math.round(v * k * p) / p).toLocaleString()).join('~'); };
@@ -4716,33 +4724,41 @@
       return `<div class="stp">${L.map(rows => `<div class="stcol">${rows.map(([k, v, u, src, range]) => { const on = statSel === k; return `<button class="card str ${on ? 'on' : ''} ${v === 0 ? 'zero' : ''}" onclick="window._stat('${k}')"><span>${k}</span>${on ? `<em>${src.filter(q => q && q[1]).map(([a, b]) => `${a} <b>${b}</b>`).join(' · ')}</em>` : range ? `<i>${range}</i>` : ''}<strong>${v}<s>${u}</s></strong></button>`; }).join('')}</div>`).join('')}</div>`;
     }
     window._stat = (k) => { statSel = statSel === k ? '' : k; renderModalBody(); };
-    // 장비 창: 왼쪽은 착용한 모습 그대로의 선장, 오른쪽은 장비 | 능력치
+    // 고른 장비의 상세: 지금 장비와 비교하고, 부위마다 할 수 있는 단추만 보여 줌
+    function gearDetail(e) {
+      const k = gearPage, pets = k === 'pet', acc = ACC_CATS.includes(k), it = pets ? PETS.find(p => p.id === e.id) : SHOP_ITEMS[k].find(x => x.id === e.id), forge = k in FORGE_TABS, dock = gameState === 'DOCK', lv = forge && e.own && !isBroken(k, e.id) ? getEnhanceLv(k, e.id) : 0;
+      const wear = pets ? ['함께하기', '돌려보내기'] : acc ? ['착용하기', '벗기'] : ['장착하기', '장착 중'], stuck = e.on && !pets && !acc; // 낚싯대, 릴, 낚싯줄, 배는 벗을 수 없고 바꾸기만 함
+      const now = pets && petNow(), body = pets ? `<p class="desc">${petText(it, petStar(it.id))}</p>${now && !e.on ? `<p class="desc">지금 펫 <b>${now.name}</b> · ${petText(now, petStar(now.id))}</p>` : ''}${e.own ? '' : '<p class="desc">양식장의 구슬 상점에서 신비의 알을 열면 만날 수 있습니다.</p>'}` : statBars(k, it) + swapHtml(k, it);
+      const SF = setFx(), set = it.set && SETS[it.set], fx = FX_TEXT[k] ? `<div class="gfx scroll"><div class="sec">강화 특수효과</div><div class="fxgrid">${gearFxHtml(k, lv, true, e.id)}</div>${set ? `<p class="desc" style="color:${set.color}">${set.name} 세트 ${SF.id === it.set ? SF.n : 0}부위 · 2부위 ${set.text2} · 3부위 ${set.text3}</p>` : ''}</div>` : '';
+      return `<div class="card gdet ${fx ? '' : 'one'}" style="--g:${e.g}"><div class="gdh"><span class="art">${e.art}</span><div><h3 class="ellip">${e.name}${e.plus || ''}</h3><small>${GEAR_PAGES[k]}${it.grade ? ` · ${it.grade}` : ''}${pets && e.own ? ` · ${stars(petStar(it.id))}` : ''} · ${e.on ? (pets ? '함께하는 중' : acc ? '착용 중' : '장착 중') : e.own ? '보유' : e.lv > state.level ? `레벨 ${e.lv}부터` : '미보유'}</small></div>
+          ${forge && e.own ? `<button class="btn" id="gear-forge" onclick="window._gearForge('${k}','${e.id}')" ${dock ? '' : 'disabled title="강화는 부두에서 할 수 있습니다"'}>${dock ? '강화' : '강화 (부두에서)'}</button>` : ''}
+          ${e.own ? `<button class="btn ${e.on ? '' : 'gold'}" id="gear-wear" onclick="window._gearSel('${e.id}');${e.act}" ${stuck ? 'disabled' : ''}>${wear[+e.on]}</button>` : pets ? '' : `<button class="btn gold" id="gear-shop" onclick="window._toShop('${k}','${e.id}')">상점에서 보기</button>`}</div>
+        <div class="gdb"><div class="scroll">${body}</div>${fx}</div></div>`;
+    }
+    // 장비 창: 왼쪽은 착용한 모습 그대로의 선장, 오른쪽은 장비 | 능력치 | 선장. 목록에서 누르면 고르기만 하고, 장착은 아래 상세에서 함
     function renderGear() {
-      const SF = setFx(), cap = getCaptain(), stats = gearTab === 'stats';
+      const cap = getCaptain(), caps = gearTab === 'captain';
       const slot = (k) => {
-        const list = gearEntries(k), e = list.find(x => x.on), it = !e && SHOP_ITEMS[k]?.[0];
-        return `<button class="gslot ${!stats && k === gearPage ? 'sel' : ''} ${e ? '' : 'none'} ${e?.boss ? 'bossg' : ''}" style="--g:${e?.g || '#5d7484'}" onclick="window._gearPage('${k}')" title="${GEAR_PAGES[k]}"><span class="art">${e ? e.art : it ? pic(it.img) : k === 'pet' ? pic('./img/pet/egg_1.webp') : ''}</span>${e?.plus || ''}<small>${GEAR_PAGES[k]}</small></button>`;
+        const e = gearEntries(k).find(x => x.on), it = !e && SHOP_ITEMS[k]?.[0];
+        return `<button class="gslot ${gearTab === 'gear' && k === gearPage ? 'sel' : ''} ${e ? '' : 'none'} ${e?.boss ? 'bossg' : ''}" style="--g:${e?.g || '#5d7484'}" onclick="window._gearPage('${k}')" title="${GEAR_PAGES[k]}"><span class="art">${e ? e.art : it ? pic(it.img) : pic('./img/pet/egg_1.webp')}</span>${e?.plus || ''}<small>${GEAR_PAGES[k]}</small></button>`;
       };
-      const list = stats ? [] : gearEntries(gearPage), own = list.filter(e => e.own).length, sel = list.find(e => e.on), acc = ACC_CATS.includes(gearPage), pets = gearPage === 'pet', worn = pets ? '함께하는 중' : acc ? '착용 중' : '장착 중';
-      const cards = list.map(e => `<button class="gcard ${e.on ? 'sel' : ''} ${e.boss ? 'bossg' : ''}" style="--g:${e.g}" ${e.own ? `onclick="${e.act}"` : e.go ? `onclick="${e.go}"` : 'disabled'}><span class="art">${e.art}</span>${e.plus || ''}
+      const page = caps ? 'captain' : gearPage, list = gearTab === 'stats' ? [] : gearEntries(page), own = list.filter(e => e.own).length, acc = ACC_CATS.includes(page), pets = page === 'pet', worn = pets ? '함께하는 중' : acc ? '착용 중' : '장착 중';
+      const pick = caps ? list.find(e => e.on) : list.find(e => e.id === gearSel) || list.find(e => e.on) || list.find(e => e.own) || list[0];
+      const cards = list.map(e => `<button class="gcard ${e === pick ? 'sel' : ''} ${e.own ? '' : 'off'} ${e.boss ? 'bossg' : ''}" style="--g:${e.g}" onclick="${!caps ? `window._gearSel('${e.id}')` : e.own ? e.act : e.go}"><span class="art">${e.art}</span>${e.plus || ''}
         ${e.on ? `<span class="tag">${worn}</span>` : e.own ? (e.diff ? diffTag(e.diff) : '') : `<span class="tag lock">${e.tag || `${ic('lock')}${e.lv > state.level ? `레벨 ${e.lv}` : '미보유'}`}</span>`}<span class="cap"><b class="nm ellip">${e.name}</b>${e.stats}</span></button>`).join('');
-      const fx = FX_TEXT[gearPage] ? `<div class="card fxbox"><div class="sec">강화 특수효과${SF.id ? `<em style="color:${SETS[SF.id].color}">${SETS[SF.id].name} 세트 ${SF.n}부위 · ${SF.n >= 3 ? SETS[SF.id].text3 : SETS[SF.id].text2}</em>` : ''}</div><div class="fxgrid">${gearFxHtml(gearPage, isBroken(gearPage, state.equipped[gearPage]) ? 0 : getEnhanceLv(gearPage, state.equipped[gearPage]), true, state.equipped[gearPage])}</div></div>`
-        : gearPage === 'captain' ? pointsBox()
-        : pets ? `<div class="card fxbox"><div class="sec">펫</div><p class="desc">${!own ? '아직 만난 펫이 없습니다. 양식장의 구슬 상점에서 신비의 알을 열면 펫이 나옵니다.' : `${petNow() ? petText(petNow(), petStar(petNow().id)) : '함께할 펫을 고르세요.'}<br>한 마리만 데리고 다닐 수 있고, 함께하는 펫을 한 번 더 누르면 돌려보냅니다.`}</p></div>`
-        : acc ? `<div class="card fxbox"><div class="sec">악세서리</div><p class="desc">착용 중인 악세서리를 한 번 더 누르면 벗습니다. 귀걸이, 목걸이, 팔찌를 함께 착용할 수 있습니다. 상점에서 진주로 사고, 강화 공방에서 진주와 골드로 +${PEARL_FORGE.max}까지 강화할 수 있습니다.</p></div>` : '';
       return `<div class="gear"><div class="gstage"><div id="gear-view"></div>
-          <div class="gcol l">${['rods', 'reels', 'lines', 'boats'].map(slot).join('')}</div><div class="gcol r">${['earrings', 'necklaces', 'bracelets', 'baits', 'pet'].map(slot).join('')}</div>
-          <div class="gcap"><button onclick="window._nextCap(-1)" title="선장 바꾸기">‹</button><div><b>${cap.name}</b>${cap.perk ? `<small>${cap.perk}</small>` : ''}</div><button onclick="window._nextCap()" title="선장 바꾸기">›</button></div></div>
-        <div class="gear-main"><div class="gtop"><div class="ctabs">${[['gear', '장비'], ['stats', '능력치']].map(([k, t]) => `<button class="${gearTab === k ? 'on' : ''}" onclick="window._gearTab('${k}')"><b>${t}</b></button>`).join('')}</div><div class="gpw"><small>장비력</small><b>${getGearPower().toLocaleString()}</b></div></div>
-          ${stats ? statPage() : `<div class="ghead"><h3>${GEAR_PAGES[gearPage]}</h3><span>${own} / ${list.length} 보유</span>${sel ? `<em class="ellip">${worn} · ${sel.name}${sel.plus || ''}</em>` : ''}${pets ? '' : `<button class="btn" onclick="window._toShop('${gearPage}')">상점에서 보기</button>`}</div>
-          <div class="gear-grid ${list.length < 5 ? 'few' : ''}">${cards}</div>${fx}`}</div></div>`;
+          <div class="gcol l">${['rods', 'reels', 'lines', 'boats'].map(slot).join('')}</div><div class="gcol r">${['earrings', 'necklaces', 'bracelets', 'pet'].map(slot).join('')}</div>
+          <div class="gcap"><div><small>장비력</small><b>${getGearPower().toLocaleString()}</b></div></div></div>
+        <div class="gear-main"><div class="gtop"><div class="ctabs">${[['gear', '장비'], ['stats', '능력치'], ['captain', '선장']].map(([k, t]) => `<button class="${gearTab === k ? 'on' : ''}" onclick="window._gearTab('${k}')"><b>${t}</b>${k === 'captain' && ptLeft() ? `<span class="notif">${ptLeft()}</span>` : ''}</button>`).join('')}</div></div>
+          ${gearTab === 'stats' ? statPage() : `<div class="ghead"><h3>${GEAR_PAGES[page]}</h3><span>${own} / ${list.length} 보유</span>${caps ? `<em class="ellip">${cap.name}${cap.perk ? ` · ${cap.perk}` : ''}</em>` : ''}${pets ? '' : `<button class="btn" onclick="window._toShop('${page}')">상점</button>`}</div>
+          <div class="gear-grid ${list.length < 5 ? 'few' : ''}">${cards}</div>${caps ? pointsBox() : pick ? gearDetail(pick) : ''}`}</div></div>`;
     }
     const gearShow = () => { const c = document.querySelector('.gear-grid .gcard.sel'); if (c) c.parentNode.scrollTop = c.offsetTop - c.parentNode.offsetTop - c.offsetHeight * 0.6; }; // 장착한 장비가 보이도록
     window._gearTab = t => { gearTab = t; statSel = ''; renderModalBody(); gearShow(); };
-    window._gearPage = p => { gearPage = p; gearTab = 'gear'; renderModalBody(); gearShow(); };
-    window._nextCap = (d = 1) => { const L = CAPTAINS.filter(c => hasCap(c.id)); window._setCap(L[(L.findIndex(c => c.id === getCaptain().id) + d + L.length) % L.length].id); };
+    window._gearPage = p => { gearPage = p; gearTab = 'gear'; gearSel = ''; renderModalBody(); gearShow(); };
+    window._gearSel = id => { gearSel = id; renderModalBody(); };
+    window._gearForge = (cat, id) => { if (gameState === 'DOCK' && state.owned[cat]?.includes(id)) openForge(cat, id); };
     window._toShop = (c, id) => { activeShopCat = ACC_CATS.includes(c) ? 'acc' : c; if (id || state.equipped[c]) shopSel[activeShopCat] = id || state.equipped[c]; activeTab = 'shop'; renderModalBody(); };
-    window._gearBait = id => { state.equippedBait = id; /* 미끼·해역·난이도 고르기는 화면 설정과 함께 서버에 보냄 (putUi) */ saveState(); updateHUD(); renderModalBody(); };
     // 장비 창 속 선장: 끌면 돌아감
     const gearCv = document.createElement('canvas'); gearCv.id = 'gear-cv'; gearCv.title = '';
     let gearYaw = 0, gearDrag = null;
@@ -5247,16 +5263,17 @@
     // =========================================================================
     // 11. HUD UPDATES, TOASTS & UI BINDINGS
     // =========================================================================
-    // 로비 왼쪽: 착용 중인 장비. 누르면 그 부위의 장비 창이 열림
-    const LOBBY_SLOTS = ['rods', 'reels', 'lines', 'boats', 'earrings', 'necklaces', 'bracelets'];
+    // 로비 왼쪽: 착용 중인 장비 (위는 낚싯대·릴·낚싯줄·배, 아래는 장신구). 누르면 그 부위의 장비 창이 열림
     let slotsKey = '';
     function renderLobbySlots() {
       const el = document.getElementById('lobby-slots'); if (!el) return;
-      const html = LOBBY_SLOTS.map(cat => {
+      const slot = (cat) => {
         const acc = ACC_CATS.includes(cat), it = acc ? getAcc(cat) : getEquipped(cat);
         const sub = !it ? '비어 있음' : acc ? `${it.fx[0]} ${it.fx[1]}` : { rods: () => `공격력 ${statNum(getRodPowerById(it.id)).toLocaleString()}`, reels: () => `초당 ${statNum(it.aspd)}회 · 감는 힘 ${it.pull}`, lines: () => `텐션 ${it.tension}% · ${it.maxDist}m`, boats: () => `속도 ${it.speed} · ${it.cargo}칸` }[cat]();
-        return `<button class="lslot card ${it ? '' : 'none'}" onclick="window._openGear('${cat}')" style="--g:${it ? glowOf(cat, it) : '#5d7484'}">${it ? itemThumb(cat, it) : `<div class="thumb none"><img src="${SHOP_ITEMS[cat][0].img}" alt=""></div>`}<div><div class="t">${GEAR_PAGES[cat]}</div><div class="n ellip">${it ? it.name + plusTag(cat, it.id) : '없음'}</div><div class="s ellip">${sub}</div></div></button>`;
-      }).join('');
+        const head = `<button class="${acc ? 'aslot' : 'lslot'} ${it ? '' : 'none'}" onclick="window._openGear('${cat}')" title="${acc ? `${GEAR_PAGES[cat]}: ${it ? `${it.name} · ${sub}` : sub}` : ''}" style="--g:${it ? glowOf(cat, it) : '#5d7484'}">${it ? itemThumb(cat, it) : `<div class="thumb none"><img src="${SHOP_ITEMS[cat][0].img}" alt=""></div>`}`;
+        return acc ? `${head}${it ? plusTag(cat, it.id) : ''}<small>${GEAR_PAGES[cat]}</small></button>` : `${head}<div><div class="t">${GEAR_PAGES[cat]}</div><div class="n ellip">${it ? it.name + plusTag(cat, it.id) : '없음'}</div><div class="s ellip">${sub}</div></div></button>`;
+      };
+      const html = `<div class="lgear panel"><h3>${ic('anchor')}선상 보급관</h3>${['rods', 'reels', 'lines', 'boats'].map(slot).join('')}</div><div class="lacc panel">${ACC_CATS.map(slot).join('')}</div>`;
       if (html !== slotsKey) el.innerHTML = slotsKey = html;
     }
     window._openGear = (cat) => { gearPage = cat; gearTab = 'gear'; const own = state.owned[cat].length; if (!own) { activeShopCat = 'acc'; openModal('shop'); } else openModal('gear'); };
@@ -5281,7 +5298,7 @@
       document.getElementById('dock-cargo-sub').textContent = `어창 ${state.cargo.length} / ${maxC}`;
       document.getElementById('sail-cargo').textContent = `${state.cargo.length} / ${maxC}`;
       const eqRodLv = getEnhanceLv('rods', state.equipped.rods); const eqRodBrk = isBroken('rods', state.equipped.rods); document.getElementById('dock-bistro-sub').textContent = eqRodBrk ? '파손!' : `낚싯대 +${eqRodLv}`;
-      document.getElementById('dock-map-sub').textContent = isToday(m.id) ? '오늘의 해역에 있음' : `오늘: ${MAPS.find(x => x.id === todayMap()).name.split(' ')[0]}`;
+      document.getElementById('dock-map-sub').textContent = isToday(m.id) ? '오늘의 해역' : `오늘: ${MAPS.find(x => x.id === todayMap()).name.split(' ')[0]}`;
       document.getElementById('dock-power-sub').textContent = `장비력 ${getGearPower().toLocaleString()}`;
       renderLobbySlots();
       for (const id of ['dock-pearl', 'modal-pearl', 'sail-pearl', 'forge-pearl']) document.getElementById(id).textContent = state.pearls.toLocaleString();
@@ -5401,7 +5418,7 @@
 
     // Bindings
     document.getElementById('btn-set-sail').addEventListener('click', setSail);
-    document.getElementById('btn-dock-cap-portrait').addEventListener('click', () => { gearPage = 'captain'; gearTab = 'gear'; openModal('gear'); });
+    document.getElementById('btn-dock-cap-portrait').addEventListener('click', () => { gearPage = 'rods'; gearTab = 'captain'; openModal('gear'); });
     document.getElementById('btn-dock-time').addEventListener('click', cycleTime);
     document.getElementById('btn-sail-time').addEventListener('click', cycleTime);
     document.getElementById('btn-dock-audio').addEventListener('click', openAudioModal);
@@ -6143,12 +6160,13 @@
       window._forgeResTimer = setTimeout(() => b.classList.add('hidden'), 1200);
     }
 
-    function openForge() {
+    // cat, id: 장비 창에서 고른 장비로 바로 열 때
+    function openForge(cat = 'rods', id = state.equipped.rods || 'rod_1') {
       audio.init();
       setFolderOpen(false);
       closeModal();
       forgeActive = true;
-      forgeCat = 'rods'; forgeSelectedId = state.equipped.rods || 'rod_1';
+      forgeCat = cat; forgeSelectedId = id; preloadForgeRodPng(id);
       document.getElementById('dock-hud').classList.add('hidden');
       document.getElementById('forge-hud').classList.remove('hidden');
       initForge2D();
