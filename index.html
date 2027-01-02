@@ -32,8 +32,8 @@
         "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/",
         "./code/core.js": "./code/core.js?v=fx0120p1",
         "./code/data.js": "./code/data.js?v=fx0120p1",
-        "./code/world.js": "./code/world.js?v=fx0120p1",
-        "./code/fish3d.js": "./code/fish3d.js?v=fx0120p1",
+        "./code/world.js": "./code/world.js?v=fx0102b",
+        "./code/fish3d.js": "./code/fish3d.js?v=fx0102b",
         "./code/vfx.js": "./code/vfx.js?v=fx0120p6",
         "./code/lobby.js": "./code/lobby.js?v=fx0120p1",
         "./code/paint.js": "./code/paint.js?v=fx0120p1",
@@ -1350,7 +1350,7 @@
     scene.fog = new THREE.FogExp2(0x9be7ff, 0.0017);
 
     const camera = new THREE.PerspectiveCamera(50, appShell.clientWidth / appShell.clientHeight, 0.5, 1600);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ antialias: true, stencil: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(appShell.clientWidth, appShell.clientHeight);
     worldContainer.appendChild(renderer.domElement);
@@ -1487,13 +1487,14 @@
     let currentWaveAmp = 0.22;
 
     const world = createWorld({ scene, camera, renderer, assets, getGLB: url => getGLB(url), onThunder: v => audio.playThunder(v) });
-    const fish3d = createFish3D({ renderer, camera, U: world.U, water: world.water }); // 낚시할 때 물속의 물고기
+    const fish3d = createFish3D({ renderer, camera, U: world.U, water: world.water, sea: world.sea, hides: (C, at, r) => blocks.some(b => { // 카메라에서 물고기까지의 시선에 지형이 걸칠 만한지 (넉넉히 봄)
+      const dx = at.x - C.x, dz = at.z - C.z, t = Math.max(0, 1 - (b.h + 1.5) / C.y, Math.min(1, ((b.x - C.x) * dx + (b.z - C.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(C.x + dx * t - b.x, C.z + dz * t - b.z) < b.r + r; }) }); // 낚시할 때 물속의 물고기
     const vfx = createVfx({ renderer, camera, U: world.U, water: world.water, under: fish3d.scene }); // 전투 이펙트 (vfx.js)
     const getWaveHeight = world.wave;
 
     const mapGroup = new THREE.Group();
     scene.add(mapGroup);
-    let islands = [], solids = []; // solids: 지도에 없는 암초·난파선·범선
+    let islands = [], solids = [], blocks = []; // solids: 지도에 없는 암초·난파선·범선, blocks: 낚시할 때 시야를 가리는 원기둥 { x, z, r, h, small }
     let fishingSpots = [];
     let camYaw = 0; // 항해 카메라가 보는 방향
     let mapBounds = { halfW: 70, southZ: 108, northZ: -108, harborZ: 126 };
@@ -1638,7 +1639,7 @@
       ];
       if (mapId === 'farm') { // 양식장: 섬이 둘러싼 작은 만과 가두리
         [[-66, 18, 15], [67, 12, 15], [-64, -26, 17], [62, -30, 16], [-28, -66, 18], [26, -68, 19]].forEach(([x, z, radius]) => islands.push({ x, z, radius }));
-        schoolAt = null; solids = [...world.build(cfg, mapBounds, islands, [], SPOT_R), ...PENS.map(p => ({ ...p, radius: PEN_R }))];
+        schoolAt = null; blocks = []; solids = [...world.build(cfg, mapBounds, islands, [], SPOT_R).solids, ...PENS.map(p => ({ ...p, radius: PEN_R }))];
         farmStep(); farmScene.build(mapGroup, state.farm.open, state.farm.pens.map(penLook)); return;
       }
       farmScene.clear();
@@ -1663,7 +1664,7 @@
       });
 
       // 섬·부두·암초·배경 그림은 world.js가 해역에 맞게 배치
-      solids = world.build(cfg, mapBounds, islands, fishingSpots, SPOT_R);
+      ({ solids, blocks } = world.build(cfg, mapBounds, islands, fishingSpots, SPOT_R));
 
       boat.x = 0; boat.z = mapBounds.southZ - 24; boat.angle = 0; boat.speed = 0; boat.turnVel = 0; camYaw = 0;
     }
@@ -1731,7 +1732,7 @@
       const waterK = baseK * (fight ? 0.24 : (1 - 0.72 * volc));
       const on = beamK > 0.04 && boatModelHolder.children.length > 0;
       if (on || waterK > 0.02) { fitHeadLamps(); boatVisual.updateWorldMatrix(true, false); [-1, 1].forEach((side, i) => boatVisual.localToWorld(_heads[i].set(headSpot.x * side, headSpot.y + 0.25, -headSpot.z))); }
-      boatSpot.intensity = waterK * 195 * f; world.boatLight(waterK * f, boat, _heads, sail && on, headSpot.x, headSpot.z);
+      boatSpot.intensity = waterK * 195 * f; world.boatLight(waterK * f, boat, _heads, sail && on, headSpot.x, headSpot.z, fight ? camYaw : boat.angle);
     }
 
     const _lampAt = new THREE.Vector3(), boatModelHolder = new THREE.Group();
@@ -2492,7 +2493,7 @@
     // 7. 360° JOYSTICK, FOLDER MENU & DEV MODE
     // =========================================================================
     // 항해 조작: turn 회전 속도(라디안/초), reverse 후진 속도 비율, follow 카메라가 방향을 따라가는 빠르기
-    const SAIL = { turn: 1.5, reverse: 0.35, follow: 3.2, farm: 24 }; // farm: 양식장에서의 속도 (모든 배가 같음)
+    const SAIL = { turn: 1.5, reverse: 0.35, follow: 3.2, back: 2.6, farm: 24 }; // back: 시점이 도는 가장 빠른 속도(초당 라디안), farm: 양식장에서의 속도 (모든 배가 같음)
     const joystick = { active: false, dx: 0, dy: 0, mag: 0 };
     const joyBase = document.getElementById('joystick-base');
     const joyKnob = document.getElementById('joystick-knob');
@@ -2966,6 +2967,29 @@
     function rankCm(f, k) { const i = Math.max(0, SIZE_RANKS.findIndex(r => r.k === k)), a = sizeRankFrom(f, i), b = i < SIZE_RANKS.length - 1 ? sizeRankFrom(f, i + 1) - 0.1 : f.maxCm; return Math.round((a + b) * 5) / 10; }
     const pityKey = (map, lv) => `${map}:${lv}`; // 천장은 해역과 난이도마다 따로 셈
 
+    // ---------- 낚시할 방향 ----------
+    // 물고기가 돌아다닐 자리(좌우 5 × 거리 3)가 섬·바위·나무에 가리지 않는 가장 가까운 방향. 넉넉히 본 뒤 자리가 없으면 빠듯하게 한 번 더 봄. 배의 자리와 방향은 그대로 두고 낚시의 시점(fishing.yaw)에만 씀. 어느 쪽도 안 되면 null
+    const CAST = { time: 0.55, step: 5, xs: [-0.84, -0.42, 0, 0.42, 0.84], ds: [0, 0.5, 1], pad: 1.2, high: 13.5, back: 8 }, castCam = new THREE.PerspectiveCamera(50, 1, 0.5, 200);
+    function findFishYaw(x, z, from) {
+      const w = appShell.clientWidth, h = appShell.clientHeight, H = CAST.high, rays = [], v = new THREE.Vector3(); castCam.aspect = w / h; castCam.updateProjectionMatrix();
+      for (const nx of CAST.xs) { // 싸울 때의 카메라와 물고기의 자리 (앞이 -z)
+        const pan = nx * 4.2 * (state.calmCam ? 0.25 : 1), c = castCam.position.set(pan * 0.18, H, CAST.back); castCam.lookAt(pan, -3.5, -26); castCam.updateMatrixWorld();
+        for (const d of CAST.ds) { v.set(nx * getFishingTrackW(w, h) / w, 1 - 2 * (0.58 - d * 0.22), 0.5).unproject(castCam).sub(c); const k = -H / v.y; rays.push([c.x, c.z, v.x * k, v.z * k]); }
+      }
+      const near = blocks.filter(b => !b.small && Math.hypot(b.x - x, b.z - z) < b.r + 62).map(b => [b.x - x, b.z - z, b.r, b.h]);
+      const open = (a, fit) => { // fit: 장애물을 이만큼만 크게 봄
+        const s = Math.sin(a), c = Math.cos(a);
+        return rays.every(([cx, cz, vx, vz]) => { const X = cx * c - cz * s, Z = cx * s + cz * c, dx = vx * c - vz * s, dz = vx * s + vz * c, L = dx * dx + dz * dz;
+          return near.every(([bx, bz, r0, high]) => { const r = r0 * fit;
+            if (high > H - 2.5 && Math.hypot(X - bx, Z - bz) < r + 1.5) return false;           // 카메라가 나무나 바위에 끼임
+            if (Math.hypot(X + dx - bx, Z + dz - bz) < r + CAST.pad * (fit === 1)) return false;               // 물고기가 있을 자리가 땅
+            const t = Math.max(0, 1 - high / H, Math.min(1, ((bx - X) * dx + (bz - Z) * dz) / L)); // 시선이 그 높이보다 낮아진 뒤로 가장 가까워지는 곳
+            return Math.hypot(X + dx * t - bx, Z + dz * t - bz) >= r; }); });
+      };
+      for (const fit of [1, 0.85]) for (let d = 0; d <= 180; d += CAST.step) for (const g of d ? [1, -1] : [1]) if (open(from + g * d * Math.PI / 180, fit)) return from + g * d * Math.PI / 180;
+      return null;
+    }
+
     function startFishing(spot, forceLegend = false) {
       if (fishing.active) return;
       if (state.cargo.length >= getEquipped('boats').cargo) {
@@ -2973,6 +2997,9 @@
         return;
       }
       if (state.towDebt > 0 && !cup && state.lesson >= LESSONS.length && (spot ? spot.depthZone : getDepthZone(getDepthPct(boat.z)).id) === 'deep') { showToast(`예인 외상 ${state.towDebt.toLocaleString()} G를 갚기 전에는 깊은 구역에서 낚시할 수 없습니다`, 'crimson'); return; }
+      const yaw = findFishYaw(boat.x, boat.z, boat.angle);
+      if (yaw === null && !cup) { showToast('주변이 섬과 바위에 막혀 있습니다. 배를 조금 옮겨 주세요', 'crimson'); return; } // 대회는 참여 횟수를 이미 썼으므로 막지 않음
+      fishing.yaw = yaw ?? boat.angle; fishing.turn = shortestAngle(camYaw, fishing.yaw);
       setFolderOpen(false); fish3d.roam(null); // 항해 중 거대한 그림자가 전투 화면에 남지 않게
       gameState = 'FISHING';
       boatGroup.visible = false; // Hide boat so it never blocks fishing view
@@ -4102,6 +4129,7 @@
           bobY = h * (0.82 - prog * 0.32) - Math.sin(prog * Math.PI) * (h * 0.16);
           bobScale = 1.15 - prog * 0.15;
           bobTilt = (1 - prog) * 0.45;
+          const o = shortestAngle(camYaw, fishing.yaw); bobX += Math.max(-w * 0.46, Math.min(w * 0.46, 19 * Math.sin(o) / Math.max(4, 8 + 19 * Math.cos(o)) * h * 1.07)); // 시점이 도는 동안에도 찌는 낚시할 자리로 날아감
         } else if (fishing.phase === 'WAITING') {
           bobY = h * 0.50 + Math.sin(t * 2.4) * 4.5;
         } else if (fishing.phase === 'BITE') {
@@ -5426,7 +5454,7 @@
 
     // 스킬 이펙트 투명도: 움직이는 동안 바로 보이고, 놓으면 저장. vfx.js의 이펙트에만 적용하고 2D 캔버스의 전투 정보는 그대로 둠
     const fxBar = document.getElementById('vfx-alpha');
-    function applyFxAlpha() { fxBar.value = state.vfxAlpha; fxBar.style.setProperty('--v', state.vfxAlpha + '%'); fxBar.nextElementSibling.textContent = state.vfxAlpha + '%'; document.getElementById('btn-vfx-reset').disabled = state.vfxAlpha === 100; vfx.setAlpha(state.vfxAlpha / 100); }
+    function applyFxAlpha() { fxBar.value = state.vfxAlpha; fxBar.style.setProperty('--v', state.vfxAlpha + '%'); fxBar.nextElementSibling.textContent = state.vfxAlpha + '%'; document.getElementById('btn-vfx-reset').disabled = state.vfxAlpha === 100; vfx.setAlpha(state.vfxAlpha / 100); fish3d.setAlpha(state.vfxAlpha / 100); }
     fxBar.addEventListener('input', () => { state.vfxAlpha = +fxBar.value; applyFxAlpha(); });
     fxBar.addEventListener('change', () => saveState());
     document.getElementById('btn-vfx-reset').addEventListener('click', () => { state.vfxAlpha = DEFAULT_STATE.vfxAlpha; applyFxAlpha(); saveState(); });
@@ -5734,7 +5762,7 @@
 
       // Boat Bobbing
       boatGroup.position.set(boat.x, getWaveHeight(boat.x, boat.z, elapsed), boat.z);
-      boatGroup.rotation.y = -boat.angle;
+      boatGroup.rotation.y = -(gameState === 'FISHING' ? camYaw : boat.angle); // 낚시 중에는 배가 보이지 않고, 뱃머리의 빛만 보는 쪽을 따라감
       // 뱃머리·꼬리와 좌우의 물 높이 차이만큼 기울고, 거칠수록 더 흔들림
       const bfx = Math.sin(boat.angle), bfz = -Math.cos(boat.angle), rock = 0.03 * (1 + weather.wind * 1.1);
       const pitch = (getWaveHeight(boat.x + bfx * 3, boat.z + bfz * 3, elapsed) - getWaveHeight(boat.x - bfx * 3, boat.z - bfz * 3, elapsed)) / 6;
@@ -5776,17 +5804,18 @@
         ease('near', !fight ? 0 : (fishing.won ? 3 : Math.max(0, ten - 0.4) * 1.9 + (fishing.last ? 1.3 : 0)) * (calm + 1) / 2, fishing.won ? 5 : 2.4); ease('tug', fight && !fishing.won ? (fishing.run ? 1 : fishing.dashDir ? 0.7 : fishing.haulState === 'out' ? 0.5 : 0) * calm : 0, 5);
         const shk = fishing.camShake > 0 ? 1.4 * calm : 0, sx = (Math.random() - 0.5) * shk, sy = (Math.random() - 0.5) * shk + (Math.sin(elapsed * 1.5) * 0.14 + Math.sin(elapsed * 9) * 0.07 * (fishing.last ? 1 : C.tug)) * calm;
         const fov = 50 - C.near * 1.7; if (Math.abs(camera.fov - fov) > 0.02) { camera.fov = fov; camera.updateProjectionMatrix(); }
-        camYaw = boat.angle;
+        const cast = fishing.phase === 'CASTING' ? Math.min(1, (1 - fishing.phaseTimer / CAST.time) * 1.1) : 1; // 찌를 던지는 동안 낚시할 방향으로 돌아봄
+        camYaw = fishing.yaw - fishing.turn * (1 - cast * cast * (3 - 2 * cast));
         const fx0 = Math.sin(camYaw), fz0 = -Math.cos(camYaw);
         const back = 8 - C.near * 0.8 - C.tug * 1.6, side = sx + C.pan * 0.18;
         camTarget.set(boat.x - fx0 * back - fz0 * side, 13.5 - C.tug * 0.7 + sy, boat.z - fz0 * back + fx0 * side);
-        camera.position.lerp(camTarget, dt * 5.0);
+        camera.position.lerp(camTarget, Math.min(1, dt * (5 + (fight ? 0 : Math.abs(fishing.turn) * 3)))); // 많이 돌 때는 빨리 따라붙음
         camLook.set(boat.x + fx0 * 26 - fz0 * C.pan, -3.5, boat.z + fz0 * 26 + fx0 * C.pan);
         camera.lookAt(camLook); camera.rotateZ(C.roll);
       } else {
         if (camera.fov !== 50) { camera.fov = Math.abs(camera.fov - 50) < 0.05 ? 50 : camera.fov + (50 - camera.fov) * Math.min(1, dt * 6); camera.updateProjectionMatrix(); } // 싸움에서 당겨진 화면을 되돌림
         // 배 뒤를 따라 도는 항해 카메라. 방향은 배보다 조금 늦게 부드럽게 따라감
-        camYaw += shortestAngle(camYaw, boat.angle) * Math.min(1, dt * SAIL.follow);
+        { const d = shortestAngle(camYaw, boat.angle) * Math.min(1, dt * SAIL.follow), top = SAIL.back * dt; camYaw += Math.max(-top, Math.min(top, d)); } // 낚시를 마치고 돌아볼 때도 튀지 않게
         if (farmOn) { // 가두리 안이 보이도록 조금 높이서 내려다봄
           const back = 25 + (boat.len - 6) * 0.7; camTarget.set(boat.x - fwdX * back, 21 + (boat.len - 6) * 0.3, boat.z - fwdZ * back); camera.position.lerp(camTarget, Math.min(1, dt * 7)); camLook.set(boat.x + fwdX * 36, 0.2, boat.z + fwdZ * 36); camera.lookAt(camLook); farmScene.update(dt, elapsed, timeBlend.night); farmTags(); moveCapTag();
         } else {

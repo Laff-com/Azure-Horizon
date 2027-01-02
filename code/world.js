@@ -76,7 +76,20 @@ function makeNoiseTexture() {
 }
 
 // 물결 높이: 셰이더와 자바스크립트가 같은 식을 써야 배가 물 위에 정확히 떠 있음
-const WAVE = 'uniform float t, amp, chop; uniform vec3 calm; float ck(vec2 p){ return 1.-calm.z*(1.-smoothstep(16.,74.,distance(p,calm.xy))); } float wave(vec2 p){ return (sin(p.x*.07+t*1.7)*.55 + cos(p.y*.06+t*1.4)*.45 + sin((p.x*.8+p.y*.6)*.13+t*2.2)*.30*chop) * amp*ck(p); }';
+export const WAVE = 'uniform float t, amp, chop; uniform vec3 calm; float ck(vec2 p){ return 1.-calm.z*(1.-smoothstep(16.,74.,distance(p,calm.xy))); } float wave(vec2 p){ return (sin(p.x*.07+t*1.7)*.55 + cos(p.y*.06+t*1.4)*.45 + sin((p.x*.8+p.y*.6)*.13+t*2.2)*.30*chop) * amp*ck(p); }';
+// 잔물결의 기울기 n과, 그만큼 꺾여 보이는 물고기 그림 F. 바다와 가려진 물고기의 실루엣(fish3d.js)이 같은 식을 써야 둘이 어긋나지 않음. w: 수면의 자리, p: w.xz, cp: 화면 자리, at: 화면 자리를 그림 T의 자리로 바꿈
+export const RIPPLE = `float d = length(cameraPosition-w), near = exp(-d*.016), mid = exp(-d*.0045);
+        vec4 a = texture2D(noise, p*.0062 + t*vec2(.006,.004)), b = texture2D(noise, p*.021 + t*vec2(-.011,.009)), c3 = texture2D(noise, p*.068 + t*vec2(.026,-.021)), c4 = vec4(.5);
+        #if Q > 1
+        c4 = texture2D(noise, p.yx*.173 + t*vec2(-.045,.038));
+        #endif
+        vec2 s = (a.xy-.5)*.14 + (b.xy-.5)*.27*mid + (c3.xy-.5)*.30*(.3*mid+.7*near) + (c4.yx-.5)*.36*near; s *= .85 + .50*chop;
+        float A = amp*ck(p); vec2 big = A*vec2(.0385*cos(p.x*.07+t*1.7), -.027*sin(p.y*.06+t*1.4)) + A*.30*chop*.13*cos((p.x*.8+p.y*.6)*.13+t*2.2)*vec2(.8,.6);
+        vec3 n = normalize(vec3(-big.x-s.x, 1., -big.y-s.y));`;
+export const swim = (T, at = (q) => q) => `vec2 q = cp.xy/cp.w*.5+.5 + n.xz*vec2(.034,-.050)*(.30+.70*near), e = swimB*vec2(1., 1.7); vec4 F = texture2D(${T}, ${at('q')})*.28 + (texture2D(${T}, ${at('q+e')}) + texture2D(${T}, ${at('q-e')}) + texture2D(${T}, ${at('q+vec2(e.x,-e.y)')}) + texture2D(${T}, ${at('q+vec2(-e.x,e.y)')}))*.18;`;
+
+// 낚시할 때 시야를 가리는 것들의 [꼭대기 높이, 반지름, 작은 것인지] (크기 1일 때). 연잎·갈대·산호·부표처럼 작은 것은 낚시 방향을 고를 때는 빼고 실루엣에 맡김
+const TALL = { tree: [7.9, 3.4], pine: [9.9, 2.8], snowpine: [9.9, 2.8], palm: [9.1, 3.8], cliff_a: [11.5, 3.3], cliff_b: [9.8, 3.6], cliff_c: [2.7, 3.8], basalt: [8.9, 3.1], crystal: [5.3, 2.2], pillar: [13.7, 3.2], pillar_b: [9, 3.3], ship: [10.8, 6.5], wreck: [6.6, 8.5], ribs: [12, 11], lighthouse: [14, 2.5], hut: [6.2, 3.9], lily: [0.8, 3.1, 1], reed: [3.3, 1.9, 1], coral: [3.4, 3.1, 1], buoy: [3.9, 1.3, 1] };
 
 export const LOBBY_Z = 14; // 로비 갑판의 위치 (남쪽 끝에서 바다 쪽으로)
 export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder }) {
@@ -147,14 +160,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     fragmentShader: `uniform sampler2D refl, swimT; uniform float reflK, swimK, swimB, swimL; uniform vec3 swimG; uniform vec4 swimP; varying vec4 sp, cp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD, boatH; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
       float step4(float x, float n, float k){ x = x*n + k; float f = fract(x); return (floor(x) + smoothstep(.36,.64,f))/n; }
       void main(){
-        vec2 p = w.xz; float d = length(cameraPosition-w), near = exp(-d*.016), mid = exp(-d*.0045);
-        vec4 a = texture2D(noise, p*.0062 + t*vec2(.006,.004)), b = texture2D(noise, p*.021 + t*vec2(-.011,.009)), c3 = texture2D(noise, p*.068 + t*vec2(.026,-.021)), c4 = vec4(.5);
-        #if Q > 1
-        c4 = texture2D(noise, p.yx*.173 + t*vec2(-.045,.038));
-        #endif
-        vec2 s = (a.xy-.5)*.14 + (b.xy-.5)*.27*mid + (c3.xy-.5)*.30*(.3*mid+.7*near) + (c4.yx-.5)*.36*near; s *= .85 + .50*chop;
-        float A = amp*ck(p); vec2 big = A*vec2(.0385*cos(p.x*.07+t*1.7), -.027*sin(p.y*.06+t*1.4)) + A*.30*chop*.13*cos((p.x*.8+p.y*.6)*.13+t*2.2)*vec2(.8,.6);
-        vec3 n = normalize(vec3(-big.x-s.x, 1., -big.y-s.y)), v = normalize(cameraPosition-w);
+        vec2 p = w.xz; ${RIPPLE} vec3 v = normalize(cameraPosition-w);
         float ndv = max(dot(n,v), 0.), f = .03 + .97*pow(1.-ndv, 4.2);
         float hh = clamp(hgt/max(A,.05)*.5+.5, 0., 1.);
         // 물빛: 물결의 앞면과 마루는 밝게, 골은 깊게. 붓으로 칠한 배경과 어울리게 명암을 몇 단계의 색면으로 나눔
@@ -164,7 +170,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         // 물속의 물고기: 물결의 기울기만큼 꺾여 보이고, 그 위를 반사와 거품이 덮음
         float fishA = 0.;
         if (swimK > .5) {
-          vec2 q = cp.xy/cp.w*.5+.5 + n.xz*vec2(.034,-.050)*(.30+.70*near), e = swimB*vec2(1., 1.7); vec4 F = texture2D(swimT, q)*.28 + (texture2D(swimT, q+e) + texture2D(swimT, q-e) + texture2D(swimT, q+vec2(e.x,-e.y)) + texture2D(swimT, q+vec2(-e.x,e.y)))*.18;
+          ${swim('swimT')}
           vec2 o = vec2(.009,.016); float ga = (texture2D(swimT, q+o).a + texture2D(swimT, q-o).a + texture2D(swimT, q+vec2(o.x,-o.y)).a + texture2D(swimT, q+vec2(-o.x,o.y)).a)*.25; // 둘레로 번진 정도
           vec2 sq = (cp.xy/cp.w*.5+.5 - swimP.xy)/swimP.zw; col += (surf*.85 + hor*.15)*swimL*exp(-dot(sq,sq)*1.3)*(.55+.75*clamp(body,0.,1.)); // 물고기 둘레의 물에 번지는 옅은 빛
           col = col*(1.-.26*ga) + swimG*ga; col = col*(1.-F.a) + F.rgb; fishA = F.a;
@@ -516,19 +522,19 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     _o.updateMatrix(); m.setMatrixAt(i, _o.matrix);
   }
 
-  // 해역 하나를 통째로 꾸밈. 부딪히는 바위 목록을 돌려줌
+  // 해역 하나를 통째로 꾸밈. 부딪히는 바위 목록(solids)과 시야를 가리는 것들(blocks)을 돌려줌
   function build(cfg, bounds, islands, spots, spotR) {
-    snap = true; const token = ++buildId, R = REGIONS[cfg.id] || REGIONS.lake, hw = cfg.width / 2, hh = cfg.height / 2, rnd = seeded(R.no * 17 + 3), items = [], solids = [];
+    snap = true; const token = ++buildId, R = REGIONS[cfg.id] || REGIONS.lake, hw = cfg.width / 2, hh = cfg.height / 2, rnd = seeded(R.no * 17 + 3), items = [], solids = [], blocks = []; // blocks: 시야를 가리는 원기둥 { x, z, r, h, small }. 섬은 땅과 그 위의 나무·바위가 따로 들어 있어 높이가 실제와 가까움
     near.children.forEach(m => m.isInstancedMesh && m.dispose()); near.clear(); movers = []; foamList = []; beams = [];
     buildBackdrop(cfg.id, R, hw, hh, token); dressRegion(R);
     if (!fishAsked) { fishAsked = true; loadTexture('./img/fish/fish_shadow.png', t => { fishTex.value = t; }); }
-    const put = (name, x, z, o = {}) => { items.push({ name, x, z, ...o }); const w = { buoy: 'buoy_lamp', pier_props: 'pier_lamp', lobby: 'lobby_lamp' }[name]; if (w) items.push({ name: w, x, z, ...o, tint: undefined }); };
+    const put = (name, x, z, o = {}) => { items.push({ name, x, z, ...o }); const T = TALL[name], s = o.s || 1; if (T) blocks.push({ x, z, r: T[1] * s, h: (o.y || 0) + T[0] * (o.sy || s), small: !!T[2] }); const w = { buoy: 'buoy_lamp', pier_props: 'pier_lamp', lobby: 'lobby_lamp' }[name]; if (w) items.push({ name: w, x, z, ...o, tint: undefined }); };
     const R2 = (a, b) => a + rnd() * (b - a);
     // 비어 있는 자리인지: 포인트 · 섬 · 부두 앞 · 가운데 뱃길은 비워 둠
     const free = (x, z, r) => Math.abs(x) > r + 7 && Math.abs(x) < hw + 40 && spots.every(s => Math.hypot(s.x - x, s.z - z) > spotR + r + 2) && islands.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && solids.every(s => Math.hypot(s.x - x, s.z - z) > s.radius + r + 6) && Math.hypot(x, z - bounds.southZ + 14) > r + 26;
     const solid = (x, z, r) => { solids.push({ x, z, radius: r }); foamList.push([x, z, r]); };
     const rockTint = () => _c.set(R.stone).multiplyScalar(R2(0.86, 1.06)).getHex(), pick = (...a) => a[Math.floor(rnd() * a.length)];
-    const isle = (x, z, r, h) => { const o = { s: r * 0.98, sy: h * 0.95, ry: R2(0, 6.28), y: -0.1 }; put(pick('shelf_a', 'shelf_b'), x, z, { ...o, tint: rockTint() }); put('isle_top', x, z, { ...o, tint: 0xffffff }); foamList.push([x, z, r]); };
+    const isle = (x, z, r, h) => { const o = { s: r * 0.98, sy: h * 0.95, ry: R2(0, 6.28), y: -0.1 }; put(pick('shelf_a', 'shelf_b'), x, z, { ...o, tint: rockTint() }); put('isle_top', x, z, { ...o, tint: 0xffffff }); foamList.push([x, z, r]); blocks.push({ x, z, r: r * 1.05, h: h * 0.38 }); };
     const topY = h => h * 0.95 * 0.33;
     const grow = (x, z, r, h, n) => {   // 섬 위에 해역에 맞는 것들을 심음
       for (let i = 0; i < n; i++) {
@@ -546,7 +552,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
 
     // 부두가 있는 항구 (남쪽)
     { const z = bounds.harborZ; put('shelf_harbor', 0, z, { s: 17.5, sy: 6.6, tint: rockTint(), y: -0.3 }); put('isle_top', 0, z, { s: 17.5, sy: 6.6, tint: 0xffffff, y: -0.3 }); foamList.push([0, z, 17.5]);
-      put('pier', 0, z, { tint: { volcano: 0x9c8478, tempest: 0xa9a196, aurora: 0xbcc6dc }[cfg.id] }); put('pier_props', 0, z);
+      put('pier', 0, z, { tint: { volcano: 0x9c8478, tempest: 0xa9a196, aurora: 0xbcc6dc }[cfg.id] }); put('pier_props', 0, z); blocks.push({ x: 0, z, r: 18, h: 2.4 }, ...[-16, -20].map(d => ({ x: 0, z: z + d, r: 3.9, h: 5.4 })));
       put('lobby', 0, bounds.southZ - LOBBY_Z, { tint: { volcano: 0xb79c90, tempest: 0xb9b1a6, aurora: 0xc6cfe2 }[cfg.id] });
       put('lighthouse', -7.2, z + 1, { y: 1.6, ry: 2.6 }); put('hut', 6.2, z - 0.5, { y: 1.9, ry: Math.PI - 0.25 }); beams.push([-7.2, 13.0, z + 1]);
       const deco = { lake: 'tree', farm: 'tree', river: 'pine', coral: 'palm', cobalt: 'tree', tempest: 'cliff_c', volcano: 'cliff_c', aurora: 'snowpine' }[cfg.id], stone = deco === 'cliff_c';
@@ -573,7 +579,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     loadModels().then(() => { if (token !== buildId) return; place(items);
       const fm = new THREE.InstancedMesh(ringGeo, foamMat, foamList.length); foamList.forEach(([x, z, r], i) => { _o.position.set(x, 0, z); _o.rotation.set(0, 0, 0); _o.scale.set(r * 1.55, 1, r * 1.55); _o.updateMatrix(); fm.setMatrixAt(i, _o.matrix); });
       fm.frustumCulled = false; fm.renderOrder = 1; near.add(fm); });
-    return solids;
+    return { solids, blocks };
   }
 
   // ---------------- 등대 불빛 ----------------
@@ -584,8 +590,8 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   const beamMat = beam.material.clone(); beamMat.vertexShader = beam.material.vertexShader.replace('/58.', '/44.'); beamMat.fragmentShader = beam.material.fragmentShader.replace('1.-v,1.8', '1.-v,2.15').replace('s*s*.24', 'pow(s,3.0)*.26*smoothstep(1.,.68,v)').replace('smoothstep(8.,30.,length(e))', 'smoothstep(3.,16.,length(e))').replace('1.,.9,.62', '1.,.91,.70').replace('k*pow', 'k*smoothstep(.04,.34,v)*pow');
   const boatBeams = [-1, 1].map(side => { const m = new THREE.Mesh(new THREE.ConeGeometry(5.6, 44, 24, 1, true).translate(0, -22, 0).rotateX(Math.PI / 2), beamMat); m.userData.side = side; m.frustumCulled = false; m.renderOrder = 3; m.visible = false; m.rotation.order = 'YXZ'; scene.add(m); return m; });
   // k: 세기 0~1, at: 빛이 시작되는 두 자리(왼쪽, 오른쪽), gap·front: 배 가운데에서 그 자리까지 옆으로, 앞으로 떨어진 거리
-  function boatLight(k, boat, at, show, gap, front) {
-    U.boatL.value.set(boat.x, boat.z, k, boat.len || 6); U.boatD.value.set(Math.sin(boat.angle), -Math.cos(boat.angle)); U.boatH.value.set(gap, front); beamMat.uniforms.k.value = k * 0.62;
+  function boatLight(k, boat, at, show, gap, front, yaw = boat.angle) { // yaw: 낚시 중에는 카메라가 보는 쪽
+    U.boatL.value.set(boat.x, boat.z, k, boat.len || 6); U.boatD.value.set(Math.sin(yaw), -Math.cos(yaw)); U.boatH.value.set(gap, front); beamMat.uniforms.k.value = k * 0.62;
     boatBeams.forEach((m, i) => { m.visible = show && k > 0.02; if (m.visible) { m.position.copy(at[i]); m.rotation.set(-0.05, -boat.angle - m.userData.side * 0.085, 0); } });
   }
 
@@ -649,7 +655,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     sky.position.copy(camera.position); water.position.set(Math.round(camera.position.x / 4) * 4, 0, Math.round(camera.position.z / 4) * 4);
     for (const m of farList) m.rotation.y = Math.atan2(camera.position.x - m.position.x, camera.position.z - m.position.z);
     const touched = new Set(); for (const [m, i, it] of movers) { setMatrix(m, i, it, elapsed); touched.add(m); } touched.forEach(m => { m.instanceMatrix.needsUpdate = true; });
-    boatShade.position.set(S.boat.x, 0, S.boat.z); boatShade.rotation.y = -S.boat.angle; { const L = S.boat.len || 6; boatShade.scale.set(L * 0.42, 1, L * 0.74); } boatShade.visible = S.boatOn !== false; updateWake(dt, S.boat, !S.fishing);
+    boatShade.position.set(S.boat.x, 0, S.boat.z); boatShade.rotation.y = -(S.fishing ? S.yaw : S.boat.angle); { const L = S.boat.len || 6; boatShade.scale.set(L * 0.42, 1, L * 0.74); } boatShade.visible = S.boatOn !== false; updateWake(dt, S.boat, !S.fishing);
     const lampOn = Math.min(1, Math.max(0, B.lamp - 0.6)); U.lampK.value = 0.12 + 0.88 * lampOn; beam.visible = lampOn > 0.02 && beams.length > 0; if (beam.visible) { beam.position.set(...beams[0]); beam.rotation.y = elapsed * 0.55; beam.material.uniforms.k.value = lampOn; }
 
     // 내리는 것들
@@ -697,5 +703,5 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
     if (lobby) { light.position.set(x - 62, 120, z + 66); light.target.position.set(x, 0, z); light.target.updateMatrixWorld(); return; } // 부두에서는 왼쪽 앞에서 비춰 그림의 빛 방향과 맞춤
     const q = 124 / 512, sx = Math.round(x / q) * q, sz = Math.round(z / q) * q; light.position.set(sx + 95, 128, sz + 40); light.target.position.set(sx, 0, sz); light.target.updateMatrixWorld(); }
 
-  return { U, water: waterMat.uniforms, wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, makeDrift, makeGiant, boatLight, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
+  return { U, water: waterMat.uniforms, sea: water, wave, build, showLobby, calmPier, renderMirror, reflect, tint: U.tint, makeGull, gullReady, update, makeSpot, makeDrift, makeGiant, boatLight, setQuality, aimSun, strike, setDeep: (d, s) => { waterMat.uniforms.deep.value.setHex(d); waterMat.uniforms.surf.value.setHex(s); }, get ready() { return ready; } };
 }

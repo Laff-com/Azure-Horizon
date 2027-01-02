@@ -1,6 +1,7 @@
 // 낚시할 때 물속에 보이는 물고기(3D). 어종과 상관없이 모두 같은 모습이고 크기만 다름
 // 물고기를 따로 그려 두고(RT), 바다 셰이더(world.js의 swimT)가 그것을 물결에 일렁이게 해서 물빛·반사·거품 아래에 섞음. 그래서 정말 물속에 있는 것처럼 보임
 import * as THREE from 'three';
+import { WAVE, RIPPLE, swim, QUALITY } from './world.js';
 
 // ---------- 모양 ----------
 // 몸: [코에서 떨어진 정도, 등 높이, 배 깊이, 반 폭]. 몸길이(꼬리 끝까지)를 1로 봄
@@ -42,6 +43,9 @@ const VERT = `uniform float uPh, uAmp, uBend, uFlap; attribute vec3 info; varyin
     if (info.y > 1.5) { float w = info.z*info.z*uFlap; p.y += w*.055; p.x -= abs(w)*.02; }
     vec3 q = vec3(p.x - p.z*k, p.y, d + p.z*c), n = vec3(normal.x*c - normal.z*k, normal.y, normal.x*k + normal.z*c);
     vec4 w = modelMatrix*vec4(q, 1.); vW = w.xyz; vN = normalize(mat3(modelMatrix)*n); vI = info; gl_Position = projectionMatrix*viewMatrix*w; }`;
+// 짙기: 깊이 잠길수록 옅어짐. 실루엣의 그림(SHAPE)도 같은 식을 써서 크기와 짙기가 똑같음
+const ALPHA = `min(1., uA*(1.-.12*fin - .26*fin*cy)*(1.-.48*(1.-.6*uSee.y)*(1.-exp(-max(depth-1.8-uBig,0.)*.15)))*(1. + .12*uBossVis))`;
+const SHAPE = `uniform float uA, uBig, uBossVis; uniform vec2 uSee; varying vec3 vN, vW, vI; void main(){ float fin = step(.5, vI.y), cy = vI.z, depth = max(-vW.y, 0.); gl_FragColor = vec4(${ALPHA}); }`;
 const FRAG = `uniform vec3 deep, surf, hor, sun, sunC; uniform sampler2D noise; uniform float t, uStorm, dusk, uA, uSeed, uBig, uBossVis; uniform vec2 uSee; uniform vec4 uTint; varying vec3 vN, vW, vI;
   void main(){
     vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 v = normalize(cameraPosition - vW); float s = vI.x, fin = step(.5, vI.y), cy = vI.z, up = n.y*.5+.5;
@@ -72,8 +76,7 @@ const FRAG = `uniform vec3 deep, surf, hor, sun, sunC; uniform sampler2D noise; 
     }
     col += (surf*1.6 + hor*.55 + vec3(.010,.022,.030))*dim*(pow(1.-ndv, 2.2)*.55 + .16*up*up);
     col = mix(col, uTint.rgb*(.30+.85*L), uTint.a*.72) + uTint.rgb*pow(1.-ndv, 2.)*uTint.a*.9;
-    float a = uA*(1.-.12*fin - .26*fin*cy)*(1.-.48*(1.-.6*uSee.y)*(1.-exp(-max(depth-1.8-uBig,0.)*.15)));
-    a = min(1., a * (1. + .12 * uBossVis));
+    float a = ${ALPHA};
     gl_FragColor = vec4(col*a, a);
   }`;
 
@@ -84,13 +87,36 @@ export const SWIM_SEE = {
   tempest: [0.30, 0.60, 0.10, 0.80], volcano: [0.30, 0.60, 0.08, 0.60], aurora: [0.34, 0.60, 0.10, 0.55]
 };
 
-// U: world.js의 공용 값(물빛, 해, 시간), water: 바다 셰이더의 값
-export function createFish3D({ renderer, camera, U, water }) {
+// 섬·바위·나무에 가려진 물고기의 실루엣. reach: 바다의 그물에서 실루엣이 쓰는 범위 (카메라에서 가장 먼 물고기까지 넉넉히)
+// a: 짙기, min: 이펙트 투명도가 0%여도 남는 비율, col: 청백색
+export const GHOST = { reach: 80, a: 0.55, min: 0.35, col: [0.45, 0.76, 1.0] };
+
+// U: world.js의 공용 값(물빛, 해, 시간), water: 바다 셰이더의 값, sea: 바다의 그물 (실루엣이 같은 그물을 씀), hides(카메라, 자리 {x, z}, 반지름): 그 사이에 지형이 걸칠 만한지
+export function createFish3D({ renderer, camera, U, water, sea, hides }) {
   const scene = new THREE.Scene(), pick = (o, k) => ({ [k]: o[k] }), uni = { ...pick(U, 't'), ...pick(U, 'noise'), ...pick(U, 'hor'), ...pick(U, 'sun'), ...pick(U, 'sunC'), ...pick(U, 'uStorm'), ...pick(U, 'dusk'), deep: water.deep, surf: water.surf,
     uPh: { value: 0 }, uAmp: { value: 0.1 }, uBend: { value: 0 }, uFlap: { value: 0 }, uSeed: { value: 0 }, uBig: { value: 0 }, uBossVis: { value: 0 }, uSee: { value: new THREE.Vector2() }, uA: { value: 0.98 }, uTint: { value: new THREE.Vector4() } };
   const fish = new THREE.Mesh(buildFish(), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending })); fish.frustumCulled = false; fish.rotation.order = 'YZX'; scene.add(fish);
+  // 실루엣: 물고기만 따로 그린 그림(mask, 물속 이펙트 없음)을 물결을 따라 출렁이는 면에 입히고, 그 면보다 앞에 무언가 있는 픽셀에만(GreaterDepth) 칠함.
+  // 높은 파도는 뒤쪽 수면도 가리므로, 바다가 보이는 픽셀을 스텐실에 1로 적어 두고 그 자리는 건너뜀. 그래서 빈 바다에서는 나타나지 않음 (화면에 스텐실이 있어야 함)
+  Object.assign(sea.material, { stencilWrite: true, stencilRef: 1, stencilZPass: THREE.ReplaceStencilOp });
+  const alone = new THREE.Scene(), twin = new THREE.Mesh(fish.geometry, new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: SHAPE, side: THREE.DoubleSide, blending: THREE.NoBlending })); twin.frustumCulled = alone.matrixWorldAutoUpdate = false; alone.add(twin); // 자리는 fish의 것을 그대로 씀
+  const gu = { ...pick(U, 't'), ...pick(U, 'amp'), ...pick(U, 'chop'), ...pick(U, 'calm'), ...pick(U, 'noise'), ...pick(U, 'dusk'), swimB: water.swimB, mask: { value: null }, crop: { value: new THREE.Vector4() }, gA: { value: 0 }, tint: { value: new THREE.Color(...GHOST.col) } };
+  const net = new THREE.BufferGeometry(), at = sea.geometry.attributes.position, ix = sea.geometry.index.array, near = (i) => Math.max(Math.abs(at.getX(i)), Math.abs(at.getZ(i))) < GHOST.reach, tri = []; // 바다 그물의 가운데만
+  for (let i = 0; i < ix.length; i += 3) if (near(ix[i]) && near(ix[i + 1]) && near(ix[i + 2])) tri.push(ix[i], ix[i + 1], ix[i + 2]);
+  net.setAttribute('position', at); net.setIndex(tri);
+  const ghost = new THREE.Mesh(net, new THREE.ShaderMaterial({ defines: { Q: 2 }, uniforms: gu, depthTest: true, depthFunc: THREE.GreaterDepth, depthWrite: false, transparent: true, fog: false, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.NotEqualStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
+    vertexShader: `${WAVE} varying vec3 w; varying vec4 cp; void main(){ vec4 p = modelMatrix*vec4(position, 1.); w = vec3(p.x, p.y + wave(p.xz), p.z); gl_Position = cp = projectionMatrix*viewMatrix*vec4(w, 1.); }`,
+    fragmentShader: `uniform sampler2D noise, mask; uniform float swimB, gA, dusk; uniform vec3 tint; uniform vec4 crop; varying vec3 w; varying vec4 cp; ${WAVE}
+      void main(){
+        vec2 o = (cp.xy/cp.w*.5+.5 - crop.xy)/crop.zw; if (min(o.x,o.y) < 0. || max(o.x,o.y) > 1.) discard; // 물고기 둘레만
+        vec2 p = w.xz; ${RIPPLE}
+        ${swim('mask', (q) => `(${q}-crop.xy)/crop.zw`)} if (F.a < .02) discard; // 짙기도 물속에서와 같은 F.a라 크기가 똑같음
+        gl_FragColor = vec4(tint*(.30+.70*dusk), F.a*gA);
+        #include <colorspace_fragment>
+      }` })); ghost.frustumCulled = false; ghost.visible = false; ghost.renderOrder = 6; sea.add(ghost); // 불투명한 것(바다 4 포함)과 하늘(5)을 모두 그린 뒤
+  let maskRT = null, ghostK = 1; const setAlpha = (v) => { ghostK = Math.max(GHOST.min, Math.min(1, v)); }; // 이펙트 투명도(0~1)를 따라가되 위치는 알아볼 수 있게
   const st = { face: 1, lean: 0, bend: 0, deep: 0, tilt: 0, len: 0, was: 1 }, mouth = { x: 0, y: 0 }, size = new THREE.Vector2(), dir = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), nose = new THREE.Vector3(), cc = new THREE.Color();
-  let rt = null, want = null, res = 0.62, flap = 0, see = SWIM_SEE.lake;
+  let rt = null, want = null, res = 0.62, cut = 640, flap = 0, see = SWIM_SEE.lake;
   const setSea = (id) => { see = SWIM_SEE[id] || SWIM_SEE.lake; };
   const reset = () => { Object.assign(st, { face: 1, lean: 0, bend: 0, deep: 0, tilt: 0, len: 0, was: 1 }); mouth.x = mouth.y = 0; };
   // s: { x, y 화면 자리(0~1, 왼쪽 위가 0), len 길이(화면 높이에 대한 비율), dir 헤엄치는 쪽(1 오른쪽, -1 왼쪽), pull 끌려오면 -1·달아나면 1, dive 잠수(0~1), air 뛰어오름(0~1), ph 꼬리 위상, amp 꼬리 폭, tint [색, 세기], glow 둘레 빛 색, dt }
@@ -104,7 +130,7 @@ export function createFish3D({ renderer, camera, U, water }) {
   }
   // on: 싸우는 중인지. 화면이 잠깐 멈추는 동안에는 마지막 모습을 그대로 보여 줌
   function render(on) {
-    const s = want; if (!on || !s) { want = null; if (st.len) reset(); if (big && !on) drawBig(); else water.swimK.value = 0; return; }
+    ghost.visible = false; const s = want; if (!on || !s) { want = null; if (st.len) reset(); if (big && !on) drawBig(); else water.swimK.value = 0; return; }
     const k = (r) => 1 - Math.exp(-s.dt * r), h = Math.tan(camera.fov * Math.PI / 360);
     camera.updateMatrixWorld(); const C = camera.position; dir.set(s.x * 2 - 1, 1 - s.y * 2, 0.5).unproject(camera).sub(C).normalize(); camera.getWorldDirection(fwd);
     const down = Math.max(0.06, -dir.y), at = C.y / down, z = at * dir.dot(fwd), L = s.len * 2 * z * h; // 화면에서의 길이가 len이 되는 실제 길이
@@ -128,12 +154,25 @@ export function createFish3D({ renderer, camera, U, water }) {
     uni.uSee.value.set(see[0], see[1]); water.swimL.value = see[2] + see[3] * dim; water.swimP.value.set(s.x, 1 - s.y, s.len * 0.62 / camera.aspect, s.len * 0.36);
     // 낚싯줄이 걸리는 입의 자리: 물고기 가운데에서 떨어진 정도(화면 비율)
     s.dt = 0; fish.updateMatrixWorld(); nose.set(0.49, -0.008, 0).applyMatrix4(fish.matrixWorld).project(camera); mouth.x = (nose.x + 1) / 2 - s.x; mouth.y = (1 - nose.y) / 2 - s.y;
-    draw();
+    // 보스는 잠수하면 대비와 같은 비율로 실루엣도 사라져 자리를 숨김. 다른 물고기는 물속에서 옅어지는 만큼만(F.a) 옅어짐
+    gu.gA.value = GHOST.a * ghostK * (s.boss ? subVis : 1);
+    spot.x = C.x + dir.x * C.y / down; spot.z = C.z + dir.z * C.y / down; ghost.visible = gu.gA.value > 0.004 && hides(C, spot, st.len * 0.6 + 2); // 가릴 것이 없으면 그리지 않음
+    draw(); if (ghost.visible) drawMask(s);
+  }
+  // 물고기 둘레만 잘라 작은 그림에 그림. crop: 화면에서 잘라 낸 자리 (왼쪽 아래 xy, 크기)
+  const spot = { x: 0, z: 0 };
+  function drawMask(s) {
+    const w = s.len * 1.44 / camera.aspect + 0.04, h = s.len * 0.84 + 0.05, x = s.x - w / 2, y = s.y - h / 2; gu.crop.value.set(x, 1 - y - h, w, h);
+    if (!maskRT) { maskRT = new THREE.WebGLRenderTarget(cut, cut / 2); gu.mask.value = maskRT.texture; }
+    const A = camera.aspect; camera.setViewOffset(A, 1, x * A, y, w * A, h); twin.matrixWorld.copy(fish.matrixWorld); paint(maskRT, alone); camera.clearViewOffset();
   }
   function draw() {
     const cv = renderer.domElement, W = Math.max(320, Math.round(cv.width * res)), H = Math.max(180, Math.round(cv.height * res));
     if (!rt) { rt = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 }); water.swimT.value = rt.texture; } else if (rt.width !== W || rt.height !== H) rt.setSize(W, H);
-    const old = renderer.getRenderTarget(), al = renderer.getClearAlpha(), au = renderer.shadowMap.autoUpdate; renderer.getClearColor(cc); renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(rt); renderer.clear(); renderer.render(scene, camera); renderer.setRenderTarget(old); renderer.setClearColor(cc, al); renderer.shadowMap.autoUpdate = au;
+    paint(rt, scene);
   }
-  return { scene, set, setSea, roam, render, mouth, setQuality: (q) => { res = { high: 0.62, mid: 0.5 }[q] || 0.4; } };
+  function paint(to, what) {
+    const old = renderer.getRenderTarget(), al = renderer.getClearAlpha(), au = renderer.shadowMap.autoUpdate; renderer.getClearColor(cc); renderer.shadowMap.autoUpdate = false; renderer.setClearColor(0x000000, 0); renderer.setRenderTarget(to); renderer.clear(); renderer.render(what, camera); renderer.setRenderTarget(old); renderer.setClearColor(cc, al); renderer.shadowMap.autoUpdate = au;
+  }
+  return { scene, set, setSea, roam, render, mouth, setAlpha, setQuality: (q) => { res = { high: 0.62, mid: 0.5 }[q] || 0.4; cut = q === 'low' ? 320 : 640; maskRT?.setSize(cut, cut / 2); ghost.material.defines.Q = (QUALITY[q] || QUALITY.high).detail; ghost.material.needsUpdate = true; } };
 }
