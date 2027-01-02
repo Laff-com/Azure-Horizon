@@ -1722,12 +1722,16 @@
       at ||= [0.1 * L, 1.1, 0.34 * L]; [headSpot.x, headSpot.y, headSpot.z] = at;
       boatSpot.position.set(0, at[1] + 0.8, -at[2]);
     }
-    // 빛의 세기: 낮의 밝은 바다 0, 노을 0.6, 밤·폭풍우·화산·오로라 1
+    // 빛의 세기: 낮의 밝은 바다 0, 노을 0.6, 밤·폭풍우·오로라 1 (화산은 용암광과 겹치지 않게 완화, 전투 시 중앙 수직 반사 완화)
     const boatLampK = () => gameState === 'DOCK' ? 0 : Math.max(0, Math.min(1, (timeBlend.lamp - 0.5) / 1.7));
     function updateBoatLamp(t) {
-      const k = boatLampK(), f = 1 + Math.sin(t * 6.3) * 0.015, sail = gameState === 'SAILING', on = k > 0.02 && boatModelHolder.children.length > 0;
-      if (on) { fitHeadLamps(); boatVisual.updateWorldMatrix(true, false); [-1, 1].forEach((side, i) => boatVisual.localToWorld(_heads[i].set(headSpot.x * side, headSpot.y + 0.25, -headSpot.z))); }
-      boatSpot.intensity = k * 210 * f; world.boatLight(k * f, boat, _heads, sail && on, headSpot.x, headSpot.z);
+      const baseK = boatLampK(), f = 1 + Math.sin(t * 6.3) * 0.015, sail = gameState === 'SAILING', fight = gameState === 'FISHING';
+      const volc = Math.max(0, Math.min(1, (timeBlend.volcano - 0.25) / 0.55));
+      const beamK = baseK * (1 - 0.88 * volc);
+      const waterK = baseK * (fight ? 0.24 : (1 - 0.72 * volc));
+      const on = beamK > 0.04 && boatModelHolder.children.length > 0;
+      if (on || waterK > 0.02) { fitHeadLamps(); boatVisual.updateWorldMatrix(true, false); [-1, 1].forEach((side, i) => boatVisual.localToWorld(_heads[i].set(headSpot.x * side, headSpot.y + 0.25, -headSpot.z))); }
+      boatSpot.intensity = waterK * 195 * f; world.boatLight(waterK * f, boat, _heads, sail && on, headSpot.x, headSpot.z);
     }
 
     const _lampAt = new THREE.Vector3(), boatModelHolder = new THREE.Group();
@@ -4062,7 +4066,7 @@
       for (const [k, on, c, a, g] of [['rage', rage, MOOD.rage, 0.85, 1], ['ice', ice, MOOD.ice, 0.80, 1], ['hush', F.silenceTimer > 0, MOOD.hush, 0.38, 0.5], ['zap', F.zap > 0, MOOD.zap, 0.55, 0.8]]) { const q = M[k] = Math.max(0, Math.min(1, (M[k] || 0) + (on ? dt / 0.15 : -dt / 0.30))), b = q * a; sum += b; clear *= 1 - b; glow = Math.max(glow, q); moodC.r += c[0].r * b; moodC.g += c[0].g * b; moodC.b += c[0].b * b; moodG.r += c[1].r * q * g; moodG.g += c[1].g * q * g; moodG.b += c[1].b * q * g; }
       if (sum > 0) moodC.multiplyScalar(1 / sum); F.zap = Math.max(0, (F.zap || 0) - dt);
       fish3d.set({ x: x / w, y: y / h, len: L / h, dir: (F.won && Math.abs(F.shadowX + 0.1) > 0.02 ? F.shadowX < -0.1 : F.shadowDir >= 0) ? 1 : -1, pull: stun ? 0 : F.run || F.haulState === 'out' ? 1 : F.won || F.haulState === 'in' ? -1 : 0, dive: F.isDiving ? 1 : 0, air: F.jumpTimer > 0 ? 1 - F.jumpTimer / BAL.jump.time : F.sig?.air || 0,
-        ph: F.wag, amp: amp * (stun ? 0.4 : F.dashDir || F.run ? 1.5 : 1), tint: sum > 0 ? [moodC, 1 - clear] : null, glow: moodG, dt });
+        boss: F.fish.grade === '보스', ph: F.wag, amp: amp * (stun ? 0.4 : F.dashDir || F.run ? 1.5 : 1), tint: sum > 0 ? [moodC, 1 - clear] : null, glow: moodG, dt });
       return { L, H: L * 0.3, x: x + fish3d.mouth.x * w, y: y + fish3d.mouth.y * h };
     }
 
