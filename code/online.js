@@ -111,6 +111,10 @@ export function createOnline({ onState = () => {} } = {}) {
     async flush() { for (const id of waiting()) { try { await rpc('rank_submit', { p_catch: id }); rankLater(id, false); } catch (e) { break; } } },
     top: (fish) => cached('top_' + fish, () => rpc('rank_top', { p_fish: fish })), champions: () => cached('champ', () => rpc('rank_champions', {})), forget: () => cache.clear(),
     cupInfo: () => rpc('cup_info', {}),
+    // 선장의 의견함 (code/feedback.js). 앞서 보낸 행동이 끝난 뒤에 보내 기록이 맞게 남음
+    surveySend: (answers) => line(() => rpc('survey_send', { p_answers: answers })),
+    reportSend: (id, kind, body) => line(() => rpc('report_send', { p_id: id, p_kind: kind, p_body: body })),
+    surveyAsked: () => line(() => rpc('survey_asked', {})),
     adminKey, admin: () => rpc('admin_home', {}, adminKey()).then(r => !!r && !r.error, () => false),
     // 이어하기 비밀번호. key는 비밀번호 원문이 아니라 선장 번호와 섞어 만든 값 (index.html의 passKey)
     passSet: (key) => rpc('pass_set', { p_key: key }),

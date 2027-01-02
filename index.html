@@ -24,7 +24,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css" rel="stylesheet" />
-  <link href="./code/ui.css?v=fx0120p9" rel="stylesheet" />
+  <link href="./code/ui.css?v=p3" rel="stylesheet" />
   <script type="importmap">
     {
       "imports": {
@@ -37,9 +37,10 @@
         "./code/vfx.js": "./code/vfx.js?v=fx0120p6",
         "./code/lobby.js": "./code/lobby.js?v=fx0120p1",
         "./code/paint.js": "./code/paint.js?v=fx0120p1",
-        "./code/online.js": "./code/online.js?v=fx0120p1",
+        "./code/online.js": "./code/online.js?v=p3",
         "./code/combat.js": "./code/combat.js?v=fx0120p1",
-        "./code/quest.js": "./code/quest.js?v=fx0120p1",
+        "./code/quest.js": "./code/quest.js?v=p3",
+        "./code/feedback.js": "./code/feedback.js?v=p3",
         "./code/items.js": "./code/items.js?v=fx0120p1",
         "./code/splash.js": "./code/splash.js?v=fx0120p1",
         "./code/story.js": "./code/story.js?v=fx0120p1",
@@ -77,6 +78,7 @@
         <div class="corner">
           <div class="purse"><span class="goldtxt"><span class="coin"></span><span id="dock-gold">0</span></span><button id="btn-pearl" class="pearltxt" title="진주 · 악세서리 상점"><span class="coin pearl"></span><span id="dock-pearl">0</span></button></div>
           <button id="btn-mail" class="btn sq" title="우체통"><img src="./img/icon/icon_mailbox.png" alt=""><span id="mail-n" class="notif hidden"></span></button>
+          <button id="btn-fb" class="btn sq" title="선장의 의견함" aria-label="선장의 의견함"><img src="./img/icon/icon_mail.png" alt=""><span id="fb-n" class="notif hidden">!</span></button>
           <button id="btn-dock-audio" class="btn sq" title="설정"><i data-ic="settings"></i></button>
           <button id="btn-dock-time" class="btn" title="시간대 변경"><i id="dock-time-icon" data-ic="time"></i><span id="dock-time-label">낮</span></button>
         </div>
@@ -255,7 +257,7 @@
 
     <div id="audio-modal" class="modal hidden"><div class="box panel">
       <h3>설정<button id="btn-close-audio" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
-      <div id="test-row" class="card line hidden"><span class="tbadge">테스터 전용</span><div><b>테스터 모드</b><p id="test-note"></p></div><button id="btn-test" class="btn">OFF</button></div>
+      <div id="test-row" class="card line hidden"><span class="tbadge">테스터 전용</span><div><b>테스터 모드</b><p id="test-note"></p><p>알파 테스트 중 누구나 사용 가능하며, 경쟁 칭호 집계에도 동일하게 포함됩니다.</p></div><button id="btn-test" class="btn">OFF</button></div>
       <div id="dev-row" class="card line hidden"><span class="tbadge">개발자 전용</span><div><b>개발자 모드</b><p id="dev-note"></p></div><button id="btn-dev" class="btn">OFF</button></div>
       <div class="setcols"><div>
         <div class="card line"><div><b>배경음악</b><p>부두 · 항해 · 낚시 음악</p><div class="vol"><input type="range" id="vol-bgm" min="0" max="100" step="5" aria-label="배경음악 크기"><span></span></div></div><button id="btn-toggle-bgm" class="btn gold">ON</button></div>
@@ -278,6 +280,12 @@
     <div id="mail-modal" class="modal hidden"><div id="mail-box" class="box panel">
       <h3>우체통<button id="btn-mail-no" class="btn sq" title="닫기"><i data-ic="close"></i></button></h3>
       <div class="mailv"><div class="ml"><div id="mail-list" class="scroll"></div><button id="btn-mail-all" class="btn gold wide">모두 받기</button></div><div id="mail-view"></div></div>
+    </div></div>
+
+    <!-- 선장의 의견함 (code/feedback.js) -->
+    <div id="fb-modal" class="modal hidden"><div id="fb-box" class="box panel">
+      <h3><span id="fb-title">선장의 의견함</span><span class="fbhbtn"><button id="btn-fb-back" class="btn" title="의견함 처음으로">목록</button><button id="btn-fb-no" class="btn sq" title="닫기"><i data-ic="close"></i></button></span></h3>
+      <div id="fb-body"></div>
     </div></div>
 
     <!-- 일지 · 레벨 보상 · 쿠폰 결과 -->
@@ -347,6 +355,7 @@
     import { createLobby } from "./code/lobby.js";
     import { P as PAINT, paintMaterial, addInk, setPaintSize, setLamps } from "./code/paint.js";
     import { createOnline } from "./code/online.js";
+    import { createFeedback } from './code/feedback.js';
     import { DOUBLE, BOLT, OVER, STATUS, newProc, procTick, procReset, procHit, takeCrit, heavy, statusTime, rollStatus, statusBlock, newLog, summaryOf } from "./code/combat.js";
     import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 
@@ -952,6 +961,7 @@
     const live = () => net.mode === 'live' || net.mode === 'wait', serverNow = () => online.now();
     let state = loadState();
     let gameState = 'DOCK'; // 'DOCK' | 'SAILING' | 'FISHING'
+    let fb = null; // 선장의 의견함. 화면을 다 만든 뒤에 채움
 
     // 예전 세이브의 물고기 크기 기록을 새 크기 범위의 같은 비율 위치로 변환 (한 번만 실행)
     function migrateSizes(p) {
@@ -2445,6 +2455,7 @@
     }
     function leaveLobby() { lobby.setOn(false); captainHolder.visible = true; camera.fov = 50; camera.updateProjectionMatrix(); }
     function enterDock() {
+      if (gameState !== 'DOCK') fb?.dockBack(); // 항해에서 돌아옴
       gameState = 'DOCK'; clearSea();
       setFolderOpen(false);
       closeModal();
@@ -2639,7 +2650,7 @@
     let isModalOpen = false;
     let nearestSpot = null;
 
-    const OVERLAY_IDS = ['egg-view', 'mail-modal', 'farm-view', 'cloud-modal', 'note-modal', 'nick-modal', 'acct-modal', 'title-modal', 'catch-modal', 'audio-modal', 'reset-modal', 'tutorial-modal'];
+    const OVERLAY_IDS = ['egg-view', 'mail-modal', 'farm-view', 'cloud-modal', 'note-modal', 'nick-modal', 'acct-modal', 'title-modal', 'catch-modal', 'audio-modal', 'reset-modal', 'tutorial-modal', 'fb-modal'];
     const isOpen = (id) => !document.getElementById(id).classList.contains('hidden');
     const isOverlayOpen = () => OVERLAY_IDS.some(isOpen);
 
@@ -2653,7 +2664,7 @@
     document.addEventListener('visibilitychange', () => { if (document.hidden) { releaseAllInput(); audio.heartStop(); } }); // 돌아오면 지금의 진행도에서 다시 뜀
 
     window.addEventListener('keydown', (e) => {
-      if (/^(INPUT|SELECT)$/.test(e.target?.tagName)) return;
+      if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target?.tagName)) return;
       // 키를 누르고 있을 때 반복되는 keydown 은 새 입력으로 치지 않음 (이동은 keys 상태로 처리)
       if (e.repeat) {
         if (e.code === 'Space' && (gameState !== 'DOCK' || forgeActive) || gameState === 'FISHING' && FISH_KEYS.has(e.code)) e.preventDefault();
@@ -2673,6 +2684,7 @@
       if (isOpen('egg-view')) { if (['Space', 'Enter', 'Escape'].includes(e.code)) { e.preventDefault(); if (eggBox.className === 'done') window._eggClose(); else eggShow(); } return; }
 
       if (e.code === 'Escape') {
+        if (isOpen('fb-modal')) { fb.close(); return; }
         if (isOpen('acct-modal')) { closeAcct(); return; }
         const audioM = document.getElementById('audio-modal');
         if (!audioM.classList.contains('hidden')) { audioM.classList.add('hidden'); return; }
@@ -5074,7 +5086,7 @@
       try {
         const hi = () => online.hello(name || (m.no ? '' : nick), fresh); let h; try { h = await hi(); } catch (e) { if (e.status === 404 || e.auth && e.status < 500) throw e; await new Promise(r => setTimeout(r, 1200)); h = await hi(); } if (h.error === 'GONE') { goneNote(); throw new Error('gone'); } if (h.error) throw new Error(h.error);
         if (m.no && m.no !== h.no && !fresh) { if (nick && !name) h = await online.hello(nick); pushNote({ kind: 'got', title: '새 선장으로 연결되었습니다', got: [`이 브라우저의 로그인 정보가 사라져 선장 번호 ${m.no}번에 연결하지 못했습니다`], text: `하던 기록은 서버에 그대로 있습니다. 설정의 '하던 기록을 이 기기로'에서 선장 번호 ${noAnd(m.no)} 비밀번호를 넣으면 이어집니다.` }); }
-        setMeta({ no: h.no, pw: h.pw || '', at: Date.now() }); net.ranked = h.ranked; net.canDev = !!h.dev; net.tester = h.tester || null; if (h.sea > 0) seaWait = Math.max(seaWait, h.sea / 1000);
+        setMeta({ no: h.no, pw: h.pw || '', at: Date.now() }); net.ranked = h.ranked; net.canDev = !!h.dev; net.tester = h.tester || null; net.fb = h.fb || null; fb?.badge(); if (h.sea > 0) seaWait = Math.max(seaWait, h.sea / 1000);
         const back = net.mode !== 'live', drill = net.mode === 'practice', job = back ? await online.recover() : null; net.mode = 'live'; net.gone = false; net.why = '';
         if (back) { farmSync(); recovered(job); if (drill) showToast('서버에 다시 연결되었습니다. 연습한 내용은 저장되지 않았습니다', 'brass'); online.flush(); cupLoad(true); }
         if (net.oldLv > state.level) { pushNote({ kind: 'got', title: '서버에 없던 기록이 있습니다', got: [`이 브라우저에만 있던 기록: 레벨 ${net.oldLv}`, `서버에 저장된 기록: 레벨 ${state.level}`], text: `이제부터는 서버의 기록으로 이어집니다. 이 브라우저에만 있던 기록은 지우지 않고 따로 남겨 두었습니다. 되살려야 하면 개발자에게 선장 번호 ${h.no}번을 알려 주세요.` }); } net.oldLv = 0;
@@ -6931,6 +6943,10 @@
       buildMapEnvironment(state.currentMapId);
       dropPet();
 
+      fb = createFeedback({
+        net, online, connect, flush: () => putUi().catch(() => {}), no: () => cloudMeta().no, owned: (id) => state.titles.includes(id), plate: (id) => plateHtml(titleBy(id)), toast: showToast, ask: (n) => pushNote({ kind: 'ask', ...n }),
+        atDock: () => gameState === 'DOCK', idle: () => gameState === 'DOCK' && !farmOn && !forgeActive && !cup && !isModalOpen && !folderOpen && !isOverlayOpen() && !notes.length && !net.busy && !net.dev
+      });
       enterDock();
       net.boot = true; animate(); guardDev();
       // 이미 잡아 둔 보스의 진주도 한 번 지급 (서버를 쓰면 서버가 줌)

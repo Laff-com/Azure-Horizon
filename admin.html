@@ -47,7 +47,7 @@
     #ask{z-index:9} #ask-in{margin:-6px 0 16px}
     @media (max-width:980px){#stats{grid-template-columns:minmax(0,1fr)}.stats.five,.two{grid-template-columns:1fr 1fr}.item{grid-template-columns:1fr 1fr} main{grid-template-columns:minmax(0,1fr);padding:14px}.stats{grid-template-columns:1fr 1fr}.grid4{grid-template-columns:1fr 1fr}.lists{grid-template-columns:minmax(0,1fr)}}
   </style>
-  <script type="importmap">{ "imports": { "./code/data.js": "./code/data.js?v=fx0119", "./code/quest.js": "./code/quest.js?v=fx0119", "./code/items.js": "./code/items.js?v=fx0119", "./code/story.js": "./code/story.js?v=fx0119" } }</script>
+  <script type="importmap">{ "imports": { "./code/data.js": "./code/data.js?v=fx0119", "./code/quest.js": "./code/quest.js?v=p3", "./code/feedback.js": "./code/feedback.js?v=p3", "./code/items.js": "./code/items.js?v=fx0119", "./code/story.js": "./code/story.js?v=fx0119" } }</script>
 </head>
 <body>
   <form id="login" class="hidden"><section>
@@ -83,9 +83,9 @@
           <button id="send" class="btn gold" style="width:100%;padding:12px">보내기</button><p id="send-msg" class="msg" style="margin-top:8px"></p>
         </section>
         <section><h2>테스트 <small id="t-state"></small></h2>
-          <p class="muted">시작하면 접속한 순서, 접속한 날, 번 골드와 낚은 수를 세기 시작하고 선착순 칭호가 우체통으로 나갑니다. 끝내면 번 골드와 낚은 수의 1~3위에게 칭호가 나갑니다.</p>
+          <p class="muted">시작하면 접속한 순서, 접속한 날, 번 골드를 세기 시작하고 선착순 칭호가 우체통으로 나갑니다. 끝내면 번 골드 1~3위에게 칭호가 나갑니다.</p>
           <div class="bar" style="margin-top:12px"><button id="t-start" class="btn gold">테스트 시작</button><button id="t-end" class="btn">테스트 끝내고 순위 확정</button></div>
-          <div class="lists"><div><h3>새벽 부두의 선장 <span id="n-dawn" class="muted"></span></h3><ol id="l-dawn"></ol></div><div><h3>첫 뱃길을 연 자 <span id="n-route" class="muted"></span></h3><ol id="l-route"></ol></div><div><h3>판매로 번 골드</h3><ol id="l-sold"></ol></div><div><h3>낚은 물고기</h3><ol id="l-caught"></ol></div></div>
+          <div class="lists"><div><h3>새벽 부두의 선장 <span id="n-dawn" class="muted"></span></h3><ol id="l-dawn"></ol></div><div><h3>첫 뱃길을 연 자 <span id="n-route" class="muted"></span></h3><ol id="l-route"></ol></div><div><h3>판매로 번 골드</h3><ol id="l-sold"></ol></div></div>
           <div class="danger"><h3>모든 유저 초기화</h3><p class="muted">테스트 직전에 모두 처음부터 시작하게 합니다. 레벨, 이야기, 장비, 골드와 진주, 도감, 양식장, 순위가 처음으로 돌아가고 선장 번호, 닉네임, 비밀번호와 우편으로 준 칭호는 남습니다.</p><p id="reset-state" class="muted" style="margin-top:6px"></p>
             <div class="bar" style="margin-top:12px"><button id="reset" class="btn red">모든 유저 초기화</button><button id="unreset" class="btn hidden">초기화 되돌리기</button></div></div>
         </section>
@@ -100,6 +100,8 @@
       <section><h2>어디서 그만두는지 <small>이틀 넘게 안 온 유저가 멈춘 이야기</small></h2><div id="st-stop" class="hb"></div></section>
       <section><h2>레벨 분포</h2><div id="st-lv"></div></section>
       <section><h2>기능을 써 본 유저</h2><div id="st-use" class="hb"></div></section>
+      <section class="wide"><h2>설문 응답 <small>테스터 모드를 쓰지 않은 응답(1배)과 쓴 응답(8배)을 나눠 봅니다. 기간 선택과는 상관없습니다</small></h2><div class="filters"><label>목록 <select id="sv-mode"><option value="all">전체</option><option value="1x">1배</option><option value="8x">8배</option></select></label></div><div class="tbl"><table id="sv-sum"></table></div><div class="tbl"><table id="sv-list"></table></div></section>
+      <section class="wide"><h2>버그 제보 · 아이디어 제안 <small>확인한 뒤 우편으로 칭호를 보냅니다 (번호로 받는 사람 지정, 최근 500개)</small></h2><div class="filters"><label>종류 <select id="rp-kind"><option value="all">전체</option><option value="bug">버그 제보</option><option value="idea">아이디어 제안</option></select></label></div><div class="tbl"><table id="rp-list"></table></div></section>
       <section id="st-users" class="wide"><h2>유저별로 보기 <small>누르면 자세히 볼 수 있습니다</small></h2><div class="tbl"><table><thead><tr></tr></thead><tbody></tbody></table></div></section>
     </main>
   </div>
@@ -112,6 +114,7 @@
     import { SHOP_ITEMS, CAPTAINS, GIFTS, giftMax, giftName } from './code/items.js';
     import { MAPS, RAW_FISH_77 } from './code/data.js';
     import { STORY, CHAPTERS } from './code/story.js';
+    import { SURVEY, IDEA_AREAS } from './code/feedback.js';
     const $ = (id) => document.getElementById(id), url = (RANKING.url || '').trim().replace(/\/+$/, ''), key = (RANKING.key || '').trim(), KEEP = 'azure_admin';
     const esc = (t) => String(t ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), num = (n) => n == null ? '-' : Number(n).toLocaleString();
     const ago = (t) => { const m = Math.floor((Date.now() - new Date(t)) / 60000); return m < 1 ? '방금' : m < 60 ? `${m}분 전` : m < 1440 ? `${Math.floor(m / 60)}시간 전` : new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' }); };
@@ -147,7 +150,7 @@
       $('t-start').disabled = home.on; $('t-start').textContent = t.end ? '새 테스트 시작' : '테스트 시작'; $('t-end').disabled = !home.on;
       const z = home.reset; $('reset-state').textContent = z?.at ? `마지막 초기화: ${day(z.at)} · 유저 ${num(z.n)}명` : ''; $('unreset').classList.toggle('hidden', !z?.undo); $('trash-open').textContent = trashOn ? '삭제한 유저 접기' : `삭제한 유저 보기 (${num(home.trash)})`;
       const li = (L, n) => L.map(x => `<li title="선장 번호 ${x.no}"><div><span>${esc(x.nick)}</span>${n ? `<b>${num(x.n)}</b>` : `<small class="muted">${x.no}</small>`}</div></li>`).join('') || '<p class="muted" style="margin-left:-22px">아직 없습니다</p>';
-      $('n-dawn').textContent = `${home.dawn.length} / 20`; $('n-route').textContent = `${home.route.length} / 5`; $('l-dawn').innerHTML = li(home.dawn); $('l-route').innerHTML = li(home.route); $('l-sold').innerHTML = li(home.sold, 1); $('l-caught').innerHTML = li(home.caught, 1);
+      $('n-dawn').textContent = `${home.dawn.length} / 20`; $('n-route').textContent = `${home.route.length} / 5`; $('l-dawn').innerHTML = li(home.dawn); $('l-route').innerHTML = li(home.route); $('l-sold').innerHTML = li(home.sold, 1);
     }
     async function loadUsers() { users = await call('admin_find', { p_q: $('q').value.trim() }); drawUsers(); }
     function drawUsers() {
@@ -244,7 +247,7 @@
     });
     $('mails').addEventListener('click', async (e) => { const id = +e.target.dataset?.off; if (!id || !await ask('우편 취소', '아직 받지 않은 사람의 우체통에서 사라집니다. 이미 받은 골드와 아이템은 그대로 남고, 칭호는 다음에 접속할 때 사라집니다.', '취소하기')) return; await call('admin_mail_off', { p_id: id }); loadMails(); });
     $('t-start').addEventListener('click', async () => { if (await ask('테스트를 시작할까요?', '지금부터 접속한 순서대로 선착순 20명을 셉니다.\n테스터에게 주소를 알리기 직전에 누르세요. 만드는 사람의 계정은 먼저 유저 목록에서 제외해 두는 것이 좋습니다.', '시작하기')) { await call('admin_test', { p_what: 'start' }); await Promise.all([loadHome(), loadUsers()]); } });
-    $('t-end').addEventListener('click', async () => { if (await ask('테스트를 끝낼까요?', `지금 순위대로 칭호가 나가며 되돌릴 수 없습니다.\n\n번 골드: ${home.sold.slice(0, 3).map(x => x.nick).join(', ') || '없음'}\n낚은 물고기: ${home.caught.slice(0, 3).map(x => x.nick).join(', ') || '없음'}`, '끝내기')) { await call('admin_test', { p_what: 'end' }); await loadHome(); } });
+    $('t-end').addEventListener('click', async () => { if (await ask('테스트를 끝낼까요?', `지금 순위대로 칭호가 나가며 되돌릴 수 없습니다.\n\n번 골드: ${home.sold.slice(0, 3).map(x => x.nick).join(', ') || '없음'}`, '끝내기')) { await call('admin_test', { p_what: 'end' }); await loadHome(); } });
     // ---------- 유저 분석 ----------
     let S = null, sort = ['secs', -1];
     const dayNo = (d) => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5), dayText = (n) => { const d = new Date(n * 864e5); return `${d.getUTCMonth() + 1}/${d.getUTCDate()}`; };
@@ -262,9 +265,25 @@
     function statUsers() {
       const today = dayNo(S.day), w = $('st-when').value, cut = (x) => Math.floor((Date.parse(x) + 4 * 36e5) / 864e5); // 한국 시각 새벽 5시에 날이 바뀜
       const from = w === 'all' ? 0 : w === 'test' ? cut(S.test.start) : today - +w + 1, to = w === 'test' && S.test.end ? cut(S.test.end) : today;
-      return S.users.filter(u => !$('st-real').checked || !u.skip && !u.cheat).map(u => { const d = u.days.filter(x => x[0] >= from && x[0] <= to); return { ...u, d, secs: d.reduce((a, x) => a + x[1], 0) }; }).filter(u => u.d.length);
+      return S.users.filter(u => !$('st-real').checked || !u.skip && !u.cheat && !u.dev).map(u => { const d = u.days.filter(x => x[0] >= from && x[0] <= to); return { ...u, d, secs: d.reduce((a, x) => a + x[1], 0) }; }).filter(u => u.d.length);
+    }
+    // 설문 답을 읽기 좋은 말로
+    function answerText(a) {
+      return SURVEY.map((q, i) => { const x = a[q.id], name = (v) => q.opts?.find(o => o[0] === v)?.[1] ?? v; return x === undefined || x === '' ? '' : `Q${i + 1} ${x === 'na' ? '미경험' : Array.isArray(x) ? x.map(name).join(', ') : q.opts ? name(x) : x}`; }).filter(Boolean).join(' / ');
+    }
+    function drawReports() {
+      const K = $('rp-kind').value, R = (S.reports || []).filter(r => K === 'all' || r.kind === K), area = (v) => IDEA_AREAS.find(a => a[0] === v)?.[1] || v;
+      $('rp-list').innerHTML = R.length ? `<thead><tr><th>번호</th><th>닉네임</th><th>종류</th><th>위치 · 분야</th><th>내용</th><th>재현 방법</th><th>보낸 시각</th></tr></thead><tbody>` + R.map(r => `<tr><td>${r.no}</td><td><b>${esc(r.nick ?? '지운 유저')}</b></td><td>${r.kind === 'bug' ? '버그' : '아이디어'}</td><td class="wrap">${esc(r.kind === 'bug' ? r.body.where : area(r.body.area))}</td><td class="wrap">${esc(r.body.what)}</td><td class="wrap">${esc(r.body.how || '')}</td><td>${new Date(r.at).toLocaleString('ko-KR')}</td></tr>`).join('') + '</tbody>' : '<tbody><tr><td>아직 없습니다</td></tr></tbody>';
+    }
+    function drawSurveys() {
+      const L = (S.surveys || []).filter(v => !$('st-real').checked || !v.out), fast = (v) => v.stats.tester_mode_used ? '8x' : '1x', G = ['1x', '8x'].map(k => L.filter(v => fast(v) === k));
+      const avg = (a, k, d = 1, of = 'stats') => { const x = a.map(v => v[of][k]).filter(n => typeof n === 'number'); return x.length ? num(Math.round(x.reduce((s, n) => s + n, 0) / x.length / d * 10) / 10) : '-'; };
+      $('sv-sum').innerHTML = `<thead><tr><th>항목 (평균)</th><th class="n">1배</th><th class="n">8배</th></tr></thead><tbody>` + [['응답 수'], ['레벨', 'level'], ['개방 해역', 'maps'], ['장비력', 'power'], ['총 포획', 'caught'], ['플레이 시간(분)', 'play_secs', 60], ['보스 도전', 'boss_tries'], ['보스 성공', 'boss_wins'], ['강화 시도', 'forge_tries'], ['재미 (1~5)', 'q1', 1, 'answers'], ['조작 이해 (1~5)', 'q2', 1, 'answers'], ['전투 난이도 (1 쉬움~5 어려움)', 'q3', 1, 'answers'], ['계속 플레이 (1~5)', 'q5', 1, 'answers']].map(([t, k, d, of]) => `<tr><td>${t}</td>${G.map(a => `<td class="n">${k ? avg(a, k, d, of) : num(a.length)}</td>`).join('')}</tr>`).join('') + '</tbody>';
+      const M = $('sv-mode').value, R = L.filter(v => M === 'all' || fast(v) === M).slice(0, 300);
+      $('sv-list').innerHTML = R.length ? `<thead><tr><th>번호</th><th>닉네임</th><th>회차</th><th>배율</th><th class="n">레벨</th><th>답</th><th>보낸 시각</th></tr></thead><tbody>` + R.map(v => `<tr><td>${v.no}</td><td><b>${esc(v.nick ?? '지운 유저')}</b></td><td>${esc(v.tag)}</td><td>${fast(v) === '8x' ? '8배' : '1배'}</td><td class="n">${v.stats.level}</td><td>${esc(answerText(v.answers))}</td><td>${new Date(v.at).toLocaleString('ko-KR')}</td></tr>`).join('') + '</tbody>' : '<tbody><tr><td class="muted">아직 응답이 없습니다</td></tr></tbody>';
     }
     function drawStats() {
+      drawSurveys(); drawReports();
       const L = statUsers(), today = dayNo(S.day), n = L.length, all = S.users.length; $('st-note').textContent = n === all ? '' : `전체 ${num(all)}명 가운데 ${num(n)}명`;
       const back = (k) => { const a = L.filter(u => u.first + k < today); return [a.filter(u => u.days.some(x => x[0] === u.first + k)).length, a.length]; }; // 그날이 아직 끝나지 않은 유저는 셈에서 뺌
       const [b1, a1] = back(1), play = L.flatMap(u => u.d.map(x => x[1])).filter(s => s > 0);
@@ -302,6 +321,7 @@
     async function view(v) { for (const x of ['home', 'stats']) { $(x).classList.toggle('hidden', x !== v); $('nav-' + x).classList.toggle('on', x === v); } if (v === 'stats') await loadStats(); }
     $('nav-home').addEventListener('click', () => view('home')); $('nav-stats').addEventListener('click', () => view('stats')); $('st-again').addEventListener('click', loadStats);
     for (const id of ['st-when', 'st-real']) $(id).addEventListener('change', drawStats);
+    $('sv-mode').addEventListener('change', drawSurveys); $('rp-kind').addEventListener('change', drawReports);
     document.querySelector('#st-users thead').addEventListener('click', (e) => { const k = e.target.dataset?.k; if (!k) return; sort = [k, sort[0] === k ? -sort[1] : ['no', 'nick'].includes(k) ? 1 : -1]; drawStatUsers(); });
     document.querySelector('#st-users tbody').addEventListener('click', (e) => { const no = +e.target.closest('tr')?.dataset.one; if (no) openOne(no); });
     $('one').addEventListener('click', (e) => { if (e.target === $('one')) $('one').classList.add('hidden'); });

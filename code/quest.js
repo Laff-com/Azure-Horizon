@@ -221,10 +221,10 @@ export const TITLES = [
   { id: 'dawn', t: '새벽 부두의 선장', kind: 'tester', plate: 'dawn', how: '테스트가 시작된 뒤 가장 먼저 접속한 20명' },
   { id: 'route', t: '첫 뱃길을 연 자', kind: 'tester', plate: 'route', how: '일곱 해역을 가장 먼저 모두 연 5명' },
   { id: 'hold', t: '황금 어창의 주인', kind: 'tester', plate: 'hold', how: '테스트가 끝날 때 판매로 번 골드 1~3위' },
-  { id: 'tireless', t: '쉬지 않는 낚싯대', kind: 'tester', plate: 'tireless', how: '테스트가 끝날 때 낚은 물고기 수 1~3위' },
   { id: 'lantern', t: '매일 켜진 등불', kind: 'tester', plate: 'lantern', how: '테스트 기간에 7일 접속' },
   { id: 'net', t: '그물을 고치는 자', kind: 'tester', plate: 'net', how: '오류를 찾아 알려 준 분께 드립니다' },
-  { id: 'chart', t: '바다를 함께 그린 자', kind: 'tester', plate: 'chart', how: '의견이 게임에 반영된 분께 드립니다' }
+  { id: 'chart', t: '바다를 함께 그린 자', kind: 'tester', plate: 'chart', how: '의견이 게임에 반영된 분께 드립니다' },
+  { id: 'voice', t: '바다의 목소리', kind: 'tester', plate: 'voice', how: '상세 설문을 통해 소중한 항해 후기를 남긴 선장' }
 ];
 
 // ---------- 주간 낚시 대회 ----------
