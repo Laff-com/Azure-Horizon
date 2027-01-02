@@ -46,7 +46,7 @@ const VERT = `uniform float uPh, uAmp, uBend, uFlap; attribute vec3 info; varyin
 // 짙기: 깊이 잠길수록 옅어짐. 실루엣의 그림(SHAPE)도 같은 식을 써서 크기와 짙기가 똑같음
 const ALPHA = `min(1., uA*(1.-.12*fin - .26*fin*cy)*(1.-.48*(1.-.6*uSee.y)*(1.-exp(-max(depth-1.8-uBig,0.)*.15)))*(1. + .12*uBossVis))`;
 const SHAPE = `uniform float uA, uBig, uBossVis; uniform vec2 uSee; varying vec3 vN, vW, vI; void main(){ float fin = step(.5, vI.y), cy = vI.z, depth = max(-vW.y, 0.); gl_FragColor = vec4(${ALPHA}); }`;
-const FRAG = `uniform vec3 deep, surf, hor, sun, sunC; uniform sampler2D noise; uniform float t, uStorm, dusk, uA, uSeed, uBig, uBossVis; uniform vec2 uSee; uniform vec4 uTint; varying vec3 vN, vW, vI;
+const FRAG = `uniform vec3 deep, surf, hor, sun, sunC; uniform sampler2D noise; uniform float t, uStorm, dusk, uA, uSeed, uBig, uBossVis, uSoft; uniform vec2 uSee; uniform vec4 uTint; varying vec3 vN, vW, vI;
   void main(){
     vec3 n = normalize(vN); if (!gl_FrontFacing) n = -n; vec3 v = normalize(cameraPosition - vW); float s = vI.x, fin = step(.5, vI.y), cy = vI.z, up = n.y*.5+.5;
     vec2 b = vec2(s*5.2, cy*.9 + uSeed); float m1 = texture2D(noise, b*.31).a, m2 = texture2D(noise, b*vec2(.9,.5) + .37).b;
@@ -74,7 +74,7 @@ const FRAG = `uniform vec3 deep, surf, hor, sun, sunC; uniform sampler2D noise; 
       col *= 1. - .34 * core * uBossVis;
       col += (surf*1.35 + hor*.75 + vec3(.04,.07,.10)) * rim * (.34 + .32*dim) * uBossVis;
     }
-    col += (surf*1.6 + hor*.55 + vec3(.010,.022,.030))*dim*(pow(1.-ndv, 2.2)*.55 + .16*up*up);
+    col += (surf*1.6 + hor*.55 + vec3(.010,.022,.030))*dim*(pow(1.-ndv, 2.2)*mix(.40,.55,uSoft) + mix(.05,.16,uSoft)*up*up); // 어두운 바다에서 몸을 살짝 밝힘. uSoft(0~1): 잠수한 보스처럼 덜 보여야 할 때
     col = mix(col, uTint.rgb*(.30+.85*L), uTint.a*.72) + uTint.rgb*pow(1.-ndv, 2.)*uTint.a*.9;
     float a = ${ALPHA};
     gl_FragColor = vec4(col*a, a);
@@ -83,6 +83,11 @@ const FRAG = `uniform vec3 deep, surf, hor, sun, sunC; uniform sampler2D noise; 
 // 해역마다 다른 물빛에서 물고기가 잘 보이게 하는 대비. [몸을 누르는 정도, 물빛에 덜 잠기는 정도, 둘레 물에 번지는 빛, 어두울 때(밤·거친 바다 포함) 그 빛에 더하는 정도]
 // 밝은 바다는 몸을 눌러 어둡게, 어두운 바다는 둘레 물을 옅게 밝혀 실루엣을 살림. 숫자만 바꾸면 됨
 export const SWIM_SEE = {
+  lake: [0.50, 0.60, 0.10, 0.60], river: [0.50, 0.62, 0.10, 0.60], coral: [0.50, 0.60, 0.07, 0.60], cobalt: [0.78, 0.78, 0.36, 0.75],
+  tempest: [0.66, 0.78, 0.34, 1.30], volcano: [0.64, 0.78, 0.28, 1.15], aurora: [0.68, 0.78, 0.34, 1.10]
+};
+// 잠수한 보스는 자리를 숨겨야 하므로 깊이 내려갈수록 이 옅은 대비로 바뀜
+export const SWIM_HIDE = {
   lake: [0.34, 0.50, 0.05, 0.30], river: [0.36, 0.55, 0.06, 0.30], coral: [0.36, 0.50, 0.03, 0.30], cobalt: [0.66, 0.72, 0.26, 0.40],
   tempest: [0.30, 0.60, 0.10, 0.80], volcano: [0.30, 0.60, 0.08, 0.60], aurora: [0.34, 0.60, 0.10, 0.55]
 };
@@ -94,7 +99,7 @@ export const GHOST = { reach: 80, a: 0.55, min: 0.35, col: [0.45, 0.76, 1.0] };
 // U: world.js의 공용 값(물빛, 해, 시간), water: 바다 셰이더의 값, sea: 바다의 그물 (실루엣이 같은 그물을 씀), hides(카메라, 자리 {x, z}, 반지름): 그 사이에 지형이 걸칠 만한지
 export function createFish3D({ renderer, camera, U, water, sea, hides }) {
   const scene = new THREE.Scene(), pick = (o, k) => ({ [k]: o[k] }), uni = { ...pick(U, 't'), ...pick(U, 'noise'), ...pick(U, 'hor'), ...pick(U, 'sun'), ...pick(U, 'sunC'), ...pick(U, 'uStorm'), ...pick(U, 'dusk'), deep: water.deep, surf: water.surf,
-    uPh: { value: 0 }, uAmp: { value: 0.1 }, uBend: { value: 0 }, uFlap: { value: 0 }, uSeed: { value: 0 }, uBig: { value: 0 }, uBossVis: { value: 0 }, uSee: { value: new THREE.Vector2() }, uA: { value: 0.98 }, uTint: { value: new THREE.Vector4() } };
+    uPh: { value: 0 }, uAmp: { value: 0.1 }, uBend: { value: 0 }, uFlap: { value: 0 }, uSeed: { value: 0 }, uBig: { value: 0 }, uBossVis: { value: 0 }, uSoft: { value: 0 }, uSee: { value: new THREE.Vector2() }, uA: { value: 0.98 }, uTint: { value: new THREE.Vector4() } };
   const fish = new THREE.Mesh(buildFish(), new THREE.ShaderMaterial({ uniforms: uni, vertexShader: VERT, fragmentShader: FRAG, side: THREE.DoubleSide, blending: THREE.NoBlending })); fish.frustumCulled = false; fish.rotation.order = 'YZX'; scene.add(fish);
   // 실루엣: 물고기만 따로 그린 그림(mask, 물속 이펙트 없음)을 물결을 따라 출렁이는 면에 입히고, 그 면보다 앞에 무언가 있는 픽셀에만(GreaterDepth) 칠함.
   // 높은 파도는 뒤쪽 수면도 가리므로, 바다가 보이는 픽셀을 스텐실에 1로 적어 두고 그 자리는 건너뜀. 그래서 빈 바다에서는 나타나지 않음 (화면에 스텐실이 있어야 함)
@@ -116,8 +121,8 @@ export function createFish3D({ renderer, camera, U, water, sea, hides }) {
       }` })); ghost.frustumCulled = false; ghost.visible = false; ghost.renderOrder = 6; sea.add(ghost); // 불투명한 것(바다 4 포함)과 하늘(5)을 모두 그린 뒤
   let maskRT = null, ghostK = 1; const setAlpha = (v) => { ghostK = Math.max(GHOST.min, Math.min(1, v)); }; // 이펙트 투명도(0~1)를 따라가되 위치는 알아볼 수 있게
   const st = { face: 1, lean: 0, bend: 0, deep: 0, tilt: 0, len: 0, was: 1 }, mouth = { x: 0, y: 0 }, size = new THREE.Vector2(), dir = new THREE.Vector3(), fwd = new THREE.Vector3(), right = new THREE.Vector3(), nose = new THREE.Vector3(), cc = new THREE.Color();
-  let rt = null, want = null, res = 0.62, cut = 640, flap = 0, see = SWIM_SEE.lake;
-  const setSea = (id) => { see = SWIM_SEE[id] || SWIM_SEE.lake; };
+  let rt = null, want = null, res = 0.62, cut = 640, flap = 0, see = SWIM_SEE.lake, dim0 = SWIM_HIDE.lake;
+  const setSea = (id) => { see = SWIM_SEE[id] || SWIM_SEE.lake; dim0 = SWIM_HIDE[id] || SWIM_HIDE.lake; };
   const reset = () => { Object.assign(st, { face: 1, lean: 0, bend: 0, deep: 0, tilt: 0, len: 0, was: 1 }); mouth.x = mouth.y = 0; };
   // s: { x, y 화면 자리(0~1, 왼쪽 위가 0), len 길이(화면 높이에 대한 비율), dir 헤엄치는 쪽(1 오른쪽, -1 왼쪽), pull 끌려오면 -1·달아나면 1, dive 잠수(0~1), air 뛰어오름(0~1), ph 꼬리 위상, amp 꼬리 폭, tint [색, 세기], glow 둘레 빛 색, dt }
   const set = (s) => { want = s; };
@@ -126,7 +131,7 @@ export function createFish3D({ renderer, camera, U, water, sea, hides }) {
   function drawBig() {
     camera.updateMatrixWorld(); fish.position.set(big.x, -(1.0 + big.len * 0.13), big.z); fish.rotation.set(0, big.yaw, 0); fish.scale.setScalar(big.len); fish.updateMatrixWorld();
     uni.uPh.value = big.ph; uni.uAmp.value = 0.12; uni.uBend.value = big.bend; uni.uBig.value = big.len * 0.26; uni.uBossVis.value = 0; uni.uFlap.value = Math.sin(big.ph * 0.5) * 0.7 + 0.15; uni.uTint.value.w = 0; uni.uA.value = 0.98 * big.show;
-    water.swimG.value.set(0); water.swimB.value = 0.0012; water.swimL.value = 0; uni.uSee.value.set(0, 0); water.swimK.value = 1; draw(); uni.uA.value = 0.98;
+    water.swimG.value.set(0); water.swimB.value = 0.0012; water.swimL.value = water.swimC.value = 0; uni.uSoft.value = 1; uni.uSee.value.set(0, 0); water.swimK.value = 1; draw(); uni.uA.value = 0.98;
   }
   // on: 싸우는 중인지. 화면이 잠깐 멈추는 동안에는 마지막 모습을 그대로 보여 줌
   function render(on) {
@@ -151,7 +156,8 @@ export function createFish3D({ renderer, camera, U, water, sea, hides }) {
     water.swimG.value.set(s.glow || 0); water.swimB.value = 0.0008 + 0.0040 * st.deep; water.swimK.value = 1;
     // 지금 물빛이 어두울수록(0~1) 둘레 물을 더 밝힘
     const q = water.surf.value, b = Math.max(0, Math.min(1, (q.r * 0.3 + q.g * 0.5 + q.b * 0.2 - 0.06) / 0.28)), dim = 1 - b * b * (3 - 2 * b);
-    uni.uSee.value.set(see[0], see[1]); water.swimL.value = see[2] + see[3] * dim; water.swimP.value.set(s.x, 1 - s.y, s.len * 0.62 / camera.aspect, s.len * 0.36);
+    const u = s.boss ? Math.max(0, Math.min(1, st.deep / 0.6)) : 0, soft = u * u * (3 - 2 * u), mix = (i) => see[i] + (dim0[i] - see[i]) * soft; // 실제로 내려간 깊이를 따라 부드럽게
+    uni.uSoft.value = soft; water.swimC.value = 1 - soft; uni.uSee.value.set(mix(0), mix(1)); water.swimL.value = mix(2) + mix(3) * dim; water.swimP.value.set(s.x, 1 - s.y, s.len * 0.62 / camera.aspect, s.len * 0.36);
     // 낚싯줄이 걸리는 입의 자리: 물고기 가운데에서 떨어진 정도(화면 비율)
     s.dt = 0; fish.updateMatrixWorld(); nose.set(0.49, -0.008, 0).applyMatrix4(fish.matrixWorld).project(camera); mouth.x = (nose.x + 1) / 2 - s.x; mouth.y = (1 - nose.y) / 2 - s.y;
     // 보스는 잠수하면 대비와 같은 비율로 실루엣도 사라져 자리를 숨김. 다른 물고기는 물속에서 옅어지는 만큼만(F.a) 옅어짐

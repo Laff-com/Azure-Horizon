@@ -155,9 +155,9 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
   { const p = waterGeo.attributes.position, f = v => Math.sign(v) * (0.10 * Math.abs(v) + 0.90 * Math.pow(Math.abs(v), 2.6)) * WATER; // 가까운 곳은 촘촘하게
     for (let i = 0; i < p.count; i++) p.setXYZ(i, f(p.getX(i)), 0, f(p.getZ(i))); }
   const waterMat = new THREE.ShaderMaterial({
-    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 }, swimT: { value: null }, swimK: { value: 0 }, swimG: { value: new THREE.Color(0) }, swimB: { value: 0.001 }, swimL: { value: 0 }, swimP: { value: new THREE.Vector4(0.5, 0.5, 1, 1) } }, // swim: 낚시할 때 물속의 물고기 그림(fish3d.js), 보일지, 둘레 빛, 흐림, 둘레 물에 번지는 빛과 그 자리(가운데 xy, 반지름 xy)
+    defines: { Q: 2 }, uniforms: { ...U, deep: { value: new THREE.Color() }, surf: { value: new THREE.Color() }, refl: { value: null }, reflK: { value: 0 }, swimT: { value: null }, swimK: { value: 0 }, swimG: { value: new THREE.Color(0) }, swimB: { value: 0.001 }, swimC: { value: 0 }, swimL: { value: 0 }, swimP: { value: new THREE.Vector4(0.5, 0.5, 1, 1) } }, // swim: 낚시할 때 물속의 물고기 그림(fish3d.js), 보일지, 둘레 빛, 흐림, 그 위의 거품·물결·반사를 더 걷어 내는 정도(0~1), 둘레 물에 번지는 빛과 그 자리(가운데 xy, 반지름 xy)
     vertexShader: `${WAVE} varying vec3 w; varying float hgt; varying vec4 sp, cp; void main(){ vec4 p = modelMatrix*vec4(position,1.); float d = length(p.xz-cameraPosition.xz); hgt = wave(p.xz); p.y += hgt*(1.-smoothstep(420.,900.,d)); w = p.xyz; sp = projectionMatrix*viewMatrix*vec4(p.x, 0., p.z, 1.); gl_Position = cp = projectionMatrix*viewMatrix*p; }`,
-    fragmentShader: `uniform sampler2D refl, swimT; uniform float reflK, swimK, swimB, swimL; uniform vec3 swimG; uniform vec4 swimP; varying vec4 sp, cp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD, boatH; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
+    fragmentShader: `uniform sampler2D refl, swimT; uniform float reflK, swimK, swimB, swimL, swimC; uniform vec3 swimG; uniform vec4 swimP; varying vec4 sp, cp; uniform vec3 deep, surf, hor, top, sunC, sun, flashC; uniform float dens, uVolcano, uAurora, uFlash, uStorm, foamK; uniform vec4 boatL; uniform vec2 boatD, boatH; uniform sampler2D noise; ${WAVE} varying vec3 w; varying float hgt;
       float step4(float x, float n, float k){ x = x*n + k; float f = fract(x); return (floor(x) + smoothstep(.36,.64,f))/n; }
       void main(){
         vec2 p = w.xz; ${RIPPLE} vec3 v = normalize(cameraPosition-w);
@@ -179,10 +179,10 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         float up = pow(clamp(r.y*2.1,0.,1.), .62); vec3 sky = mix(hor, top, mix(up, step4(up, 6., jit), .70*mid));
         float rk = clamp(f*.80, 0., .72);
         if (reflK > .5) { vec2 q = sp.xy/sp.w*vec2(.5,-.5)+.5; q += n.xz*vec2(.050,-.085)*(.22+.78*mid); vec4 m = texture2D(refl, clamp(q, .002, .998)); m.rgb /= max(m.a,.001); float mk = m.a*(1.-.55*min(chop,1.)); sky = mix(sky, m.rgb, mk); rk = mix(rk, clamp(rk+.20, 0., .74), mk); }
-        col = mix(col, sky, rk*(1.-.72*fishA));
+        col = mix(col, sky, rk*(1.-(.72+.10*swimC)*fishA));
         // 붓 자국: 물결을 따라 얹은 밝은 색면과 어두운 색면
         #if Q > 0
-        float s1 = texture2D(noise, p*vec2(.030,.052) + (b.xy-.5)*.34 + t*vec2(.010,.012)).a, s2 = texture2D(noise, p*vec2(.085,.15) + (c3.xy-.5)*.20 - t*vec2(.014,.012)).a, sk = s1*.58 + s2*.42 + (hh-.5)*.10*min(chop,1.), sf = (.85*near + .30*mid)*(1.-.60*fishA);
+        float s1 = texture2D(noise, p*vec2(.030,.052) + (b.xy-.5)*.34 + t*vec2(.010,.012)).a, s2 = texture2D(noise, p*vec2(.085,.15) + (c3.xy-.5)*.20 - t*vec2(.014,.012)).a, sk = s1*.58 + s2*.42 + (hh-.5)*.10*min(chop,1.), sf = (.85*near + .30*mid)*(1.-(.60+.20*swimC)*fishA);
         col = mix(col, mix(surf, hor, .35), smoothstep(.565,.590,sk)*.17*sf); col = mix(col, mix(surf, hor, .62), smoothstep(.635,.655,sk)*.26*sf);
         col = mix(col, deep*.80, smoothstep(.430,.405,sk)*.26*sf);
         #endif
@@ -211,7 +211,7 @@ export function createWorld({ scene, camera, renderer, assets, getGLB, onThunder
         float foam = lace*patchy*(.05*near + .85*min(chop,1.4)) + streak*max(0.,chop-.7)*.42*mid;
         float cap = smoothstep(.70,.97,hh)*smoothstep(.45,.62,c3.a*.45+b.a*.55)*min(chop,1.6)*(.12+.80*lace);
         vec3 fc = mix(hor, vec3(1.), .55)*(.94-.34*uStorm);
-        col = mix(col, fc, clamp((foam+cap)*(.25+.75*mid)*(1.-.45*near)*foamK, 0., .85)*(1.-.60*fishA)); // 거품이 물고기를 다 덮지 않게
+        col = mix(col, fc, clamp((foam+cap)*(.25+.75*mid)*(1.-.45*near)*foamK, 0., .85)*(1.-(.60+.20*swimC)*fishA)); // 거품이 물고기를 다 덮지 않게
         // 배의 빛: 뱃머리 양옆에서 앞으로 뻗어 멀리서 하나로 겹치는 두 줄기와, 배 둘레의 옅은 빛. 좌우·끝단 알파 페이드 완화
         if (boatL.z > .01) {
           vec2 q = p-boatL.xy; float al = dot(q, boatD), ac = dot(q, vec2(-boatD.y, boatD.x)), bl = boatL.w, ed = jit*.40 + (c3.a-.5)*.40 + (b.a-.5)*.30;
