@@ -66,7 +66,7 @@
           <form id="find" class="bar"><input id="q" placeholder="선장 번호나 닉네임. 비워 두면 최근 접속한 순서" autocomplete="off"><button class="btn">찾기</button></form>
           <div class="bar pickbar"><span id="pick-n" class="muted"></span><button id="del" class="btn red" disabled>고른 유저 삭제</button><button id="trash-open" class="btn">삭제한 유저 보기</button></div>
           <div id="trash" class="hidden"><div class="tbl"><table><thead><tr><th>번호</th><th>닉네임</th><th class="n">레벨</th><th class="n">골드</th><th class="n">진주</th><th>삭제한 때</th><th></th></tr></thead><tbody id="trash-list"></tbody></table></div></div>
-          <div class="tbl"><table><thead><tr><th></th><th>번호</th><th>닉네임</th><th class="n">레벨</th><th class="n">골드</th><th class="n">진주</th><th class="n">낚은 수</th><th class="n">접속일</th><th>마지막 접속</th><th>칭호 · 표시</th><th>비밀번호</th><th>선착순·순위</th></tr></thead><tbody id="users"></tbody></table></div>
+          <div class="tbl"><table><thead><tr><th></th><th>번호</th><th>닉네임</th><th class="n">레벨</th><th class="n">골드</th><th class="n">진주</th><th class="n">낚은 수</th><th class="n">접속일</th><th>마지막 접속</th><th>칭호 · 표시</th><th>비밀번호</th><th>선착순·순위</th><th>개발자 모드</th></tr></thead><tbody id="users"></tbody></table></div>
         </section>
         <section><h2>보낸 우편</h2><div class="tbl"><table><thead><tr><th>받는 사람</th><th>제목</th><th>보상</th><th class="n">받은 수</th><th>보낸 때</th><th></th></tr></thead><tbody id="mails"></tbody></table></div></section>
       </div>
@@ -152,7 +152,7 @@
     async function loadUsers() { users = await call('admin_find', { p_q: $('q').value.trim() }); drawUsers(); }
     function drawUsers() {
       $('users').innerHTML = users.map(u => `<tr class="${picked.has(u.no) ? 'pick' : ''}"><td><input type="checkbox" data-no="${u.no}" ${picked.has(u.no) ? 'checked' : ''} aria-label="${esc(u.nick)} 고르기"></td><td>${u.no}</td><td><b>${esc(u.nick)}</b></td><td class="n">${u.lv}</td><td class="n">${num(u.gold)}</td><td class="n">${num(u.pearls)}</td><td class="n">${num(u.caught)}</td><td class="n">${u.days}</td><td>${ago(u.seen)}</td>
-        <td class="wrap">${u.titles.map(t => `<span class="tag t">${esc(titleName(t))}</span>`).join('')}${u.cheat ? '<span class="tag warn">개발자 기능 사용</span>' : ''}${u.watch > 0 ? `<span class="tag warn">진주 급증 ${u.watch}번</span>` : ''}</td><td><button class="btn sm" data-pass="${u.no}" title="비밀번호를 잊은 유저에게 줄 임시 비밀번호 만들기">${u.pw === 'set' ? '정함' : u.pw === 'temp' ? '임시' : '없음'}</button></td><td><button class="btn sm ${u.skip ? 'red' : ''}" data-skip="${u.no}">${u.skip ? '제외됨' : '제외하기'}</button></td></tr>`).join('') || '<tr><td colspan="12" class="muted">찾은 유저가 없습니다</td></tr>';
+        <td class="wrap">${u.titles.map(t => `<span class="tag t">${esc(titleName(t))}</span>`).join('')}${u.cheat ? '<span class="tag warn">개발자 기능 사용</span>' : ''}${u.watch > 0 ? `<span class="tag warn">진주 급증 ${u.watch}번</span>` : ''}</td><td><button class="btn sm" data-pass="${u.no}" title="비밀번호를 잊은 유저에게 줄 임시 비밀번호 만들기">${u.pw === 'set' ? '정함' : u.pw === 'temp' ? '임시' : '없음'}</button></td><td><button class="btn sm ${u.skip ? 'red' : ''}" data-skip="${u.no}">${u.skip ? '제외됨' : '제외하기'}</button></td><td><button class="btn sm ${u.dev ? 'gold' : ''}" data-dev="${u.no}" title="${u.dev ? '누르면 허용을 거둡니다' : '게임의 설정에서 개발자 모드를 켤 수 있게 합니다. 켠 동안의 일은 저장되지 않습니다'}">${u.dev ? '허용됨' : '허용하기'}</button></td></tr>`).join('') || '<tr><td colspan="13" class="muted">찾은 유저가 없습니다</td></tr>';
       drawTo();
     }
     function drawTo() { $('pick-n').textContent = picked.size ? `${picked.size}명을 골랐습니다` : '아래 네모 칸을 눌러 유저를 고를 수 있습니다'; $('del').disabled = !picked.size; $('to').innerHTML = picked.size ? [...picked].map(([no, nick]) => `<button type="button" data-drop="${no}" title="빼기">${esc(nick)} ${no} ×</button>`).join('') : '<span class="muted">모두에게 (유저 목록에서 고르면 그 사람에게만)</span>'; }
@@ -183,6 +183,7 @@
     }
     $('users').addEventListener('click', async (e) => {
       const pn = +e.target.dataset?.pass; if (pn) return tempPass(users.find(x => x.no === pn));
+      const dn = +e.target.dataset?.dev; if (dn) { await call('admin_dev', { p_no: dn, p_dev: !users.find(x => x.no === dn).dev }); return loadUsers(); }
       const no = +e.target.dataset?.skip; if (!no) return; const u = users.find(x => x.no === no);
       if (!u.skip && !await ask('선착순과 순위에서 빼기', `${u.nick} (${no})\n선착순 칭호와 순위에서 빠집니다. 이미 받은 선착순 칭호는 거두어들이고, 그 자리는 다음 사람에게 돌아갑니다.`, '제외하기')) return;
       await call('admin_skip', { p_no: no, p_skip: !u.skip }); await Promise.all([loadUsers(), loadHome()]);
